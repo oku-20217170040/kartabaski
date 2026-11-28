@@ -10,18 +10,18 @@ import type { Mug3DHandle } from '@/components/mug3d/Mug3D';
 import Tahta from '@/components/tasarim/Tahta';
 import AracCubugu from '@/components/tasarim/AracCubugu';
 import Pencere from '@/components/tasarim/Pencere';
-import { Menu, MenuItem, Panel, UstCubuk } from '@/components/tasarim/Studyo';
+import { Menu, MenuItem, Panel, UstCubuk, YuzSecici } from '@/components/tasarim/Studyo';
 import AracPaneli from '@/components/tasarim/panel/AracPaneli';
 import SusPaneli from '@/components/tasarim/panel/SusPaneli';
 import { DesenPaneli, DuzenPaneli, YaziPaneli } from '@/components/tasarim/panel/Galeriler';
 import { FotoPaneli, KatmanListesi, KupaPaneli } from '@/components/tasarim/panel/KupaFotoKatman';
 import {
-  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IRedo, ISticker, ITemplates, IText, IUndo, MugGlyph,
+  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IRedo, ISticker, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { TAB_TITLES, TOOL_TITLES, Tab, Tool } from '@/components/tasarim/turler';
 import { MUG_MODELS, SNAPSHOT_BACKGROUND, mugModelFor, mugPalette, printSize, swatchColor } from '@/lib/mug3d';
 import { drawPrint } from '@/lib/mug-print';
-import { SIDES, SIDE_HINTS, SIDE_LABELS, SideId } from '@/lib/design-sides';
+import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { takeDraft } from '@/lib/design-draft';
 import { useCart } from '@/lib/cart-context';
 import { saveFile } from '@/lib/cart-files';
@@ -333,6 +333,15 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   const change = (id: string, patch: Partial<Layer>, tag?: string) =>
     store.setLayers(editing, (list) => updateLayer(list, id, patch), tag);
 
+  const clearSide = () => { store.change(editing, () => emptySide()); select(null); };
+
+  const copyToOther = () => {
+    store.change(other, () => copySide(current, MAX_LINE_PHOTOS - current.photos.length));
+    selectSide(other);
+  };
+
+  const copyFromOther = () => store.change(editing, () => copySide(store.doc[other], MAX_LINE_PHOTOS - store.doc[other].photos.length));
+
   /** Kupanın üstündeki noktada tutulabilecek öğe. */
   const underMug = (hitSide: SideId, u: number, v: number) =>
     !twoSided && hitSide === 'back' ? null : hitLayer(renders[hitSide].geometry, u * sheet.width, v * sheet.height, sheet.width * 0.025);
@@ -405,7 +414,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
     const blank = twoSided ? SIDES.find((id) => isEmptySide(store.doc[id])) : undefined;
     if (blank && !needsDesign) {
       selectSide(blank);
-      setError(`${SIDE_LABELS[blank]} boş. Bir yazı, fotoğraf ya da süs ekleyin, ya da “Tek yüz” seçin.`);
+      setError(`${SIDE_LABELS[blank]} boş. Bir yazı, fotoğraf ya da süs ekleyin, ya da arka yüzü kaldırın.`);
       return;
     }
     if (!twoSided && isEmptySide(store.doc.front) && !needsDesign && !note.trim()) {
@@ -481,10 +490,20 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
       onClear={() => { store.setLayers(editing, (list) => list.filter((l) => l.kind !== 'pattern')); select(null); }}
     />
   ) : shownTab === 'katman' ? (
-    <KatmanListesi
-      layers={current.layers} sources={render.sources} selected={selected} onSelect={select} onRemove={remove}
-      onOrder={(id, step) => store.setLayers(editing, (list) => moveLayer(list, id, step))}
-    />
+    <>
+      <KatmanListesi
+        layers={current.layers} sources={render.sources} selected={selected} onSelect={select} onRemove={remove}
+        onOrder={(id, step) => store.setLayers(editing, (list) => moveLayer(list, id, step))}
+      />
+      {current.layers.length > 0 && (
+        <div className="std-row">
+          <button type="button" className="std-chip" onClick={clearSide}><IClear size={18} /> Hepsini sil</button>
+          {twoSided && !isEmptySide(current) && (
+            <button type="button" className="std-chip" onClick={copyToOther}><ICopy size={18} /> {SIDE_LABELS[other]}e kopyala</button>
+          )}
+        </div>
+      )}
+    </>
   ) : null;
 
   const menu: MenuItem<Tab>[] = [
@@ -551,10 +570,10 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
             ))}
           </div>
           {current.layers.length > 0 && (
-            <button type="button" className="std-tool" onClick={() => { store.change(editing, () => emptySide()); select(null); }}><IClear /><span>Temizle</span></button>
+            <button type="button" className="std-tool" onClick={clearSide}><IClear /><span>Temizle</span></button>
           )}
           {twoSided && !isEmptySide(current) && (
-            <button type="button" className="std-tool" onClick={() => { store.change(other, () => copySide(current, MAX_LINE_PHOTOS - current.photos.length)); selectSide(other); }}>
+            <button type="button" className="std-tool" onClick={copyToOther}>
               <ICopy /><span>{SIDE_LABELS[other]}e kopyala</span>
             </button>
           )}
@@ -562,16 +581,11 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
       )}
 
       <div className="std-work">
-        {twoSided && (
-          <div className="std-sides" role="group" aria-label="Hazırladığınız yüz">
-            {SIDES.map((id) => (
-              <button key={id} type="button" aria-pressed={side === id} onClick={() => selectSide(id)} title={SIDE_HINTS[id]}>
-                <MugGlyph face={id} size={30} /> {SIDE_LABELS[id]}
-                <i className={isEmptySide(store.doc[id]) ? undefined : 'is-full'} role="img" aria-label={isEmptySide(store.doc[id]) ? 'boş' : 'hazır'} />
-              </button>
-            ))}
-          </div>
-        )}
+        <YuzSecici
+          two={twoSided} side={editing} filled={(id) => !isEmptySide(store.doc[id])} onSide={selectSide}
+          onAdd={() => { setTwoSided(true); selectSide('back'); }}
+          onRemove={() => { setTwoSided(false); selectSide('front'); }}
+        />
 
         <div className={`std-mug${mug ? ' is-field' : ''}`} style={mug ? { ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField } : undefined}>
           {model && colors3d ? (
@@ -616,6 +630,11 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
             onRemove={remove}
             label={sideName ? `${sideName} baskı alanı` : 'Baskı alanı'}
           />
+          {twoSided && isEmptySide(current) && !isEmptySide(store.doc[other]) && (
+            <button type="button" className="std-copy" onClick={copyFromOther}>
+              <ICopy size={18} /> {SIDE_LABELS[other]}ün aynısını koy
+            </button>
+          )}
         </div>
 
         <div className="std-toasts">

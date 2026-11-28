@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { IBack, IClose } from './ikonlar';
+import { SIDES, SIDE_HINTS, SIDE_LABELS, SideId } from '@/lib/design-sides';
+import { IBack, IClose, IPlus, MugGlyph } from './ikonlar';
 
 /** Stüdyonun ortak parçaları: üst çubuk, simge menüsü ve panel. Yerleşim `studyo.css`'te. */
 
@@ -30,6 +31,35 @@ export function Menu<T extends string>({ items, active, onPick, label }: { items
         </button>
       ))}
     </nav>
+  );
+}
+
+interface SidesProps {
+  two: boolean;
+  side: SideId;
+  /** Yüzde tasarım var mı (iki yüzlüyken nokta ile gösterilir). */
+  filled: (id: SideId) => boolean;
+  onSide: (id: SideId) => void;
+  onAdd: () => void;
+  onRemove: () => void;
+}
+
+/** Tuvalin üstünde her zaman görünen yüz seçici: arka yüz buradan eklenir ve kaldırılır. */
+export function YuzSecici({ two, side, filled, onSide, onAdd, onRemove }: SidesProps) {
+  return (
+    <div className="std-sides" role="group" aria-label="Baskı yüzü">
+      {(two ? SIDES : SIDES.slice(0, 1)).map((id) => (
+        <button key={id} type="button" aria-pressed={!two || side === id} onClick={() => onSide(id)} title={SIDE_HINTS[id]}>
+          <MugGlyph face={id} size={28} /> {SIDE_LABELS[id]}
+          {two && <i className={filled(id) ? 'is-full' : undefined} role="img" aria-label={filled(id) ? 'hazır' : 'boş'} />}
+        </button>
+      ))}
+      {two ? (
+        <button type="button" className="std-sides-remove" onClick={onRemove} aria-label="Arka yüzü kaldır" title="Arka yüzü kaldır"><IClose size={18} /></button>
+      ) : (
+        <button type="button" className="std-sides-add" onClick={onAdd}><IPlus size={18} /> Arka yüz ekle</button>
+      )}
+    </div>
   );
 }
 
