@@ -13,9 +13,9 @@ import { cloudinaryUrl } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics-client';
 import { WhatsAppIcon } from '@/components/icons';
 import { mugModelFor } from '@/lib/mug3d';
-import { Menu, UstCubuk } from '@/components/tasarim/Studyo';
+import { Menu, UstCubuk, YuzSecici } from '@/components/tasarim/Studyo';
 import { ICart, IMug, IPalette, IPattern, IPencil, IPlus, IUpload, MugGlyph } from '@/components/tasarim/ikonlar';
-import { SIDES, SIDE_HINTS, SIDE_LABELS, SideId } from '@/lib/design-sides';
+import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { saveDraft } from '@/lib/design-draft';
 import Cup3D from './Cup3D';
 import { WHATSAPP_BASE } from '@/lib/constants';
@@ -268,16 +268,12 @@ export default function ConfiguratorClient() {
           </div>
         ) : (
           <>
-            {twoSided && (
-              <div className="std-sides" role="group" aria-label="Desen seçtiğiniz yüz">
-                {SIDES.map((id) => (
-                  <button key={id} type="button" aria-pressed={side === id} onClick={() => { setSide(id); setTab('desen'); }} title={SIDE_HINTS[id]}>
-                    <MugGlyph face={id} size={30} /> {SIDE_LABELS[id]}
-                    <i className={picked[id] ? 'is-full' : undefined} role="img" aria-label={picked[id] ? 'seçildi' : 'seçilmedi'} />
-                  </button>
-                ))}
-              </div>
-            )}
+            <YuzSecici
+              two={twoSided} side={editing} filled={(id) => Boolean(picked[id])}
+              onSide={(id) => { setSide(id); setTab('desen'); }}
+              onAdd={() => { setWarning(''); setTwoSided(true); setSide('back'); setTab('desen'); }}
+              onRemove={() => { setWarning(''); setTwoSided(false); setSide('front'); }}
+            />
             <div className="std-mug">
               {model ? view3d : chosenCupImage ? (
                 // eslint-disable-next-line @next/next/no-img-element

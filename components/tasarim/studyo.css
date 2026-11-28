@@ -62,6 +62,12 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-sides button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .std-sides i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
 .std-sides i.is-full { border-color: var(--green); background: var(--green); }
+.std-sides button + button { border-left: 2px solid var(--ink); }
+.std-sides .std-sides-add { background: var(--sun); font-weight: 800; }
+.std-sides .std-sides-remove { justify-content: center; width: 44px; padding: 0; }
+/* Boş yüzde diğer yüzün aynısını koyma düğmesi baskı alanının üstünde durur. */
+.std-board > * { grid-area: 1 / 1; }
+.std-copy { z-index: 4; display: flex; align-self: end; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 750; cursor: pointer; }
 
 .std-mug { display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; container-type: size; }
 /* Panel açıkken kupaya yer kalmadıysa yalnız baskı alanı gösterilir. */
@@ -91,7 +97,7 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .tst-handle.is-remove { left: -28px; top: -28px; cursor: pointer; }
 .tst-handle.is-remove i { background: var(--danger); font-size: 18px; }
 
-.std-toasts { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 8; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.std-toasts { position: absolute; top: 62px; left: 8px; right: 8px; z-index: 8; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
 .std-toast { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; padding: 0 4px 0 12px; border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: 13.5px; font-weight: 650; pointer-events: auto; }
 .std-toast.is-error { background: var(--danger); }
 .std-toast button:not(.std-icon-btn) { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -104,7 +110,7 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-search .std-input { flex: 1; }
 .std-search .std-icon-btn { height: 48px; width: 48px; }
 .std-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-.std-chip { flex: none; min-width: 48px; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.std-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 48px; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .std-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .std-chip.is-art { display: grid; place-items: center; padding: 0 8px; }
 .std-chip.is-art[aria-pressed="true"] { background: var(--paper-2); }

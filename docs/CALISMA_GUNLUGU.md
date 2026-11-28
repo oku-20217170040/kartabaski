@@ -19,6 +19,12 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Arka yüz seçeneği tuvalin üstüne alındı
+- Neden: kullanıcı telefonda iki yüzlü baskı seçeneğini bulamadı (Kupa panelinde, renklerin altında kalıyordu).
+- Ne: tuvalin üstünde her zaman “Ön yüz” ve “Arka yüz ekle” görünür; eklenince iki yüz arasında geçiş ve kaldırma düğmesi var. Boş yüzde “diğer yüzün aynısını koy”; telefonda kaybolan “hepsini sil” ve “diğer yüze kopyala” Katmanlar panelinde. Aynı seçici Kendin Tasarla sayfasında da var.
+- Nasıl: `YuzSecici` (`components/tasarim/Studyo.tsx`). Yüz kaldırılınca içeriği ekrandayken saklanır, yeniden eklenince geri gelir.
+- Doğrulama: testler, tip denetimi, lint; sahte verili tarayıcıda 360 ve 390 piksel (ekleme, kopyalama, silme, kaldırıp geri ekleme).
+
 ## 29.11.2026 — Tasarım arayüzü stüdyo düzenine geçti
 - Neden: kullanıcı telefonda denedi; işlevler iyi ama arayüz metin ağırlıklı. Canva benzeri, grafik tabanlı bir arayüz istedi (masaüstü ve telefon, tasarımla ilgili bütün ekranlar).
 - Ne:
