@@ -13,10 +13,11 @@ import Pencere from '@/components/tasarim/Pencere';
 import { Menu, MenuItem, Panel, UstCubuk, YuzSecici } from '@/components/tasarim/Studyo';
 import AracPaneli from '@/components/tasarim/panel/AracPaneli';
 import SusPaneli from '@/components/tasarim/panel/SusPaneli';
-import { DesenPaneli, DuzenPaneli, YaziPaneli } from '@/components/tasarim/panel/Galeriler';
+import { DesenPaneli, YaziPaneli } from '@/components/tasarim/panel/Galeriler';
+import SablonPaneli from '@/components/tasarim/panel/SablonPaneli';
 import { FotoPaneli, KatmanListesi, KupaPaneli } from '@/components/tasarim/panel/KupaFotoKatman';
 import {
-  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IRedo, ISticker, ITemplates, IText, IUndo,
+  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IPlus, IRedo, ISticker, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { TAB_TITLES, TOOL_TITLES, Tab, Tool } from '@/components/tasarim/turler';
 import { MUG_MODELS, SNAPSHOT_BACKGROUND, mugModelFor, mugPalette, printSize, swatchColor } from '@/lib/mug3d';
@@ -42,10 +43,10 @@ import { PatternStyle, TextStyle, patternFrom } from '@/lib/tasarim/hazir-parcal
 import { moveTo } from '@/lib/tasarim/hareket';
 import { arrange } from '@/lib/tasarim/kolaj';
 import {
-  Layer, MAX_LAYERS, addLayer, duplicateLayer, layersText, moveLayer, printableLayers, removeLayer,
+  Layer, MAX_LAYERS, ShapeSet, addLayer, duplicateLayer, layersText, moveLayer, printableLayers, removeLayer,
   shapeLayer, textLayer, updateLayer, wantsCut,
 } from '@/lib/tasarim/model';
-import { Template, applyTemplate } from '@/lib/tasarim/sablonlar';
+import { Template, applyTemplate, slotBox } from '@/lib/tasarim/sablonlar';
 import { clearSavedDesign, loadSavedDesign, storeDesign, DraftSide } from '@/lib/tasarim/taslak';
 import { useDoc } from '@/lib/tasarim/use-belge';
 import { useSide } from '@/lib/tasarim/use-yuz';
@@ -70,7 +71,7 @@ const SHAPE_SPOTS: [number, number][] = [[0.14, 0.3], [0.86, 0.3], [0.14, 0.72],
 function draftSide(side: Side): DraftSide {
   let kept = side;
   for (let i = side.photos.length - 1; i >= 0; i -= 1) if (!side.photos[i].fileId) kept = removePhoto(kept, i);
-  return { layers: kept.layers, photos: kept.photos.map((p) => p.fileId!), ready: kept.ready };
+  return { layers: kept.layers, photos: kept.photos.map((p) => p.fileId!), ready: kept.ready, slots: kept.slots };
 }
 
 /** Sipariş penceresindeki önizleme resmi; görseller hazır olunca bir kez alınır. */
@@ -124,6 +125,8 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   const [tab, setTab] = useState<Tab | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [finish, setFinish] = useState(false);
+  /** Şablonlarda görünecek isim. */
+  const [templateName, setTemplateName] = useState('');
   const desktop = useMediaQuery('(min-width: 900px)') === true;
   const [restored, setRestored] = useState(false);
   /** Kayıtlı tasarım yüklenmeden üzerine yazılmasın. */
@@ -158,6 +161,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   const sideName = twoSided ? SIDE_LABELS[editing] : '';
   const colorImage = product.colors?.find((c) => same(c.name, color))?.images?.[0] ?? product.images?.[0];
   const photoLayers = current.layers.filter((l) => l.kind === 'photo');
+  const hasSlots = Boolean(current.slots?.length);
   const hasContent = !isEmptySide(store.doc.front) || (twoSided && !isEmptySide(store.doc.back));
   const blurry = (twoSided ? SIDES : (['front'] as SideId[])).find((id) => Array.from(renders[id].sharp.values()).includes('zayif'));
   const loading = front.loading || (twoSided && back.loading);
@@ -269,7 +273,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
     }), 'metin');
   };
 
-  const addShape = (set: 'ph' | 'fl', name: string) => {
+  const addShape = (set: ShapeSet, name: string) => {
     const [x, y] = SHAPE_SPOTS[current.layers.filter((l) => l.kind === 'shape').length % SHAPE_SPOTS.length];
     add(shapeLayer(set, name, { x, y, s: 0.3 }));
   };
@@ -278,11 +282,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   const addPattern = (style: PatternStyle) => add(patternFrom(style));
 
   const pickTemplate = (template: Template) => {
-    store.change(editing, (s) => ({
-      ...s,
-      layers: applyTemplate(s.layers, template),
-      slot: s.layers.some((l) => l.kind === 'photo') ? undefined : template.photo,
-    }));
+    store.change(editing, (s) => ({ ...s, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
     select(null);
     if (!desktop) setTab(null);
   };
@@ -473,7 +473,10 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
       ready={current.ready} onRemoveReady={() => store.change(editing, (s) => setReady(s, undefined))}
     />
   ) : shownTab === 'duzen' ? (
-    <DuzenPaneli side={current} sources={render.sources} sheet={sheet} background={boardColor} onPick={pickTemplate} />
+    <SablonPaneli
+      side={current} sources={render.sources} sheet={sheet} background={boardColor}
+      name={templateName} onName={setTemplateName} onPick={pickTemplate}
+    />
   ) : shownTab === 'yazi' ? (
     <YaziPaneli sheet={sheet} background={boardColor} onAdd={addText} />
   ) : shownTab === 'foto' ? (
@@ -495,7 +498,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
         layers={current.layers} sources={render.sources} selected={selected} onSelect={select} onRemove={remove}
         onOrder={(id, step) => store.setLayers(editing, (list) => moveLayer(list, id, step))}
       />
-      {current.layers.length > 0 && (
+      {(current.layers.length > 0 || hasSlots) && (
         <div className="std-row">
           <button type="button" className="std-chip" onClick={clearSide}><IClear size={18} /> Hepsini sil</button>
           {twoSided && !isEmptySide(current) && (
@@ -507,7 +510,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   ) : null;
 
   const menu: MenuItem<Tab>[] = [
-    { id: 'duzen', label: 'Düzenler', icon: <ITemplates /> },
+    { id: 'duzen', label: 'Şablonlar', icon: <ITemplates /> },
     { id: 'yazi', label: 'Yazı', icon: <IText /> },
     { id: 'foto', label: 'Fotoğraf', icon: <IPhoto /> },
     { id: 'sus', label: 'Süsler', icon: <ISticker /> },
@@ -569,7 +572,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
               </button>
             ))}
           </div>
-          {current.layers.length > 0 && (
+          {(current.layers.length > 0 || hasSlots) && (
             <button type="button" className="std-tool" onClick={clearSide}><IClear /><span>Temizle</span></button>
           )}
           {twoSided && !isEmptySide(current) && (
@@ -629,8 +632,22 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
             onChange={change}
             onRemove={remove}
             label={sideName ? `${sideName} baskı alanı` : 'Baskı alanı'}
-          />
-          {twoSided && isEmptySide(current) && !isEmptySide(store.doc[other]) && (
+          >
+            {current.slots?.map((slot, j) => {
+              const box = slotBox(slot.layer, sheet);
+              return (
+                <label
+                  key={slot.layer.id} data-slot className="tst-slot" title="Fotoğraf ekle"
+                  style={{ left: `${(box.x - box.w / 2) * 100}%`, top: `${(box.y - box.h / 2) * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%`, transform: `rotate(${box.r}deg)` }}
+                >
+                  <IPlus size={22} />
+                  <span className="sr-only">{j + 1}. fotoğraf yerine fotoğraf ekle</span>
+                  <input type="file" accept="image/*" multiple className="sr-only" disabled={adding} onChange={addPhotos} />
+                </label>
+              );
+            })}
+          </Tahta>
+          {twoSided && !hasSlots && isEmptySide(current) && !isEmptySide(store.doc[other]) && (
             <button type="button" className="std-copy" onClick={copyFromOther}>
               <ICopy size={18} /> {SIDE_LABELS[other]}ün aynısını koy
             </button>
@@ -662,7 +679,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
               <button type="button" onClick={render.retry}>Yeniden dene</button>
             </p>
           )}
-          {current.slot && !current.photos.length && <p className="std-toast" role="status">Bu düzende fotoğraf yeri var: fotoğraf eklediğinizde oturur.</p>}
+          {hasSlots && !adding && <p className="std-toast" role="status">Artı işaretli yerlere dokunup fotoğraf ekleyin.</p>}
         </div>
       </div>
 
@@ -671,6 +688,9 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
           <form className="std-finish" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
             <FinishShot make={makeShot} ready={!loading} />
             <p className="std-finish-price"><b>{title}</b> {color} · {price}</p>
+            {(twoSided ? SIDES : (['front'] as SideId[])).some((id) => store.doc[id].slots?.length) && (
+              <p className="std-note" role="status">Boş kalan fotoğraf yeri baskıya girmez.</p>
+            )}
 
             <div className="std-finish-row">
               <span>Adet</span>

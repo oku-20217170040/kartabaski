@@ -170,6 +170,15 @@ export default function AracPaneli({ tool, layer, geometry, sheet, sources, back
           value={size * 100} output={`${Math.round(size * 100)}`}
           onChange={(n) => onChange(layer.kind === 'pattern' ? { s: n / 100 } : resize(layer, geometry, sheet, n / 100), 'size')}
         />
+        {layer.kind === 'shape' && layer.set === 'kt' && (
+          <>
+            <h3 className="std-sub">Genişlik</h3>
+            <Range
+              label="Genişlik" min={Math.min(20, Math.floor((layer.wide ?? 1) * 100))} max={Math.max(900, Math.ceil((layer.wide ?? 1) * 100))} value={(layer.wide ?? 1) * 100} output={`${Math.round((layer.wide ?? 1) * 100)}`}
+              onChange={(n) => onChange({ wide: n / 100 }, 'wide')}
+            />
+          </>
+        )}
         {warn}
       </>
     );

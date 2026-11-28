@@ -136,10 +136,11 @@ export class AssetStore {
       return { settled: r.settled, cutting: r.cutting, cutFailed: r.cutFailed, failed: r.failed };
     }
     const keys: string[] = [];
-    if (layer.kind === 'shape') keys.push(this.shape(layer));
+    // 'kt' şekilleri doğrudan çizilir; indirilecek dosyası yoktur.
+    if (layer.kind === 'shape') { if (layer.set !== 'kt') keys.push(this.shape(layer)); }
     else {
       keys.push(this.font(layer));
-      if (layer.kind === 'pattern' && !layer.text?.trim() && layer.set && layer.name) {
+      if (layer.kind === 'pattern' && !layer.text?.trim() && layer.set && layer.set !== 'kt' && layer.name) {
         keys.push(this.shape({ set: layer.set, name: layer.name, color: layer.color }));
       }
     }

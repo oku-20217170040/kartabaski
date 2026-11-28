@@ -32,7 +32,8 @@ export const GROUP_LABELS: Record<string, string> = {
   Flags: 'Bayraklar',
 };
 
-export const FEATURED_SHAPES: Record<ShapeSet, string[]> = {
+/** Dosyalı setler; 'kt' şekilleri lib/tasarim/sekiller.ts'te çizilir. */
+export const FEATURED_SHAPES: Record<Exclude<ShapeSet, 'kt'>, string[]> = {
   fl: [
     'red-heart', 'sparkling-heart', 'two-hearts', 'heart-with-ribbon', 'revolving-hearts', 'star', 'glowing-star', 'sparkles',
     'birthday-cake', 'balloon', 'wrapped-gift', 'party-popper', 'confetti-ball', 'crown', 'bouquet', 'rose', 'tulip', 'sunflower',
@@ -72,7 +73,7 @@ const WORDS: Record<string, string[]> = {
 };
 
 /** Boş aramada öne çıkanlar önde, sonra kalanlar. Arama Türkçe ya da İngilizce olabilir. */
-export function searchShapes(names: string[], set: ShapeSet, query: string): string[] {
+export function searchShapes(names: string[], set: Exclude<ShapeSet, 'kt'>, query: string): string[] {
   const q = plain(query);
   if (!q) {
     const have = new Set(names);

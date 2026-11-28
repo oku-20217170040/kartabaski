@@ -68,6 +68,7 @@ export function useDoc() {
         layers: d.layers ?? layersFromLegacy(d),
         photos: found.map((p, i) => p ?? { uid: d.photos[i], blob: new Blob(), url: '' }),
         ready: d.ready,
+        slots: (d as { slots?: Side['slots'] }).slots,
       };
       // Cihazdan silinmiş fotoğraf yüzden çıkarılır (sondan başlayarak: sıralar kaymasın).
       for (let i = found.length - 1; i >= 0; i -= 1) if (!found[i]) side = removePhoto(side, i);

@@ -7,7 +7,7 @@ export type Tool =
   | 'sekil' | 'filtre' | 'kirp' | 'kenarlik' | 'icerik' | 'siklik' | 'belirgin' | 'degistir';
 
 export const TAB_TITLES: Record<Tab, string> = {
-  kupa: 'Kupa', duzen: 'Hazır düzenler', yazi: 'Yazı', foto: 'Fotoğraflar', sus: 'Süsler', desen: 'Desen', katman: 'Katmanlar',
+  kupa: 'Kupa', duzen: 'Şablonlar', yazi: 'Yazı', foto: 'Fotoğraflar', sus: 'Süsler', desen: 'Desen', katman: 'Katmanlar',
 };
 
 export const TOOL_TITLES: Record<Tool, string> = {

@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — “Düzenler” şablon kitaplığına dönüştü (761 şablon)
+- Neden: kullanıcı “Düzenler” bölümünün “Şablonlar” olmasını ve bütün başlıklarda çok daha fazla, yaratıcı seçenek istedi.
+- Ne: tasarım ekranında 30 grupta 761 şablon (doğum günü, yaş günü, sevgili, düğün, aile, bebek, kahve, mizah, 36 meslek, spor, hobi, evcil dost, özel günler, kurumsal, çoklu fotoğraf, isim, baş harf, burçlar, 81 il). Resimli grup şeridi, her grubun ana ekranda kendi sırası, arama, “isim yazın” alanı (küçük resimler o isimle görünür). Boş fotoğraf yerleri tuvalde artılı kutu olarak bekler; fotoğraf eklendikçe sırayla oturur. Süslere boyanabilir 46 şekil (“Şekiller”) eklendi.
+- Nasıl: içerik `lib/tasarim/sablon/` altında kategori dosyaları ve ortak yerleşim kalıpları (`kalip.ts`); şekiller tuvalde çizilir (`sekiller.ts`, katman seti `kt`, genişlik oranı `wide`). `applyTemplate` artık `{ layers, slots }` döner; boş yerler `Side.slots` içinde taslakta ve yüz kopyasında korunur, baskıya girmez. Uzun isim yandaki süse taşmasın diye isim yazısına durduğu yere göre genişlik sınırı verilir. Küçük resimler yalnız ekrandayken çizilir.
+- Doğrulama: 807 test (yeni `tasarim-sablon.test.ts`: yazı tipi, süs, yer tutucu, fotoğraf sırası, kopya şablon), tip denetimi, lint, ayrı kopyada üretim derlemesi. Sahte verili tarayıcıda 761 şablonun tamamı gerçek yazı tipleriyle ölçüldü (üst üste binme, taşma, görünmeyen yazı) ve ekranda gözle bakıldı; 12 karakterlik isimle de denendi. Masaüstü ve 360 piksel: grup seçme, arama, isim yazma, iki fotoğraf yerine yükleme, şekil ekleme. Gerçek telefonda ve gerçek baskıda denenmedi.
+- Açık / dikkat: şekil adları kayıtlı siparişlerde geçer, değiştirilmemeli. Tasarım ekranının ilk yükü şablonlarla büyüdü (yaklaşık 243 kB); ana sayfaya yüklenmez.
+
 ## 29.11.2026 — Arka yüz seçeneği tuvalin üstüne alındı
 - Neden: kullanıcı telefonda iki yüzlü baskı seçeneğini bulamadı (Kupa panelinde, renklerin altında kalıyordu).
 - Ne: tuvalin üstünde her zaman “Ön yüz” ve “Arka yüz ekle” görünür; eklenince iki yüz arasında geçiş ve kaldırma düğmesi var. Boş yüzde “diğer yüzün aynısını koy”; telefonda kaybolan “hepsini sil” ve “diğer yüze kopyala” Katmanlar panelinde. Aynı seçici Kendin Tasarla sayfasında da var.

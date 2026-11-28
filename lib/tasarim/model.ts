@@ -12,7 +12,8 @@ export const MAX_SUMMARY = 800;
 export const PHOTO_SHAPES = ['plain', 'rounded', 'circle', 'heart', 'star', 'hexagon', 'soft'] as const;
 export const PHOTO_FILTERS = ['none', 'bw', 'sepia', 'vivid', 'warm', 'cool', 'fade'] as const;
 export const TEXT_EFFECTS = ['none', 'outline', 'shadow'] as const;
-export const SHAPE_SETS = ['ph', 'fl'] as const;
+/** ph: tek renk simge, fl: renkli çizim, kt: boyanabilir şekil (lib/tasarim/sekiller.ts). */
+export const SHAPE_SETS = ['ph', 'fl', 'kt'] as const;
 
 export type PhotoShape = (typeof PHOTO_SHAPES)[number];
 export type PhotoFilter = (typeof PHOTO_FILTERS)[number];
@@ -72,6 +73,8 @@ export const ShapeLayerSchema = z.object({
   set: z.enum(SHAPE_SETS),
   name: shapeName,
   color,
+  /** Yalnız 'kt': genişliğin yüksekliğe oranı. */
+  wide: z.number().min(0.02).max(40).optional(),
 });
 
 export const PatternLayerSchema = z.object({

@@ -3,7 +3,7 @@ import type { ReadyDesign } from '../cart-types';
 import type { SideId } from '../design-sides';
 import { Layer, PhotoLayer, addLayer, photoLayer, removePhotoAt } from './model';
 import { arrange } from './kolaj';
-import type { Template } from './sablonlar';
+import type { Slot } from './sablonlar';
 
 export interface Photo {
   uid: string;
@@ -17,8 +17,8 @@ export interface Side {
   layers: Layer[];
   photos: Photo[];
   ready?: ReadyDesign;
-  /** Hazır düzenin bekleyen fotoğraf yeri: ilk fotoğraf buraya oturur. */
-  slot?: Template['photo'];
+  /** Şablonun bekleyen fotoğraf yerleri: eklenen fotoğraflar sırayla buraya oturur. */
+  slots?: Slot[];
 }
 
 export type Doc = Record<SideId, Side>;
@@ -38,10 +38,19 @@ export function insertPhotoLayer(layers: Layer[], layer: PhotoLayer): Layer[] {
 /** `n` sıradaki fotoğraf için başlangıç yerleşimi. */
 export function placePhoto(side: Side, n: number): PhotoLayer {
   const others = side.layers.filter((l) => l.kind === 'photo').length;
-  if (!others && side.slot) return photoLayer(n, { ...side.slot });
   if (others) return photoLayer(n, { x: others % 2 ? 0.76 : 0.24, y: 0.5, s: 0.62 });
   const hasText = side.layers.some((l) => l.kind === 'text' && l.text.trim());
   return photoLayer(n, hasText ? { y: 0.36, s: 0.68 } : {});
+}
+
+/** `n` sıradaki fotoğrafı bekleyen ilk şablon yerine koyar; yer yoksa null. */
+export function placeInSlot(side: Side, n: number): Side | null {
+  const [slot, ...rest] = side.slots ?? [];
+  if (!slot) return null;
+  const layer = { ...slot.layer, n };
+  const at = side.layers.findIndex((l) => l.id === slot.before);
+  const layers = at < 0 ? [...side.layers, layer] : [...side.layers.slice(0, at), layer, ...side.layers.slice(at)];
+  return { ...side, layers, slots: rest };
 }
 
 /** Yeni fotoğrafları ekler; boş yüze birden fazlası birden gelirse yan yana ya da ızgara dizer. */
@@ -50,11 +59,10 @@ export function addPhotos(side: Side, added: Photo[], sheet: { width: number; he
   let next = side;
   for (const photo of added) {
     const n = next.photos.length;
-    const layer = placePhoto(next, n);
-    next = { ...next, photos: [...next.photos, photo], layers: insertPhotoLayer(next.layers, layer), slot: undefined };
+    next = placeInSlot({ ...next, photos: [...next.photos, photo] }, n) ?? { ...next, photos: [...next.photos, photo], layers: insertPhotoLayer(next.layers, placePhoto(next, n)) };
   }
   // Yazı ya da süs varsa fotoğraflar alanı boydan boya kaplamaz.
-  if (wasEmpty && added.length > 1 && !side.layers.some((l) => l.kind === 'text' || l.kind === 'shape')) {
+  if (wasEmpty && !side.slots?.length && added.length > 1 && !side.layers.some((l) => l.kind === 'text' || l.kind === 'shape')) {
     next = { ...next, layers: arrange(next.layers, next.photos.length > 3 ? 'izgara' : 'yan-yana', sheet) };
   }
   return next;
@@ -76,6 +84,7 @@ export function copySide(from: Side, room: number): Side {
   return {
     photos,
     ready: from.ready,
+    ...(from.slots?.length ? { slots: from.slots } : {}),
     layers: from.layers.filter((l) => l.kind !== 'photo' || l.n < photos.length),
   };
 }
