@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BASIC_SHAPES, basicShapeName, drawBasicShape } from '@/lib/tasarim/sekiller';
 import type { ShapeSet } from '@/lib/tasarim/model';
 import { GROUP_LABELS, ShapeList, loadShapeList, searchShapes, shapeUrl } from '@/lib/tasarim/susler';
+import { plain } from '@/lib/tasarim/yazi-tipleri';
 import { useInView } from '../use-in-view';
 
 const PAGE = 60;
@@ -13,6 +15,22 @@ const GROUP_ICONS: Record<string, string> = {
   'Food & Drink': 'birthday-cake', Activities: 'party-popper', 'Travel & Places': 'airplane', Objects: 'wrapped-gift',
   Symbols: 'sparkling-heart', Flags: 'chequered-flag',
 };
+
+/** Boyanabilir şeklin küçük resmi. */
+function ShapeThumb({ name }: { name: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 96, 96);
+    ctx.save();
+    ctx.translate(48, 48);
+    const flat = /line|wave|zigzag|dots|brush|ribbon|banner|tape|pill|plate|ticket|progress|band/.test(name);
+    drawBasicShape(ctx, name, 84, flat ? 34 : 84, '#17171A');
+    ctx.restore();
+  }, [name]);
+  return <canvas ref={ref} width={96} height={96} aria-hidden="true" />;
+}
 
 export default function SusPaneli({ onPick }: { onPick: (set: ShapeSet, name: string) => void }) {
   const [list, setList] = useState<ShapeList | null>(null);
@@ -27,6 +45,7 @@ export default function SusPaneli({ onPick }: { onPick: (set: ShapeSet, name: st
   useEffect(() => { loadShapeList().then(setList).catch(() => setFailed(true)); }, []);
 
   const names = useMemo(() => {
+    if (set === 'kt') return BASIC_SHAPES.filter((n) => plain(basicShapeName(n)).includes(plain(query)));
     if (!list) return [];
     const pool = set === 'ph' ? list.ph : group && !query ? list.fl[group] ?? [] : Array.from(new Set(Object.values(list.fl).flat()));
     return group && !query ? pool : searchShapes(pool, set, query);
@@ -48,6 +67,7 @@ export default function SusPaneli({ onPick }: { onPick: (set: ShapeSet, name: st
         <div className="std-segment" role="group" aria-label="Süs türü">
           <button type="button" aria-pressed={set === 'fl'} onClick={() => setSet('fl')}>Renkli</button>
           <button type="button" aria-pressed={set === 'ph'} onClick={() => { setSet('ph'); setGroup(''); }}>Boyanabilir</button>
+          <button type="button" aria-pressed={set === 'kt'} onClick={() => { setSet('kt'); setGroup(''); }}>Şekiller</button>
         </div>
         {set === 'fl' && list && !query && (
           <div className="std-chips" role="group" aria-label="Süs grubu">
@@ -70,9 +90,11 @@ export default function SusPaneli({ onPick }: { onPick: (set: ShapeSet, name: st
       {list && !names.length && <p className="std-empty">Süs bulunamadı. Başka bir sözcük deneyin.</p>}
       <div className="std-stickers">
         {names.slice(0, count).map((name) => (
-          <button key={name} type="button" onClick={() => onPick(set, name)} aria-label={name.replace(/-/g, ' ')} title={name.replace(/-/g, ' ')}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shapeUrl(set, name)} alt="" width={44} height={44} loading="lazy" />
+          <button key={name} type="button" onClick={() => onPick(set, name)} aria-label={set === 'kt' ? basicShapeName(name) : name.replace(/-/g, ' ')} title={set === 'kt' ? basicShapeName(name) : name.replace(/-/g, ' ')}>
+            {set === 'kt' ? <ShapeThumb name={name} /> : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={shapeUrl(set, name)} alt="" width={44} height={44} loading="lazy" />
+            )}
           </button>
         ))}
       </div>

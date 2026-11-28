@@ -143,7 +143,27 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
 .std-stickers button { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border: 2px solid transparent; border-radius: var(--radius); background: var(--paper-2); cursor: pointer; }
 .std-stickers button:hover { border-color: var(--ink); }
-.std-stickers img { width: 44px; height: 44px; max-width: 80%; }
+.std-stickers img, .std-stickers canvas { width: 44px; height: 44px; max-width: 80%; }
+
+/* Şablon galerisi */
+.std-find { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.std-find .std-groups { grid-column: 1 / -1; }
+.std-name { border-style: dashed; border-color: var(--ink); }
+.std-groups { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 4px; }
+.std-group { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 46px; padding: 0 10px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 750; line-height: 1.15; white-space: nowrap; cursor: pointer; }
+.std-group:hover { border-color: var(--ink); }
+.std-group[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.std-shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.std-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.std-shelf-head h3 { min-width: 0; font-size: 15px; font-weight: 850; }
+.std-shelf-head button { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--brand); font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.std-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 4px; }
+.std-strip > * { scroll-snap-align: start; }
+.std-card-space { display: block; width: 100%; background: var(--paper-2); }
+
+/* Boş fotoğraf yeri */
+.tst-slot { position: absolute; z-index: 2; display: grid; place-items: center; min-width: 32px; min-height: 32px; border: 2px dashed var(--ink); border-radius: var(--radius); background: rgb(255 255 255 / .55); color: var(--ink); cursor: pointer; }
+.tst-slot:hover, .tst-slot:focus-within { background: var(--sun); }
 
 .std-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 10px 6px; }
 .std-swatches button { display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; padding: 6px 0 0; border: 0; background: transparent; color: var(--ink); font-size: 11.5px; font-weight: 700; line-height: 1.2; cursor: pointer; }
@@ -246,6 +266,9 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
   .std-chips, .std-context-scroll, .std-quick { flex-wrap: wrap; }
   .std-context-scroll { overflow: hidden; }
   .std-panel-body .std-sticky { position: static; }
+  .std-strip { grid-auto-columns: 46%; }
+  .std-groups { grid-template-rows: repeat(2, auto); grid-auto-columns: 74px; }
+  .std-group { flex-direction: column; justify-content: flex-start; gap: 3px; min-height: 66px; padding: 6px 2px 4px; font-size: 11.5px; text-align: center; white-space: normal; }
   .std-context .std-tool { min-width: 58px; min-height: 72px; padding-inline: 4px; }
   .std-context, .std-context.is-idle { grid-area: context; display: flex; align-items: stretch; padding: 0; border-top: 0; border-bottom: 2px solid var(--ink); }
   .std-context.is-idle { align-items: center; gap: 8px; padding: 0 12px; }

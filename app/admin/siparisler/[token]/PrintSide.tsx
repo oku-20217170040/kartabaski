@@ -39,7 +39,8 @@ export default function PrintSide({ token, code, index, title, side, data, model
   const written = (side.layers ?? []).flatMap((l) => (
     (l.kind === 'text' || l.kind === 'pattern') && l.text?.trim() ? [{ ...l, text: l.text }] : []
   ));
-  const shapes = (side.layers ?? []).flatMap((l) => ((l.kind === 'shape' || (l.kind === 'pattern' && !l.text?.trim())) && l.set && l.name ? [{ id: l.id, set: l.set, name: l.name }] : []));
+  // 'kt' şekillerinin dosyası yoktur; şablonda görünürler.
+  const shapes = (side.layers ?? []).flatMap((l) => ((l.kind === 'shape' || (l.kind === 'pattern' && !l.text?.trim())) && l.set && l.set !== 'kt' && l.name ? [{ id: l.id, set: l.set, name: l.name }] : []));
 
   useEffect(() => {
     let cancelled = false;

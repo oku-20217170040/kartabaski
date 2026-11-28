@@ -1,12 +1,13 @@
 // Yarım kalan tasarımın cihazda saklanması: katmanlar localStorage'da, fotoğraflar IndexedDB'de.
 import type { ReadyDesign } from '../cart-types';
-import { Layer, parseLayers } from './model';
+import { Layer, PhotoLayerSchema, parseLayers } from './model';
+import type { Slot } from './sablonlar';
 
 const PREFIX = 'kartabaski-tasarim:';
 export const DRAFT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const FILE_ID = /^[A-Za-z0-9-]{1,64}$/;
 
-export interface DraftSide { layers: Layer[]; photos: string[]; ready?: ReadyDesign }
+export interface DraftSide { layers: Layer[]; photos: string[]; ready?: ReadyDesign; slots?: Slot[] }
 
 export interface SavedDesign {
   at: number;
@@ -19,10 +20,21 @@ export interface SavedDesign {
   back: DraftSide;
 }
 
+/** Şablonun henüz dolmamış fotoğraf yerleri; bozuk olanı atılır. */
+function parseSlots(x: unknown): Slot[] {
+  if (!Array.isArray(x)) return [];
+  return x.slice(0, 8).flatMap((s) => {
+    const layer = PhotoLayerSchema.safeParse(s?.layer);
+    return layer.success ? [{ layer: layer.data, ...(typeof s.before === 'string' ? { before: s.before } : {}) }] : [];
+  });
+}
+
 function parseSide(x: unknown): DraftSide {
   const d = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const r = d.ready as ReadyDesign | undefined;
+  const slots = parseSlots(d.slots);
   return {
+    ...(slots.length ? { slots } : {}),
     layers: parseLayers(d.layers) ?? [],
     photos: Array.isArray(d.photos) ? d.photos.filter((p): p is string => typeof p === 'string' && FILE_ID.test(p)).slice(0, 8) : [],
     ready: r && typeof r.id === 'string' && typeof r.name === 'string' ? r : undefined,

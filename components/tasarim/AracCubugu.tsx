@@ -35,10 +35,10 @@ export default function AracCubugu({ layer, tool, onTool, cutting, onToggleCut, 
     t('filtre', 'Filtre', <IFilter />), t('kirp', 'Kırp', <ICrop />),
     ...(layer.shape === 'soft' ? [] : [t('kenarlik', 'Kenarlık', <IFrame />)]), ...common,
   ] : layer.kind === 'shape' ? [
-    t('degistir', 'Değiştir', <ISwap />), ...(layer.set === 'ph' ? [t('renk', 'Renk', swatch(layer.color))] : []), ...common,
+    t('degistir', 'Değiştir', <ISwap />), ...(layer.set !== 'fl' ? [t('renk', 'Renk', swatch(layer.color))] : []), ...common,
   ] : [
     t('icerik', 'İçerik', <IPattern />), ...(layer.text?.trim() ? [t('font', 'Yazı tipi', <IFont />)] : []),
-    ...(layer.text?.trim() || layer.set === 'ph' ? [t('renk', 'Renk', swatch(layer.color))] : []),
+    ...(layer.text?.trim() || layer.set !== 'fl' ? [t('renk', 'Renk', swatch(layer.color))] : []),
     t('siklik', 'Sıklık', <ISize />), t('dondur', 'Açı', <IRotate />), t('belirgin', 'Belirginlik', <IOpacity />),
   ];
 

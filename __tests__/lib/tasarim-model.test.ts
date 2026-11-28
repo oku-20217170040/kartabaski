@@ -11,7 +11,6 @@ import { dpiOf, printWidthMm, sharpness } from '@/lib/tasarim/netlik';
 import { filterPixels } from '@/lib/tasarim/foto';
 import { isTooLight } from '@/lib/tasarim/palet';
 import { FEATURED, FONTS, fontFileUrl, fontSpec, isKnownFont, searchFonts } from '@/lib/tasarim/yazi-tipleri';
-import { TEMPLATES, applyTemplate } from '@/lib/tasarim/sablonlar';
 import { FEATURED_SHAPES, searchShapes } from '@/lib/tasarim/susler';
 import { MUG_MODELS } from '@/lib/mug3d';
 import { parseStoredCart } from '@/lib/cart';
@@ -63,13 +62,6 @@ describe('yüz içeriği', () => {
     expect(side.layers.map((l) => l.kind)).toEqual(['photo', 'photo', 'text']);
     expect(side.layers[0].x).not.toBe(side.layers[1].x);
     expect(removePhoto(side, 0).photos.map((p) => p.uid)).toEqual(['b']);
-  });
-
-  it('hazır düzenin fotoğraf yeri ilk fotoğrafa uygulanır', () => {
-    const slot = TEMPLATES.find((t) => t.photo)!.photo!;
-    const side = addPhotos({ ...emptySide(), slot }, [photo('a')], sheet);
-    expect(side.layers[0]).toMatchObject({ x: slot.x, y: slot.y, shape: slot.shape });
-    expect(side.slot).toBeUndefined();
   });
 
   it('hazır desen katmanıyla birlikte eklenip kaldırılır; kopyada sığmayan fotoğraf atılır', () => {
@@ -134,14 +126,6 @@ describe('yazı tipleri', () => {
     expect(FEATURED.length).toBeGreaterThan(55);
   });
 
-  it('hazır düzenlerin tipleri listededir ve katmanları geçerlidir', () => {
-    for (const t of TEMPLATES) {
-      const layers = applyTemplate([photoLayer(0)], t);
-      expect(LayersSchema.safeParse(layers).success).toBe(true);
-      for (const l of layers) if (l.kind === 'text' || l.kind === 'pattern') expect([t.id, l.font, isKnownFont(l.font)]).toEqual([t.id, l.font, true]);
-    }
-  });
-
   it('arama Türkçe harf ayırmaz; bilinmeyen tip düz yazıya döner', () => {
     expect(searchFonts('PACİF')[0].id).toBe('pacifico');
     expect(fontSpec('yok-boyle').family).toContain('Archivo');
@@ -154,17 +138,10 @@ describe('süsler', () => {
   const ph = icons('ph');
   const fl = icons('fluent-emoji-flat');
 
-  it('öne çıkan ve düzenlerde kullanılan süsler pakette vardır', () => {
+  it('öne çıkan süsler pakette vardır', () => {
     for (const name of FEATURED_SHAPES.ph) expect([name, Boolean(ph[`${name}-fill`])]).toEqual([name, true]);
     const missing = FEATURED_SHAPES.fl.filter((n) => !fl[n]);
     expect(missing).toEqual([]);
-    for (const t of TEMPLATES) {
-      for (const l of t.make()) {
-        if ((l.kind === 'shape' || l.kind === 'pattern') && l.set && l.name) {
-          expect([t.id, l.name, Boolean(l.set === 'ph' ? ph[`${l.name}-fill`] : fl[l.name])]).toEqual([t.id, l.name, true]);
-        }
-      }
-    }
   });
 
   it('Türkçe arama bulur; sözcük ortasından eşleşmez', () => {

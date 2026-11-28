@@ -21,6 +21,8 @@ interface Props {
   /** Çift tıklanan öğe (yazıyı değiştirmek için). */
   onEdit?: (id: string) => void;
   label: string;
+  /** Baskı alanının üstünde duran ek öğeler (boş fotoğraf yerleri). */
+  children?: React.ReactNode;
 }
 
 interface Gesture {
@@ -40,7 +42,7 @@ interface Gesture {
 const TOUCH_SLACK = 22;
 
 /** Baskı alanının düz görünümü: katmanlar burada tutulup taşınır, büyütülür ve döndürülür. */
-export default function Tahta({ sheet, background, layers, assets, geometry, selected, onSelect, onChange, onRemove, onEdit, label }: Props) {
+export default function Tahta({ sheet, background, layers, assets, geometry, selected, onSelect, onChange, onRemove, onEdit, label, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -70,7 +72,7 @@ export default function Tahta({ sheet, background, layers, assets, geometry, sel
       const touch = e.touches[0];
       const onHandle = (e.target as HTMLElement).closest<HTMLElement>('[data-handle]')?.dataset.handle;
       // Sil düğmesi engellenirse dokunuş tıklamaya dönüşmez.
-      if (onHandle === 'remove') return;
+      if (onHandle === 'remove' || (e.target as HTMLElement).closest('[data-slot]')) return;
       const p = latest.current.toSheet(touch.clientX, touch.clientY);
       if (onHandle || e.touches.length > 1 || hitLayer(latest.current.geometry, p.x, p.y, TOUCH_SLACK * p.ratio)) e.preventDefault();
     };
@@ -88,6 +90,7 @@ export default function Tahta({ sheet, background, layers, assets, geometry, sel
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('[data-slot]')) return;
     const handle = (e.target as HTMLElement).closest<HTMLElement>('[data-handle]')?.dataset.handle as 'size' | 'turn' | 'remove' | undefined;
     if (handle === 'remove') return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -195,6 +198,7 @@ export default function Tahta({ sheet, background, layers, assets, geometry, sel
       onKeyDown={onKeyDown}
     >
       <canvas ref={canvas} width={sheet.width} height={sheet.height} aria-hidden="true" />
+      {children}
       {guides.x && <span className="tst-guide is-v" aria-hidden="true" />}
       {guides.y && <span className="tst-guide is-h" aria-hidden="true" />}
       {current && (
@@ -213,7 +217,7 @@ export default function Tahta({ sheet, background, layers, assets, geometry, sel
           <button type="button" className="tst-handle is-remove" data-handle="remove" aria-label="Seçili öğeyi sil" onClick={() => onRemove(current.id)}><i>×</i></button>
         </div>
       )}
-      {!layers.length && <p className="tst-empty">Tasarımınız burada</p>}
+      {!layers.length && !children && <p className="tst-empty">Tasarımınız burada</p>}
     </div>
   );
 }

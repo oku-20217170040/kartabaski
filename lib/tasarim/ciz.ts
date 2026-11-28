@@ -3,6 +3,7 @@
 import type { Layer, PatternLayer, PhotoLayer, ShapeLayer, TextLayer } from './model';
 import { MAX_TEXT_LINES } from './model';
 import { shapeAspect, shapePath } from './foto';
+import { drawBasicShape } from './sekiller';
 
 export type Drawable = CanvasImageSource & { width: number; height: number };
 export interface FontSpec { family: string; weight: number; style: 'normal' | 'italic' }
@@ -12,7 +13,7 @@ export interface Assets {
   font: (l: { font: string; bold?: boolean; italic?: boolean }) => FontSpec;
   /** Kesimi ve renk ayarı uygulanmış fotoğraf; hazır değilse null. */
   photo: (l: PhotoLayer) => Drawable | null;
-  shape: (l: { set: 'ph' | 'fl'; name: string; color: string }) => Drawable | null;
+  shape: (l: { set: 'ph' | 'fl' | 'kt'; name: string; color: string }) => Drawable | null;
 }
 
 export interface Sheet { width: number; height: number }
@@ -195,11 +196,13 @@ function measureText(ctx: CanvasRenderingContext2D, l: TextLayer, sheet: Sheet, 
 
 function measureShape(l: ShapeLayer, sheet: Sheet, assets: Assets): Measured {
   const side = l.s * sheet.height;
-  const at = fitInside(sheet, l.x, l.y, side, side, l.r);
+  const wide = l.set === 'kt' ? l.wide ?? 1 : 1;
+  const at = fitInside(sheet, l.x, l.y, side * wide, side, l.r);
   const size = side * at.k;
   return {
-    id: l.id, cx: at.cx, cy: at.cy, w: size, h: size, r: l.r, k: at.k,
+    id: l.id, cx: at.cx, cy: at.cy, w: size * wide, h: size, r: l.r, k: at.k,
     draw: (c) => {
+      if (l.set === 'kt') { drawBasicShape(c, l.name, size * wide, size, l.color); return; }
       const img = assets.shape(l);
       if (img) c.drawImage(img, -size / 2, -size / 2, size, size);
     },
@@ -270,8 +273,9 @@ function measurePhoto(l: PhotoLayer, sheet: Sheet, assets: Assets): Measured | n
 function drawPattern(ctx: CanvasRenderingContext2D, l: PatternLayer, sheet: Sheet, assets: Assets) {
   const tile = l.s * sheet.height;
   const text = l.text?.trim();
-  const img = !text && l.set && l.name ? assets.shape({ set: l.set, name: l.name, color: l.color }) : null;
-  if (!text && !img) return;
+  const basic = !text && l.set === 'kt' ? l.name : undefined;
+  const img = !text && !basic && l.set && l.name ? assets.shape({ set: l.set, name: l.name, color: l.color }) : null;
+  if (!text && !img && !basic) return;
   ctx.save();
   ctx.globalAlpha = l.opacity;
   const spec = assets.font(l);
@@ -297,6 +301,12 @@ function drawPattern(ctx: CanvasRenderingContext2D, l: PatternLayer, sheet: Shee
       const y = row * stepY;
       if (text) ctx.fillText(text, x, y);
       else if (img) ctx.drawImage(img, x - itemWidth / 2, y - itemWidth / 2, itemWidth, itemWidth);
+      else if (basic) {
+        ctx.save();
+        ctx.translate(x, y);
+        drawBasicShape(ctx, basic, itemWidth, itemWidth, l.color);
+        ctx.restore();
+      }
     }
   }
   ctx.restore();
