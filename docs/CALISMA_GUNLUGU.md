@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Lansman videosu (42 sn, 3 boyutlu)
+- Neden: kullanıcı lansman havasında, gerçeği yansıtan, ses efektli bir video istedi; önceki videolarda hep ana sayfadaki bardak kullanılmıştı.
+- Ne: 1080×1920, 30 kare/sn, sesli: karanlık giriş, marka açılışı, 11 modelin tek tek ve birlikte gösterimi, kahve dolarken tasarımı beliren sihirli kupa, Latte Fincanı renk halkası, gerçek ürün fotoğrafları, telefonda tasarım ekranı, şablon duvarı, kapanış. Video ve paylaşım metni depoya girmez (kullanıcının indirme klasöründe); yayınlamayı kullanıcı yapacak.
+- Nasıl: yalnız yerel test kopyasında çalışan bir sayfa; sitenin kendi 3 boyutlu kupa ölçüleri (`lib/mug3d.ts`, `components/mug3d/geometry.ts`), katalog renk adları ve gerçek şablonları (`drawPrint`) ile stüdyo ışığı, yansıma ve hareket bulanıklığı; tasarım ekranı görüntüleri başsız tarayıcıyla test kopyasından alındı. Müzik ve efektler kodla üretildi (telifli parça yok). Hyperframes yerine bu yol, sitenin model ve şablon kodu doğrudan kullanılabildiği için seçildi.
+- Doğrulama: sahne kareleri ekranda incelendi; ffmpeg ile siyah ya da donmuş bölüm bulunmadı, ses yaklaşık -13 LUFS, tepe -1 dB. Ses kulakla dinlenmedi. Videodaki şablon sayısı katalogdan (1146), süre ve tarih ifadeleri sitedeki metinlerden.
+- Açık / dikkat: kupalar 3 boyutlu çizimdir, fotoğraf değildir (gerçek fotoğraflar ayrı bölümde). Yılbaşı satırı 18 Aralık’tan sonra eskir. Hızlı Paylaşım’daki video yolu bu dosyayla ilk kez gerçek gönderimde denenecek.
+
 ## 29.11.2026 — Hızlı Paylaşım’da video (PR #81)
 - Neden: kullanıcı Hızlı Paylaşım’da yalnız fotoğraf değil video da paylaşmak istedi.
 - Ne: `/admin/sosyal-medya/paylas` tek video (MP4/MOV/WEBM, 100 MB, 3 sn – 5 dk) kabul ediyor; yükleme yüzdesi, önizleme, havuzda kapak karesi. Instagram’da Reels (60 sn’ye kadar istenirse Hikâye), Facebook sayfa videosu, Threads videosu, Telegram kanalı, TikTok’ta gelen kutusuna taslak (metin uygulamada eklenir). Pinterest videoyu atlar. Bir gönderide ya fotoğraf ya video olur; stüdyo arka planı videoda yok.
