@@ -13,7 +13,7 @@
 | `/admin/yorumlar` | Davet bağlantılı müşteri yorumları | `lib/reviews*`, `app/yorum/[token]` |
 | `/admin/sosyal-medya` + 6 platform | Instagram, Facebook, Threads, Telegram, Pinterest, TikTok | `lib/social-run.ts`, `lib/*-auto.ts` |
 | `/admin/paylasim` | Paylaşım Paneli: ürün karuseli (günde 2), fiyatlı hikâye (günde 3) ve isteğe bağlı günlük şablon paylaşımı (kupa üstünde hazır şablon; Ayarlar’dan açılır, kapalı gelir) sırası, fiyat onayı, kapak, saat ve platform ayarı. Önizleme modunda hiçbir şey yayınlanmaz; canlıya alınca eski ürün/hikâye otomasyonu susar | `lib/paylasim/`, `lib/actions-paylasim.ts` |
-| `/admin/sosyal-medya/paylas` | Hızlı Paylaşım & Gönderi Havuzu: fotoğraf ya da video (MP4/MOV, 100 MB, 3 sn – 5 dk; tarayıcıdan doğrudan Cloudinary’ye) yükleyip (müşteri siparişi, ürün, atölye, kampanya) otomatik metinle bağlı tüm platformlarda anında veya sırayla yayınlama (+ isteğe bağlı ücretsiz stüdyo arka planı) | `lib/social-broadcast*`, `lib/social-video*`, `lib/actions-social-broadcast.ts` |
+| `/admin/sosyal-medya/paylas` | Hızlı Paylaşım & Gönderi Havuzu: fotoğraf ya da video (MP4/MOV, 100 MB, 3 sn – 5 dk; tarayıcıdan doğrudan Cloudinary’ye; kapak karesi seçilir, TikTok video metni Telegram’dan gönderilir) yükleyip (müşteri siparişi, ürün, atölye, kampanya) otomatik metinle bağlı tüm platformlarda anında veya sırayla yayınlama (+ isteğe bağlı ücretsiz stüdyo arka planı) | `lib/social-broadcast*`, `lib/social-video*`, `lib/actions-social-broadcast.ts` |
 | `/admin/blog` | Blog + planlı yayın, isteğe bağlı otomatik taslak | `lib/posts.ts`, `lib/blog-*` |
 | `/admin/seo` | Varsayılan meta, anahtar kelimeler, doğrulama kodları | `lib/seo-*` |
 
