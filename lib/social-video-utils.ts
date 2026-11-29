@@ -31,9 +31,21 @@ export function videoUrl(publicId: string, transformation: string = VIDEO_MAIN):
   return `${base}/${transformation}/${publicId}.mp4`;
 }
 
-/** İlk kareden kapak görseli. */
-export function videoPosterUrl(publicId: string): string {
-  return `${base}/so_0,c_limit,w_600,f_jpg,q_auto/${publicId}.jpg`;
+const tenth = (n: number) => Math.round(n * 10) / 10;
+
+/** Videonun `at` saniyesindeki karesi (kapak görseli). */
+export function videoPosterUrl(publicId: string, at = 0, width = 600): string {
+  return `${base}/so_${tenth(Math.max(0, at))},c_limit,w_${width},f_jpg,q_auto/${publicId}.jpg`;
+}
+
+/** Seçim yapılmazsa kapak: 3. saniye (kısa videoda ortası). */
+export function defaultCoverAt(duration: number): number {
+  return tenth(Math.min(3, Math.max(0, duration / 2)));
+}
+
+/** Kapak saniyesini videonun içinde tutar. */
+export function clampCoverAt(at: number, duration: number): number {
+  return Math.max(0, Math.min(tenth(at), tenth(duration - 0.1)));
 }
 
 export function isVideoFile(file: { name: string; type: string }): boolean {
@@ -64,7 +76,11 @@ export function sanitizeBroadcastVideo(raw: unknown): BroadcastVideo | undefined
     const n = Number(v);
     return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
   };
-  return { publicId, duration, width: size(r.width), height: size(r.height), bytes: size(r.bytes) };
+  const cover = typeof r.coverAt === 'number' && Number.isFinite(r.coverAt) ? clampCoverAt(r.coverAt, duration) : undefined;
+  return {
+    publicId, duration, width: size(r.width), height: size(r.height), bytes: size(r.bytes),
+    ...(cover !== undefined ? { coverAt: cover } : {}),
+  };
 }
 
 /** 75.4 → "1:15". */

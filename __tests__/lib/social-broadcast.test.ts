@@ -177,6 +177,11 @@ jest.mock('@/lib/image-gen/registry', () => ({
   pickProvider: (...args: unknown[]) => mockPickProvider(...args),
 }));
 
+const mockSendTelegramText = jest.fn();
+jest.mock('@/lib/notify', () => ({
+  sendTelegramText: (...args: unknown[]) => mockSendTelegramText(...args),
+}));
+
 const mockLogActivity = jest.fn();
 jest.mock('@/lib/social-settings', () => ({
   logActivity: (...args: unknown[]) => mockLogActivity(...args),
@@ -669,6 +674,7 @@ describe('videolu gönderi', () => {
     mockThreads.publishThreadsVideo.mockResolvedValue({ id: 'th_video_1' });
     mockTg.sendChannelVideo.mockResolvedValue({ ok: true, messageId: 77 });
     mockTikTok.sendVideoDraft.mockResolvedValue('tk_video_1');
+    mockSendTelegramText.mockResolvedValue(true);
   });
   afterAll(() => {
     global.fetch = realFetch;
@@ -709,6 +715,40 @@ describe('videolu gönderi', () => {
     expect(mockIg.publishSinglePost).not.toHaveBeenCalled();
     expect(mockPinterest.createPin).not.toHaveBeenCalled();
     expect((await getBroadcast(created.id))?.targets.tiktok?.note).toContain('Taslak');
+  });
+
+  it('seçilen kapak saniyesini Instagram, Facebook ve Telegram\'a iletir', async () => {
+    const created = await create({ video: { ...video, coverAt: 5.5 }, platforms: ['instagram', 'facebook', 'telegram'] });
+    expect(created.video?.coverAt).toBe(5.5);
+    await publishBroadcast(created.id, {}, 2000);
+    expect(mockIg.publishReel.mock.calls[0][2]).toBe(5500);
+    expect(mockFb.publishFacebookVideo.mock.calls[0][3]).toContain('so_5.5,');
+    expect(mockTg.sendChannelVideo.mock.calls[0][2]).toContain('so_5.5,');
+  });
+
+  it('kapak seçilmemişse 3. saniyeyi kullanır', async () => {
+    const created = await create({ platforms: ['instagram'] });
+    await publishBroadcast(created.id, {}, 2000);
+    expect(mockIg.publishReel.mock.calls[0][2]).toBe(3000);
+  });
+
+  it('TikTok metnini en çok 5 etiketle ayrı mesaj olarak yöneticiye gönderir', async () => {
+    const caption = 'Yeni kupa\n#a #b #c #d #e #f #g';
+    const created = await create({ platforms: ['tiktok'], customCaptions: { mainCaption: caption } });
+    const res = await publishBroadcast(created.id, {}, 2000);
+    expect(mockSendTelegramText).toHaveBeenCalledTimes(2);
+    const text = String(mockSendTelegramText.mock.calls[1][0]);
+    expect(text).toContain('Yeni kupa');
+    expect(text.match(/#\S+/g)).toHaveLength(5);
+    expect(res.targets.tiktok?.note).toContain('Telegram');
+  });
+
+  it('Telegram mesajı gidemezse TikTok yine başarılıdır ve kopyalamayı söyler', async () => {
+    mockSendTelegramText.mockRejectedValue(new Error('ulaşılamadı'));
+    const created = await create({ platforms: ['tiktok'] });
+    const res = await publishBroadcast(created.id, {}, 2000);
+    expect(res.targets.tiktok?.status).toBe('posted');
+    expect(res.targets.tiktok?.note).toContain('Metni kopyala');
   });
 
   it('60 saniyeyi geçen videoda hikâyeyi atlar', async () => {

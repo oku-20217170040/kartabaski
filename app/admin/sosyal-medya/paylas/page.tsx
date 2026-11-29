@@ -33,6 +33,8 @@ import { cloudinaryThumb, cloudinaryUrl } from '@/lib/format';
 import {
   MAX_STORY_SECONDS,
   VIDEO_ACCEPT,
+  clampCoverAt,
+  defaultCoverAt,
   formatDuration,
   isVideoFile,
   videoDurationProblem,
@@ -40,6 +42,7 @@ import {
   videoPosterUrl,
   videoUrl,
 } from '@/lib/social-video-utils';
+import { limitHashtags } from '@/lib/tiktok-utils';
 import { readVideoDuration, uploadVideoFile } from './video-yukle';
 import { Pill, Switch, fmtWhen, type Tone } from '@/components/admin/social/shared';
 import '@/components/admin/social/social.css';
@@ -85,6 +88,7 @@ const MAX_IMAGES = 10;
 /** Bu süreden eski "yayınlanıyor" kaydı yarım kalmıştır; yeniden denenebilir (sunucuyla aynı). */
 const STALE_PUBLISH_MS = 10 * 60 * 1000;
 
+const secondText = (s: number) => `${s.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}. saniye`;
 const sizeText = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`;
 
 type PoolTab = 'all' | 'queue' | 'published';
@@ -133,6 +137,8 @@ export default function SocialBroadcastPage() {
   const [imageIds, setImageIds] = useState<string[]>([]);
   const [video, setVideo] = useState<BroadcastVideo | null>(null);
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  /** Önizlemesi gösterilen kapak saniyesi (sürgü bırakılınca güncellenir). */
+  const [coverShown, setCoverShown] = useState(0);
   const [productSearch, setProductSearch] = useState('');
   const [productId, setProductId] = useState('');
   const [kind, setKind] = useState<BroadcastKind>('musteri');
@@ -320,10 +326,12 @@ export default function SocialBroadcastPage() {
       if (late) throw new Error(late);
 
       setVideoProgress(null);
-      setVideo(uploaded);
+      const withCover = { ...uploaded, coverAt: defaultCoverAt(uploaded.duration) };
+      setCoverShown(withCover.coverAt);
+      setVideo(withCover);
       if (autoMode && settingsDraft) {
         setBusy(`create:${settingsDraft.defaultMode}`);
-        await submitBroadcast([], settingsDraft.defaultMode, true, uploaded);
+        await submitBroadcast([], settingsDraft.defaultMode, true, withCover);
       } else {
         toast.success('Video eklendi.');
       }
@@ -530,6 +538,15 @@ export default function SocialBroadcastPage() {
       toast.success('Gönderi silindi.');
       await load();
     });
+  };
+
+  const copyTikTokCaption = async (item: SocialBroadcast) => {
+    try {
+      await navigator.clipboard.writeText(limitHashtags(item.captions.mainCaption));
+      toast.success('Metin kopyalandı. TikTok uygulamasında açıklamaya yapıştırın.');
+    } catch {
+      toast.error('Metin kopyalanamadı; gönderi metnini elle seçip kopyalayın.');
+    }
   };
 
   const startEditing = (item: SocialBroadcast) => {
@@ -820,7 +837,7 @@ export default function SocialBroadcastPage() {
                 controls
                 playsInline
                 preload="none"
-                poster={videoPosterUrl(video.publicId)}
+                poster={videoPosterUrl(video.publicId, coverShown)}
                 src={videoUrl(video.publicId)}
               />
               <div className="pay-video-info">
@@ -835,6 +852,30 @@ export default function SocialBroadcastPage() {
                   <IconClose size={16} />
                   Videoyu çıkar
                 </button>
+              </div>
+
+              <div className="pay-cover">
+                <img src={videoPosterUrl(video.publicId, coverShown)} alt={`Seçilen kapak karesi: ${secondText(coverShown)}`} />
+                <div className="pay-cover-pick">
+                  <label htmlFor="pay-cover">Kapak karesi: {secondText(video.coverAt ?? 0)}</label>
+                  <input
+                    id="pay-cover"
+                    type="range"
+                    min={0}
+                    max={clampCoverAt(video.duration, video.duration)}
+                    step={0.5}
+                    value={video.coverAt ?? 0}
+                    disabled={!!busy}
+                    onChange={(e) => setVideo({ ...video, coverAt: clampCoverAt(Number(e.target.value), video.duration) })}
+                    onPointerUp={(e) => setCoverShown(clampCoverAt(Number(e.currentTarget.value), video.duration))}
+                    onKeyUp={(e) => setCoverShown(clampCoverAt(Number(e.currentTarget.value), video.duration))}
+                    onBlur={(e) => setCoverShown(clampCoverAt(Number(e.currentTarget.value), video.duration))}
+                  />
+                  <span className="soc-muted">
+                    Sürgüyü bırakınca kare güncellenir. Instagram, Facebook ve Telegram’da kullanılır; TikTok’ta kapağı uygulamada
+                    seçersiniz, Threads kapak seçtirmez.
+                  </span>
+                </div>
               </div>
             </div>
           )}
@@ -1019,7 +1060,7 @@ export default function SocialBroadcastPage() {
             <ul className="pay-video-notes">
               {platforms.includes('instagram') && <li>Instagram: video Reels olarak yayınlanır.</li>}
               {platforms.includes('tiktok') && (
-                <li>TikTok: video taslak olarak gelen kutusuna gider; metni uygulamada ekleyip yayınlarsınız.</li>
+                <li>TikTok: video taslak olarak gelen kutusuna gider. TikTok videoda metin kabul etmediği için metin Telegram’dan size gönderilir; uygulamada yapıştırırsınız.</li>
               )}
               {platforms.includes('pinterest') && <li>Pinterest: video gönderilmez, atlanır.</li>}
             </ul>
@@ -1212,7 +1253,7 @@ export default function SocialBroadcastPage() {
                         className="pay-item-thumb is-video"
                         aria-label="Gönderi videosunu aç"
                       >
-                        <img src={videoPosterUrl(item.video.publicId)} alt="Videonun ilk karesi" loading="lazy" />
+                        <img src={videoPosterUrl(item.video.publicId, item.video.coverAt)} alt="Videonun kapak karesi" loading="lazy" />
                         <span>▶ {formatDuration(item.video.duration)}</span>
                       </a>
                     </div>
@@ -1379,6 +1420,11 @@ export default function SocialBroadcastPage() {
                           </div>
                           {res?.error && <div className="pay-target-msg">{res.error}</div>}
                           {res?.note && <div className="pay-target-msg">{res.note}</div>}
+                          {p === 'tiktok' && item.video && res?.status === 'posted' && (
+                            <button type="button" className="pay-target-link" onClick={() => copyTikTokCaption(item)}>
+                              Metni kopyala
+                            </button>
+                          )}
                           {res?.permalink && (
                             <a
                               href={res.permalink}

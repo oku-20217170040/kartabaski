@@ -59,6 +59,8 @@ export interface BroadcastVideo {
   width: number;
   height: number;
   bytes: number;
+  /** Kapak karesinin saniyesi. */
+  coverAt?: number;
 }
 
 export interface GeneratedCaptions {
