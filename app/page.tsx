@@ -93,10 +93,10 @@ export default async function HomePage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-simge.webp" alt="Küçük logo baskılı yeşil kulplu kupa" loading="lazy" />
           </section>
-          <section className="ikili-blok is-red" aria-labelledby="konfigurator-baslik">
-            <h2 id="konfigurator-baslik" className="h2">Tasarımınız yoksa hazırlardan seçin.</h2>
-            <p>Kupa modelini ve hazır bir deseni yan yana koyun, beğendiğiniz eşleşmeyi bize gönderin.</p>
-            <Link href="/konfigurator" className="btn btn-light">Eşleştirmeyi deneyin</Link>
+          <section className="ikili-blok is-red" aria-labelledby="sablon-baslik">
+            <h2 id="sablon-baslik" className="h2">Fikir mi lazım?<br />Hazır şablonlar burada.</h2>
+            <p>Kupanızı seçin; tasarım ekranında binden fazla hazır şablon sizi bekliyor. İsminizi yazın, fotoğrafınızı ekleyin, kupanın üstünde görün.</p>
+            <Link href="#urunler" className="btn btn-light">Kupanızı seçin</Link>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-sehir.webp" alt="Renkli şehir silueti baskılı kupa" loading="lazy" />
           </section>

@@ -23,7 +23,6 @@ import { TAB_TITLES, TOOL_TITLES, Tab, Tool } from '@/components/tasarim/turler'
 import { MUG_MODELS, SNAPSHOT_BACKGROUND, mugModelFor, mugPalette, printSize, swatchColor } from '@/lib/mug3d';
 import { drawPrint } from '@/lib/mug-print';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
-import { takeDraft } from '@/lib/design-draft';
 import { useCart } from '@/lib/cart-context';
 import { saveFile } from '@/lib/cart-files';
 import { cartImageSrc, productToCartItem } from '@/lib/cart-products';
@@ -37,7 +36,8 @@ import { lineHref } from '@/lib/configurator-lines';
 import type { DesignSide } from '@/lib/cart-types';
 import { trackEvent } from '@/lib/analytics-client';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { Side, copySide, emptySide, insertPhotoLayer, isEmptySide, placePhoto, removePhoto, setReady } from '@/lib/tasarim/belge';
+import { Side, applyReady, copySide, emptySide, insertPhotoLayer, isEmptySide, placePhoto, removePhoto, setReady } from '@/lib/tasarim/belge';
+import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
 import { hitLayer, Geometry } from '@/lib/tasarim/ciz';
 import { PatternStyle, TextStyle, patternFrom } from '@/lib/tasarim/hazir-parcalar';
 import { moveTo } from '@/lib/tasarim/hareket';
@@ -58,6 +58,8 @@ interface Props {
   initialColor?: string;
   /** Sepetteki satır düzenleniyorsa anahtarı. */
   lineKey?: string;
+  /** Yönetim panelinden eklenen hazır tasarımlar. */
+  designs?: ReadyTemplate[];
 }
 
 interface Grab { side: SideId; layer: Layer; g: Geometry; x: number; y: number; tag: string }
@@ -100,7 +102,7 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
-export default function DesignEditor({ product, initialColor, lineKey }: Props) {
+export default function DesignEditor({ product, initialColor, lineKey, designs = [] }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
@@ -184,7 +186,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
     setTab((now) => (now === next && !desktop ? null : next));
   };
 
-  // Sepetten "Düzenle", konfigüratörden seçim ya da yarım kalan tasarım: biri yüklenir.
+  // Sepetten "Düzenle" ya da yarım kalan tasarım: biri yüklenir.
   useEffect(() => {
     if (!cart.ready || loaded.current) return;
     loaded.current = true;
@@ -199,14 +201,6 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
         setNeedsDesign(Boolean(d?.needsDesign));
         setTwoSided(Boolean(d?.back));
         if (d) await store.restore(d, d.back);
-        return;
-      }
-      const picked = takeDraft(slug);
-      if (picked) {
-        setTwoSided(picked.twoSided);
-        if (picked.front) store.change('front', (s) => setReady(s, picked.front));
-        if (picked.back) store.change('back', (s) => setReady(s, picked.back));
-        if (picked.twoSided && picked.front && !picked.back) selectSide('back');
         return;
       }
       const saved = loadSavedDesign(slug);
@@ -281,8 +275,14 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
   /** Bir yüzde tek desen olur; yenisi eskisinin yerini alır. */
   const addPattern = (style: PatternStyle) => add(patternFrom(style));
 
+  /** Yönetim panelinden eklenen hazır tasarım: yüzün tasarımı olur. */
+  const pickDesign = (design: ReadyTemplate) => {
+    store.change(editing, (s) => applyReady(s, { id: design.id, name: design.name, image: design.image }));
+    select(null); if (!desktop) setTab(null);
+  };
+
   const pickTemplate = (template: Template) => {
-    store.change(editing, (s) => ({ ...s, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
+    store.change(editing, (s) => ({ ...s, ready: undefined, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
     select(null);
     if (!desktop) setTab(null);
   };
@@ -476,6 +476,7 @@ export default function DesignEditor({ product, initialColor, lineKey }: Props) 
     <SablonPaneli
       side={current} sources={render.sources} sheet={sheet} background={boardColor}
       name={templateName} onName={setTemplateName} onPick={pickTemplate}
+      designs={designs} onDesign={pickDesign}
     />
   ) : shownTab === 'yazi' ? (
     <YaziPaneli sheet={sheet} background={boardColor} onAdd={addText} />

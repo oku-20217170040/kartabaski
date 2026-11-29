@@ -5,6 +5,7 @@ import { getActive } from '@/lib/product-utils';
 import { adminDb } from '@/lib/firebase-admin';
 import { CUP_SLUG_PREFIX, cupToProduct } from '@/lib/configurator-lines';
 import type { ConfiguratorCup, Product } from '@/types';
+import { readyTemplates } from '@/lib/hazir-tasarimlar';
 import DesignEditor from './DesignEditor';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ interface Props {
   searchParams: { renk?: string; satir?: string };
 }
 
-/** Katalog ürünü ya da konfigüratör bardağı (konfig-<kimlik>). */
+/** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
 async function findProduct(slug: string): Promise<Product | null> {
   if (!slug.startsWith(CUP_SLUG_PREFIX)) return getProductBySlugServer(slug);
   const id = slug.slice(CUP_SLUG_PREFIX.length);
@@ -32,7 +33,7 @@ async function findProduct(slug: string): Promise<Product | null> {
 }
 
 export default async function TasarlaPage({ params, searchParams }: Props) {
-  const product = await findProduct(params.slug);
+  const [product, designs] = await Promise.all([findProduct(params.slug), readyTemplates()]);
   if (!product || !getActive(product)) notFound();
 
   return (
@@ -42,6 +43,7 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
         product={JSON.parse(JSON.stringify(product))}
         initialColor={searchParams.renk}
         lineKey={searchParams.satir}
+        designs={designs}
       />
     </main>
   );

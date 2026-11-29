@@ -32,7 +32,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: 'Katalog & Üretim',
     items: [
       { href: '/admin/products', label: 'Ürünler', icon: 'box', desc: 'Kupa kataloğu, fiyatlar ve görseller' },
-      { href: '/admin/konfigurator', label: 'Konfiguratör', icon: 'palette', desc: 'Kupa ve tasarım seçenekleri' },
+      { href: '/admin/konfigurator', label: 'Hazır Tasarımlar', icon: 'palette', desc: 'Tasarım ekranındaki hazır görseller' },
       { href: '/admin/makine', label: 'Makine', icon: 'cog', desc: 'Sipariş → baskı → kargo hattı ve haftalık rapor' },
       { href: '/admin/studio', label: 'Ürün Fotoğrafları', icon: 'sparkles', desc: 'Ürün eklenince stüdyo çekimi fotoğraflar üreten otomasyon' },
     ],

@@ -21,7 +21,7 @@ export interface Template {
 export const C = {
   siyah: '#17171A', beyaz: '#FFFFFF', gri: '#6B6B73', acikGri: '#C9C9C4', lacivert: '#1B2257', mavi: '#1D47C4', gok: '#1D9BD8',
   buz: '#A8DCF0', turkuaz: '#0F9D8F', nane: '#9ED9CC', yesil: '#2E8B3D', koyu: '#17493C', cimen: '#8CC63F', sari: '#F2B200', limon: '#FFDD55',
-  altin: '#B8860B', turuncu: '#F26A1B', mercan: '#F2765A', kirmizi: '#CF3128', bordo: '#7A1226', pembe: '#E0306E', toz: '#F28FAE',
+  altin: '#B8860B', sis: '#EDEDF0', cam: '#23232A', koyuGri: '#4A4A52', turuncu: '#F26A1B', mercan: '#F2765A', kirmizi: '#CF3128', bordo: '#7A1226', pembe: '#E0306E', toz: '#F28FAE',
   seker: '#F9C6D4', mor: '#6A2C91', lila: '#9C7FD1', lavanta: '#CDBBEF', kahve: '#6B4226', sutlu: '#B98A5E', bej: '#EAD7B7',
 };
 

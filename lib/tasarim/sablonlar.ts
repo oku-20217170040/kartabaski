@@ -9,13 +9,29 @@ import { MESLEK } from './sablon/meslek';
 import { HOBI } from './sablon/hobi';
 import { OZEL } from './sablon/ozel';
 import { SERILER } from './sablon/seriler';
+import { trend, ekran } from './sablon/trend';
+import { oyun, kelime } from './sablon/oyun';
+import { fisEtiket, grafik } from './sablon/etiket';
+import { retroPoster, gunAy } from './sablon/retro';
+import { ekler } from './sablon/ekler';
 
 export type { Names, Template };
 
-export const TEMPLATES: Template[] = [...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER];
+export const TEMPLATES: Template[] = [
+  ...trend, ...ekran, ...oyun, ...kelime, ...fisEtiket, ...retroPoster, ...grafik, ...gunAy,
+  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler,
+];
 
 /** Gruplar listede bu sırayla görünür; her birinin simgesi bir renkli çizimdir. */
 export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
+  { ad: 'Trend ve meme', ikon: 'fire' },
+  { ad: 'Telefon ekranı', ikon: 'mobile-phone' },
+  { ad: 'Oyun dünyası', ikon: 'video-game' },
+  { ad: 'Kelime oyunu', ikon: 'puzzle-piece' },
+  { ad: 'Fiş ve etiket', ikon: 'receipt' },
+  { ad: 'Retro ve poster', ikon: 'rainbow' },
+  { ad: 'Grafik ve gösterge', ikon: 'bar-chart' },
+  { ad: 'Günler ve aylar', ikon: 'tear-off-calendar' },
   { ad: 'Doğum günü', ikon: 'birthday-cake' },
   { ad: 'Fotoğraflı', ikon: 'camera-with-flash' },
   { ad: 'Sevgili ve çift', ikon: 'sparkling-heart' },
@@ -92,8 +108,8 @@ export interface Slot { layer: PhotoLayer; before?: string }
  */
 export function applyTemplate(current: Layer[], template: Template, photoCount: number, typed = ''): { layers: Layer[]; slots: Slot[] } {
   const made = templateLayers(template, namesFor(template, typed));
-  const mine = current.filter((l): l is PhotoLayer => l.kind === 'photo');
-  const ready = mine.filter((l) => l.n < 0);
+  // Yalnız müşterinin fotoğrafları taşınır; önceki hazır tasarım görseli şablonla değişir.
+  const mine = current.filter((l): l is PhotoLayer => l.kind === 'photo' && l.n >= 0);
   const hasSlots = made.some((l) => l.kind === 'photo');
 
   if (!hasSlots) {
@@ -107,7 +123,7 @@ export function applyTemplate(current: Layer[], template: Template, photoCount: 
   const slots: Slot[] = placed.flatMap((l, at) => (
     empty(l) ? [{ layer: l as PhotoLayer, before: placed.slice(at + 1).find((x) => !empty(x))?.id }] : []
   ));
-  const layers = [...ready, ...placed.filter((l) => !empty(l))].slice(0, MAX_LAYERS);
+  const layers = placed.filter((l) => !empty(l)).slice(0, MAX_LAYERS);
   return { layers, slots };
 }
 
@@ -137,4 +153,10 @@ export function searchTemplates(query: string): Template[] {
   return index.filter(([, text]) => words.every((w) => text.includes(w))).map(([t]) => t);
 }
 
-export const templatesIn = (group: string) => TEMPLATES.filter((t) => t.grup === group);
+const FRESH = new Set(ekler.map((t) => t.id));
+
+/** Grubun şablonları; sonradan eklenen görünümler öne alınır. */
+export const templatesIn = (group: string) => {
+  const list = TEMPLATES.filter((t) => t.grup === group);
+  return [...list.filter((t) => FRESH.has(t.id)), ...list.filter((t) => !FRESH.has(t.id))];
+};

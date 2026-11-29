@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: '/', label: 'Ürünler' },
   { href: '/kategoriler', label: 'Kategoriler' },
   { href: '/kurumsal', label: 'Kurumsal' },
-  { href: '/konfigurator', label: 'Kendin Tasarla' },
   { href: '/nasil-siparis-verilir', label: 'Nasıl Çalışır' },
   { href: '/siparis-takip', label: 'Sipariş Takibi' },
   { href: '/blog', label: 'Blog' },

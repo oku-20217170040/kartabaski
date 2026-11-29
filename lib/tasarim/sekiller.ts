@@ -43,6 +43,15 @@ const stroke = (c: Ctx, width: number) => { c.lineWidth = width; c.lineJoin = 'r
 
 const ring = (c: Ctx, w: number, h: number, t: number) => { oval(c, 0, 0, w / 2 - t / 2, h / 2 - t / 2); stroke(c, t); };
 
+/** Tepeden saat yönünde dolu daire dilimi. */
+function wedge(c: Ctx, w: number, h: number, share: number) {
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.ellipse(0, 0, w / 2, h / 2, 0, -Math.PI / 2, -Math.PI / 2 + TAU * share);
+  c.closePath();
+  c.fill();
+}
+
 /** Sabit tohumlu sayı üreteci: konfeti her çizimde aynı görünür. */
 function seeded(seed: number) {
   let n = seed;
@@ -399,6 +408,238 @@ const SHAPES: Record<string, { ad: string; draw: Draw }> = {
     },
   },
   progress: { ad: 'Yükleme çubuğu', draw: (c, w, h) => { const t = h * 0.12; roundRect(c, -w / 2 + t / 2, -h / 2 + t / 2, w - t, h - t, h / 2); stroke(c, t); } },
+  'pie-10': { ad: 'Dilim %10', draw: (c, w, h) => wedge(c, w, h, 0.1) },
+  'pie-25': { ad: 'Dilim %25', draw: (c, w, h) => wedge(c, w, h, 0.25) },
+  'pie-35': { ad: 'Dilim %35', draw: (c, w, h) => wedge(c, w, h, 0.35) },
+  'pie-50': { ad: 'Dilim %50', draw: (c, w, h) => wedge(c, w, h, 0.5) },
+  'pie-65': { ad: 'Dilim %65', draw: (c, w, h) => wedge(c, w, h, 0.65) },
+  'pie-75': { ad: 'Dilim %75', draw: (c, w, h) => wedge(c, w, h, 0.75) },
+  'pie-90': { ad: 'Dilim %90', draw: (c, w, h) => wedge(c, w, h, 0.9) },
+  arc: {
+    ad: 'Yay',
+    draw: (c, w, h) => {
+      const t = h * 0.14;
+      c.beginPath();
+      c.ellipse(0, h / 2, w / 2 - t / 2, h - t / 2, 0, Math.PI, TAU);
+      c.lineWidth = t;
+      c.lineCap = 'butt';
+      c.stroke();
+    },
+  },
+  barcode: {
+    ad: 'Barkod',
+    draw: (c, w, h) => {
+      const next = seeded(11);
+      const unit = w / 95;
+      for (let x = 0; x < 95;) {
+        const bar = 1 + Math.floor(next() * 3);
+        c.fillRect(-w / 2 + x * unit, -h / 2, Math.min(bar, 95 - x) * unit, h);
+        x += bar + 1 + Math.floor(next() * 2);
+      }
+    },
+  },
+  pulse: {
+    ad: 'Kalp atışı',
+    draw: (c, w, h) => {
+      const points: [number, number][] = [[-0.5, 0], [-0.22, 0], [-0.17, -0.18], [-0.12, 0], [-0.07, 0], [-0.03, 0.34], [0.02, -0.46], [0.07, 0.26], [0.1, 0], [0.18, 0], [0.23, -0.24], [0.28, 0], [0.5, 0]];
+      c.beginPath();
+      points.forEach(([x, y], i) => (i ? c.lineTo(x * (w - h * 0.1), y * h) : c.moveTo(x * (w - h * 0.1), y * h)));
+      stroke(c, h * 0.07);
+    },
+  },
+  constellation: {
+    ad: 'Takımyıldız',
+    draw: (c, w, h) => {
+      const points: [number, number][] = [[-0.46, 0.28], [-0.3, -0.12], [-0.1, 0.06], [0.04, -0.38], [0.22, -0.08], [0.45, -0.28], [0.3, 0.34]];
+      c.beginPath();
+      points.forEach(([x, y], i) => (i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h)));
+      c.lineTo(points[4][0] * w, points[4][1] * h);
+      stroke(c, h * 0.012);
+      points.forEach(([x, y], i) => { oval(c, x * w, y * h, h * (i % 2 ? 0.03 : 0.045), h * (i % 2 ? 0.03 : 0.045)); c.fill(); });
+    },
+  },
+  battery: {
+    ad: 'Pil',
+    draw: (c, w, h) => {
+      const t = h * 0.1;
+      roundRect(c, -w / 2 + t / 2, -h / 2 + t / 2, w * 0.92 - t, h - t, h * 0.18); stroke(c, t);
+      roundRect(c, w * 0.43, -h * 0.2, w * 0.07, h * 0.4, h * 0.08); c.fill();
+    },
+  },
+  gauge: {
+    ad: 'Gösterge',
+    draw: (c, w, h) => {
+      const t = h * 0.13;
+      c.beginPath();
+      c.ellipse(0, h * 0.4, w / 2 - t / 2, h * 0.9 - t / 2, 0, Math.PI, TAU);
+      stroke(c, t);
+      for (let i = 0; i <= 6; i += 1) {
+        const a = Math.PI + (i * Math.PI) / 6;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * w * 0.3, h * 0.4 + Math.sin(a) * h * 0.54);
+        c.lineTo(Math.cos(a) * w * 0.35, h * 0.4 + Math.sin(a) * h * 0.63);
+        stroke(c, h * 0.03);
+      }
+      oval(c, 0, h * 0.4, h * 0.09, h * 0.09); c.fill();
+    },
+  },
+  stripes: {
+    ad: 'Uyarı şeridi',
+    draw: (c, w, h) => {
+      const step = h * 0.9;
+      for (let x = -w / 2; x < w / 2; x += step) {
+        const x1 = Math.min(w / 2, x + step * 0.5);
+        poly(c, [[x, h / 2], [Math.min(w / 2, x + h * 0.6), -h / 2], [Math.min(w / 2, x1 + h * 0.6), -h / 2], [x1, h / 2]]);
+        c.fill();
+      }
+    },
+  },
+  sunset: {
+    ad: 'Retro güneş',
+    draw: (c, w, h) => {
+      // Alttan üste incelen boşluklarla dilimlenmiş yarım daire.
+      let y = h / 2;
+      let gap = h * 0.075;
+      let band = h * 0.1;
+      while (y > -h / 2) {
+        const top = Math.max(-h / 2, y - band);
+        const half = (v: number) => (w / 2) * Math.sqrt(Math.max(0, 1 - ((h / 2 - v) / h) ** 2));
+        poly(c, [[-half(y), y], [-half((y + top) / 2), (y + top) / 2], [-half(top), top], [half(top), top], [half((y + top) / 2), (y + top) / 2], [half(y), y]]);
+        c.fill();
+        y = top - gap;
+        gap *= 0.78;
+        band *= 1.18;
+      }
+    },
+  },
+  checker: {
+    ad: 'Dama',
+    draw: (c, w, h) => {
+      const rows = 3;
+      const size = h / rows;
+      const cols = Math.max(1, Math.round(w / size));
+      const sw = w / cols;
+      for (let r = 0; r < rows; r += 1) for (let i = r % 2; i < cols; i += 2) c.fillRect(-w / 2 + i * sw, -h / 2 + r * size, sw, size);
+    },
+  },
+  mountains: {
+    ad: 'Dağlar',
+    draw: (c, w, h) => {
+      poly(c, [[-w / 2, h / 2], [-w * 0.2, -h * 0.26], [-w * 0.06, h * 0.04], [w * 0.16, -h / 2], [w / 2, h / 2]]);
+      c.fill();
+    },
+  },
+  arrow: {
+    ad: 'Kıvrık ok',
+    draw: (c, w, h) => {
+      c.beginPath();
+      c.moveTo(-w * 0.46, h * 0.28);
+      c.bezierCurveTo(-w * 0.2, -h * 0.5, w * 0.16, -h * 0.34, w * 0.4, h * 0.1);
+      stroke(c, h * 0.08);
+      c.beginPath();
+      c.moveTo(w * 0.18, h * 0.1); c.lineTo(w * 0.41, h * 0.12); c.lineTo(w * 0.42, -h * 0.2);
+      stroke(c, h * 0.08);
+    },
+  },
+  underline: {
+    ad: 'Karalama çizgi',
+    draw: (c, w, h) => {
+      c.beginPath();
+      c.moveTo(-w * 0.49, h * 0.02);
+      c.quadraticCurveTo(-w * 0.1, -h * 0.34, w * 0.47, -h * 0.12);
+      c.quadraticCurveTo(w * 0.05, -h * 0.08, -w * 0.32, h * 0.34);
+      stroke(c, h * 0.14);
+    },
+  },
+  scribble: {
+    ad: 'Karalama halka',
+    draw: (c, w, h) => {
+      c.beginPath();
+      for (let i = 0; i <= 80; i += 1) {
+        const a = -Math.PI * 0.8 + (i / 80) * Math.PI * 2.25;
+        const k = 0.94 + 0.05 * Math.sin(a * 2.3) + (i / 80) * 0.04;
+        const x = Math.cos(a) * (w / 2) * k * 0.96;
+        const y = Math.sin(a) * (h / 2) * k * 0.92;
+        if (i) c.lineTo(x, y); else c.moveTo(x, y);
+      }
+      stroke(c, h * 0.035);
+    },
+  },
+  bolt: { ad: 'Şimşek', draw: (c, w, h) => { poly(c, [[w * 0.14, -h / 2], [-w * 0.4, h * 0.08], [-w * 0.04, h * 0.08], [-w * 0.16, h / 2], [w * 0.4, -h * 0.1], [w * 0.04, -h * 0.1]]); c.fill(); } },
+  torn: {
+    ad: 'Yırtık kâğıt',
+    draw: (c, w, h) => {
+      const next = seeded(23);
+      const n = Math.max(12, Math.round((w / h) * 9));
+      const top = Array.from({ length: n + 1 }, (_, i): [number, number] => [-w / 2 + (i * w) / n, -h / 2 + next() * h * 0.09]);
+      const bottom = Array.from({ length: n + 1 }, (_, i): [number, number] => [w / 2 - (i * w) / n, h / 2 - next() * h * 0.09]);
+      poly(c, [...top, ...bottom]);
+      c.fill();
+    },
+  },
+  receipt: {
+    ad: 'Fiş',
+    draw: (c, w, h) => {
+      const teeth = 12;
+      const tooth = h * 0.035;
+      const edge = (y: number, dir: number) => Array.from({ length: teeth * 2 + 1 }, (_, i): [number, number] => [(-w / 2 + (i * w) / (teeth * 2)) * dir, y + (i % 2 ? -tooth * Math.sign(y) : 0)]);
+      poly(c, [...edge(-h / 2, 1), ...edge(h / 2, -1)]);
+      c.fill();
+    },
+  },
+  halftone: {
+    ad: 'Nokta geçişi',
+    draw: (c, w, h) => {
+      const rows = 7;
+      const step = h / rows;
+      const cols = Math.max(2, Math.round(w / step));
+      const sw = w / cols;
+      for (let r = 0; r < rows; r += 1) {
+        const size = step * 0.08 + (step * 0.4 * (r + 1)) / rows;
+        for (let i = 0; i < cols; i += 1) { oval(c, -w / 2 + sw * (i + 0.5), -h / 2 + step * (r + 0.5), size, size); c.fill(); }
+      }
+    },
+  },
+  tag: { ad: 'Etiket', draw: (c, w, h) => { poly(c, [[-w / 2, 0], [-w / 2 + h * 0.42, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2 + h * 0.42, h / 2]]); c.fill(); } },
+  equalizer: {
+    ad: 'Ses dalgası',
+    draw: (c, w, h) => {
+      const next = seeded(5);
+      const n = Math.max(7, Math.round((w / h) * 5));
+      const sw = w / n;
+      for (let i = 0; i < n; i += 1) {
+        const tall = h * (0.2 + next() * 0.8);
+        roundRect(c, -w / 2 + sw * i + sw * 0.18, -tall / 2, sw * 0.64, tall, sw * 0.32);
+        c.fill();
+      }
+    },
+  },
+  'chat-left': {
+    ad: 'Gelen mesaj',
+    draw: (c, w, h) => {
+      roundRect(c, -w / 2 + h * 0.14, -h / 2, w - h * 0.14, h, h * 0.4); c.fill();
+      poly(c, [[-w / 2, h / 2], [-w / 2 + h * 0.4, h * 0.12], [-w / 2 + h * 0.52, h * 0.46]]); c.fill();
+    },
+  },
+  'chat-right': {
+    ad: 'Giden mesaj',
+    draw: (c, w, h) => {
+      roundRect(c, -w / 2, -h / 2, w - h * 0.14, h, h * 0.4); c.fill();
+      poly(c, [[w / 2, h / 2], [w / 2 - h * 0.4, h * 0.12], [w / 2 - h * 0.52, h * 0.46]]); c.fill();
+    },
+  },
+  phone: {
+    ad: 'Telefon',
+    draw: (c, w, h) => {
+      const t = h * 0.045;
+      roundRect(c, -w / 2 + t / 2, -h / 2 + t / 2, w - t, h - t, w * 0.16); stroke(c, t);
+      roundRect(c, -w * 0.18, -h / 2 + t, w * 0.36, h * 0.055, h * 0.027); c.fill();
+    },
+  },
+  'screen-lines': {
+    ad: 'Çizgili zemin',
+    draw: (c, w, h) => { for (let i = 0; i < 6; i += 1) c.fillRect(-w / 2, -h / 2 + (h * i) / 5.5, w, h * 0.018); },
+  },
 };
 
 export const BASIC_SHAPES = Object.keys(SHAPES);

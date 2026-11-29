@@ -26,7 +26,6 @@ export async function GET() {
     '',
     '## Sipariş',
     `- [Nasıl sipariş verilir](${SITE_URL}/nasil-siparis-verilir): kupayı tasarlayıp sepete ekleyin, siparişi WhatsApp’tan bildirin, önizlemeyi onaylayın.`,
-    `- [Kupanızı tasarlayın](${SITE_URL}/konfigurator)`,
     `- [Kurumsal ve toplu sipariş](${SITE_URL}/kurumsal)`,
     `- [Sipariş takibi](${SITE_URL}/siparis-takip)`,
     `- Telefon ve WhatsApp: ${PHONE_DISPLAY} (+${PHONE})`,

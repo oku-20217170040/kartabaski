@@ -55,13 +55,12 @@ export default function EditDesignPage() {
       <div className="admin-header">
         <div>
           <div style={{ marginBottom: 6 }}>
-            <Link href="/admin/konfigurator" className="adm-back-link">← Konfiguratör</Link>
+            <Link href="/admin/konfigurator" className="adm-back-link">← Hazır tasarımlar</Link>
           </div>
           <h1 className="adm-page-title">Tasarımı Düzenle — {design.name}</h1>
         </div>
       </div>
       <ConfiguratorItemForm
-        type="design"
         initial={{ ...design, category: design.category }}
         onSubmit={handleSubmit}
         submitLabel="Değişiklikleri Kaydet"

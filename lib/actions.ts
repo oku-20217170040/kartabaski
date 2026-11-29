@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidateTag, revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { requireAdmin } from './require-admin';
 import { maybeEnqueueOnCreate } from './photo-auto';
 import {
@@ -11,14 +11,11 @@ import {
   ProductError,
 } from './products-admin';
 import {
-  createCup as _createCup,
-  updateCup as _updateCup,
-  deleteCup as _deleteCup,
   createDesign as _createDesign,
   updateDesign as _updateDesign,
   deleteDesign as _deleteDesign,
 } from './configurator-admin';
-import type { ConfiguratorCup, ConfiguratorDesign } from '@/types';
+import type { ConfiguratorDesign } from '@/types';
 
 // ── Ürün Aksiyonları ─────────────────────────────────────────────────────────
 
@@ -71,42 +68,23 @@ export async function toggleActiveAction(id: string, active: boolean): Promise<v
   revalidateTag('products');
 }
 
-// ── Konfiguratör Aksiyonları ──────────────────────────────────────────────────
-
-export async function createCupAction(data: Omit<ConfiguratorCup, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-  await requireAdmin();
-  const id = await _createCup(data);
-  revalidatePath('/konfigurator');
-  return id;
-}
-
-export async function updateCupAction(id: string, data: Partial<ConfiguratorCup>): Promise<void> {
-  await requireAdmin();
-  await _updateCup(id, data);
-  revalidatePath('/konfigurator');
-}
-
-export async function deleteCupAction(id: string): Promise<void> {
-  await requireAdmin();
-  await _deleteCup(id);
-  revalidatePath('/konfigurator');
-}
+// ── Hazır tasarım aksiyonları ────────────────────────────────────────────────
 
 export async function createDesignAction(data: Omit<ConfiguratorDesign, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
   await requireAdmin();
   const id = await _createDesign(data);
-  revalidatePath('/konfigurator');
+  revalidateTag('designs');
   return id;
 }
 
 export async function updateDesignAction(id: string, data: Partial<ConfiguratorDesign>): Promise<void> {
   await requireAdmin();
   await _updateDesign(id, data);
-  revalidatePath('/konfigurator');
+  revalidateTag('designs');
 }
 
 export async function deleteDesignAction(id: string): Promise<void> {
   await requireAdmin();
   await _deleteDesign(id);
-  revalidatePath('/konfigurator');
+  revalidateTag('designs');
 }

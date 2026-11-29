@@ -25,7 +25,7 @@ function ShapeThumb({ name }: { name: string }) {
     ctx.clearRect(0, 0, 96, 96);
     ctx.save();
     ctx.translate(48, 48);
-    const flat = /line|wave|zigzag|dots|brush|ribbon|banner|tape|pill|plate|ticket|progress|band/.test(name);
+    const flat = /line|wave|zigzag|dots|brush|ribbon|banner|tape|pill|plate|ticket|progress|band|pulse|barcode|stripes|checker|underline|torn|equalizer|chat|tag|arc$|screen/.test(name);
     drawBasicShape(ctx, name, 84, flat ? 34 : 84, '#17171A');
     ctx.restore();
   }, [name]);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import path from 'path';
-import { addPhotos, emptySide } from '@/lib/tasarim/belge';
+import { addPhotos, applyReady, emptySide, isEmptySide } from '@/lib/tasarim/belge';
 import { LayersSchema, MAX_LAYERS, PhotoLayer, photoLayer, textLayer } from '@/lib/tasarim/model';
 import { isBasicShape } from '@/lib/tasarim/sekiller';
 import {
@@ -19,7 +19,7 @@ const double = () => TEMPLATES.find((t) => photoSlots(t) === 2)!;
 
 describe('şablon listesi', () => {
   it('yüzlerce şablon vardır; kimlikler benzersiz, her grup doludur', () => {
-    expect(TEMPLATES.length).toBeGreaterThan(600);
+    expect(TEMPLATES.length).toBeGreaterThan(1000);
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     expect(new Set(TEMPLATE_GROUPS.map((g) => g.ad)).size).toBe(TEMPLATE_GROUPS.length);
     for (const g of TEMPLATE_GROUPS) expect([g.ad, templatesIn(g.ad).length > 5]).toEqual([g.ad, true]);
@@ -128,5 +128,25 @@ describe('şablonu uygulamak', () => {
       return b.x - b.w / 2 < -0.02 || b.x + b.w / 2 > 1.02 || b.y - b.h / 2 < -0.02 || b.y + b.h / 2 > 1.02 ? [t.id] : [];
     }));
     expect(Array.from(new Set(outside))).toEqual([]);
+  });
+});
+
+describe('hazır tasarım görseli', () => {
+  const ready = { id: 'des1', name: 'Serçe', image: 'a/b' };
+
+  it('yüzü kaplar; müşterinin fotoğrafı listede kalır, baskıdan çıkar', () => {
+    const side = addPhotos({ ...emptySide(), layers: [textLayer({ text: 'Ali' })] }, [photo('a')], sheet);
+    const next = applyReady(side, ready);
+    expect(next.layers).toHaveLength(1);
+    expect(next.layers[0]).toMatchObject({ kind: 'photo', n: -1, s: 1 });
+    expect(next.photos).toHaveLength(1);
+    expect(next.ready).toEqual(ready);
+    expect(isEmptySide(next)).toBe(false);
+  });
+
+  it('ardından seçilen şablon görseli kaldırır', () => {
+    const next = applyReady(emptySide(), ready);
+    const plain = TEMPLATES.find((t) => !photoSlots(t))!;
+    expect(applyTemplate(next.layers, plain, 0).layers.some((l) => l.kind === 'photo')).toBe(false);
   });
 });

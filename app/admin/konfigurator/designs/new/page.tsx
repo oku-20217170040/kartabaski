@@ -28,13 +28,12 @@ export default function NewDesignPage() {
       <div className="admin-header">
         <div>
           <div style={{ marginBottom: 6 }}>
-            <Link href="/admin/konfigurator" className="adm-back-link">← Konfiguratör</Link>
+            <Link href="/admin/konfigurator" className="adm-back-link">← Hazır tasarımlar</Link>
           </div>
           <h1 className="adm-page-title">Yeni Tasarım Ekle</h1>
         </div>
       </div>
       <ConfiguratorItemForm
-        type="design"
         onSubmit={handleSubmit}
         submitLabel="Tasarımı Kaydet"
         backHref="/admin/konfigurator"

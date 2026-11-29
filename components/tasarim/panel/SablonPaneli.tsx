@@ -1,19 +1,24 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
 import type { Side } from '@/lib/tasarim/belge';
 import type { Assets } from '@/lib/tasarim/ciz';
 import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
 import { TEMPLATES, TEMPLATE_GROUPS, Template, previewLayers, searchTemplates, templatesIn } from '@/lib/tasarim/sablonlar';
 import { shapeUrl } from '@/lib/tasarim/susler';
 import { useAssets } from '@/lib/tasarim/use-varliklar';
+import { plain } from '@/lib/tasarim/yazi-tipleri';
 import type { PhotoSource } from '@/lib/tasarim/varliklar';
 import Kucuk, { useThumbSources } from '../Kucuk';
 import { IBack } from '../ikonlar';
 import { useInView } from '../use-in-view';
+import HazirKart from './HazirKart';
 
 const PAGE = 24;
 const ROW = 8;
+/** Yönetim panelinden eklenen görsellerin grubu. */
+const READY = 'Hazır tasarımlar';
 
 interface Thumb { side: Side; assets: Assets; typed: string; width: number; height: number; background: string }
 
@@ -39,10 +44,12 @@ interface Props {
   name: string;
   onName: (value: string) => void;
   onPick: (template: Template) => void;
+  designs: ReadyTemplate[];
+  onDesign: (design: ReadyTemplate) => void;
 }
 
 /** Şablon galerisi: ana görünümde her grubun şeridi; grup ya da arama seçilince ızgara. */
-export default function SablonPaneli({ side, sources, sheet, background, name, onName, onPick }: Props) {
+export default function SablonPaneli({ side, sources, sheet, background, name, onName, onPick, designs, onDesign }: Props) {
   const [group, setGroup] = useState('');
   const [query, setQuery] = useState('');
   const [count, setCount] = useState(PAGE);
@@ -78,8 +85,18 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
 
   const list = useMemo(() => {
     if (query.trim()) return searchTemplates(query);
+    if (group === READY) return [];
     return group ? templatesIn(group) : null;
   }, [group, query]);
+  /** Aramaya ya da gruba uyan hazır tasarımlar. */
+  const ready = useMemo(() => {
+    if (!query.trim()) return group === READY ? designs : [];
+    const words = plain(query).split(/\s+/).filter(Boolean);
+    return designs.filter((d) => words.every((w) => plain(`${d.name} ${d.category}`).includes(w)));
+  }, [group, query, designs]);
+  const categories = useMemo(() => Array.from(new Set(ready.map((d) => d.category))), [ready]);
+  const card = (d: ReadyTemplate) => <HazirKart key={d.id} design={d} sheet={sheet} background={background} onPick={onDesign} />;
+  const chips = designs.length ? [{ ad: READY, ikon: 'framed-picture' }, ...TEMPLATE_GROUPS] : TEMPLATE_GROUPS;
 
   useEffect(() => {
     setCount(PAGE);
@@ -95,7 +112,7 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
       <div className="std-find">
         <input
           type="search" className="std-input" value={query} autoComplete="off" aria-label="Şablon arayın"
-          placeholder={`${TEMPLATES.length} şablonda ara`} onChange={(e) => { setQuery(e.target.value); setGroup(''); }}
+          placeholder="Şablon ara" onChange={(e) => { setQuery(e.target.value); setGroup(''); }}
         />
         <input
           className="std-input std-name" value={name} maxLength={40} autoComplete="off" aria-label="İsminiz (şablonlarda görünür)"
@@ -105,7 +122,7 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
           {group && (
             <button type="button" className="std-group" onClick={() => setGroup('')}><IBack size={28} />Hepsi</button>
           )}
-          {TEMPLATE_GROUPS.map((g) => (
+          {chips.map((g) => (
             <button key={g.ad} type="button" className="std-group" aria-pressed={group === g.ad} onClick={() => { setQuery(''); setGroup(group === g.ad ? '' : g.ad); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={shapeUrl('fl', g.ikon)} alt="" width={28} height={28} loading="lazy" />
@@ -117,8 +134,14 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
       <div ref={top} />
       {list ? (
         <>
-          <h3 className="std-sub" role="status">{group || 'Arama'} <b>· {list.length} şablon</b></h3>
-          {!list.length && <p className="std-empty">Bu aramayla şablon yok. Başka bir sözcük deneyin.</p>}
+          <h3 className="std-sub" role="status">{group || 'Arama'} <b>· {list.length + ready.length} şablon</b></h3>
+          {!list.length && !ready.length && <p className="std-empty">Bu aramayla şablon yok. Başka bir sözcük deneyin.</p>}
+          {group === READY ? categories.map((c) => (
+            <section key={c} className="std-shelf" aria-label={c}>
+              <h4 className="std-sub">{c}</h4>
+              <div className="std-cards">{ready.filter((d) => d.category === c).map(card)}</div>
+            </section>
+          )) : ready.length > 0 && <div className="std-cards">{ready.map(card)}</div>}
           <div className="std-cards">
             {list.slice(0, count).map((t) => <Card key={t.id} template={t} {...thumb} onPick={onPick} />)}
           </div>
@@ -126,16 +149,18 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
             <button ref={more} type="button" className="std-more" onClick={() => setCount(count + PAGE)}>Daha fazla</button>
           )}
         </>
-      ) : TEMPLATE_GROUPS.map((g) => {
-        const items = templatesIn(g.ad);
+      ) : chips.map((g) => {
+        const items = g.ad === READY ? [] : templatesIn(g.ad);
         return (
           <section key={g.ad} className="std-shelf" aria-label={g.ad}>
             <div className="std-shelf-head">
               <h3>{g.ad}</h3>
-              <button type="button" onClick={() => setGroup(g.ad)}>Tümü ({items.length})</button>
+              <button type="button" onClick={() => setGroup(g.ad)}>Tümü ({g.ad === READY ? designs.length : items.length})</button>
             </div>
             <div className="std-strip">
-              {items.slice(0, ROW).map((t) => <Card key={t.id} template={t} {...thumb} onPick={onPick} />)}
+              {g.ad === READY
+                ? designs.slice(0, ROW).map(card)
+                : items.slice(0, ROW).map((t) => <Card key={t.id} template={t} {...thumb} onPick={onPick} />)}
             </div>
           </section>
         );

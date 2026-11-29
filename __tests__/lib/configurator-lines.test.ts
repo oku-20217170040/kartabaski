@@ -19,8 +19,8 @@ describe('konfigüratör satırları', () => {
     expect(isCupId('abc123')).toBe(false);
   });
 
-  it('satır bağlantısı konfigüratöre ya da ürün sayfasına gider', () => {
-    expect(lineHref('konfig-abc123')).toBe('/konfigurator');
+  it('satır bağlantısı kataloğa ya da ürün sayfasına gider', () => {
+    expect(lineHref('konfig-abc123')).toBe('/#urunler');
     expect(lineHref('luks-kupa')).toBe('/urun/luks-kupa');
   });
 

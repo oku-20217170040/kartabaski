@@ -1,5 +1,5 @@
 /**
- * Konfigüratör bardakları ayrı bir koleksiyonda durur; sepete ürünmüş gibi girerler.
+ * Eski "Kendin Tasarla" bardakları ayrı bir koleksiyonda durur; önceki sepet ve siparişlerde geçerler.
  * İstemci ve sunucu ortak kullanır.
  */
 import type { ConfiguratorCup, Product } from '@/types';
@@ -10,7 +10,7 @@ export const CUP_SLUG_PREFIX = 'konfig-';
 export const isCupId = (productId: string) => productId.startsWith(CUP_ID_PREFIX);
 
 /** Sepet/sipariş satırının tanıtım sayfası. */
-export const lineHref = (slug: string) => (slug.startsWith(CUP_SLUG_PREFIX) ? '/konfigurator' : `/urun/${slug}`);
+export const lineHref = (slug: string) => (slug.startsWith(CUP_SLUG_PREFIX) ? '/#urunler' : `/urun/${slug}`);
 
 export function cupToProduct(cup: ConfiguratorCup): Product {
   const colors = (cup.colors ?? []).filter((c) => c.images?.[0]);
