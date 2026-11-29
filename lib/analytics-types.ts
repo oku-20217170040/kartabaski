@@ -37,18 +37,23 @@ export interface DailyStats {
   flt: Counts;     // kullanılan filtre/sıralama değerleri
   tpl: Counts;     // şablon kimliği → seçilme
   tplc: Counts;    // şablon kimliği → sepete ekleme
+  hero: Counts;    // ana sayfa vitrini: HERO_ACTIONS → sayfa açılışı sayısı
 }
 
 export const COUNT_MAPS = [
   'hr', 'dev', 'br', 'os', 'ref', 'utm', 'country', 'city', 'page',
-  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt', 'tpl', 'tplc',
+  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt', 'tpl', 'tplc', 'hero',
 ] as const;
 
 export const NUM_FIELDS = ['pv', 'uv', 'newV', 'sess', 'multi', 'dur', 'durN'] as const;
 
 /** Sitenin gönderdiği olay türleri. (Sayfa/ürün görüntüleme `pv` ile otomatik gelir.) */
-export const EVENT_NAMES = ['whatsapp', 'cart_add', 'cart_send', 'blog_read', 'search', 'filter', 'tpl_pick', 'tpl_cart'] as const;
+export const EVENT_NAMES = ['whatsapp', 'cart_add', 'cart_send', 'blog_read', 'search', 'filter', 'tpl_pick', 'tpl_cart', 'hero'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
+
+/** Ana sayfa vitrininde sayılan eylemler (`hero` olayının `src` alanı). */
+export const HERO_ACTIONS = ['yazi', 'foto', 'basla', 'devam', 'sepet'] as const;
+export type HeroAction = (typeof HERO_ACTIONS)[number];
 
 /** İstemcinin /api/track'e gönderdiği gövde. */
 export interface TrackPayload {

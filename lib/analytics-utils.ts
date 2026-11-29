@@ -1,4 +1,4 @@
-import type { Counts, TrackPayload } from './analytics-types';
+import { HERO_ACTIONS, type Counts, type TrackPayload } from './analytics-types';
 
 // Saf yardımcılar (Firebase/Next bağımlılığı yok): UA ayrıştırma, kaynak sınıflama, sayaç yaması üretimi.
 
@@ -264,6 +264,10 @@ export function buildPatch(b: TrackPayload, ctx: PatchContext): Patch {
         if (!slugOk) return {};
         add('ev', 'tpl_cart');
         add('tplc', slugOk);
+        return patch;
+      case 'hero':
+        if (!HERO_ACTIONS.some((a) => a === b.src)) return {};
+        add('hero', b.src!);
         return patch;
       case 'cart_send':
         add('ev', 'cart_send');

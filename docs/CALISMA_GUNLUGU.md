@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Ana sayfa vitrini telefonda tek ekrana sığdırıldı
+- Neden: vitrin incelemesinde telefonda ana düğmenin ilk ekranın altında kaldığı, klavye açılınca kupanın görünmeyebildiği ve yazdıktan sonra tasarım ekranına geçiş olmadığı görüldü; kullanıcı önerilerin doğrudan uygulanmasını istedi.
+- Ne: telefonda kupa, yazı alanı, yazı tipi/fotoğraf düğmeleri, kulp renkleri ve ana düğme ilk ekranda. Yazı alanına dokununca sayfa kupayı alanın üstünde görünür tutuyor. Yazınca ya da fotoğraf ekleyince iki düğme: “Sepete ekle” ve “Tasarıma devam et” (yazı, yazı tipi, fotoğraf, yerleşim ve kulp rengi tasarım ekranına geçiyor). Vitrinde yazma, fotoğraf ekleme ve düğme tıklamaları sayılıyor (İstatistikler → Etkileşimler → Ana sayfa vitrini). Masaüstü görünümü ikinci düğme dışında aynı.
+- Nasıl: aktarım sekmede bir kez okunan kayıtla (`lib/tasarim/devir.ts`); tasarım ekranında ön yüze konur, yarım kalan tasarım “geri al” ile döner. Telefonda alan başlıkları görsel olarak gizli (ekran okuyucu okur), kupa altındaki fiyat bağlantısı düğmenin altında, fotoğraf ayarlarında “Ortala” ve ipucu gizli. Sayaç `hero` (`HERO_ACTIONS`), sayfa açılışı başına bir kez.
+- Doğrulama: testler, tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda 360×640, 390×664, 390×760 ve 1440×800: yatay taşma yok, düğme ilk ekranda, yazı ve fotoğraf tasarım ekranına geçti, sepete ekleme çalıştı.
+- Açık / dikkat: gerçek telefonda (özellikle iPhone klavyesiyle kaydırma) denenmedi. Vitrine şablon örnekleri ve yılbaşı satırı eklenmedi (öneri olarak duruyor). Sayaçlar yeni; karşılaştırma için birkaç hafta veri gerekir.
+- Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). 390×664 benzetimde düğme ilk ekranda; yazı yazılıp “Tasarıma devam et” ile tasarım ekranına geçtiği görüldü (deneme sırasında sayaç kapalıydı). Sunucu kaydında hata yok.
+
 ## 29.11.2026 — Deneme baskısı seti hazırlandı
 - Neden: ekranda iyi görünen bazı yerleşimlerin (ince çizgi, açık renk, koyu dolgu, küçük beyaz yazı) baskıda nasıl çıktığı bilinmiyor; kullanıcı önerilen deneme setini istedi.
 - Ne: 10 riskli şablonun baskı dosyası (panelle aynı ölçü, aynalıları dahil) ve ne aranacağını söyleyen kontrol listesi. Dosyalar depoda değil, bilgisayarın İndirilenler klasöründe (`kartabaski-deneme-baskisi`).

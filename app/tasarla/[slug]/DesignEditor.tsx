@@ -47,6 +47,7 @@ import {
   shapeLayer, textLayer, updateLayer, wantsCut,
 } from '@/lib/tasarim/model';
 import { Template, applyTemplate, slotBox, templateById } from '@/lib/tasarim/sablonlar';
+import { handoffSide, takeHandoff } from '@/lib/tasarim/devir';
 import { clearSavedDesign, loadSavedDesign, storeDesign, DraftSide } from '@/lib/tasarim/taslak';
 import { useDoc } from '@/lib/tasarim/use-belge';
 import { useSide } from '@/lib/tasarim/use-yuz';
@@ -230,7 +231,13 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         const url = new URL(window.location.href);
         url.searchParams.delete('sablon');
         window.history.replaceState(window.history.state, '', url);
-      } else if (saved) setRestored(true);
+      }
+      // Ana sayfa vitrininde yazılan ve eklenen, ön yüzün tasarımı olur.
+      const handed = wanted ? null : takeHandoff(slug);
+      if (handed) {
+        await store.put('front', handoffSide(handed));
+        if (handed.photoLost) setError('Fotoğraf taşınamadı. “Fotoğraf” bölümünden yeniden ekleyin.');
+      } else if (!wanted && saved) setRestored(true);
     };
     load().catch(() => setError('Kayıtlı tasarım yüklenemedi.')).finally(() => setHydrated(true));
     // Bir kez yüklenir.

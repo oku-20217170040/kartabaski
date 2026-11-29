@@ -15,6 +15,8 @@ import { productToCartItem } from '@/lib/cart-products';
 import { isUsableImage, prepareUpload } from '@/lib/siparis-client';
 import { usePrintPhoto } from '@/lib/use-print-photo';
 import { trackEvent } from '@/lib/analytics-client';
+import { saveHandoff } from '@/lib/tasarim/devir';
+import type { HeroAction } from '@/lib/analytics-types';
 
 const MAX_LEN = 40;
 const SAMPLE = 'Önce kahve';
@@ -33,9 +35,30 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
   const [colorIndex, setColorIndex] = useState(0);
   const [font, setFont] = useState<PrintFont>('duz');
   const [file, setFile] = useState<File | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState<'sepet' | 'devam' | null>(null);
   const [error, setError] = useState('');
   const print = usePrintPhoto(file);
+  const stage = useRef<HTMLDivElement>(null);
+  const counted = useRef(new Set<HeroAction>());
+
+  /** Vitrin sayaçları: her eylem sayfa açılışı başına bir kez. */
+  const count = (action: HeroAction) => {
+    if (counted.current.has(action)) return;
+    counted.current.add(action);
+    trackEvent('hero', { src: action });
+  };
+
+  /** Telefonda klavye açılırken kupa yazı alanının üstünde görünür kalsın. */
+  const showMug = (input: HTMLInputElement) => {
+    if (!window.matchMedia('(max-width: 560px)').matches) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = () => {
+      if (document.activeElement === input) stage.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    };
+    setTimeout(go, 350);
+    // Klavye geç açılırsa tarayıcının kendi kaydırmasından sonra bir kez daha.
+    window.visualViewport?.addEventListener('resize', () => setTimeout(go, 80), { once: true });
+  };
 
   // Diğer renkler tıklanınca beklemesin.
   useEffect(() => {
@@ -51,17 +74,41 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
     if (!picked) return;
     setError('');
     // Bozuk dosya sepete girmesin diye seçilirken denenir.
-    if (await isUsableImage(picked).catch(() => false)) setFile(picked);
-    else setError('Bu dosya açılamadı. JPG veya PNG bir fotoğraf deneyin.');
+    if (await isUsableImage(picked).catch(() => false)) {
+      setFile(picked);
+      count('foto');
+    } else setError('Bu dosya açılamadı. JPG veya PNG bir fotoğraf deneyin.');
   };
 
   const mug = VITRIN_MUGS[colorIndex];
   const printed = text || (file ? '' : SAMPLE);
   const personalised = Boolean(text.trim() || file);
 
+  const editorHref = mugProduct ? `/tasarla/${mugProduct.slug}?renk=${encodeURIComponent(mug.color)}` : '#urunler';
+
+  /** Vitrinde yazılan ve eklenen, tasarım ekranına taşınır. */
+  const toEditor = async () => {
+    if (!mugProduct) return;
+    setBusy('devam');
+    setError('');
+    count('devam');
+    let photo: string | undefined;
+    // Fotoğraf cihaza yazılamazsa (gizli mod) yazı yine taşınır, ekran fotoğrafı yeniden ister.
+    if (file) photo = await prepareUpload(file).then(saveFile).catch(() => undefined);
+    saveHandoff({
+      slug: mugProduct.slug,
+      text: text.trim(),
+      font,
+      ...(photo ? { photo, placement: print.placement, removeBg: print.removeBg } : {}),
+      ...(file && !photo ? { photoLost: true } : {}),
+      at: Date.now(),
+    });
+    router.push(editorHref);
+  };
+
   const addToCart = async () => {
     if (!mugProduct) return;
-    setAdding(true);
+    setBusy('sepet');
     setError('');
     try {
       const photos = file ? [await saveFile(await prepareUpload(file))] : [];
@@ -78,10 +125,11 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
         },
       }));
       trackEvent('cart_add', { slug: mugProduct.slug, qty: 1 });
+      count('sepet');
       router.push('/sepet');
     } catch {
       setError('Sepete eklenemedi. Tarayıcınız gizli moddaysa fotoğraf saklanamayabilir.');
-      setAdding(false);
+      setBusy(null);
     }
   };
 
@@ -96,7 +144,7 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
           <span>Kupanıza</span> <span>ne yazalım?</span>
         </h1>
 
-        <div className="vitrin-stage">
+        <div className="vitrin-stage" ref={stage}>
           <MugPreview
             ref={preview}
             mug={mug}
@@ -132,7 +180,9 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
               value={text}
               maxLength={MAX_LEN}
               placeholder="İyi ki doğdun Elif"
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) count('yazi'); }}
+              onFocus={(e) => showMug(e.currentTarget)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
               autoComplete="off"
               enterKeyHint="done"
             />
@@ -147,7 +197,7 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
               El yazısı
             </button>
             <label className="vitrin-tool vitrin-file">
-              {file ? 'Fotoğrafı değiştir' : 'Fotoğraf ekleyin'}
+              {file ? 'Başka fotoğraf' : <span>Fotoğraf<span className="vitrin-uzun"> ekleyin</span></span>}
               <input type="file" accept="image/*" className="sr-only" onChange={pickPhoto} />
             </label>
           </div>
@@ -174,17 +224,26 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
 
           <p className="vitrin-error" role="alert">{error || print.error}</p>
 
-          <div className="vitrin-ctas">
+          <div className={`vitrin-ctas${mugProduct && personalised ? ' is-two' : ''}`}>
             {mugProduct && personalised ? (
-              <button type="button" className="btn vitrin-order" onClick={addToCart} disabled={adding || print.removing}>
-                <CartIcon size={18} /> {adding ? 'Ekleniyor…' : 'Sepete ekle'}
-              </button>
+              <>
+                <button type="button" className="btn vitrin-order" onClick={addToCart} disabled={busy !== null || print.removing}>
+                  <CartIcon size={18} /> {busy === 'sepet' ? 'Ekleniyor…' : 'Sepete ekle'}
+                </button>
+                <button type="button" className="btn vitrin-devam" onClick={toEditor} disabled={busy !== null || print.removing}>
+                  {busy === 'devam' ? 'Açılıyor…' : 'Tasarıma devam et'}
+                </button>
+              </>
             ) : (
-              <Link className="btn vitrin-order" href={mugProduct ? `/tasarla/${mugProduct.slug}?renk=${encodeURIComponent(mug.color)}` : '#urunler'}>
-                <CartIcon size={18} /> Tasarlamaya başlayın
+              <Link className="btn vitrin-order" href={editorHref} onClick={() => count('basla')}>
+                Tasarlamaya başlayın
               </Link>
             )}
-            <Link className="text-link" href="#urunler">Bütün kupalar</Link>
+            <div className="vitrin-alt">
+              {/* Telefonda fiyat kupanın altı yerine düğmenin altında durur. */}
+              {mugProduct && <Link className="text-link vitrin-fiyat" href={`/urun/${mugProduct.slug}`}>{mugProduct.title}, {mugProduct.price}</Link>}
+              <Link className="text-link" href="#urunler">Bütün kupalar</Link>
+            </div>
           </div>
 
           <p className="vitrin-facts">

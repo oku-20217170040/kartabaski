@@ -3,7 +3,7 @@
 import { templateById } from '@/lib/tasarim/sablonlar';
 import { useEffect, useMemo, useState } from 'react';
 import { getAnalyticsAction, getProductTitlesAction } from '@/lib/actions-analytics';
-import type { DailyStats } from '@/lib/analytics-types';
+import { HERO_ACTIONS, type DailyStats, type HeroAction } from '@/lib/analytics-types';
 import { unpathKey, sourceLabel } from '@/lib/analytics-utils';
 import { isNoTrack, setNoTrack } from '@/lib/analytics-client';
 import {
@@ -19,6 +19,7 @@ import { BarList, Delta, GroupBar, HourBars, TrendChart, ValueBars } from './Cha
 const RANGES = [7, 30, 90, 365] as const;
 const rangeLabel = (d: number) => (d === 365 ? '1 yıl' : `${d} gün`);
 const groupFor = (d: number): Grouping => (d <= 30 ? 'day' : d <= 90 ? 'week' : 'month');
+const HERO_LABELS: Record<HeroAction, string> = { yazi: 'Yazı yazan', foto: 'Fotoğraf ekleyen', basla: '“Tasarlamaya başlayın”', devam: '“Tasarıma devam et”', sepet: '“Sepete ekle”' };
 const WA_SRC: Record<string, string> = { hero: 'Ana sayfa (üst düğme)', float: 'Yüzen WhatsApp düğmesi', urun: 'Ürün sayfası', sepet: 'Sepet' };
 const fmtDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
@@ -253,6 +254,12 @@ export default function SiteStats() {
                 ].filter((i) => i.value > 0)}
                 empty="Henüz etkileşim yok."
               />
+              {topEntries(sum.hero, 5).length > 0 && (
+                <>
+                  <h3 className="st-h3">Ana sayfa vitrini</h3>
+                  <BarList items={HERO_ACTIONS.filter((a) => sum.hero[a]).map((a) => ({ label: HERO_LABELS[a], value: sum.hero[a] }))} />
+                </>
+              )}
               {topEntries(sum.wasrc, 5).length > 0 && (
                 <>
                   <h3 className="st-h3">WhatsApp hangi düğmeden?</h3>

@@ -41,7 +41,7 @@ export default function PhotoControls({ placement, onChange, removeBg, removing,
         </button>
         <button type="button" className="vitrin-tool foto-kare" onClick={() => set({ rotate: placement.rotate - 15 })} aria-label="Sola döndür" title="Sola döndür">↺</button>
         <button type="button" className="vitrin-tool foto-kare" onClick={() => set({ rotate: placement.rotate + 15 })} aria-label="Sağa döndür" title="Sağa döndür">↻</button>
-        <button type="button" className="vitrin-tool" onClick={() => onChange(DEFAULT_PLACEMENT)}>Ortala</button>
+        <button type="button" className="vitrin-tool foto-ortala" onClick={() => onChange(DEFAULT_PLACEMENT)}>Ortala</button>
         <button type="button" className="vitrin-tool foto-kare" onClick={onRemove} aria-label="Fotoğrafı kaldır" title="Fotoğrafı kaldır"><CloseIcon size={20} /></button>
       </div>
     </div>
