@@ -72,10 +72,16 @@ export function removePhoto(side: Side, n: number): Side {
   return { ...side, photos: side.photos.filter((_, i) => i !== n), layers: removePhotoAt(side.layers, n) };
 }
 
-/** Konfigüratörden seçilen hazır desen: kaldırılınca katmanı da gider. */
+/** Hazır tasarım görseli: kaldırılınca katmanı da gider. */
 export function setReady(side: Side, ready: ReadyDesign | undefined): Side {
   const layers = side.layers.filter((l) => !(l.kind === 'photo' && l.n === -1));
   return { ...side, ready, layers: ready?.image ? addLayer(layers, photoLayer(-1, { s: 0.8 })) : layers };
+}
+
+/** Hazır tasarım seçildi: yüzü kaplar; müşterinin fotoğrafları listede kalır, baskıdan çıkar. */
+export function applyReady(side: Side, ready: ReadyDesign): Side {
+  const next = setReady({ ...side, layers: [], slots: undefined }, ready);
+  return { ...next, layers: next.layers.map((l) => ({ ...l, s: 1 })) };
 }
 
 /** Bir yüzün tasarımını diğerine kopyalar; fotoğraf sınırı aşılıyorsa sığmayanlar atlanır. */
