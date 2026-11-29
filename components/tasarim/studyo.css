@@ -160,8 +160,6 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 4px; }
 .std-strip > * { scroll-snap-align: start; }
 .std-card-space { display: block; width: 100%; background: var(--paper-2); }
-.std-card-ready { display: grid; place-items: center; width: 100%; overflow: hidden; }
-.std-card-ready img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Boş fotoğraf yeri */
 .tst-slot { position: absolute; z-index: 2; display: grid; place-items: center; min-width: 32px; min-height: 32px; border: 2px dashed var(--ink); border-radius: var(--radius); background: rgb(255 255 255 / .55); color: var(--ink); cursor: pointer; }
