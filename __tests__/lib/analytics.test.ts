@@ -90,6 +90,12 @@ describe('buildPatch', () => {
     expect(wa.pwa).toEqual({ 'masa-1': 1 });
     expect(buildPatch({ t: 'ev', vid: 'abcdefgh1', ev: 'search', q: 'x' }, ctx)).toEqual({});
   });
+  it('vitrin eylemini sayar, tanımadığını yazmaz', () => {
+    const hero = buildPatch({ t: 'ev', vid: 'abcdefgh1', ev: 'hero', src: 'devam' }, ctx) as Record<string, any>;
+    expect(hero.hero).toEqual({ devam: 1 });
+    expect(buildPatch({ t: 'ev', vid: 'abcdefgh1', ev: 'hero', src: 'baska' }, ctx)).toEqual({});
+    expect(buildPatch({ t: 'ev', vid: 'abcdefgh1', ev: 'hero' }, ctx)).toEqual({});
+  });
 });
 
 describe('istanbulParts', () => {

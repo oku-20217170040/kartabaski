@@ -56,27 +56,35 @@ export function useDoc() {
 
   const dropPhoto = useCallback((side: SideId, n: number) => change(side, (s) => removePhoto(s, n)), [change]);
 
+  /** Kayıtlı bir yüzü, cihazdaki fotoğraflarıyla birlikte hazırlar. */
+  const load = useCallback(async (d: Saved | undefined): Promise<Side> => {
+    if (!d) return { layers: [], photos: [] };
+    const found = await Promise.all(d.photos.map(async (fileId) => {
+      const blob = await loadFile(fileId).catch(() => null);
+      return blob ? makePhoto(blob, fileId) : null;
+    }));
+    let side: Side = {
+      layers: d.layers ?? layersFromLegacy(d),
+      photos: found.map((p, i) => p ?? { uid: d.photos[i], blob: new Blob(), url: '' }),
+      ready: d.ready,
+      slots: (d as { slots?: Side['slots'] }).slots,
+    };
+    // Cihazdan silinmiş fotoğraf yüzden çıkarılır (sondan başlayarak: sıralar kaymasın).
+    for (let i = found.length - 1; i >= 0; i -= 1) if (!found[i]) side = removePhoto(side, i);
+    return side;
+  }, [makePhoto]);
+
   /** Sepetteki ya da taslaktaki kayıttan iki yüzü geri yükler (geçmiş sıfırlanır). */
   const restore = useCallback(async (front: Saved, back?: Saved) => {
-    const load = async (d: Saved | undefined): Promise<Side> => {
-      if (!d) return { layers: [], photos: [] };
-      const found = await Promise.all(d.photos.map(async (fileId) => {
-        const blob = await loadFile(fileId).catch(() => null);
-        return blob ? makePhoto(blob, fileId) : null;
-      }));
-      let side: Side = {
-        layers: d.layers ?? layersFromLegacy(d),
-        photos: found.map((p, i) => p ?? { uid: d.photos[i], blob: new Blob(), url: '' }),
-        ready: d.ready,
-        slots: (d as { slots?: Side['slots'] }).slots,
-      };
-      // Cihazdan silinmiş fotoğraf yüzden çıkarılır (sondan başlayarak: sıralar kaymasın).
-      for (let i = found.length - 1; i >= 0; i -= 1) if (!found[i]) side = removePhoto(side, i);
-      return side;
-    };
     const doc: Doc = { front: await load(front), back: await load(back) };
     setHistory(startHistory(doc));
-  }, [makePhoto]);
+  }, [load]);
+
+  /** Bir yüze dışarıdan gelen içeriği koyar; “geri al” öncekine döner. */
+  const put = useCallback(async (side: SideId, saved: Saved) => {
+    const next = await load(saved);
+    change(side, () => next);
+  }, [load, change]);
 
   return {
     doc: history.present,
@@ -85,6 +93,7 @@ export function useDoc() {
     addFiles,
     dropPhoto,
     restore,
+    put,
     reset: useCallback(() => setHistory(startHistory(emptyDoc())), []),
     undo: useCallback(() => setHistory(undo), []),
     redo: useCallback(() => setHistory(redo), []),
