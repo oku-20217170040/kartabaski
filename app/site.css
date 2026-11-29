@@ -185,7 +185,18 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 }
 .vitrin-tool:hover, .vitrin-tool[aria-pressed="true"] { background: var(--on-field); color: var(--field); }
 .vitrin-file:focus-within { outline: 3px solid var(--on-field); outline-offset: 3px; }
-.vitrin-tool.is-hand { font-family: var(--hand); font-weight: 600; font-size: 16px; }
+.vitrin-stiller { display: flex; gap: 8px; }
+.vitrin-stil { width: 56px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); border: 2px solid var(--paper); border-radius: var(--radius); font-size: 21px; font-weight: 800; cursor: pointer; }
+.vitrin-stil.is-hand { font-family: var(--hand); font-weight: 700; }
+.vitrin-stil canvas { width: 100%; height: 100%; }
+.vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--field), 0 0 0 6px var(--on-field); }
+.vitrin-yilbasi { display: block; background: var(--sun); color: var(--ink); font-size: 15px; }
+.vitrin-yilbasi .wrap { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.vitrin-yilbasi b { font-weight: 850; white-space: nowrap; }
+.vitrin-yilbasi .wrap > span { font-weight: 600; }
+.vitrin-yilbasi svg { margin-left: auto; flex-shrink: 0; }
+.vitrin :focus-visible.vitrin-yilbasi { outline-color: var(--ink); outline-offset: -4px; }
+.vitrin-yilbasi ~ .vitrin-grid { min-height: min(calc(100svh - var(--header-h) - 44px), 780px); padding-top: 24px; padding-bottom: 28px; }
 .vitrin-note { margin-top: 10px; font-size: 14px; }
 .vitrin-tool:disabled, .vitrin-order:disabled { cursor: progress; opacity: .7; }
 .vitrin-error { margin-top: 14px; font-size: 14.5px; font-weight: 700; }
@@ -216,7 +227,9 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .vitrin-devam { background: transparent; border: 2px solid var(--on-field); color: var(--on-field); min-height: 60px; padding: 0 24px; font-size: 17px; }
 .vitrin-devam:hover { background: var(--on-field); color: var(--field); }
 .vitrin-devam:disabled { cursor: progress; opacity: .7; }
-.vitrin-alt { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.vitrin-alt { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.vitrin-ctas.is-two { column-gap: 14px; }
+.vitrin-ctas.is-two .vitrin-order, .vitrin-ctas.is-two .vitrin-devam { padding: 0 18px; }
 .vitrin-fiyat { display: none; }
 .vitrin-facts { margin-top: 22px; font-size: 14.5px; font-weight: 500; max-width: 34em; }
 
@@ -555,7 +568,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .header-actions .btn-primary { width: 44px; padding: 0; }
 
   /* Vitrin telefonda tek ekrana sığar: kupa, yazı, seçimler ve düğme. */
-  .vitrin-grid { padding-top: 16px; padding-bottom: 24px; }
+  .vitrin-grid, .vitrin-yilbasi ~ .vitrin-grid { min-height: 0; padding-top: 14px; padding-bottom: 24px; }
   .vitrin-title { font-size: clamp(30px, 9vw, 48px); }
   .vitrin-stage { margin-top: 10px; scroll-margin-top: calc(var(--header-h) + 6px); }
   .mug { width: min(80%, 36svh, 360px); }
@@ -566,6 +579,11 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .vitrin-input input { height: 48px; font-size: 21px; }
   .vitrin-tools { flex-wrap: nowrap; gap: 8px; margin-top: 10px; }
   .vitrin-tools .vitrin-tool { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }
+  .vitrin-stiller { gap: 6px; }
+  .vitrin-stil { width: 44px; height: 44px; font-size: 18px; }
+  .vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--field), 0 0 0 5px var(--on-field); }
+  .vitrin-yilbasi { font-size: 13.5px; }
+  .vitrin-yilbasi .wrap { gap: 8px; }
   .vitrin-uzun { display: none; }
   .vitrin-colors { margin-top: 10px; }
   .vitrin-swatches { flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 0 -12px; }
@@ -574,7 +592,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .vitrin-ctas { margin-top: 12px; gap: 8px; }
   .vitrin-ctas.is-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vitrin-order, .vitrin-devam { width: 100%; min-height: 52px; padding: 0 6px; font-size: 15.5px; }
-  .vitrin-alt { grid-column: 1 / -1; width: 100%; justify-content: space-between; }
+  .vitrin-alt { grid-column: 1 / -1; width: 100%; justify-content: space-between; gap: 0 10px; }
   .vitrin-alt .text-link { min-height: 44px; display: inline-flex; align-items: center; }
   .vitrin-fiyat { display: inline-flex; }
   .vitrin-facts { margin-top: 12px; }

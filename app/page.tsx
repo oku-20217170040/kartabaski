@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import HeroSection from '@/components/HeroSection';
 import PrintWall from '@/components/PrintWall';
 import { VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
+import { yilbasiSatiri } from '@/lib/yilbasi-satiri';
 import ProductsClient from './ProductsClient';
 import { WhatsAppIcon, MailIcon, ChevronDownIcon } from '@/components/icons';
 import { PHONE, PHONE_DISPLAY, WHATSAPP_BASE, DEFAULT_WA_TEXT } from '@/lib/constants';
@@ -76,7 +77,7 @@ export default async function HomePage() {
     <>
       <Navbar />
       <main id="icerik">
-        <HeroSection lowestPrice={lowestPrice} mugProduct={mugProduct} />
+        <HeroSection season={yilbasiSatiri(Date.now())} lowestPrice={lowestPrice} mugProduct={mugProduct} />
         <PrintWall />
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
