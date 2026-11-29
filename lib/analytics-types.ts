@@ -35,17 +35,19 @@ export interface DailyStats {
   q: Counts;       // sitede yapılan aramalar
   qz: Counts;      // sonuç bulamayan aramalar
   flt: Counts;     // kullanılan filtre/sıralama değerleri
+  tpl: Counts;     // şablon kimliği → seçilme
+  tplc: Counts;    // şablon kimliği → sepete ekleme
 }
 
 export const COUNT_MAPS = [
   'hr', 'dev', 'br', 'os', 'ref', 'utm', 'country', 'city', 'page',
-  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt',
+  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt', 'tpl', 'tplc',
 ] as const;
 
 export const NUM_FIELDS = ['pv', 'uv', 'newV', 'sess', 'multi', 'dur', 'durN'] as const;
 
 /** Sitenin gönderdiği olay türleri. (Sayfa/ürün görüntüleme `pv` ile otomatik gelir.) */
-export const EVENT_NAMES = ['whatsapp', 'cart_add', 'cart_send', 'blog_read', 'search', 'filter'] as const;
+export const EVENT_NAMES = ['whatsapp', 'cart_add', 'cart_send', 'blog_read', 'search', 'filter', 'tpl_pick', 'tpl_cart'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 /** İstemcinin /api/track'e gönderdiği gövde. */

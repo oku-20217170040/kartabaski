@@ -1,5 +1,6 @@
 'use client';
 
+import { templateById } from '@/lib/tasarim/sablonlar';
 import { useEffect, useMemo, useState } from 'react';
 import { getAnalyticsAction, getProductTitlesAction } from '@/lib/actions-analytics';
 import type { DailyStats } from '@/lib/analytics-types';
@@ -28,6 +29,12 @@ function countryName(code: string): string {
 
 const list = (m: Record<string, number>, n = 8, map?: (k: string) => string) =>
   topEntries(map ? mergeByLabel(m, map) : m, n).map(([k, v]) => ({ label: k, value: v }));
+
+/** Şablon kimliğini adı ve başlığıyla gösterir. */
+const templateLabel = (id: string) => {
+  const found = templateById(id);
+  return found ? `${found.ad} · ${found.grup}` : id;
+};
 
 export default function SiteStats() {
   const [days, setDays] = useState<number>(30);
@@ -278,6 +285,16 @@ export default function SiteStats() {
               <BarList items={blogs.map((b) => ({ label: b.slug, value: b.views }))} empty="Henüz blog yazısı okunmadı." />
             </div>
             <div className="card adm-section"><h2 className="adm-section-title">Sitede yapılan aramalar</h2><BarList items={list(sum.q, 12)} empty="Henüz arama yapılmadı." /></div>
+          </div>
+          <div className="st-cols">
+            <div className="card adm-section">
+              <h2 className="adm-section-title">Sepete giren şablonlar</h2>
+              <BarList items={list(sum.tplc, 12, templateLabel)} empty="Henüz şablonlu sepet yok." />
+            </div>
+            <div className="card adm-section">
+              <h2 className="adm-section-title">En çok denenen şablonlar</h2>
+              <BarList items={list(sum.tpl, 12, templateLabel)} empty="Henüz şablon seçilmedi." />
+            </div>
           </div>
           <div className="st-cols">
             <div className="card adm-section"><h2 className="adm-section-title">Sonuç bulunamayan aramalar</h2><BarList items={list(sum.qz, 10)} empty="Sonuçsuz arama yok." /></div>

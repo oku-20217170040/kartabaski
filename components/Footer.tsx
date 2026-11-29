@@ -35,6 +35,8 @@ export default function Footer() {
                   <Link href={`/?kategori=${encodeURIComponent(l.category)}#urunler`}>{l.label}</Link>
                 </li>
               ))}
+              <li><Link href="/sablonlar">Şablonlar</Link></li>
+              <li><Link href="/yilbasi">Yılbaşı kupaları</Link></li>
               <li><Link href="/kategoriler">Tüm kategoriler</Link></li>
             </ul>
           </div>

@@ -1,3 +1,4 @@
+import { TEMPLATE_TOTAL } from '@/lib/vitrin-sablon';
 import { getProductsServer } from '@/lib/products-server';
 import { listPublishedPosts } from '@/lib/posts';
 import { HOME_FAQ } from '@/lib/faq';
@@ -26,6 +27,8 @@ export async function GET() {
     '',
     '## Sipariş',
     `- [Nasıl sipariş verilir](${SITE_URL}/nasil-siparis-verilir): kupayı tasarlayıp sepete ekleyin, siparişi WhatsApp’tan bildirin, önizlemeyi onaylayın.`,
+    `- [Hazır kupa şablonları](${SITE_URL}/sablonlar): ${TEMPLATE_TOTAL} şablon; isim ve fotoğrafla kişiselleştirilir.`,
+    `- [Yılbaşı kupaları](${SITE_URL}/yilbasi)`,
     `- [Kurumsal ve toplu sipariş](${SITE_URL}/kurumsal)`,
     `- [Sipariş takibi](${SITE_URL}/siparis-takip)`,
     `- Telefon ve WhatsApp: ${PHONE_DISPLAY} (+${PHONE})`,

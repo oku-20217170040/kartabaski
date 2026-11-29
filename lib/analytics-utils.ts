@@ -255,6 +255,16 @@ export function buildPatch(b: TrackPayload, ctx: PatchContext): Patch {
         add('ev', 'cart_add');
         if (slugOk) add('pcart', slugOk);
         return patch;
+      case 'tpl_pick':
+        if (!slugOk) return {};
+        add('ev', 'tpl_pick');
+        add('tpl', slugOk);
+        return patch;
+      case 'tpl_cart':
+        if (!slugOk) return {};
+        add('ev', 'tpl_cart');
+        add('tplc', slugOk);
+        return patch;
       case 'cart_send':
         add('ev', 'cart_send');
         return patch;

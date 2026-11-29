@@ -6,6 +6,7 @@ import { adminDb } from '@/lib/firebase-admin';
 import { CUP_SLUG_PREFIX, cupToProduct } from '@/lib/configurator-lines';
 import type { ConfiguratorCup, Product } from '@/types';
 import { readyTemplates } from '@/lib/hazir-tasarimlar';
+import { popularTemplates } from '@/lib/sablon-populer';
 import DesignEditor from './DesignEditor';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 interface Props {
   params: { slug: string };
-  searchParams: { renk?: string; satir?: string };
+  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string };
 }
 
 /** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
@@ -32,8 +33,11 @@ async function findProduct(slug: string): Promise<Product | null> {
   return snap.exists ? cupToProduct({ ...(snap.data() as ConfiguratorCup), id: snap.id }) : null;
 }
 
+/** Adresten gelen şablon ve başlık adları. */
+const shortId = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : undefined);
+
 export default async function TasarlaPage({ params, searchParams }: Props) {
-  const [product, designs] = await Promise.all([findProduct(params.slug), readyTemplates()]);
+  const [product, designs, popular] = await Promise.all([findProduct(params.slug), readyTemplates(), popularTemplates()]);
   if (!product || !getActive(product)) notFound();
 
   return (
@@ -44,6 +48,9 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
         initialColor={searchParams.renk}
         lineKey={searchParams.satir}
         designs={designs}
+        popular={popular}
+        startTemplate={shortId(searchParams.sablon)}
+        startGroup={shortId(searchParams.grup)}
       />
     </main>
   );

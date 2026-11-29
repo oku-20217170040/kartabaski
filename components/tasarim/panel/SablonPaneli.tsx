@@ -5,7 +5,7 @@ import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
 import type { Side } from '@/lib/tasarim/belge';
 import type { Assets } from '@/lib/tasarim/ciz';
 import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
-import { TEMPLATES, TEMPLATE_GROUPS, Template, previewLayers, searchTemplates, templatesIn } from '@/lib/tasarim/sablonlar';
+import { TEMPLATE_GROUPS, Template, groupSlug, previewLayers, searchTemplates, templateById, templatesIn } from '@/lib/tasarim/sablonlar';
 import { shapeUrl } from '@/lib/tasarim/susler';
 import { useAssets } from '@/lib/tasarim/use-varliklar';
 import { plain } from '@/lib/tasarim/yazi-tipleri';
@@ -19,6 +19,10 @@ const PAGE = 24;
 const ROW = 8;
 /** Yönetim panelinden eklenen görsellerin grubu. */
 const READY = 'Hazır tasarımlar';
+/** Son günlerde en çok seçilenler. */
+const POPULAR = 'Popüler';
+/** Bu sayıdan az veri varsa "Popüler" gösterilmez. */
+const POPULAR_MIN = 6;
 
 interface Thumb { side: Side; assets: Assets; typed: string; width: number; height: number; background: string }
 
@@ -46,11 +50,15 @@ interface Props {
   onPick: (template: Template) => void;
   designs: ReadyTemplate[];
   onDesign: (design: ReadyTemplate) => void;
+  popular: string[];
+  startGroup?: string;
 }
 
 /** Şablon galerisi: ana görünümde her grubun şeridi; grup ya da arama seçilince ızgara. */
-export default function SablonPaneli({ side, sources, sheet, background, name, onName, onPick, designs, onDesign }: Props) {
-  const [group, setGroup] = useState('');
+export default function SablonPaneli({ side, sources, sheet, background, name, onName, onPick, designs, onDesign, popular, startGroup }: Props) {
+  const [group, setGroup] = useState(() => TEMPLATE_GROUPS.find((g) => groupSlug(g.ad) === startGroup)?.ad ?? '');
+  const liked = useMemo(() => popular.flatMap((id) => templateById(id) ?? []), [popular]);
+  const inGroup = (name: string) => (name === POPULAR ? liked : templatesIn(name));
   const [query, setQuery] = useState('');
   const [count, setCount] = useState(PAGE);
   const [more, seenMore] = useInView<HTMLButtonElement>(false);
@@ -86,8 +94,10 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
   const list = useMemo(() => {
     if (query.trim()) return searchTemplates(query);
     if (group === READY) return [];
-    return group ? templatesIn(group) : null;
-  }, [group, query]);
+    return group ? inGroup(group) : null;
+    // `inGroup` yalnız `liked` değişince farklı sonuç verir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [group, query, liked]);
   /** Aramaya ya da gruba uyan hazır tasarımlar. */
   const ready = useMemo(() => {
     if (!query.trim()) return group === READY ? designs : [];
@@ -96,7 +106,11 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
   }, [group, query, designs]);
   const categories = useMemo(() => Array.from(new Set(ready.map((d) => d.category))), [ready]);
   const card = (d: ReadyTemplate) => <HazirKart key={d.id} design={d} sheet={sheet} background={background} onPick={onDesign} />;
-  const chips = designs.length ? [{ ad: READY, ikon: 'framed-picture' }, ...TEMPLATE_GROUPS] : TEMPLATE_GROUPS;
+  const chips = [
+    ...(designs.length ? [{ ad: READY, ikon: 'framed-picture' }] : []),
+    ...(liked.length >= POPULAR_MIN ? [{ ad: POPULAR, ikon: 'trophy' }] : []),
+    ...TEMPLATE_GROUPS,
+  ];
 
   useEffect(() => {
     setCount(PAGE);
@@ -150,7 +164,7 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
           )}
         </>
       ) : chips.map((g) => {
-        const items = g.ad === READY ? [] : templatesIn(g.ad);
+        const items = g.ad === READY ? [] : inGroup(g.ad);
         return (
           <section key={g.ad} className="std-shelf" aria-label={g.ad}>
             <div className="std-shelf-head">
