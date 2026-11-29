@@ -96,6 +96,27 @@ describe('contentBounds', () => {
     expect(contentBounds(image(6, 5, [[2, 1], [4, 3]]), 6, 5)).toEqual({ x: 2, y: 1, width: 3, height: 3 });
   });
 
+  /** Verilen dikdörtgeni tek renkle boyar. */
+  const paint = (data: Uint8ClampedArray, width: number, [x0, y0, w, h]: number[], value: number) => {
+    for (let y = y0; y < y0 + h; y += 1) for (let x = x0; x < x0 + w; x += 1) data.set([value, value, value, 255], (y * width + x) * 4);
+  };
+
+  it('köşedeki soluk lekeyi yok sayar; koyu küçük noktayı korur', () => {
+    const data = image(100, 100, []);
+    paint(data, 100, [30, 60, 40, 30], 40);
+    paint(data, 100, [0, 0, 3, 3], 228);
+    expect(contentBounds(data, 100, 100)).toEqual({ x: 30, y: 60, width: 40, height: 30 });
+    paint(data, 100, [0, 0, 3, 3], 40);
+    expect(contentBounds(data, 100, 100)).toEqual({ x: 0, y: 0, width: 70, height: 90 });
+  });
+
+  it('büyük soluk bölüm tasarımın parçasıdır', () => {
+    const data = image(100, 100, []);
+    paint(data, 100, [30, 60, 40, 30], 40);
+    paint(data, 100, [5, 5, 20, 20], 228);
+    expect(contentBounds(data, 100, 100)).toEqual({ x: 5, y: 5, width: 65, height: 85 });
+  });
+
   it('boş görselde null döner', () => {
     expect(contentBounds(image(3, 3, []), 3, 3)).toBeNull();
     expect(contentBounds(new Uint8ClampedArray(16), 2, 2)).toBeNull();
