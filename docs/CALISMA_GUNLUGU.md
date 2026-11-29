@@ -19,12 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
-## 29.11.2026 — Otomatik yılbaşı yayınları durduruldu
+## 29.11.2026 — Otomatik yılbaşı yayınları durduruldu (PR #87)
 - Neden: işletme yılbaşına özel içerikleri kaldırmak istiyor; ilk adım olarak kendiliğinden yayınlanacaklar durduruldu.
 - Ne: planlı 12 yazı (başlığında ya da metninde yılbaşı geçen) yayın sırasından çıkarıldı; yılbaşı sosyal kampanyası ve blog konusu kaldırıldı; günlük şablon paylaşımı yılbaşı şablonu seçmiyor, sıradakiler de gönderilmiyor.
 - Nasıl: yazılar silinmedi; eski tarihleri `heldScheduledAt` alanında duruyor (geri almak için `scheduledAt` alanına yazılır). Kod: `lib/social-content-utils.ts`, `lib/blog-topics.ts`, `lib/paylasim/`.
 - Doğrulama: 881 test, tip, lint, ayrı derleme; veride sırada 46 yazı kaldı.
 - Açık / dikkat: sitedeki yılbaşı sayfası, şeridi, stili, şablon grubu, yayındaki yazılar, paylaşılmış gönderiler ve videolar HENÜZ duruyor; kapsam ve yerine konacaklar konuşulacak. Beklemedeki yazılardan ikisi yalnız yılbaşı yazısına bağlantı verdiği için bekletildi; bağlantı çıkarılınca yeniden sıraya alınabilir.
+- Canlı: 29.11 yayına alındı; site 200, hata kaydı yok.
 
 ## 29.11.2026 — Video kapak karesi seçimi ve TikTok metni (PR #86)
 - Neden: kullanıcı videoya kapak karesi seçebilmek istedi; TikTok’a giden videolarda açıklama metni boş geliyordu.
