@@ -15,6 +15,8 @@ import './paylasim.css';
 const TABS = ['Sırada', 'Yayınlanan', 'Fiyatlar ve kapaklar', 'Ayarlar'] as const;
 const NAMES: Record<SocialPlatform, string> = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', telegram: 'Telegram', pinterest: 'Pinterest', tiktok: 'TikTok' };
 const DURUM: Record<string, string> = { bekliyor: 'Bekliyor', gonderiliyor: 'Gönderiliyor', tamam: 'Yayınlandı', hata: 'Hata', atlandi: 'Atlandı', belirsiz: 'Belirsiz, kontrol edin', yayinlandi: 'Yayınlandı', kismi: 'Kısmen', iptal: 'İptal' };
+const TURLER = { karusel: 'Ürün karuselleri', hikaye: 'Fiyatlı hikâyeler', sablon: 'Günlük şablon paylaşımı' } as const;
+const SAATLER = { carouselTimes: 'Karusel saatleri', storyTimes: 'Hikâye saatleri', templateTimes: 'Şablon paylaşım saati' } as const;
 const when = (ts: number) => new Date(ts).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
 export default function PaylasimPage() {
@@ -46,13 +48,17 @@ export default function PaylasimPage() {
 
   const card = (item: Paylasim) => {
     const product = data.urunler.find((u) => u.id === item.productId);
+    const template = item.kind === 'sablon';
+    const heading = template
+      ? `Şablon · ${data.sablonAdlari[item.productId] ?? item.productId}`
+      : `${item.kind === 'hikaye' ? 'Hikâye' : 'Karusel'} · ${title(item.productId)}${item.color ? ` · ${item.color}` : ''}`;
     return (
       <article key={item.key} className="pl-card">
         <header>
-          <strong>{item.kind === 'hikaye' ? 'Hikâye' : 'Karusel'} · {title(item.productId)}{item.color ? ` · ${item.color}` : ''}</strong>
+          <strong>{heading}</strong>
           <span>{when(item.at)} · {DURUM[item.status]}</span>
         </header>
-        <div className="pl-images">{item.imageIds.map((id) => <img key={id} src={cloudinaryThumb(id)} alt="" loading="lazy" />)}</div>
+        <div className="pl-images">{item.imageIds.map((id) => <img key={id} src={template ? `/${id}` : cloudinaryThumb(id)} alt="" loading="lazy" />)}</div>
         {Object.entries(item.targets).length > 0 && (
           <ul className="pl-targets">
             {(Object.entries(item.targets) as [SocialPlatform, NonNullable<Paylasim['targets'][SocialPlatform]>][]).map(([p, t]) => (
@@ -67,25 +73,27 @@ export default function PaylasimPage() {
         )}
         {item.status === 'bekliyor' && (
           <>
-            {item.kind === 'karusel' && (
+            {item.kind !== 'hikaye' && (
               <details>
                 <summary>Metni düzenle</summary>
                 <textarea defaultValue={data.captions[item.key]} rows={10} onBlur={(e) => { if (e.target.value !== data.captions[item.key]) void run(() => metinAction(item.key, e.target.value), 'Metin kaydedildi'); }} />
               </details>
             )}
-            <details>
-              <summary>Görselleri değiştir</summary>
-              <div className="pl-pick">
-                {product?.images.map((id) => {
-                  const on = item.imageIds.includes(id);
-                  const next = item.kind === 'hikaye' ? [id] : on ? item.imageIds.filter((x) => x !== id) : [...item.imageIds, id];
-                  return <button key={id} aria-pressed={on} disabled={busy} onClick={() => void run(() => gorsellerAction(item.key, next), 'Görseller kaydedildi')}><img src={cloudinaryThumb(id)} alt="" loading="lazy" /></button>;
-                })}
-              </div>
-            </details>
+            {!template && (
+              <details>
+                <summary>Görselleri değiştir</summary>
+                <div className="pl-pick">
+                  {product?.images.map((id) => {
+                    const on = item.imageIds.includes(id);
+                    const next = item.kind === 'hikaye' ? [id] : on ? item.imageIds.filter((x) => x !== id) : [...item.imageIds, id];
+                    return <button key={id} aria-pressed={on} disabled={busy} onClick={() => void run(() => gorsellerAction(item.key, next), 'Görseller kaydedildi')}><img src={cloudinaryThumb(id)} alt="" loading="lazy" /></button>;
+                  })}
+                </div>
+              </details>
+            )}
             <div className="pl-actions">
               <button className="is-primary" disabled={busy} onClick={async () => { if (await confirm({ title: 'Hemen paylaşılsın mı?', message: 'Bağlı tüm platformlarda yayınlanır.' })) void run(() => hemenAction(item.key), 'Gönderildi'); }}>Hemen paylaş</button>
-              {item.kind === 'karusel' && <button disabled={busy} onClick={() => void run(() => ertleAction(item.key), 'Ertelendi')}>Ertele</button>}
+              {item.kind !== 'hikaye' && <button disabled={busy} onClick={() => void run(() => ertleAction(item.key), 'Ertelendi')}>Ertele</button>}
               <button disabled={busy} onClick={async () => { if (await confirm({ title: 'İptal edilsin mi?', message: 'Bu paylaşım bir daha sıraya girmez.' })) void run(() => iptalAction(item.key), 'İptal edildi'); }}>İptal et</button>
             </div>
           </>
@@ -110,7 +118,7 @@ export default function PaylasimPage() {
           <button disabled={busy} onClick={async () => { if (await confirm({ title: 'Sıra yeniden kurulsun mu?', message: 'Sıradaki metin, görsel ve erteleme değişiklikleriniz silinir.' })) void run(() => yenileAction(), 'Sıra yeniden kuruldu'); }}>Sırayı yeniden kur</button>
         </div>
       )}
-      {tab === 'Sırada' && (waiting.length ? waiting.map(card) : <p className="pl-empty">Sırada paylaşım yok. Önce fiyatları onaylayın.</p>)}
+      {tab === 'Sırada' && (waiting.length ? waiting.map(card) : <p className="pl-empty">Sırada paylaşım yok. Fiyatları onaylayın ya da Ayarlar’dan günlük şablon paylaşımını açın.</p>)}
       {tab === 'Yayınlanan' && (done.length ? done.map(card) : <p className="pl-empty">Henüz yayın yok.</p>)}
 
       {tab === 'Fiyatlar ve kapaklar' && data.urunler.map((u) => (
@@ -153,15 +161,15 @@ export default function PaylasimPage() {
               {NAMES[p]}
             </label>
           ))}
-          {(['karusel', 'hikaye'] as const).map((k) => (
+          {(['karusel', 'hikaye', 'sablon'] as const).map((k) => (
             <label key={k} className="pl-check">
               <input type="checkbox" checked={data.ayar.kinds[k]} disabled={busy} onChange={(e) => void run(() => saveAyarAction({ kinds: { ...data.ayar.kinds, [k]: e.target.checked } }), 'Kaydedildi')} />
-              {k === 'karusel' ? 'Ürün karuselleri' : 'Fiyatlı hikâyeler'}
+              {TURLER[k]}
             </label>
           ))}
-          {(['carouselTimes', 'storyTimes'] as const).map((k) => (
+          {(['carouselTimes', 'storyTimes', 'templateTimes'] as const).map((k) => (
             <label key={k} className="pl-times">
-              {k === 'carouselTimes' ? 'Karusel saatleri' : 'Hikâye saatleri'}
+              {SAATLER[k]}
               <input defaultValue={data.ayar[k].join(', ')} onBlur={(e) => { if (e.target.value !== data.ayar[k].join(', ')) void run(() => saveAyarAction({ [k]: e.target.value.split(',').map((s) => s.trim()) }), 'Saatler kaydedildi'); }} />
             </label>
           ))}

@@ -10,7 +10,7 @@ const osw = (color: string) => ({ font: 'oswald', color, bold: true });
 
 export const yilbasi: Template[] = group('Yılbaşı', 'yb', [
   { ad: 'Mutlu yıllar', make: () => [desen('ph', 'snowflake', C.gok, 0.35), t('Mutlu Yıllar', 'berkshire-swash', 0.5, 0.45, 0.28, C.kirmizi), t('2027', 'cinzel', 0.5, 0.78, 0.17, C.koyu, { bold: true }), e('christmas-tree', 0.08, 0.7, 0.34)] },
-  { ad: 'Yeni yıl yeni ben', make: () => afis(['yeni yıl', cav(C.gri), 0.18], ['YENİ BEN', { font: 'bungee', color: C.mor }, 0.24], ['(eski kupa)', pac(C.turuncu), 0.15], [['fireworks', 0.1, 0.4, 0.34], ['sparkler', 0.9, 0.6, 0.34]]) },
+  { ad: 'Yeni yıl yeni ben', make: () => afis(['yeni yıl', cav(C.gri), 0.18], ['YENİ BEN', { font: 'bungee', color: C.mor }, 0.24], ['(eski kupa)', pac(C.turuncu), 0.15], [['fireworks', 0.1, 0.17, 0.26], ['sparkler', 0.9, 0.17, 0.26]]) },
   { ad: 'Noel baba', ornek: ['Ece'], make: () => yanCizim('santa-claus', [['sevgili {ad},', cav(C.koyu), 0.16], ['bu yıl çok', pac(C.kirmizi), 0.2], ['uslu durdun', pac(C.kirmizi), 0.2]]) },
   { ad: 'Kardan adam', make: () => [desen('ph', 'snowflake', C.buz, 0.6, 0.2), e('snowman', 0.17, 0.56, 0.7), t('kış', 'pacifico', 0.65, 0.3, 0.3, C.mavi), t('masalı', 'sacramento', 0.65, 0.66, 0.3, C.lacivert)] },
   { ad: 'Yılbaşı mührü', ornek: ['Yılmaz'], make: () => muhur(C.kirmizi, '{AD} AİLESİ', '2027', 'MUTLU YILLAR', 'oswald', 'christmas-tree') },

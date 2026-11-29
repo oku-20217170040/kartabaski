@@ -19,6 +19,28 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Deneme baskısı seti hazırlandı
+- Neden: ekranda iyi görünen bazı yerleşimlerin (ince çizgi, açık renk, koyu dolgu, küçük beyaz yazı) baskıda nasıl çıktığı bilinmiyor; kullanıcı önerilen deneme setini istedi.
+- Ne: 10 riskli şablonun baskı dosyası (panelle aynı ölçü, aynalıları dahil) ve ne aranacağını söyleyen kontrol listesi. Dosyalar depoda değil, bilgisayarın İndirilenler klasöründe (`kartabaski-deneme-baskisi`).
+- Nasıl: ayrı kopyadaki geçici bir sayfa, `drawPrint` ile Lüks Kupa baskı ölçüsünde çizdi.
+- Doğrulama: on dosya toplu görünümde incelendi. Basılmadı.
+- Açık / dikkat: baskı ve sonuçların bildirilmesi kullanıcıda; en riskli görünen soluk altın yazılı “Işıl ışıl”.
+
+## 29.11.2026 — Eskiyen 35 blog yazısı daha güncellendi
+- Neden: taramada eski tasarım ekranının sınırlarını anlatan yazılar kalmıştı (“40 karakter”, “üç satır”, “yalnız ilk fotoğraf görünür”, “Düz yazı / El yazısı”, eski düğme adları); kullanıcı hepsinin yapılmasını istedi.
+- Ne: yalnız eskiyen cümle, soru-cevap, özet ve iki başlık değişti (“Kupaya Yazı…” ve “Yılbaşı Mesajları…” artık 40 karakter sınırı demiyor). Yayın durumu, tarihler ve adresler aynı. Taramada görünen 36 yazıdan biri yanlış eşleşmeydi, dokunulmadı.
+- Nasıl: geçici betik; önce yedek, her eski parça belirtilen satırda birebir bulunmalı, yazılardan biri yedekten sonra değiştiyse hiçbiri yazılmaz. Kod değişmedi.
+- Doğrulama: 35 kayıt geri okundu. Yeniden taramada eşleşen 5 yazının hepsinde yeni, doğru metin var. Canlı sayfalar önbellek yenilenince (en geç 6 saat) görünür; ekranda bakılmadı.
+- Açık / dikkat: ana sayfadaki hızlı yazı alanı hâlâ 40 karakterdir.
+
+## 29.11.2026 — Şablonlardan günlük sosyal medya paylaşımı
+- Neden: kullanıcı, şablonların her gün kupa üstünde bir görselle mevcut paylaşım sistemine girmesini istedi.
+- Ne: Paylaşım Paneli’ne “Günlük şablon paylaşımı” türü eklendi: Instagram, Facebook, Threads, Telegram ve Pinterest (“Hazır Şablonlar” panosu); saat panelden (varsayılan 16:00). Tür kapalı gelir; açılana kadar sıraya bir şey girmez. 85 kare görsel (yılbaşı şablonları ve 12 başlıktan dörder örnek). Görseller incelenirken bulunan iki yerleşim hatası düzeltildi: mühür şablonlarında yaylı yazı ve noktalı harfler halkaya değiyor, plaka kodu üst üste biniyordu (63 şablon); “Yeni yıl yeni ben” şablonunda süs başlığın üstündeydi. Vitrin görselleri yeniden üretildi (36 görsel değişti).
+- Nasıl: `lib/paylasim/sablon.ts` (sıra ve metinler: kasım–aralıkta yılbaşı şablonları gün aşırı, aynı başlık art arda gelmez, hepsi paylaşılınca en eskisinden başlar); planlayıcı ve yayın adımı yeni türü tanır. Görseller `tools/vitrin-uret/` içindeki `window.__sosyal()` ile üretilir. Ürünler okunamazsa yalnız şablon paylaşımı sürer, ürün paylaşımlarına dokunulmaz.
+- Doğrulama: 827 test, tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili panelde tür açılıp üç günlük sıra, metin ve 360 piksel görünümü incelendi. Hiçbir platforma gönderim denenmedi.
+- Açık / dikkat: paylaşımın başlaması için panelden kutunun işaretlenmesi (ve panel canlı modda değilse “Canlıya al”) kullanıcının işidir. Şablon eklenip değiştikçe görseller yeniden üretilmeli.
+- Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). Yeni görseller canlıda depodakiyle birebir aynı; site açılıyor, yönetim sayfası girişe yönlendiriyor. Canlı panele girişle bakılmadı.
+
 ## 29.11.2026 — Şablon vitrini, yılbaşı sayfası ve şablon ölçümü
 - Neden: şablonlar yalnız tasarım ekranının içinde görünüyordu; kullanıcı önerilen vitrin, yılbaşı hazırlığı ve ölçüm işlerinin yapılmasını istedi.
 - Ne: `/sablonlar` ve her başlık için `/sablonlar/…` sayfaları (kupa seçici, kupa üzerinde örnekler), `/yilbasi` sayfası (eşe, ofis çekilişine, öğretmene, aileye, arkadaşa bölümleri ve toplu sipariş), ana sayfa ve ürün sayfasında şablon şeritleri, menüde “Şablonlar”. Örneğe dokununca tasarım ekranı o şablonla açılır. 31 yeni yılbaşı şablonu (toplam 1.146). Seçilen ve sepete giren şablonlar sayılır; yeterli veri olunca tasarım ekranında “Popüler” grubu ve panelde iki liste görünür. Telefonda kesilen “Tasarla ve sepete ekle” alt düğmesi düzeltildi.

@@ -9,6 +9,7 @@ import { parsePriceLines, priceSourceKey } from './paylasim/fiyat';
 import { clearPending, clearTarget, getAyar, getGorsel, getItem, listItems, patchItem, saveAyar } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
 import { uzunMetin } from './paylasim/metin';
+import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
 import { slotTimes } from './paylasim/zaman';
 import { hemenYayinla, runPaylasimStep, urunSatiri } from './paylasim/tur';
 import { MAX_KADEME, type Ayar, type Kademe } from './paylasim/types';
@@ -47,11 +48,17 @@ export async function getPaylasimPanelAction() {
     };
   });
   const captions: Record<string, string> = {};
+  const sablonAdlari: Record<string, string> = {};
   for (const i of items) {
+    if (i.kind === 'sablon') {
+      const t = SOSYAL_SABLONLAR.find((x) => x.id === i.productId);
+      if (t) { captions[i.key] = i.caption || sablonMetni(t); sablonAdlari[i.productId] = t.ad; }
+      continue;
+    }
     const p = products.find((x) => x.id === i.productId);
     if (p && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(urunSatiri(p), i.color);
   }
-  return { ayar, white: gorsel.white, items, urunler, captions };
+  return { ayar, white: gorsel.white, items, urunler, captions, sablonAdlari };
 }
 
 export type PanelData = Awaited<ReturnType<typeof getPaylasimPanelAction>>;
@@ -63,7 +70,7 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
     if (typeof patch.paused === 'boolean') clean.paused = patch.paused;
     if (patch.platforms) clean.platforms = patch.platforms;
     if (patch.kinds) clean.kinds = patch.kinds;
-    for (const k of ['carouselTimes', 'storyTimes'] as const) {
+    for (const k of ['carouselTimes', 'storyTimes', 'templateTimes'] as const) {
       const v = patch[k];
       if (v) {
         const list = Array.from(new Set(v.filter((t) => TIME.test(t)))).sort();
@@ -104,9 +111,10 @@ export async function ertleAction(key: string): Promise<Sonuc> {
     const now = Date.now();
     const [ayar, items, item] = await Promise.all([getAyar(), listItems(now), getItem(key)]);
     if (!item || item.status !== 'bekliyor') throw new Error('Yalnız bekleyen paylaşım ertelenir.');
-    if (item.kind !== 'karusel') throw new Error('Hikâye ertelenmez; iptal edebilirsiniz.');
-    const taken = new Set(items.filter((i) => i.kind === 'karusel' && i.status === 'bekliyor').map((i) => i.at));
-    const at = slotTimes(ayar.carouselTimes, Math.max(now, item.at), 30).find((t) => t > item.at && !taken.has(t));
+    if (item.kind === 'hikaye') throw new Error('Hikâye ertelenmez; iptal edebilirsiniz.');
+    const taken = new Set(items.filter((i) => i.kind === item.kind && i.status === 'bekliyor').map((i) => i.at));
+    const times = item.kind === 'sablon' ? ayar.templateTimes : ayar.carouselTimes;
+    const at = slotTimes(times, Math.max(now, item.at), 30).find((t) => t > item.at && !taken.has(t));
     if (!at) throw new Error('Boş saat bulunamadı.');
     await patchItem(key, { at });
   });
@@ -127,6 +135,7 @@ export async function gorsellerAction(key: string, imageIds: string[]): Promise<
   return dene(async () => {
     const item = await getItem(key);
     if (!item || item.status !== 'bekliyor') throw new Error('Yalnız bekleyen paylaşım düzenlenir.');
+    if (item.kind === 'sablon') throw new Error('Şablon paylaşımının görseli değiştirilmez; iptal edebilirsiniz.');
     const p = (await getProductsServer()).find((x) => x.id === item.productId);
     const allowed = new Set(p ? productImages(urunSatiri(p)) : []);
     const ids = imageIds.filter((id) => allowed.has(id)).slice(0, item.kind === 'hikaye' ? 1 : 10);
