@@ -348,7 +348,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
     sections: [
       { h: 'Neden logolu kupa?', p: 'Kupa her gün kullanılan bir üründür; logonuz masada, ofiste ve evde sürekli görünür. Kalem ya da ajanda gibi ürünlere göre daha uzun ömürlü ve daha çok sevilen bir kurumsal hediyedir.' },
       { h: 'Sipariş öncesi hazırlık', p: '- Logonuzu yüksek çözünürlüklü (tercihen vektörel ya da şeffaf arka planlı PNG) gönderin\n- Adedi ve teslim tarihini belirleyin\n- Her kupaya aynı tasarım mı, yoksa kişiye özel isim mi isteyeceğinizi söyleyin' },
-      { h: 'Kişiye özel isimli toplu sipariş', p: 'Toplu siparişte her kupaya farklı bir isim yazdırmak mümkündür. Bu seçenek özellikle yılbaşı, yeni işe başlama ve ekip hediyelerinde çok beğenilir.' },
+      { h: 'Kişiye özel isimli toplu sipariş', p: 'Toplu siparişte her kupaya farklı bir isim yazdırmak mümkündür. Bu seçenek özellikle teşekkür, yeni işe başlama ve ekip hediyelerinde çok beğenilir.' },
       { h: 'Fiyat ve teslimat', p: 'Adet arttıkça birim fiyat düşer. Adedinizi ve tasarımınızı WhatsApp üzerinden iletirseniz size özel fiyat teklifi veririz. Baskıdan önce önizleme paylaşılır, onayınızdan sonra üretim ve kargo yaklaşık 3 iş günü sürer; çok büyük adetlerde süre ayrıca bildirilir.' },
     ],
     faq: [

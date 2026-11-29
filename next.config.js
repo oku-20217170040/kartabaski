@@ -5,7 +5,17 @@ const nextConfig = {
   // Yalnızca Docker/VPS derlemesinde (DOCKER_BUILD=1) bağımsız çıktı; Vercel derlemesi değişmez
   ...(process.env.DOCKER_BUILD === '1' ? { output: 'standalone' } : {}),
   async redirects() {
-    return [{ source: '/konfigurator', destination: '/', permanent: true }];
+    return [
+      { source: '/konfigurator', destination: '/', permanent: true },
+      { source: '/yilbasi', destination: '/kis', permanent: true },
+      { source: '/sablonlar/yilbasi', destination: '/sablonlar/kis', permanent: true },
+      // Yayından kaldırılan yazılar (geri alınabilir olduğu için geçici yönlendirme)
+      ...[
+        'yilbasi-aile-fotografli-kupa', 'yilbasi-cekilisi-hediyesi', 'yilbasi-sihirli-kupa-surprizi',
+        'yilbasi-kupa-siparisi-zamanlamasi', 'yilbasi-hediyesi-kupa-rehberi', 'kurumsal-yilbasi-hediyesi',
+        'yilbasi-kupa-tasarim-fikirleri',
+      ].map((slug) => ({ source: `/blog/${slug}`, destination: '/blog', permanent: false })),
+    ];
   },
   async headers() {
     return [

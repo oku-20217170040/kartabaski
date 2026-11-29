@@ -3,11 +3,12 @@
 import liste from '../sosyal-sablon.json';
 import { PHONE_DISPLAY } from '../constants';
 import { SITE_URL } from '../site';
+import { kisMevsimi } from '../kis-satiri';
 
 export interface SosyalSablon { id: string; ad: string; grup: string; slug: string }
 
 export const SOSYAL_SABLONLAR: SosyalSablon[] = liste;
-export const YILBASI = 'Yılbaşı';
+export const KIS = 'Kış';
 
 export const sablonDosyasi = (id: string) => `sosyal/${id}.jpg`;
 export const sablonGorseli = (id: string) => `${SITE_URL}/${sablonDosyasi(id)}`;
@@ -25,12 +26,13 @@ function karistir(list: SosyalSablon[]): SosyalSablon[] {
 
 /**
  * O gün paylaşılacak şablon: önce hiç paylaşılmamış olan, hepsi paylaşıldıysa en eskisi.
- * Yılbaşı şablonları paylaşılmaz.
+ * Kış şablonları yalnız kış aylarında paylaşılır.
  */
 export function sablonSec(
-  templates: SosyalSablon[], usedAt: Record<string, number>, last?: string
+  templates: SosyalSablon[], usedAt: Record<string, number>, at: number, last?: string
 ): SosyalSablon | null {
-  const allowed = templates.filter((t) => t.grup !== YILBASI);
+  const winter = kisMevsimi(at);
+  const allowed = templates.filter((t) => winter || t.grup !== KIS);
   const fresh = allowed.filter((t) => usedAt[t.id] === undefined);
   const pool = fresh.length ? fresh : [...allowed].sort((a, b) => usedAt[a.id] - usedAt[b.id]).slice(0, 1);
   const lastGroup = templates.find((t) => t.id === last)?.grup;

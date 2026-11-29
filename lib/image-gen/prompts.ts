@@ -47,7 +47,7 @@ export const STUDIO_SCENES: StudioScene[] = [
     id: 'hediye-kutusu',
     label: 'Hediye kutusu + kurdele',
     prompt:
-      'Present the product next to an open gift box with a satin ribbon and tissue paper, festive yet tasteful gift-ready composition, soft warm lighting.',
+      'Present the product next to an open gift box with a satin ribbon and tissue paper, tasteful gift-ready composition, soft warm lighting.',
     aspectRatio: '4:5',
   },
   {
@@ -66,9 +66,9 @@ export const STUDIO_SCENES: StudioScene[] = [
   },
   {
     id: 'ozel-gun',
-    label: 'Yılbaşı / özel gün (sade)',
+    label: 'Kış köşesi (sade)',
     prompt:
-      'Place the product on a table with a restrained festive touch: soft fairy-light bokeh, a small pine sprig and a simple ribbon, warm cozy tones, uncluttered.',
+      'Place the product on a wooden table in a quiet winter corner: a folded knitted blanket, soft window daylight, warm cozy tones, no holiday decorations, uncluttered.',
     aspectRatio: '4:5',
   },
   {

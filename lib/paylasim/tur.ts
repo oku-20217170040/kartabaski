@@ -11,7 +11,7 @@ import { planla } from './plan';
 import { carouselCandidates, productImages, type Beyaz } from './sira';
 import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markUsed, saveWhite, setTukendi } from './depo';
 import { sablonYayinla, yayinla, type YayinSonucu } from './yayin';
-import { SOSYAL_SABLONLAR, YILBASI } from './sablon';
+import { SOSYAL_SABLONLAR } from './sablon';
 import { isDue } from './zaman';
 import { MAX_DENEME, PLATFORMLAR, type Ayar, type Paylasim, type PaylasimUrun } from './types';
 
@@ -55,7 +55,7 @@ interface Is { title: string; send: (platform: SocialPlatform) => Promise<YayinS
 /** Paylaşımın adı ve gönderme işi; konusu (ürün ya da şablon) kalmadıysa null. */
 function gonderiIsi(item: Paylasim, products: PaylasimUrun[]): Is | null {
   if (item.kind === 'sablon') {
-    const t = SOSYAL_SABLONLAR.filter((s) => s.grup !== YILBASI).find((x) => x.id === item.productId);
+    const t = SOSYAL_SABLONLAR.find((x) => x.id === item.productId);
     return t ? { title: `Şablon: ${t.ad}`, send: (p) => sablonYayinla(p, item, t) } : null;
   }
   const u = products.find((x) => x.id === item.productId);

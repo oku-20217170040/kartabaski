@@ -13,7 +13,7 @@ import Footer from '@/components/Footer';
 import HeroSection from '@/components/HeroSection';
 import PrintWall from '@/components/PrintWall';
 import { VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
-import { yilbasiSatiri } from '@/lib/yilbasi-satiri';
+import { kisMevsimi } from '@/lib/kis-satiri';
 import ProductsClient from './ProductsClient';
 import { WhatsAppIcon, MailIcon, ChevronDownIcon } from '@/components/icons';
 import { PHONE, PHONE_DISPLAY, WHATSAPP_BASE, DEFAULT_WA_TEXT } from '@/lib/constants';
@@ -77,7 +77,7 @@ export default async function HomePage() {
     <>
       <Navbar />
       <main id="icerik">
-        <HeroSection season={yilbasiSatiri(Date.now())} lowestPrice={lowestPrice} mugProduct={mugProduct} />
+        <HeroSection season={kisMevsimi(Date.now())} lowestPrice={lowestPrice} mugProduct={mugProduct} />
         <PrintWall />
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
@@ -102,9 +102,9 @@ export default async function HomePage() {
             <img src="/vitrin/b-simge.webp" alt="Küçük logo baskılı yeşil kulplu kupa" loading="lazy" />
           </section>
           <section className="ikili-blok is-red" aria-labelledby="sablon-baslik">
-            <h2 id="sablon-baslik" className="h2">Yılbaşı hediyeniz<br />kupada hazır.</h2>
-            <p>Eşe, öğretmene, ofis çekilişine ve aileye hazır yılbaşı şablonları. İsmi yazın, kupanın üstünde görün.</p>
-            <Link href="/yilbasi" className="btn btn-light">Yılbaşı kupalarına bakın</Link>
+            <h2 id="sablon-baslik" className="h2">Soğuk havaya<br />sıcak bir kupa.</h2>
+            <p>Kış ve teşekkür şablonları hazır: öğretmene, ekibe, aileye. İsmi yazın, kupanın üstünde görün.</p>
+            <Link href="/kis" className="btn btn-light">Kış kupalarına bakın</Link>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-sehir.webp" alt="Renkli şehir silueti baskılı kupa" loading="lazy" />
           </section>

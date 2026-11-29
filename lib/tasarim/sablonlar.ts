@@ -14,13 +14,14 @@ import { oyun, kelime } from './sablon/oyun';
 import { fisEtiket, grafik } from './sablon/etiket';
 import { retroPoster, gunAy } from './sablon/retro';
 import { ekler } from './sablon/ekler';
-import { yilbasi } from './sablon/yilbasi';
+import { kis } from './sablon/kis';
+import { tesekkur } from './sablon/tesekkur';
 
 export type { Names, Template };
 
 export const TEMPLATES: Template[] = [
   ...trend, ...ekran, ...oyun, ...kelime, ...fisEtiket, ...retroPoster, ...grafik, ...gunAy,
-  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...yilbasi,
+  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...kis, ...tesekkur,
 ];
 
 /** Gruplar listede bu sırayla görünür; her birinin simgesi bir renkli çizimdir. */
@@ -60,7 +61,8 @@ export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
   { ad: 'Tebrik ve dilek', ikon: 'clapping-hands' },
   { ad: 'Mezuniyet ve okul', ikon: 'graduation-cap' },
   { ad: 'Özel günler', ikon: 'spiral-calendar' },
-  { ad: 'Yılbaşı', ikon: 'christmas-tree' },
+  { ad: 'Kış', ikon: 'snowflake' },
+  { ad: 'Teşekkür', ikon: 'folded-hands' },
   { ad: 'Baş harf', ikon: 'input-latin-uppercase' },
   { ad: 'Kurumsal', ikon: 'office-building' },
 ];
@@ -154,7 +156,7 @@ export function searchTemplates(query: string): Template[] {
   return index.filter(([, text]) => words.every((w) => text.includes(w))).map(([t]) => t);
 }
 
-const FRESH = new Set([...ekler, ...yilbasi].map((t) => t.id));
+const FRESH = new Set([...ekler, ...kis, ...tesekkur].map((t) => t.id));
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
 

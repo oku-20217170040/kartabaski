@@ -40,7 +40,7 @@ export const FEATURED_SHAPES: Record<Exclude<ShapeSet, 'kt'>, string[]> = {
     'cherry-blossom', 'hibiscus', 'four-leaf-clover', 'butterfly', 'cat-face', 'dog-face', 'teddy-bear', 'rabbit-face', 'panda', 'lion',
     'unicorn', 'paw-prints', 'hot-beverage', 'teacup-without-handle', 'graduation-cap', 'books', 'pencil', 'red-apple', 'trophy',
     'sports-medal', 'soccer-ball', 'basketball', 'musical-note', 'guitar', 'rainbow', 'sun', 'crescent-moon', 'cloud', 'snowflake',
-    'christmas-tree', 'fire', 'airplane', 'automobile', 'sailboat', 'house', 'smiling-face-with-hearts', 'smiling-face-with-smiling-eyes',
+    'fire', 'airplane', 'automobile', 'sailboat', 'house', 'smiling-face-with-hearts', 'smiling-face-with-smiling-eyes',
     'face-blowing-a-kiss', 'baby', 'baby-bottle', 'ring', 'anchor',
   ],
   ph: [
@@ -64,7 +64,7 @@ const WORDS: Record<string, string[]> = {
   araba: ['car', 'automobile'], ucak: ['airplane', 'plane'], gemi: ['ship', 'boat'], capa: ['anchor'], bisiklet: ['bicycle'], motor: ['motorcycle', 'motor-scooter'],
   ev: ['house', 'home'], okul: ['school', 'graduation', 'student'], ogretmen: ['teacher', 'book', 'pencil', 'apple', 'graduation'], kitap: ['book'], kalem: ['pencil', 'pen'],
   mezuniyet: ['graduation'], futbol: ['soccer', 'football'], basketbol: ['basketball'], voleybol: ['volleyball'], spor: ['ball', 'trophy', 'medal', 'barbell'],
-  kupa: ['trophy'], madalya: ['medal'], yuzuk: ['ring'], dugun: ['ring', 'wedding', 'heart', 'bouquet'], bebek: ['baby'], yilbasi: ['christmas', 'snow', 'gift', 'firework'],
+  kupa: ['trophy'], madalya: ['medal'], yuzuk: ['ring'], dugun: ['ring', 'wedding', 'heart', 'bouquet'], bebek: ['baby'],
   doktor: ['stethoscope', 'health', 'pill', 'syringe', 'tooth', 'heartbeat'], saglik: ['health', 'heartbeat', 'stethoscope'], dis: ['tooth'], bayrak: ['flag'], ates: ['fire', 'flame'],
   su: ['water', 'drop', 'wave'], deniz: ['wave', 'beach', 'shell', 'anchor', 'sailboat'], dag: ['mountain'], kamp: ['camp', 'tent'], yemek: ['pizza', 'hamburger', 'fork', 'cooking'],
   meyve: ['apple', 'banana', 'cherry', 'strawberry', 'watermelon', 'grape', 'lemon'], gulen: ['smil', 'grinning'], yuz: ['face', 'smiley'], ok: ['arrow'], oyun: ['game', 'joystick', 'dice', 'puzzle'],

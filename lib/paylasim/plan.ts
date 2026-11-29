@@ -98,7 +98,7 @@ export function planla({ products, items, ayar, imageUsedAt, white, now, templat
     // Aynı başlık art arda gelmesin diye bir önceki paylaşıma bakılır.
     const before = [...posts, ...out.create.filter((p) => p.kind === 'sablon')]
       .filter((p) => p.at < at).sort((a, b) => a.at - b.at).pop();
-    const t = sablonSec(templates, postUsedAt, before?.productId);
+    const t = sablonSec(templates, postUsedAt, at, before?.productId);
     if (!t) break;
     postUsedAt[t.id] = at;
     out.create.push({

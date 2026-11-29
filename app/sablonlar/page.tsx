@@ -5,13 +5,13 @@ import Footer from '@/components/Footer';
 import { SHOWCASE, TEMPLATE_TOTAL, showcaseImage } from '@/lib/vitrin-sablon';
 
 const TITLE = 'Kupa Baskı Şablonları';
-const DESCRIPTION = `${TEMPLATE_TOTAL} hazır kupa şablonu: doğum günü, sevgili, anne, öğretmen, yılbaşı, komik sözler ve daha fazlası. İsminizi yazın, kupanın üstünde görün.`;
+const DESCRIPTION = `${TEMPLATE_TOTAL} hazır kupa şablonu: doğum günü, sevgili, anne, öğretmen, teşekkür, kış, komik sözler ve daha fazlası. İsminizi yazın, kupanın üstünde görün.`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: '/sablonlar' },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: '/sablonlar', images: [{ url: showcaseImage('yb2-8') }] },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/sablonlar', images: [{ url: showcaseImage('kis-7') }] },
 };
 
 export default function SablonlarPage() {
@@ -29,7 +29,7 @@ export default function SablonlarPage() {
             </nav>
             <h1 className="display">Hazır şablonlar</h1>
             <p className="lead">{TEMPLATE_TOTAL} hazır tasarım. Bir başlık seçin, beğendiğinize dokunun; isminizi ve fotoğrafınızı ekleyip sepete koyun.</p>
-            <p><Link href="/yilbasi" className="btn btn-primary">Yılbaşı kupalarına bakın</Link></p>
+            <p><Link href="/kis" className="btn btn-primary">Kış kupalarına bakın</Link></p>
           </header>
         </div>
         <section className="section" aria-label="Şablon başlıkları">

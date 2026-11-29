@@ -190,13 +190,13 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .vitrin-stil.is-hand { font-family: var(--hand); font-weight: 700; }
 .vitrin-stil canvas { width: 100%; height: 100%; }
 .vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--field), 0 0 0 6px var(--on-field); }
-.vitrin-yilbasi { display: block; background: var(--sun); color: var(--ink); font-size: 15px; }
-.vitrin-yilbasi .wrap { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.vitrin-yilbasi b { font-weight: 850; white-space: nowrap; }
-.vitrin-yilbasi .wrap > span { font-weight: 600; }
-.vitrin-yilbasi svg { margin-left: auto; flex-shrink: 0; }
-.vitrin :focus-visible.vitrin-yilbasi { outline-color: var(--ink); outline-offset: -4px; }
-.vitrin-yilbasi ~ .vitrin-grid { min-height: min(calc(100svh - var(--header-h) - 44px), 780px); padding-top: 24px; padding-bottom: 28px; }
+.vitrin-kis { display: block; background: var(--sun); color: var(--ink); font-size: 15px; }
+.vitrin-kis .wrap { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.vitrin-kis b { font-weight: 850; white-space: nowrap; }
+.vitrin-kis .wrap > span { font-weight: 600; }
+.vitrin-kis svg { margin-left: auto; flex-shrink: 0; }
+.vitrin :focus-visible.vitrin-kis { outline-color: var(--ink); outline-offset: -4px; }
+.vitrin-kis ~ .vitrin-grid { min-height: min(calc(100svh - var(--header-h) - 44px), 780px); padding-top: 24px; padding-bottom: 28px; }
 .vitrin-note { margin-top: 10px; font-size: 14px; }
 .vitrin-tool:disabled, .vitrin-order:disabled { cursor: progress; opacity: .7; }
 .vitrin-error { margin-top: 14px; font-size: 14.5px; font-weight: 700; }
@@ -568,7 +568,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .header-actions .btn-primary { width: 44px; padding: 0; }
 
   /* Vitrin telefonda tek ekrana sığar: kupa, yazı, seçimler ve düğme. */
-  .vitrin-grid, .vitrin-yilbasi ~ .vitrin-grid { min-height: 0; padding-top: 14px; padding-bottom: 24px; }
+  .vitrin-grid, .vitrin-kis ~ .vitrin-grid { min-height: 0; padding-top: 14px; padding-bottom: 24px; }
   .vitrin-title { font-size: clamp(30px, 9vw, 48px); }
   .vitrin-stage { margin-top: 10px; scroll-margin-top: calc(var(--header-h) + 6px); }
   .mug { width: min(80%, 36svh, 360px); }
@@ -582,8 +582,8 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .vitrin-stiller { gap: 6px; }
   .vitrin-stil { width: 44px; height: 44px; font-size: 18px; }
   .vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--field), 0 0 0 5px var(--on-field); }
-  .vitrin-yilbasi { font-size: 13.5px; }
-  .vitrin-yilbasi .wrap { gap: 8px; }
+  .vitrin-kis { font-size: 13.5px; }
+  .vitrin-kis .wrap { gap: 8px; }
   .vitrin-uzun { display: none; }
   .vitrin-colors { margin-top: 10px; }
   .vitrin-swatches { flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 0 -12px; }

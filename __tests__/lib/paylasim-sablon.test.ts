@@ -2,14 +2,15 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { planla } from '@/lib/paylasim/plan';
-import { SOSYAL_SABLONLAR, YILBASI, sablonKisa, sablonMetni, sablonSec, sablonTelegram, type SosyalSablon } from '@/lib/paylasim/sablon';
+import { SOSYAL_SABLONLAR, KIS, sablonKisa, sablonMetni, sablonSec, sablonTelegram, type SosyalSablon } from '@/lib/paylasim/sablon';
 import { PLATFORMLAR, VARSAYILAN_AYAR, type Paylasim } from '@/lib/paylasim/types';
 import { TEMPLATES } from '@/lib/tasarim/sablonlar';
 import { trTime } from '@/lib/tr-time';
 
 const t = (id: string, grup: string): SosyalSablon => ({ id, ad: id.toUpperCase(), grup, slug: grup.toLowerCase() });
-const list = [t('y1', YILBASI), t('y2', YILBASI), t('a1', 'Anneler'), t('a2', 'Anneler'), t('b1', 'Babalar')];
+const list = [t('k1', KIS), t('k2', KIS), t('a1', 'Anneler'), t('a2', 'Anneler'), t('b1', 'Babalar')];
 const NOW = trTime('2026-11-29', 12);
+const SUMMER = trTime('2026-07-10', 12);
 const ayar = { ...VARSAYILAN_AYAR, kinds: { karusel: true, hikaye: true, sablon: true } };
 const base = { products: [], items: [] as Paylasim[], ayar, imageUsedAt: {}, white: {}, now: NOW, templates: list };
 const item = (over: Partial<Paylasim>): Paylasim => ({
@@ -29,13 +30,16 @@ describe('paylaşım listesi', () => {
 });
 
 describe('sablonSec', () => {
-  it('yılbaşı şablonu hiçbir tarihte paylaşılmaz', () => {
-    expect(sablonSec(list, {})?.id).toBe('a1');
-    expect(sablonSec(list, { a1: 1 }, 'a1')?.id).toBe('b1');
-    expect(sablonSec(list.slice(0, 2), {})).toBeNull();
+  it('kışta kış şablonuyla başlar, aynı başlığı art arda vermez', () => {
+    expect(sablonSec(list, {}, NOW)?.id).toBe('k1');
+    expect(sablonSec(list, { k1: 1 }, NOW, 'k1')?.grup).not.toBe(KIS);
+  });
+  it('kış dışında kış şablonu paylaşılmaz', () => {
+    expect(sablonSec(list, {}, SUMMER)?.id).toBe('a1');
+    expect(sablonSec(list.slice(0, 2), {}, SUMMER)).toBeNull();
   });
   it('hepsi paylaşıldıysa en eskisine döner', () => {
-    expect(sablonSec(list, { y1: 5, y2: 4, a1: 10, a2: 30, b1: 20 })?.id).toBe('a1');
+    expect(sablonSec(list, { k1: 50, k2: 40, a1: 10, a2: 30, b1: 20 }, NOW)?.id).toBe('a1');
   });
 });
 
@@ -47,12 +51,12 @@ describe('planla: şablon paylaşımı', () => {
     const r = planla(base).create;
     expect(r.map((p) => p.key)).toEqual(['s|2026-11-29 16:00', 's|2026-11-30 16:00', 's|2026-12-01 16:00']);
     expect(new Set(r.map((p) => p.productId)).size).toBe(3);
-    expect(r[0]).toMatchObject({ kind: 'sablon', productId: 'a1', imageIds: ['sosyal/a1.jpg'], at: trTime('2026-11-29', 16) });
+    expect(r[0]).toMatchObject({ kind: 'sablon', productId: 'k1', imageIds: ['sosyal/k1.jpg'], at: trTime('2026-11-29', 16) });
   });
   it('dolu saate ikinci paylaşım koymaz, paylaşılmışı yinelemez', () => {
-    const r = planla({ ...base, items: [item({ key: 's|2026-11-29 16:00', productId: 'a1', at: trTime('2026-11-29', 16) })] }).create;
+    const r = planla({ ...base, items: [item({ key: 's|2026-11-29 16:00', productId: 'k1', at: trTime('2026-11-29', 16) })] }).create;
     expect(r.map((p) => p.key)).toEqual(['s|2026-11-30 16:00', 's|2026-12-01 16:00']);
-    expect(r.map((p) => p.productId)).not.toContain('a1');
+    expect(r.map((p) => p.productId)).not.toContain('k1');
   });
   it('listeden çıkan şablonun bekleyeni kaldırılır; liste yoksa dokunulmaz', () => {
     const gone = item({ productId: 'yok', at: trTime('2026-11-29', 16) });
