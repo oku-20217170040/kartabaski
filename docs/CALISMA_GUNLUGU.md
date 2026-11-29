@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Eski tasarım ekranını anlatan 10 blog yazısı güncellendi
+- Neden: kullanıcı, kaldırılan konfigüratörü ya da eski tasarım ekranını anlatan 10 yazının da güncellenmesini istedi.
+- Ne: yalnız eskiyen cümle, ara başlık, özet, etiket ve sık sorulanlar değişti; `kupa-tasarlama-sayfasi-nasil-kullanilir` baştan yazıldı. Yayın durumu ve planlı tarihler aynı.
+- Nasıl: geçici betik; önce yedek, her eski parça birebir bulunmalı, yazılardan biri yedekten sonra değiştiyse hiçbiri yazılmaz (tek işlem). Kod değişmedi, dağıtım yok.
+- Doğrulama: kayıtlar geri okundu. Canlı sayfalar önbellek yenilenince (en geç 6 saat) görünür; ekranda henüz bakılmadı.
+- Açık / dikkat: taramada 37 yazı daha (19 yayında, 18 planlı) eski sınırları anıyor olabilir (“40 karakter”, “üç satır”, “ilk fotoğraf görünür”, “Düz yazı / El yazısı” seçenekleri). Yeni tasarım ekranında yazı kutusu 120 karakter ve 5 satır alır; ana sayfadaki hızlı yazı alanı hâlâ 40 karakterdir. Güncellenmeleri kullanıcıya soruldu.
+
 ## 29.11.2026 — Konfigüratörü anlatan blog yazısı şablonlara göre yenilendi
 - Neden: sayfa kaldırılınca `/blog/konfigurator-ile-hazir-desen-secmek` olmayan bir özelliği anlatıyordu; kullanıcı güncellenmesini istedi.
 - Ne: yazının başlığı “Hazır Şablonlarla Kupa Tasarlamak” oldu; özet, metin, etiketler ve sık sorulanlar yeni tasarım ekranını anlatıyor. Adres ve kapak görseli aynı kaldı.
