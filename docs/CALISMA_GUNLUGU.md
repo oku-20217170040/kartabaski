@@ -19,12 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
-## 29.11.2026 — Yılbaşı bölümleri yerine Kış ve Teşekkür
+## 29.11.2026 — Yılbaşı bölümleri yerine Kış ve Teşekkür (PR #88)
 - Neden: işletme yılbaşına özel içerikleri kaldırmak istedi; kullanıcı yerine kış ve teşekkür koleksiyonlarını seçti.
 - Ne: `/kis` sayfası (kış kupaları ve teşekkür hediyeleri), ana sayfada kış satırı, “Kış” yazı stili, tasarım ekranında 22 `Kış` ve 22 `Teşekkür` şablonu. 42 yılbaşı şablonu, `/yilbasi` sayfası ve görselleri kaldırıldı; eski adresler yönleniyor. Blogda 7 yazı yayından kaldırıldı, 1 planlı yazı bekletildi, 3 yazıdaki yılbaşı cümlesi çıkarıldı (ikisi yeniden sırada).
 - Nasıl: `lib/tasarim/sablon/kis.ts` ve `tesekkur.ts`, `lib/kis-satiri.ts` (kasım–şubat), vitrin ve sosyal görseller `tools/vitrin-uret` ile yeniden üretildi. “Kelime avı: yeni yıl” kış kelimeleriyle, takvim şablonunun aralık yaprağı çay temasıyla değişti. Blog verisi silinmedi: eski değerler `heldPublishedAt`, `heldScheduledAt`, `heldContent` alanlarında; değişiklikten önce veritabanı yedeği alındı.
 - Doğrulama: 881 test; tip, lint, ayrı derleme; yeni şablon görselleri tek tek bakıldı; 360px’de `/kis` ve ana sayfa; blogda yayında ya da sırada yılbaşı geçen yazı kalmadı.
 - Açık / dikkat: sosyal hesaplarda daha önce paylaşılan gönderiler ve videolar silinmedi (geri alınamaz, onay bekliyor). Diğer özel günler (Sevgililer, Anneler, Kara Cuma) değiştirilmedi.
+- Canlı: 29.11 yayına alındı; `/kis` 200, eski adresler yönleniyor; ana sayfa, şablonlar, blog, site haritası, llms.txt ve RSS’te yılbaşı geçmiyor; hata kaydı yok.
 
 ## 29.11.2026 — Otomatik yılbaşı yayınları durduruldu (PR #87)
 - Neden: işletme yılbaşına özel içerikleri kaldırmak istiyor; ilk adım olarak kendiliğinden yayınlanacaklar durduruldu.
