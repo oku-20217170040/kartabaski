@@ -19,12 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
-## 29.11.2026 — Video kapak karesi seçimi ve TikTok metni
+## 29.11.2026 — Video kapak karesi seçimi ve TikTok metni (PR #86)
 - Neden: kullanıcı videoya kapak karesi seçebilmek istedi; TikTok’a giden videolarda açıklama metni boş geliyordu.
 - Ne: Hızlı Paylaşım’da sürgüyle kapak saniyesi seçiliyor (varsayılan 3. saniye); Instagram, Facebook ve Telegram bu kareyi kullanıyor. TikTok video taslağıyla birlikte metin yöneticiye Telegram’dan ayrı mesaj olarak gidiyor ve gönderi kartında “Metni kopyala” var.
 - Nasıl: TikTok’un resmi belgesine göre gelen kutusu video yüklemesi metin alanı kabul etmiyor; metinli doğrudan yayın ayrı izin ve uygulama incelemesi istiyor (incelenmemiş uygulamada yalnız gizli gönderi). Bu yüzden metin kopyalanıp uygulamada yapıştırılıyor; en çok 5 etiket bırakılıyor. Facebook kapağı reddederse video kapaksız yükleniyor; belirsiz ağ hatasında ikinci kez yüklenmiyor. Telegram kapağı reddederse kapaksız bir kez daha deneniyor.
 - Doğrulama: 882 test; tip, lint, ayrı derleme; sahte verili kopyada 360px’de sürgü, önizleme adresi ve havuz küçük resmi. Seçilen kapağın platformlarda görünmesi gerçek gönderimle denenmedi.
 - Açık / dikkat: TikTok metninin otomatik eklenmesi için uygulama incelemesinden sonra doğrudan yayın izni gerekir. Threads kapak seçtirmiyor. Otomatik modda varsayılan kapak kullanılır.
+- Canlı: 29.11 yayına alındı; site 200, hata kaydı yok; yüklenmiş gerçek videonun 5. saniye karesi Cloudinary’den geldi.
 
 ## 29.11.2026 — Blog yazıları artık yalnız sitede yayınlanıyor (PR #85)
 - Neden: kullanıcı blog yazılarının Instagram’da ve diğer sosyal hesaplarda paylaşılmasını istemedi.
