@@ -19,12 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
-## 29.11.2026 — Hızlı Paylaşım’da video
+## 29.11.2026 — Hızlı Paylaşım’da video (PR #81)
 - Neden: kullanıcı Hızlı Paylaşım’da yalnız fotoğraf değil video da paylaşmak istedi.
 - Ne: `/admin/sosyal-medya/paylas` tek video (MP4/MOV/WEBM, 100 MB, 3 sn – 5 dk) kabul ediyor; yükleme yüzdesi, önizleme, havuzda kapak karesi. Instagram’da Reels (60 sn’ye kadar istenirse Hikâye), Facebook sayfa videosu, Threads videosu, Telegram kanalı, TikTok’ta gelen kutusuna taslak (metin uygulamada eklenir). Pinterest videoyu atlar. Bir gönderide ya fotoğraf ya video olur; stüdyo arka planı videoda yok.
 - Nasıl: dosya sunucu yükleme yolundan (10 MB) geçmiyor; yönetici eylemi imzalı bilet veriyor, tarayıcı doğrudan Cloudinary’nin `karta-baski/video` klasörüne yüklüyor ve iki H.264 sürümü (1080 ve küçük 720) arka planda hazırlatılıyor (`lib/social-video-utils.ts`). `lib/social-video.ts` sürümün hazır olmasını bekliyor (423 → 200), Telegram ve TikTok’a dosyayı kendisi gönderiyor (sınır 50 / 64 MB; sığmazsa küçük sürüm). Videoda platformlar birlikte çalışıyor ve her sonuç hemen kaydediliyor; süren yayın ikinci kez başlatılamıyor, 10 dakikadan eski “yayınlanıyor” kaydı başarılılar atlanarak yeniden denenebiliyor. Video işleme 3–4 dakikayı bulabildiği için zamanlayıcının 290 sn sınırını aşan kuyruk turu kayıtta “HTTP 000” görünebilir; sunucudaki iş sürer.
 - Doğrulama: 862 test; tip ve lint; ayrı derleme; sahte verili kopyada 360px’de yükleme (Cloudinary yanıtı taklit), sıraya ekleme, havuz görünümü. İmzalı yükleme gerçek Cloudinary’de 30 sn’lik tanıtım videosuyla denendi (iki sürüm ve kapak 200), deneme videosu silindi. Denemede boyutun bildirilmediği görüldü, dosya indirilip ölçülüyor.
 - Açık / dikkat: yeni ekrandan hesaplara gerçek video gönderimi denenmedi (herkese açık paylaşım; ilk denemeyi hesap sahibi yapacak). Silinen gönderinin videosu Cloudinary’de kalır.
+- Canlı: 29.11 yayına alındı; ana sayfa 200, panel girişe yönleniyor, kapsayıcı sağlıklı, ilk dakikalarda hata kaydı yok.
 
 ## 29.11.2026 — Veritabanı için günlük otomatik yedek
 - Neden: durum incelemesinde veritabanı için kurulu bir yedekleme görülmedi; kullanıcı günlük yedek kurulmasını onayladı.
