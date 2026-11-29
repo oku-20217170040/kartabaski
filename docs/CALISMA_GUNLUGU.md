@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Hızlı Paylaşım’da ilk gerçek video yayını
+- Neden: video paylaşımı gerçek hesaplarda henüz denenmemişti; hesap sahibi lansman videosunu panelden yayınladı.
+- Ne: Instagram, Facebook, Threads ve Telegram “Paylaşıldı”; TikTok’a taslak gitti; Pinterest bağlı olmadığı için atlandı.
+- Nasıl: kod değişikliği yok.
+- Doğrulama: panel ekran görüntüsü (gönderi “Yayınlandı”). Gönderilerin platformlardaki görünümü ayrıca incelenmedi.
+- Açık / dikkat: TikTok taslağı uygulamada yayınlanmayı bekliyor. Kapak karesi videonun ilk saniyesinden alınıyor; karanlık açılan videolarda kapak sönük kalıyor.
+
 ## 29.11.2026 — Lansman videosunun girişi Latte Fincanı oldu
 - Neden: kullanıcı girişte, ürün sayfasındaki Transparan Latte Fincanı’nı (geometrik baskılı fotoğraf) istedi.
 - Ne: ilk 6 saniyede artık bu fincan var; baskı fotoğraftaki ölçü ve renklerle yeniden çizildi. Kapak görseli yenilendi. Kapanış kartında kupalar hafifçe salınıyor.
