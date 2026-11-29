@@ -46,9 +46,11 @@ export function muhur(renk: string, ust: string, orta: string, alt: string, font
   return [
     k('seal', 0.5, 0.5, 0.98, renk),
     k('ring', 0.5, 0.5, 0.76, C.beyaz),
-    t(ust, font, 0.5, 0.25, 0.1, C.beyaz, { curve: 62, mw: 0.4, bold: true }),
-    t(orta, font, 0.5, 0.52, 0.24, C.beyaz, { mw: 0.42, bold: true }),
-    t(alt, font, 0.5, 0.77, 0.09, C.beyaz, { curve: -62, mw: 0.38, bold: true }),
+    // Yaylı yazılar halkanın içinde kalmalı: noktalı harfler beyaz halkaya değerse okunmaz.
+    t(ust, font, 0.5, 0.285, 0.088, C.beyaz, { curve: 52, mw: 0.35, bold: true }),
+    t(orta, font, 0.5, 0.515, 0.22, C.beyaz, { mw: 0.42, bold: true }),
+    // Plaka kodu gibi birkaç harf yaya dizilirse üst üste biner; düz ve büyük yazılır.
+    alt.length > 4 ? t(alt, font, 0.5, 0.735, 0.078, C.beyaz, { curve: -40, mw: 0.35, bold: true }) : t(alt, font, 0.5, 0.74, 0.12, C.beyaz, { mw: 0.3, bold: true }),
     ...(yanSus ? [e(yanSus, 0.09, 0.5, 0.3, -10), e(yanSus, 0.91, 0.5, 0.3, 10)] : []),
   ];
 }

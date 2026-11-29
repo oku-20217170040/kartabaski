@@ -53,14 +53,15 @@ export const markUsed = async (ids: string[], at: number) => {
 };
 export const setTukendi = async (tukendiBildirildi: boolean) => { await gorselRef().set({ tukendiBildirildi }, { merge: true }); };
 
-/** Tüm karuseller (en fazla ~200 belge) ve son 3 günden itibaren hikâyeler. */
+/** Tüm karuseller (en fazla ~200 belge), tüm şablon paylaşımları (yinelenmesin; günde bir) ve son 3 günden itibaren hikâyeler. */
 export async function listItems(now: number): Promise<Paylasim[]> {
-  const [k, h] = await Promise.all([
+  const [k, s, h] = await Promise.all([
     col().where('kind', '==', 'karusel').get(),
+    col().where('kind', '==', 'sablon').get(),
     col().where('at', '>=', now - 3 * 86400000).get(),
   ]);
   const map = new Map<string, Paylasim>();
-  for (const d of [...k.docs, ...h.docs]) map.set(d.id, d.data() as Paylasim);
+  for (const d of [...k.docs, ...s.docs, ...h.docs]) map.set(d.id, d.data() as Paylasim);
   return Array.from(map.values()).sort((a, b) => a.at - b.at);
 }
 

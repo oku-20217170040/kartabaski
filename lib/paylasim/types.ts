@@ -1,6 +1,6 @@
 import type { SocialPlatform } from '../social-types';
 
-export type PaylasimTur = 'karusel' | 'hikaye';
+export type PaylasimTur = 'karusel' | 'hikaye' | 'sablon';
 export type HedefDurum = 'bekliyor' | 'gonderiliyor' | 'tamam' | 'hata' | 'atlandi' | 'belirsiz';
 export interface Hedef { status: HedefDurum; attempts: number; remoteId?: string; error?: string; at?: number }
 export type PaylasimDurum = 'bekliyor' | 'yayinlandi' | 'kismi' | 'hata' | 'iptal';
@@ -8,7 +8,7 @@ export type PaylasimDurum = 'bekliyor' | 'yayinlandi' | 'kismi' | 'hata' | 'ipta
 export interface Paylasim {
   key: string;
   kind: PaylasimTur;
-  productId: string;
+  productId: string; // 'sablon' türünde şablon kimliği
   color: string; // '' = karışık karusel ya da hikâye
   imageIds: string[];
   at: number;
@@ -42,6 +42,7 @@ export interface Ayar {
   kinds: Record<PaylasimTur, boolean>; // içerik türü aç/kapat
   carouselTimes: string[];
   storyTimes: string[];
+  templateTimes: string[];
   covers: Record<string, string>; // grup anahtarı → görsel kimliği
 }
 
@@ -49,15 +50,17 @@ export const VARSAYILAN_AYAR: Ayar = {
   mode: 'onizleme',
   paused: false,
   platforms: { instagram: true, facebook: true, threads: true, telegram: true, pinterest: true, tiktok: true },
-  kinds: { karusel: true, hikaye: true },
+  kinds: { karusel: true, hikaye: true, sablon: false }, // yeni tür panelden açılır
   carouselTimes: ['11:00', '18:00'],
   storyTimes: ['09:00', '14:00', '20:00'],
+  templateTimes: ['16:00'],
   covers: {},
 };
 
 export const PLATFORMLAR: Record<PaylasimTur, SocialPlatform[]> = {
   karusel: ['instagram', 'facebook', 'threads', 'telegram', 'pinterest', 'tiktok'],
   hikaye: ['instagram', 'facebook', 'pinterest', 'tiktok'],
+  sablon: ['instagram', 'facebook', 'threads', 'telegram', 'pinterest'],
 };
 
 export const KARUSEL_MAX = 10;

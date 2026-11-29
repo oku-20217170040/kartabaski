@@ -5,6 +5,7 @@
  *   1. Bu dosya `app/vitrin-uret/page.tsx`, `kaydet.ts` ise `app/api/vitrin-uret/route.ts` olarak kopyalanır.
  *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
  *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
+ *   4. Sosyal medya görselleri için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -21,6 +22,11 @@ import { VITRIN_MUGS } from '@/lib/vitrin';
 const PER_GROUP = 12;
 const ALL_OF = ['Yılbaşı'];
 const WIDTH = 560;
+/** Sosyal medya görseli kare ve büyüktür. */
+const SOCIAL = 1080;
+/** Paylaşım sırasına girecek karışık başlıklar (yılbaşı ayrıca bütünüyle girer). */
+const SOCIAL_GROUPS = ['Trend ve meme', 'Telefon ekranı', 'Oyun dünyası', 'Fiş ve etiket', 'Retro ve poster', 'Grafik ve gösterge', 'Doğum günü', 'Sevgili ve çift', 'Öğretmen', 'Anneler', 'Babalar', 'Kahve ve çay'];
+const SOCIAL_PER_GROUP = 4;
 const sources = sampleSources(0);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const slug = (s: string) => plain(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -41,7 +47,7 @@ export default function Page() {
 
   useEffect(() => {
     let store: AssetStore | null = null;
-    const shoot = async (t: Template, mug: number) => {
+    const shoot = async (t: Template, mug: number, square = false) => {
       store ??= new AssetStore(() => {});
       const layers = previewLayers([], t);
       await Promise.all(layers.map((l) => (
@@ -62,8 +68,8 @@ export default function Page() {
       }
       const print = stage.current!.querySelector('canvas')!;
       const canvas = document.createElement('canvas');
-      canvas.width = WIDTH;
-      canvas.height = Math.round((WIDTH * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width * 0.94);
+      canvas.width = square ? SOCIAL : WIDTH;
+      canvas.height = square ? SOCIAL : Math.round((WIDTH * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width * 0.94);
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -75,10 +81,24 @@ export default function Page() {
       ctx.drawImage(photo!, x, y, w, h);
       ctx.globalCompositeOperation = 'multiply';
       ctx.drawImage(print, x, y, w, h);
-      return { data: canvas.toDataURL('image/webp', 0.8), width: canvas.width, height: canvas.height };
+      return { data: canvas.toDataURL(square ? 'image/jpeg' : 'image/webp', square ? 0.86 : 0.8), width: canvas.width, height: canvas.height };
     };
 
     Object.assign(window, {
+      __sosyal: async () => {
+        const yeni = templatesIn('Yılbaşı').filter((t) => !photoSlots(t));
+        const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
+        const list = [];
+        const all = [...yeni, ...diger];
+        for (let n = 0; n < all.length; n += 1) {
+          const t = all[n];
+          const shot = await shoot(t, n % VITRIN_MUGS.length, true);
+          await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ social: `${t.id}.jpg`, data: shot.data }) });
+          list.push({ id: t.id, ad: t.ad, grup: t.grup, slug: slug(t.grup) });
+        }
+        await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
+        return list.length;
+      },
       __uret: async (from = 0, to = TEMPLATE_GROUPS.length) => {
         let made = 0;
         for (let g = from; g < Math.min(to, TEMPLATE_GROUPS.length); g += 1) {
