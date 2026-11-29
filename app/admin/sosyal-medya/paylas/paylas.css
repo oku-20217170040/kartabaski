@@ -519,6 +519,45 @@
   min-height: 44px;
 }
 
+.pay-cover {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pay-cover img {
+  width: 112px;
+  max-width: 100%;
+  min-height: 112px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  object-fit: contain;
+}
+
+.pay-cover-pick {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pay-cover-pick label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pay-cover-pick input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--brand);
+}
+
 .pay-video-notes {
   margin: 0;
   padding-left: 18px;
@@ -593,6 +632,15 @@
   font-weight: 600;
   color: var(--brand);
   text-decoration: underline;
+}
+
+button.pay-target-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .pay-edit-box {

@@ -43,6 +43,9 @@ export function buildLinkParams(message: string, link: string, token: string): U
   return new URLSearchParams({ message, link, access_token: token });
 }
 
+/** Graph isteği yanıtlayıp reddetti (zaman aşımı ya da ağ hatası değil): hiçbir şey oluşmadı. */
+class GraphRejected extends Error {}
+
 async function graph(path: string, init: RequestInit & { query?: URLSearchParams; timeoutMs?: number } = {}): Promise<Record<string, unknown>> {
   const { query, timeoutMs = TIMEOUT_MS, ...rest } = init;
   const ctrl = new AbortController();
@@ -52,7 +55,7 @@ async function graph(path: string, init: RequestInit & { query?: URLSearchParams
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
       const e = json.error as { message?: string; code?: number } | undefined;
-      throw new Error(e?.message ? `${e.message}${e.code ? ` (kod ${e.code})` : ''}` : `Facebook isteği başarısız (${res.status})`);
+      throw new GraphRejected(e?.message ? `${e.message}${e.code ? ` (kod ${e.code})` : ''}` : `Facebook isteği başarısız (${res.status})`);
     }
     return json;
   } finally {
@@ -142,21 +145,41 @@ export async function publishLinkToFacebookPage(
 export async function publishFacebookVideo(
   videoUrl: string,
   description: string,
-  cfg: FacebookConfig | null = getFacebookConfig()
-): Promise<{ id: string; permalink?: string }> {
+  cfg: FacebookConfig | null = getFacebookConfig(),
+  coverUrl?: string
+): Promise<{ id: string; permalink?: string; coverRejected?: boolean }> {
   if (!cfg) throw new Error('FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN tanımlı değil');
   const { pageId, token } = await withPageToken(cfg);
-  const r = await graph(`${pageId}/videos`, {
-    method: 'POST',
-    body: new URLSearchParams({ file_url: videoUrl, description, access_token: token }),
-    timeoutMs: 120_000,
-  });
+  const fields = { file_url: videoUrl, description, access_token: token };
+  const create = (body: URLSearchParams | FormData) => graph(`${pageId}/videos`, { method: 'POST', body, timeoutMs: 120_000 });
+
+  // Kapak görsel dosyası olarak gider; alınamazsa video kapaksız yüklenir
+  const cover = coverUrl
+    ? await fetch(coverUrl, { cache: 'no-store', signal: AbortSignal.timeout(20_000) })
+        .then(async (res) => (res.ok ? await res.arrayBuffer() : null))
+        .catch(() => null)
+    : null;
+  let coverRejected = !!coverUrl && !cover;
+  let r: Record<string, unknown> | null = null;
+  if (cover) {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, v);
+    form.append('thumb', new Blob([cover], { type: 'image/jpeg' }), 'kapak.jpg');
+    try {
+      r = await create(form);
+    } catch (e) {
+      // Yalnız açıkça reddedildiyse yeniden denenir; belirsiz hatada ikinci kez yüklemek çift gönderi olurdu
+      if (!(e instanceof GraphRejected)) throw e;
+      coverRejected = true;
+    }
+  }
+  r ??= await create(new URLSearchParams(fields));
   const id = String(r.id ?? '');
   if (!id) throw new Error('Facebook video kimliği alınamadı');
   // Bağlantı alınamazsa gönderi yine de başarılıdır
   const info = await graph(id, { query: new URLSearchParams({ fields: 'permalink_url', access_token: token }) }).catch(() => null);
   const path = typeof info?.permalink_url === 'string' ? info.permalink_url : '';
-  return { id, permalink: path ? new URL(path, 'https://www.facebook.com').toString() : undefined };
+  return { id, permalink: path ? new URL(path, 'https://www.facebook.com').toString() : undefined, ...(coverRejected ? { coverRejected } : {}) };
 }
 
 /** Sayfa hikâyesi: görsel yayınlanmadan yüklenir, sonra hikâye olarak paylaşılır. */

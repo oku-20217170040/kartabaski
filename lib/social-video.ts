@@ -12,6 +12,8 @@ import { threadsConfigured, refreshThreadsTokenIfNeeded, publishThreadsVideo } f
 import { channelConfigured, sendChannelVideo } from './telegram-channel';
 import { pinterestConfigured } from './pinterest';
 import { tiktokConfigured, getTikTokState, sendVideoDraft } from './tiktok';
+import { limitHashtags } from './tiktok-utils';
+import { sendTelegramText } from './notify';
 import {
   MAX_STORY_SECONDS,
   TELEGRAM_VIDEO_BYTES,
@@ -21,6 +23,8 @@ import {
   VIDEO_FORMATS,
   VIDEO_LIGHT,
   VIDEO_MAIN,
+  defaultCoverAt,
+  videoPosterUrl,
   videoUrl,
 } from './social-video-utils';
 import type { BroadcastTargetResult, BroadcastVideo, SocialBroadcast } from './social-broadcast-types';
@@ -134,6 +138,19 @@ export interface PlatformOutcome {
   storyStatus?: BroadcastTargetResult;
 }
 
+/**
+ * TikTok video taslağı metin kabul etmez: metin yöneticiye ayrı bir Telegram mesajı olarak gider,
+ * basılı tutup kopyalanır ve uygulamada açıklamaya yapıştırılır.
+ */
+async function sendTikTokCaption(caption: string): Promise<boolean> {
+  try {
+    const intro = await sendTelegramText('TikTok video taslağı gelen kutunuzda. Aşağıdaki metni kopyalayıp uygulamada açıklamaya yapıştırın.');
+    return intro && (await sendTelegramText(limitHashtags(caption)));
+  } catch {
+    return false;
+  }
+}
+
 /** Videolu yayını tek platforma gönderir; hata fırlatmaz. */
 export async function publishVideoToPlatform(
   platform: SocialPlatform,
@@ -143,6 +160,8 @@ export async function publishVideoToPlatform(
   now: number,
 ): Promise<PlatformOutcome> {
   const skipped = (error: string): PlatformOutcome => ({ target: { status: 'skipped', error, updatedAt: now } });
+  const coverAt = video.coverAt ?? defaultCoverAt(video.duration);
+  const coverUrl = videoPosterUrl(video.publicId, coverAt, 1080);
   const posted = async (out: { id: string; permalink?: string; note?: string }): Promise<PlatformOutcome> => {
     await logActivity(platform, { posted: [item.id], errors: [] }, Date.now()).catch(() => null);
     return {
@@ -162,7 +181,7 @@ export async function publishVideoToPlatform(
         if (!(await isInstagramConnected())) return skipped('Bağlı değil');
         await refreshInstagramTokenIfNeeded();
         const { url } = await source.main();
-        const outcome = await posted(await publishReel(url, item.captions.mainCaption));
+        const outcome = await posted(await publishReel(url, item.captions.mainCaption, coverAt * 1000));
         if (!item.instagramStory) return outcome;
         if (video.duration > MAX_STORY_SECONDS) {
           return { ...outcome, storyStatus: { status: 'skipped', error: 'Hikâye için video 60 saniyeyi geçemez', updatedAt: now } };
@@ -179,7 +198,8 @@ export async function publishVideoToPlatform(
         const cfg = getFacebookConfig();
         if (!cfg) return skipped('Bağlı değil');
         const { url } = await source.main();
-        return await posted(await publishFacebookVideo(url, item.captions.mainCaption, cfg));
+        const out = await publishFacebookVideo(url, item.captions.mainCaption, cfg, coverUrl);
+        return await posted({ ...out, ...(out.coverRejected ? { note: 'Yayınlandı; Facebook seçilen kapağı kabul etmedi, kapağı sayfadan değiştirebilirsiniz.' } : {}) });
       }
 
       case 'threads': {
@@ -191,7 +211,7 @@ export async function publishVideoToPlatform(
 
       case 'telegram': {
         if (!channelConfigured()) return skipped('Bağlı değil');
-        const res = await sendChannelVideo(await source.file(TELEGRAM_VIDEO_BYTES), item.captions.mainCaption.slice(0, 1024));
+        const res = await sendChannelVideo(await source.file(TELEGRAM_VIDEO_BYTES), item.captions.mainCaption.slice(0, 1024), coverUrl);
         if (!res.ok) throw new Error(res.error || 'Telegram gönderimi başarısız');
         return await posted({ id: res.messageId !== undefined ? String(res.messageId) : '' });
       }
@@ -204,7 +224,11 @@ export async function publishVideoToPlatform(
       case 'tiktok': {
         if (!tiktokConfigured() || !(await getTikTokState()).accessToken) return skipped('Bağlı değil');
         const id = await sendVideoDraft(await source.file(TIKTOK_VIDEO_BYTES));
-        return await posted({ id, note: 'Taslak olarak gönderildi: TikTok uygulamasında metni ekleyip yayınlayın.' });
+        const sent = await sendTikTokCaption(item.captions.mainCaption);
+        return await posted({
+          id,
+          note: `Taslak olarak gönderildi. TikTok videoda metin kabul etmiyor: ${sent ? 'metin Telegram’dan size gönderildi' : '“Metni kopyala” ile alın'}; uygulamada yapıştırıp kapağı seçin ve yayınlayın.`,
+        });
       }
     }
   } catch (err) {

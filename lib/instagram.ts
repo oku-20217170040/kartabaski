@@ -180,9 +180,9 @@ export async function publishSinglePost(imageUrl: string, caption: string): Prom
 }
 
 /** Akış videosu: Instagram videoyu Reels olarak yayınlar. */
-export async function publishReel(videoUrl: string, caption: string): Promise<{ id: string; permalink?: string }> {
+export async function publishReel(videoUrl: string, caption: string, coverAtMs = 1000): Promise<{ id: string; permalink?: string }> {
   const uid = await getResolvedUserId();
-  const r = await call(`${uid}/media`, { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true', thumb_offset: '1000' });
+  const r = await call(`${uid}/media`, { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true', thumb_offset: String(Math.round(coverAtMs)) });
   const id = await publishContainer(String(r.id), VIDEO_WAIT);
   // Bağlantı alınamazsa gönderi yine de başarılıdır
   const token = await currentToken();
