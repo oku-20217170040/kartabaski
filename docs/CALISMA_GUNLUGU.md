@@ -26,6 +26,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Doğrulama: testler, tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda 360×640 ve 390×664’te düğme ilk ekranda, yatay taşma yok; üç stil, tasarım ekranına geçiş, sepete ekleme (yazı sepet satırında görünüyor), fotoğrafla süslü karoların gizlenmesi, 1440×800.
 - Açık / dikkat: 18 Aralık yalnız 2026 için bir öneridir, teslim garantisi değildir; her yıl güncellenmeli. Gerçek telefonda denenmedi.
 - Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). 390×664 benzetimde satır, beş karo ve düğmeler ilk ekranda; üç stilin yazı tipi sunucudan indi; yılbaşı stili tasarım ekranına katman olarak geçti (deneme sırasında sayaç kapalıydı). Sunucu kaydında hata yok; disk %81.
+- Telefonda (29.11.2026): kullanıcı vitrinin kendi telefonunda düzgün göründüğünü bildirdi (telefon modeli ve denenen adımlar belirtilmedi).
 
 ## 29.11.2026 — Ana sayfa vitrini telefonda tek ekrana sığdırıldı
 - Neden: vitrin incelemesinde telefonda ana düğmenin ilk ekranın altında kaldığı, klavye açılınca kupanın görünmeyebildiği ve yazdıktan sonra tasarım ekranına geçiş olmadığı görüldü; kullanıcı önerilerin doğrudan uygulanmasını istedi.
