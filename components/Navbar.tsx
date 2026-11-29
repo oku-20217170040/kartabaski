@@ -11,6 +11,7 @@ import { WhatsAppIcon, MenuIcon, CloseIcon, PhoneIcon, ArrowRightIcon } from '@/
 const NAV_LINKS = [
   { href: '/', label: 'Ürünler' },
   { href: '/kategoriler', label: 'Kategoriler' },
+  { href: '/sablonlar', label: 'Şablonlar' },
   { href: '/kurumsal', label: 'Kurumsal' },
   { href: '/nasil-siparis-verilir', label: 'Nasıl Çalışır' },
   { href: '/siparis-takip', label: 'Sipariş Takibi' },

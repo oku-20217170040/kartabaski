@@ -46,7 +46,7 @@ import {
   Layer, MAX_LAYERS, ShapeSet, addLayer, duplicateLayer, layersText, moveLayer, printableLayers, removeLayer,
   shapeLayer, textLayer, updateLayer, wantsCut,
 } from '@/lib/tasarim/model';
-import { Template, applyTemplate, slotBox } from '@/lib/tasarim/sablonlar';
+import { Template, applyTemplate, slotBox, templateById } from '@/lib/tasarim/sablonlar';
 import { clearSavedDesign, loadSavedDesign, storeDesign, DraftSide } from '@/lib/tasarim/taslak';
 import { useDoc } from '@/lib/tasarim/use-belge';
 import { useSide } from '@/lib/tasarim/use-yuz';
@@ -60,6 +60,12 @@ interface Props {
   lineKey?: string;
   /** Yönetim panelinden eklenen hazır tasarımlar. */
   designs?: ReadyTemplate[];
+  /** Son günlerde en çok seçilen şablonların kimlikleri. */
+  popular?: string[];
+  /** Vitrinden gelinen şablon (?sablon=). */
+  startTemplate?: string;
+  /** Vitrinden gelinen başlık (?grup=). */
+  startGroup?: string;
 }
 
 interface Grab { side: SideId; layer: Layer; g: Geometry; x: number; y: number; tag: string }
@@ -102,7 +108,7 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
-export default function DesignEditor({ product, initialColor, lineKey, designs = [] }: Props) {
+export default function DesignEditor({ product, initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
@@ -129,6 +135,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   const [finish, setFinish] = useState(false);
   /** Şablonlarda görünecek isim. */
   const [templateName, setTemplateName] = useState('');
+  /** Her yüze son uygulanan şablon: sepete eklenince sayılır. */
+  const used = useRef<Partial<Record<SideId, string>>>({});
   const desktop = useMediaQuery('(min-width: 900px)') === true;
   const [restored, setRestored] = useState(false);
   /** Kayıtlı tasarım yüklenmeden üzerine yazılmasın. */
@@ -204,14 +212,25 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         return;
       }
       const saved = loadSavedDesign(slug);
-      if (!saved) return;
-      if (!initialColor && saved.color) setColor(saved.color);
-      setQty(clampQty(saved.qty));
-      setNote(saved.note.slice(0, NOTE_MAX));
-      setNeedsDesign(saved.needsDesign);
-      setTwoSided(saved.twoSided);
-      await store.restore(saved.front, saved.back);
-      setRestored(true);
+      if (saved) {
+        if (!initialColor && saved.color) setColor(saved.color);
+        setQty(clampQty(saved.qty));
+        setNote(saved.note.slice(0, NOTE_MAX));
+        setNeedsDesign(saved.needsDesign);
+        setTwoSided(saved.twoSided);
+        await store.restore(saved.front, saved.back);
+      }
+      const wanted = startTemplate ? templateById(startTemplate) : undefined;
+      if (wanted) {
+        // Yarım kalan tasarım varsa "geri al" ona döner.
+        store.change('front', (s) => ({ ...s, ready: undefined, ...applyTemplate(s.layers, wanted, s.photos.length, '') }));
+        used.current.front = wanted.id;
+        trackEvent('tpl_pick', { slug: wanted.id });
+        // Sayfa yenilenince şablon, yapılan değişikliklerin üstüne yeniden basılmasın.
+        const url = new URL(window.location.href);
+        url.searchParams.delete('sablon');
+        window.history.replaceState(window.history.state, '', url);
+      } else if (saved) setRestored(true);
     };
     load().catch(() => setError('Kayıtlı tasarım yüklenemedi.')).finally(() => setHydrated(true));
     // Bir kez yüklenir.
@@ -283,6 +302,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   const pickTemplate = (template: Template) => {
     store.change(editing, (s) => ({ ...s, ready: undefined, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
+    used.current[editing] = template.id;
+    trackEvent('tpl_pick', { slug: template.id });
     select(null);
     if (!desktop) setTab(null);
   };
@@ -450,6 +471,10 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       }));
       if (!lineKey) clearSavedDesign(slug);
       trackEvent('cart_add', { slug, qty });
+      for (const id of twoSided ? SIDES : (['front'] as SideId[])) {
+        const template = used.current[id];
+        if (template && store.doc[id].layers.length) trackEvent('tpl_cart', { slug: template });
+      }
       router.push('/sepet');
     } catch {
       finished.current = false;
@@ -464,6 +489,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   /** Açık panel: seçili öğenin aracı ya da menü sekmesi (masaüstünde bir sekme hep açıktır). */
   const shownTool = layer && tool ? tool : null;
+  useEffect(() => { if (startGroup) setTab('duzen'); }, [startGroup]);
   const shownTab: Tab | null = shownTool ? null : tab ?? (desktop ? 'duzen' : null);
 
   const tabPanel = shownTab === 'kupa' ? (
@@ -476,7 +502,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     <SablonPaneli
       side={current} sources={render.sources} sheet={sheet} background={boardColor}
       name={templateName} onName={setTemplateName} onPick={pickTemplate}
-      designs={designs} onDesign={pickDesign}
+      designs={designs} onDesign={pickDesign} popular={popular} startGroup={startGroup}
     />
   ) : shownTab === 'yazi' ? (
     <YaziPaneli sheet={sheet} background={boardColor} onAdd={addText} />

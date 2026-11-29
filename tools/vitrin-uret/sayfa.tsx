@@ -1,0 +1,113 @@
+'use client';
+
+/**
+ * Şablon vitrini görsellerini üretir. Yayındaki siteye girmez; yalnız yerel bir kopyada çalıştırılır:
+ *   1. Bu dosya `app/vitrin-uret/page.tsx`, `kaydet.ts` ise `app/api/vitrin-uret/route.ts` olarak kopyalanır.
+ *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
+ *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import MugPreview from '@/components/MugPreview';
+import type { Assets } from '@/lib/tasarim/ciz';
+import type { Layer } from '@/lib/tasarim/model';
+import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
+import { TEMPLATES, TEMPLATE_GROUPS, Template, photoSlots, previewLayers, templatesIn } from '@/lib/tasarim/sablonlar';
+import { AssetStore } from '@/lib/tasarim/varliklar';
+import { loadFont, plain } from '@/lib/tasarim/yazi-tipleri';
+import { VITRIN_MUGS } from '@/lib/vitrin';
+
+/** Grup başına görsel sayısı; mevsimlik grupta hepsi alınır. */
+const PER_GROUP = 12;
+const ALL_OF = ['Yılbaşı'];
+const WIDTH = 560;
+const sources = sampleSources(0);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const slug = (s: string) => plain(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** Gruptaki farklı görünümler kapsansın diye eşit aralıklarla seçilir; fotoğrafsızlar önce. */
+function pick(group: string): Template[] {
+  const all = templatesIn(group);
+  if (ALL_OF.includes(group)) return all;
+  const bare = all.filter((t) => !photoSlots(t));
+  const pool = bare.length >= PER_GROUP ? bare : all;
+  const count = Math.min(PER_GROUP, pool.length);
+  return Array.from({ length: count }, (_, i) => pool[Math.floor((i * pool.length) / count)]);
+}
+
+export default function Page() {
+  const [job, setJob] = useState<{ mug: number; layers: Layer[]; assets: Assets } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let store: AssetStore | null = null;
+    const shoot = async (t: Template, mug: number) => {
+      store ??= new AssetStore(() => {});
+      const layers = previewLayers([], t);
+      await Promise.all(layers.map((l) => (
+        l.kind === 'text' || (l.kind === 'pattern' && l.text) ? loadFont(l.font, l.bold, l.kind === 'text' ? l.italic : false).catch(() => {}) : null
+      )));
+      for (let n = 0; n < 200; n += 1) {
+        store.assets(sources);
+        if (layers.map((l) => store!.status(l, sources)).every((x) => x.settled)) break;
+        await sleep(25);
+      }
+      flushSync(() => setJob({ mug, layers, assets: store!.assets(sources) }));
+      // Kupa fotoğrafı yüklenip baskı çizilene kadar beklenir. (`img.decode` arka planda asılı kalabiliyor.)
+      let photo: HTMLImageElement | null = null;
+      for (let n = 0; n < 400; n += 1) {
+        await sleep(15);
+        photo = stage.current!.querySelector('img');
+        if (photo?.complete && photo.naturalWidth && photo.src.includes(VITRIN_MUGS[mug].file)) break;
+      }
+      const print = stage.current!.querySelector('canvas')!;
+      const canvas = document.createElement('canvas');
+      canvas.width = WIDTH;
+      canvas.height = Math.round((WIDTH * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width * 0.94);
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width * 0.9;
+      const h = (w * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width;
+      const x = (canvas.width - w) / 2;
+      const y = (canvas.height - h) / 2;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo!, x, y, w, h);
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(print, x, y, w, h);
+      return { data: canvas.toDataURL('image/webp', 0.8), width: canvas.width, height: canvas.height };
+    };
+
+    Object.assign(window, {
+      __uret: async (from = 0, to = TEMPLATE_GROUPS.length) => {
+        let made = 0;
+        for (let g = from; g < Math.min(to, TEMPLATE_GROUPS.length); g += 1) {
+          const group = TEMPLATE_GROUPS[g];
+          const items = [];
+          const chosen = pick(group.ad);
+          for (let n = 0; n < chosen.length; n += 1) {
+            const t = chosen[n];
+            const mug = VITRIN_MUGS[(g + n) % VITRIN_MUGS.length];
+            const shot = await shoot(t, (g + n) % VITRIN_MUGS.length);
+            await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ file: `${t.id}.webp`, data: shot.data }) });
+            items.push({ id: t.id, ad: t.ad, kupa: mug.color, foto: photoSlots(t) > 0, w: shot.width, h: shot.height });
+            made += 1;
+          }
+          await fetch('/api/vitrin-uret', {
+            method: 'POST',
+            body: JSON.stringify({ order: g, group: { ad: group.ad, slug: slug(group.ad), ikon: group.ikon, toplam: templatesIn(group.ad).length, ornekler: items } }),
+          });
+        }
+        return { made, total: TEMPLATES.length };
+      },
+    });
+  }, []);
+
+  return (
+    <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'grid', placeItems: 'center' }}>
+      <div ref={stage} style={{ width: 504 }}>
+        {job && <MugPreview mug={VITRIN_MUGS[job.mug]} text="" font="duz" photo={null} layers={job.layers} assets={job.assets} />}
+      </div>
+    </main>
+  );
+}

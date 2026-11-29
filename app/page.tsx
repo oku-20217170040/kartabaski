@@ -7,6 +7,8 @@ import { displayTitle, formatPriceRange } from '@/lib/format';
 import { getActive, getPriceMin, getPriceMax, getSlug, getTitle } from '@/lib/product-utils';
 import { jsonLdString } from '@/lib/site';
 import Navbar from '@/components/Navbar';
+import SablonSeridi from '@/components/sablon/SablonSeridi';
+import { DEFAULT_CUP, showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import HeroSection from '@/components/HeroSection';
 import PrintWall from '@/components/PrintWall';
@@ -85,6 +87,11 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <SablonSeridi
+          id="sablonlar-baslik" title="Hazır şablonla başlayın" cup={DEFAULT_CUP} moreHref="/sablonlar" moreLabel="Bütün şablonlar"
+          items={showcaseMix(['trend-ve-meme', 'sevgili-ve-cift', 'telefon-ekrani', 'ogretmen', 'dogum-gunu', 'retro-ve-poster', 'oyun-dunyasi', 'anneler'], 8)}
+        />
+
         <div className="ikili">
           <section className="ikili-blok" aria-labelledby="kurumsal-baslik">
             <h2 id="kurumsal-baslik" className="h2">Şirket logonuzla,<br />toplu sipariş.</h2>
@@ -94,9 +101,9 @@ export default async function HomePage() {
             <img src="/vitrin/b-simge.webp" alt="Küçük logo baskılı yeşil kulplu kupa" loading="lazy" />
           </section>
           <section className="ikili-blok is-red" aria-labelledby="sablon-baslik">
-            <h2 id="sablon-baslik" className="h2">Fikir mi lazım?<br />Hazır şablonlar burada.</h2>
-            <p>Kupanızı seçin; tasarım ekranında binden fazla hazır şablon sizi bekliyor. İsminizi yazın, fotoğrafınızı ekleyin, kupanın üstünde görün.</p>
-            <Link href="#urunler" className="btn btn-light">Kupanızı seçin</Link>
+            <h2 id="sablon-baslik" className="h2">Yılbaşı hediyeniz<br />kupada hazır.</h2>
+            <p>Eşe, öğretmene, ofis çekilişine ve aileye hazır yılbaşı şablonları. İsmi yazın, kupanın üstünde görün.</p>
+            <Link href="/yilbasi" className="btn btn-light">Yılbaşı kupalarına bakın</Link>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-sehir.webp" alt="Renkli şehir silueti baskılı kupa" loading="lazy" />
           </section>

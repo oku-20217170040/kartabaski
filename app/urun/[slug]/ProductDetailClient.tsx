@@ -6,6 +6,8 @@ import Link from 'next/link';
 import ProductGallery from '@/components/ProductGallery';
 import type { Product } from '@/types';
 import Navbar from '@/components/Navbar';
+import SablonSeridi from '@/components/sablon/SablonSeridi';
+import { showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import { CartIcon } from '@/components/cart/CartLink';
@@ -247,6 +249,12 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
             </section>
           )}
         </div>
+
+        <SablonSeridi
+          id="urun-sablon" title="Bu kupaya hazır şablonlar" cup={productSlug}
+          moreHref={`/sablonlar?kupa=${productSlug}`} moreLabel="Bütün şablonlar"
+          items={showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'yilbasi', 'komik-sozler', 'anneler', 'ogretmen'], 4)}
+        />
 
         {similar.length > 0 && (
           <section className="section" aria-labelledby="benzer-baslik">
