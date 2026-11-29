@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Dört tanıtım videosu yılbaşı içeriksiz yeniden üretildi
+- Neden: yılbaşına özel içerikler kaldırıldı; videolarda yılbaşı satırı, şablonu, stili ve ekran görüntüsü vardı.
+- Ne: tanıtım, kurumsal, çeşitlilik ve lansman videoları ile paylaşım metinleri yenilendi. Kapanış satırı “Kış ve teşekkür şablonları hazır”; lansmandaki çıngırak sesi çıkarıldı. Eski sürümler indirme klasöründe `eski-surumler-kullanmayin` altında.
+- Nasıl: aynı video düzenekleri; yeni şablonlar, yeni tasarım ekranı ve `/kis` görüntüleriyle bütün kareler yeniden üretildi. Dosyalar depoya girmez.
+- Doğrulama: kare özetleri incelendi; siyah bölüm yok. Tanıtım ve kurumsaldaki kısa durağan sahneler eski sürümlerde de vardı. Ses kulakla dinlenmedi. 346 ürün fotoğrafı tek tek tarandı: yılbaşı süslemesi görülmedi.
+- Açık / dikkat: yeni videolar yayınlanmadı. Hesaplarda paylaşılmış eski videolar ve gönderiler duruyor (silme geri alınamaz, onay bekliyor).
+
 ## 29.11.2026 — Yılbaşı bölümleri yerine Kış ve Teşekkür (PR #88)
 - Neden: işletme yılbaşına özel içerikleri kaldırmak istedi; kullanıcı yerine kış ve teşekkür koleksiyonlarını seçti.
 - Ne: `/kis` sayfası (kış kupaları ve teşekkür hediyeleri), ana sayfada kış satırı, “Kış” yazı stili, tasarım ekranında 22 `Kış` ve 22 `Teşekkür` şablonu. 42 yılbaşı şablonu, `/yilbasi` sayfası ve görselleri kaldırıldı; eski adresler yönleniyor. Blogda 7 yazı yayından kaldırıldı, 1 planlı yazı bekletildi, 3 yazıdaki yılbaşı cümlesi çıkarıldı (ikisi yeniden sırada).
