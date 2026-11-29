@@ -117,6 +117,40 @@ export async function sendPhotoDraft(input: { title: string; description: string
   return id;
 }
 
+/**
+ * Video taslağı: dosya tek parçada yüklenir (en çok 64 MB) ve TikTok uygulamasının gelen kutusuna düşer.
+ * Bu yöntem metin kabul etmez; metni hesap sahibi uygulamada ekleyip yayınlar. publish_id döner.
+ */
+export async function sendVideoDraft(data: Buffer): Promise<string> {
+  const token = await validAccessToken();
+  const r = await http(`${API}/post/publish/inbox/video/init/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ source_info: { source: 'FILE_UPLOAD', video_size: data.length, chunk_size: data.length, total_chunk_count: 1 } }),
+  });
+  const d = r.json.data as { publish_id?: string; upload_url?: string } | undefined;
+  const err = r.json.error as { code?: string } | undefined;
+  if (!r.ok || (err?.code && err.code !== 'ok') || !d?.publish_id || !d.upload_url) throw new Error(errOf(r.json, r.status));
+
+  const put = await fetch(d.upload_url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes 0-${data.length - 1}/${data.length}` },
+    body: new Uint8Array(data),
+    signal: AbortSignal.timeout(150_000),
+    cache: 'no-store',
+  });
+  if (!put.ok) throw new Error(`TikTok dosyayı kabul etmedi (${put.status})`);
+
+  // Kısa süre durum izlenir; hâlâ işleniyorsa gönderi başarılı sayılır
+  for (let i = 0; i < 12; i++) {
+    await new Promise((res) => setTimeout(res, 5000));
+    const s = await fetchPublishStatus(d.publish_id).catch(() => null);
+    if (s?.status === 'FAILED') throw new Error(`TikTok videoyu reddetti (${s.failReason ?? 'neden bildirilmedi'})`);
+    if (s?.status === 'SEND_TO_USER_INBOX' || s?.status === 'PUBLISH_COMPLETE') break;
+  }
+  return d.publish_id;
+}
+
 export interface PublishStatus { status: string; failReason?: string }
 
 /** Gönderilen içeriğin gerçek durumu: PROCESSING_DOWNLOAD, SEND_TO_USER_INBOX, PUBLISH_COMPLETE, FAILED… */

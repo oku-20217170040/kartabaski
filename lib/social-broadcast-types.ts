@@ -46,7 +46,19 @@ export interface BroadcastTargetResult {
   remoteId?: string;
   permalink?: string;
   error?: string;
+  /** Başarılı gönderide kullanıcıya gösterilen ek bilgi (ör. TikTok taslağı). */
+  note?: string;
   updatedAt: number;
+}
+
+/** Cloudinary'deki gönderi videosu; videolu gönderide fotoğraf bulunmaz. */
+export interface BroadcastVideo {
+  publicId: string;
+  /** Saniye. */
+  duration: number;
+  width: number;
+  height: number;
+  bytes: number;
 }
 
 export interface GeneratedCaptions {
@@ -68,6 +80,7 @@ export interface SocialBroadcast {
   productTitle?: string;
   rawImageIds: string[];
   finalImageIds: string[];
+  video?: BroadcastVideo;
   studioEnhance: boolean;
   studioSceneId?: string;
   instagramStory: boolean;
@@ -115,6 +128,7 @@ export interface PreviewCaptionInput {
 
 export interface CreateBroadcastInput {
   imageIds: string[];
+  video?: BroadcastVideo;
   kind: BroadcastKind;
   note?: string;
   productId?: string;

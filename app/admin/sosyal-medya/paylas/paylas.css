@@ -469,6 +469,64 @@
   object-fit: cover;
 }
 
+.pay-item-thumb.is-video {
+  position: relative;
+  width: 96px;
+  height: 128px;
+}
+
+.pay-item-thumb.is-video span {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Seçilen video ── */
+.pay-video {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.pay-video-player {
+  width: 180px;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 8px;
+  background: var(--ink);
+}
+
+.pay-video-info {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pay-video-info .btn {
+  min-height: 44px;
+}
+
+.pay-video-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
 .pay-targets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));

@@ -60,6 +60,31 @@ export async function tgChannel(method: string, body: Record<string, unknown>): 
   }
 }
 
+/** Video dosyasını kanala yükler (bağlantıyla gönderim 20 MB ile sınırlı olduğu için dosya olarak). */
+export async function sendChannelVideo(data: Buffer, caption: string): Promise<{ ok: boolean; messageId?: number; error?: string }> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = channelId();
+  if (!token || !chat) return { ok: false, error: 'TELEGRAM_BOT_TOKEN / TELEGRAM_CHANNEL_ID tanımlı değil' };
+  try {
+    const form = new FormData();
+    form.append('chat_id', chat);
+    form.append('caption', caption);
+    form.append('supports_streaming', 'true');
+    form.append('video', new Blob([new Uint8Array(data)], { type: 'video/mp4' }), 'kartabaski.mp4');
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendVideo`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(150_000),
+      cache: 'no-store',
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: { message_id?: number }; description?: string };
+    if (!res.ok || !json.ok) return { ok: false, error: (json.description ?? `HTTP ${res.status}`).slice(0, 200) };
+    return { ok: true, messageId: json.result?.message_id };
+  } catch (e) {
+    return { ok: false, error: (e instanceof Error ? e.message : 'ağ hatası').slice(0, 200) };
+  }
+}
+
 /** Telegram aynı içeriği tekrar düzenlemeyi hata sayar; bu bir başarısızlık değildir. */
 const isNotModified = (e?: string) => !!e && e.includes('message is not modified');
 

@@ -115,16 +115,19 @@ async function warmImage(url: string): Promise<void> {
   await res.arrayBuffer();
 }
 
-async function waitFinished(containerId: string): Promise<void> {
+/** Video işleme görselden uzun sürer: 40 × 5 sn. */
+const VIDEO_WAIT = { attempts: 40, delayMs: 5000 };
+
+async function waitFinished(containerId: string, { attempts, delayMs } = { attempts: 12, delayMs: 3000 }): Promise<void> {
   const token = await currentToken();
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < attempts; i++) {
     const r = await http(`${API}/${containerId}?fields=status_code&access_token=${encodeURIComponent(token)}`);
     const code = String(r.json.status_code ?? '');
     if (code === 'FINISHED') return;
-    if (code === 'ERROR' || code === 'EXPIRED') throw new Error(`Instagram görseli işleyemedi (${code})`);
-    await new Promise((res) => setTimeout(res, 3000));
+    if (code === 'ERROR' || code === 'EXPIRED') throw new Error(`Instagram medyayı işleyemedi (${code})`);
+    await new Promise((res) => setTimeout(res, delayMs));
   }
-  throw new Error('Instagram görseli zamanında işlenemedi');
+  throw new Error('Instagram medyayı zamanında işleyemedi');
 }
 
 async function getResolvedUserId(): Promise<string> {
@@ -136,8 +139,8 @@ async function getResolvedUserId(): Promise<string> {
   throw new Error('INSTAGRAM_USER_ID tanımlı değil. Lütfen panelden hesap kimliğini girin.');
 }
 
-async function publishContainer(containerId: string): Promise<string> {
-  await waitFinished(containerId);
+async function publishContainer(containerId: string, wait?: { attempts: number; delayMs: number }): Promise<string> {
+  await waitFinished(containerId, wait);
   const uid = await getResolvedUserId();
   const r = await call(`${uid}/media_publish`, { creation_id: containerId });
   return String(r.id);
@@ -174,4 +177,23 @@ export async function publishSinglePost(imageUrl: string, caption: string): Prom
   const uid = await getResolvedUserId();
   const r = await call(`${uid}/media`, { image_url: imageUrl, caption });
   return publishContainer(String(r.id));
+}
+
+/** Akış videosu: Instagram videoyu Reels olarak yayınlar. */
+export async function publishReel(videoUrl: string, caption: string): Promise<{ id: string; permalink?: string }> {
+  const uid = await getResolvedUserId();
+  const r = await call(`${uid}/media`, { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true', thumb_offset: '1000' });
+  const id = await publishContainer(String(r.id), VIDEO_WAIT);
+  // Bağlantı alınamazsa gönderi yine de başarılıdır
+  const token = await currentToken();
+  const info = await http(`${API}/${id}?fields=permalink&access_token=${encodeURIComponent(token)}`).catch(() => null);
+  const permalink = info?.ok && typeof info.json.permalink === 'string' ? info.json.permalink : undefined;
+  return { id, permalink };
+}
+
+/** Videolu hikâye (en çok 60 saniye). */
+export async function publishVideoStory(videoUrl: string): Promise<string> {
+  const uid = await getResolvedUserId();
+  const r = await call(`${uid}/media`, { video_url: videoUrl, media_type: 'STORIES' });
+  return publishContainer(String(r.id), VIDEO_WAIT);
 }

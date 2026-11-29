@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, 
 import Link from 'next/link';
 import {
   createAndRunBroadcastAction,
+  createVideoUploadAction,
   deleteBroadcastAction,
   getBroadcastPageDataAction,
   previewBroadcastCaptionsAction,
@@ -23,11 +24,23 @@ import {
   type BroadcastSettings,
   type BroadcastStatus,
   type BroadcastTargetResult,
+  type BroadcastVideo,
   type GeneratedCaptions,
   type SocialBroadcast,
 } from '@/lib/social-broadcast-types';
 import type { SocialPlatform } from '@/lib/social-types';
 import { cloudinaryThumb, cloudinaryUrl } from '@/lib/format';
+import {
+  MAX_STORY_SECONDS,
+  VIDEO_ACCEPT,
+  formatDuration,
+  isVideoFile,
+  videoDurationProblem,
+  videoFileProblem,
+  videoPosterUrl,
+  videoUrl,
+} from '@/lib/social-video-utils';
+import { readVideoDuration, uploadVideoFile } from './video-yukle';
 import { Pill, Switch, fmtWhen, type Tone } from '@/components/admin/social/shared';
 import '@/components/admin/social/social.css';
 import './paylas.css';
@@ -69,6 +82,10 @@ const PLATFORM_META: Record<SocialPlatform, { name: string; Icon: ComponentType<
 };
 
 const MAX_IMAGES = 10;
+/** Bu süreden eski "yayınlanıyor" kaydı yarım kalmıştır; yeniden denenebilir (sunucuyla aynı). */
+const STALE_PUBLISH_MS = 10 * 60 * 1000;
+
+const sizeText = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`;
 
 type PoolTab = 'all' | 'queue' | 'published';
 
@@ -114,6 +131,8 @@ export default function SocialBroadcastPage() {
 
   // Yeni gönderi oluşturucu state'i
   const [imageIds, setImageIds] = useState<string[]>([]);
+  const [video, setVideo] = useState<BroadcastVideo | null>(null);
+  const [videoProgress, setVideoProgress] = useState<number | null>(null);
   const [productSearch, setProductSearch] = useState('');
   const [productId, setProductId] = useState('');
   const [kind, setKind] = useState<BroadcastKind>('musteri');
@@ -227,9 +246,14 @@ export default function SocialBroadcastPage() {
     };
   };
 
-  const submitBroadcast = async (ids: string[], mode: 'instant' | 'queue' | 'draft', autoTriggered = false) => {
-    if (ids.length === 0) {
-      toast.error('En az 1 fotoğraf ekleyin.');
+  const submitBroadcast = async (
+    ids: string[],
+    mode: 'instant' | 'queue' | 'draft',
+    autoTriggered = false,
+    media: BroadcastVideo | null = null,
+  ) => {
+    if (ids.length === 0 && !media) {
+      toast.error('En az 1 fotoğraf ya da video ekleyin.');
       return;
     }
     if (platforms.length === 0) {
@@ -238,34 +262,38 @@ export default function SocialBroadcastPage() {
     }
 
     const created = await createAndRunBroadcastAction({
-      imageIds: ids,
+      imageIds: media ? [] : ids,
+      video: media ?? undefined,
       kind,
       note: note.trim() || undefined,
       productId: productId || undefined,
       platforms,
-      instagramStory: platforms.includes('instagram') ? instagramStory : false,
-      studioEnhance: data?.studioAvailable ? studioEnhance : false,
-      studioSceneId: data?.studioAvailable && studioEnhance ? studioSceneId : undefined,
+      instagramStory:
+        platforms.includes('instagram') && (!media || media.duration <= MAX_STORY_SECONDS) ? instagramStory : false,
+      studioEnhance: !media && data?.studioAvailable ? studioEnhance : false,
+      studioSceneId: !media && data?.studioAvailable && studioEnhance ? studioSceneId : undefined,
       customCaptions: buildCustomCaptions(),
       mode,
     });
 
+    const uploaded = media ? 'Video' : 'Fotoğraf';
     if (mode === 'instant') {
       if (created.status === 'done') {
-        toast.success(autoTriggered ? 'Fotoğraf yüklendi ve tüm platformlarda yayınlandı.' : 'Gönderi tüm platformlarda yayınlandı.');
+        toast.success(autoTriggered ? `${uploaded} yüklendi ve tüm platformlarda yayınlandı.` : 'Gönderi tüm platformlarda yayınlandı.');
       } else if (created.status === 'partial') {
         toast.success('Gönderi kısmen yayınlandı. Detayları havuzdan inceleyin.');
       } else {
         toast.error('Gönderi yayınlanamadı. Hata ayrıntılarını aşağıda görebilirsiniz.');
       }
     } else if (mode === 'queue') {
-      toast.success(autoTriggered ? 'Fotoğraf yüklendi ve otomatik paylaşım sırasına eklendi.' : 'Gönderi sıraya eklendi.');
+      toast.success(autoTriggered ? `${uploaded} yüklendi ve otomatik paylaşım sırasına eklendi.` : 'Gönderi sıraya eklendi.');
     } else {
       toast.success('Taslak kaydedildi.');
     }
 
     // Başarılı oluşturma sonrasında form görsellerini ve notu sıfırla
     setImageIds([]);
+    setVideo(null);
     setNote('');
     setTitle('');
     setMainCaption('');
@@ -274,11 +302,63 @@ export default function SocialBroadcastPage() {
     await load();
   };
 
+  const uploadVideo = async (file: File, autoMode: boolean) => {
+    const problem = videoFileProblem(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+
+    setBusy('upload');
+    setVideoProgress(0);
+    try {
+      const seconds = await readVideoDuration(file);
+      const early = seconds === null ? null : videoDurationProblem(seconds);
+      if (early) throw new Error(early);
+      const uploaded = await uploadVideoFile(await createVideoUploadAction(), file, setVideoProgress);
+      const late = videoDurationProblem(uploaded.duration);
+      if (late) throw new Error(late);
+
+      setVideoProgress(null);
+      setVideo(uploaded);
+      if (autoMode && settingsDraft) {
+        setBusy(`create:${settingsDraft.defaultMode}`);
+        await submitBroadcast([], settingsDraft.defaultMode, true, uploaded);
+      } else {
+        toast.success('Video eklendi.');
+      }
+    } catch (e) {
+      toast.error(errorMessage(e, 'Video yüklenirken hata oluştu.'));
+    } finally {
+      setVideoProgress(null);
+      setBusy(null);
+    }
+  };
+
   const uploadFiles = async (fileList: FileList | File[]) => {
     const incoming = Array.from(fileList).filter((f) => f.size > 0);
+    // Aynı dosya yeniden seçilebilsin
+    if (fileInputRef.current) fileInputRef.current.value = '';
     if (incoming.length === 0) return;
 
     const autoMode = !!settingsDraft?.instantOnUpload;
+    const videoFile = incoming.find(isVideoFile);
+    if (videoFile) {
+      if (incoming.length > 1) {
+        toast.error('Bir gönderide ya fotoğraflar ya da tek bir video olur.');
+      } else if (!autoMode && video) {
+        toast.error('Bu gönderide zaten bir video var. Önce onu çıkarın.');
+      } else if (!autoMode && imageIds.length > 0) {
+        toast.error('Video eklemek için önce fotoğrafları çıkarın.');
+      } else {
+        await uploadVideo(videoFile, autoMode);
+      }
+      return;
+    }
+    if (!autoMode && video) {
+      toast.error('Fotoğraf eklemek için önce videoyu çıkarın.');
+      return;
+    }
     const room = autoMode ? MAX_IMAGES : Math.max(0, MAX_IMAGES - imageIds.length);
     if (room === 0) {
       toast.error(`En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsiniz.`);
@@ -345,7 +425,6 @@ export default function SocialBroadcastPage() {
     } finally {
       setUploadState(null);
       setBusy(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -362,7 +441,8 @@ export default function SocialBroadcastPage() {
     setProductId(newId);
     if (!newId || !data) return;
     const prod = data.products.find((p) => p.id === newId);
-    if (!prod || prod.images.length === 0) return;
+    // Videolu gönderide ürün yalnız metin ve bağlantı için bağlanır
+    if (!prod || prod.images.length === 0 || video) return;
 
     setImageIds((prev) => {
       const existing = new Set(prev);
@@ -416,7 +496,7 @@ export default function SocialBroadcastPage() {
 
   const handleCreate = (mode: 'instant' | 'queue' | 'draft') =>
     runBusy(`create:${mode}`, async () => {
-      await submitBroadcast(imageIds, mode, false);
+      await submitBroadcast(imageIds, mode, false, video);
     });
 
   const handlePublishItem = (item: SocialBroadcast) =>
@@ -519,7 +599,7 @@ export default function SocialBroadcastPage() {
         <div>
           <h1 className="adm-page-title">Hızlı Paylaşım & Gönderi Havuzu</h1>
           <p className="adm-page-sub">
-            Fotoğrafları tek yerden yükleyin; metni otomatik hazırlayıp bağlı 6 sosyal medya platformunda anında yayınlayın veya sıraya ekleyin.
+            Fotoğraf ya da video yükleyin; metni otomatik hazırlayıp bağlı sosyal medya hesaplarında hemen yayınlayın veya sıraya ekleyin.
           </p>
         </div>
         <button
@@ -561,11 +641,11 @@ export default function SocialBroadcastPage() {
           <div>
             <h2>Otomatik Paylaşım Modu</h2>
             <p className="soc-muted">
-              Açıkken fotoğraf seçip bıraktığınız anda ek düğmeye basmadan seçili varsayılan modda gönderi oluşturulur.
+              Açıkken fotoğraf ya da video seçip bıraktığınız anda ek düğmeye basmadan seçili varsayılan modda gönderi oluşturulur.
             </p>
           </div>
           <Switch
-            label="Fotoğraf yüklenince otomatik paylaş / sıraya al"
+            label="Dosya yüklenince otomatik paylaş / sıraya al"
             checked={settingsDraft.instantOnUpload}
             disabled={!!busy}
             onChange={(v) => patchSettings({ instantOnUpload: v })}
@@ -625,26 +705,27 @@ export default function SocialBroadcastPage() {
           <h2>Yeni Gönderi Oluşturucu</h2>
           <p className="soc-muted">
             {settingsDraft.instantOnUpload
-              ? 'Otomatik mod açık: fotoğrafı bıraktığınız anda aşağıdaki tür, stüdyo ve platform seçimleriyle hemen işleme alınır.'
-              : 'Fotoğrafları ekleyip adımları tamamlayın; isterseniz hemen yayınlayın, isterseniz sıraya koyun.'}
+              ? 'Otomatik mod açık: dosyayı bıraktığınız anda aşağıdaki tür, stüdyo ve platform seçimleriyle hemen işleme alınır.'
+              : 'Fotoğrafları ya da videoyu ekleyip adımları tamamlayın; isterseniz hemen yayınlayın, isterseniz sıraya koyun.'}
           </p>
         </div>
 
-        {/* Adım 1 — Fotoğraflar */}
+        {/* Adım 1 — Fotoğraf veya video */}
         <div className="pay-step">
           <h3 className="pay-step-title">
-            <span>Adım 1 — Fotoğraflar ({imageIds.length}/{MAX_IMAGES})</span>
+            <span>Adım 1 — {video ? 'Video' : `Fotoğraf veya Video (${imageIds.length}/${MAX_IMAGES})`}</span>
             {uploadState && (
               <Pill tone="warn">
                 Yükleniyor ({uploadState.done}/{uploadState.total})…
               </Pill>
             )}
+            {videoProgress !== null && <Pill tone="warn">Video yükleniyor %{videoProgress}</Pill>}
           </h3>
 
           <div
             role="button"
             tabIndex={0}
-            aria-label="Fotoğraf yükle veya sürükleyip bırak"
+            aria-label="Fotoğraf ya da video yükle veya sürükleyip bırak"
             className={`pay-dropzone ${dragOver ? 'is-drag' : ''} ${busy === 'upload' ? 'is-busy' : ''}`}
             onClick={() => {
               if (!busy) fileInputRef.current?.click();
@@ -666,16 +747,18 @@ export default function SocialBroadcastPage() {
             <span className="pay-dropzone-title">
               {uploadState
                 ? `Fotoğraflar yükleniyor (${uploadState.done}/${uploadState.total})…`
-                : 'Fotoğraf seçmek için tıklayın veya sürükleyip bırakın'}
+                : videoProgress !== null
+                  ? `Video yükleniyor %${videoProgress}…`
+                  : 'Fotoğraf veya video seçin ya da sürükleyip bırakın'}
             </span>
             <span className="pay-dropzone-sub">
-              Tek seferde en çok {MAX_IMAGES} görsel (JPG, PNG, WEBP, HEIC · en fazla 10 MB)
+              En çok {MAX_IMAGES} fotoğraf (her biri 10 MB) ya da 1 video (MP4 / MOV, 100 MB, 3 sn – 5 dk)
             </span>
             <input
               ref={fileInputRef}
               className="pay-file-input"
               type="file"
-              accept="image/*"
+              accept={`image/*,${VIDEO_ACCEPT}`}
               multiple
               disabled={!!busy}
               onChange={(e) => {
@@ -698,7 +781,7 @@ export default function SocialBroadcastPage() {
             </div>
 
             <div className="soc-field">
-              <label htmlFor="pay-prod-select">Mevcut üründen fotoğraf çek & bağla</label>
+              <label htmlFor="pay-prod-select">{video ? 'Ürün bağla (metin ve bağlantı için)' : 'Mevcut üründen fotoğraf çek & bağla'}</label>
               <select
                 id="pay-prod-select"
                 className="pay-select"
@@ -729,6 +812,32 @@ export default function SocialBroadcastPage() {
               </button>
             )}
           </div>
+
+          {video && (
+            <div className="pay-video">
+              <video
+                className="pay-video-player"
+                controls
+                playsInline
+                preload="none"
+                poster={videoPosterUrl(video.publicId)}
+                src={videoUrl(video.publicId)}
+              />
+              <div className="pay-video-info">
+                <strong>
+                  {formatDuration(video.duration)} · {video.width}×{video.height} · {sizeText(video.bytes)}
+                </strong>
+                <span className="soc-muted">Oynatma sürümü yüklemeden sonraki ilk dakikada hazırlanır.</span>
+                {video.width > video.height && (
+                  <span className="soc-muted">Yatay video: Reels ve TikTok’ta dikey (9:16) videolar daha iyi görünür.</span>
+                )}
+                <button type="button" className="btn btn-secondary btn-sm adm-btn-icon-label" onClick={() => setVideo(null)} disabled={!!busy}>
+                  <IconClose size={16} />
+                  Videoyu çıkar
+                </button>
+              </div>
+            </div>
+          )}
 
           {imageIds.length > 0 && (
             <div className="pay-thumbs" aria-label="Seçilen fotoğraflar">
@@ -813,48 +922,54 @@ export default function SocialBroadcastPage() {
           </div>
         </div>
 
-        {/* Adım 3 — Ücretsiz Stüdyo Arka Planı */}
+        {/* Adım 3 — Ücretsiz Stüdyo Arka Planı (yalnız fotoğraf) */}
         <div className="pay-step">
           <h3 className="pay-step-title">Adım 3 — Ücretsiz Stüdyo Arka Planı (İsteğe Bağlı)</h3>
-          <label className="soc-check">
-            <input
-              type="checkbox"
-              checked={studioEnhance}
-              disabled={!data.studioAvailable}
-              onChange={(e) => setStudioEnhance(e.target.checked)}
-            />
-            <span>Paylaşmadan önce ilk fotoğrafa ücretsiz stüdyo arka planı ekle (0 TL)</span>
-          </label>
+          {video ? (
+            <p className="pay-step-hint">Stüdyo arka planı yalnız fotoğraflarda kullanılır; video olduğu gibi paylaşılır.</p>
+          ) : (
+            <>
+              <label className="soc-check">
+                <input
+                  type="checkbox"
+                  checked={studioEnhance}
+                  disabled={!data.studioAvailable}
+                  onChange={(e) => setStudioEnhance(e.target.checked)}
+                />
+                <span>Paylaşmadan önce ilk fotoğrafa ücretsiz stüdyo arka planı ekle (0 TL)</span>
+              </label>
 
-          {!data.studioAvailable && (
-            <div className="soc-note warn pay-warn-item">
-              <IconAlert size={16} />
-              <span>
-                Ücretsiz stüdyo sağlayıcısı henüz bağlı değil. Fotoğraflar olduğu gibi paylaşılır;{' '}
-                <Link href="/admin/studio" style={{ textDecoration: 'underline' }}>
-                  Ürün Fotoğrafları Stüdyosu
-                </Link>{' '}
-                sayfasından ortam değişkenlerini kontrol edebilirsiniz.
-              </span>
-            </div>
-          )}
+              {!data.studioAvailable && (
+                <div className="soc-note warn pay-warn-item">
+                  <IconAlert size={16} />
+                  <span>
+                    Ücretsiz stüdyo sağlayıcısı henüz bağlı değil. Fotoğraflar olduğu gibi paylaşılır;{' '}
+                    <Link href="/admin/studio" style={{ textDecoration: 'underline' }}>
+                      Ürün Fotoğrafları Stüdyosu
+                    </Link>{' '}
+                    sayfasından ortam değişkenlerini kontrol edebilirsiniz.
+                  </span>
+                </div>
+              )}
 
-          {data.studioAvailable && studioEnhance && (
-            <div className="soc-field">
-              <label htmlFor="pay-scene">Stüdyo sahnesi</label>
-              <select
-                id="pay-scene"
-                className="pay-select"
-                value={studioSceneId}
-                onChange={(e) => setStudioSceneId(e.target.value)}
-              >
-                {data.scenes.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {data.studioAvailable && studioEnhance && (
+                <div className="soc-field">
+                  <label htmlFor="pay-scene">Stüdyo sahnesi</label>
+                  <select
+                    id="pay-scene"
+                    className="pay-select"
+                    value={studioSceneId}
+                    onChange={(e) => setStudioSceneId(e.target.value)}
+                  >
+                    {data.scenes.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -889,11 +1004,25 @@ export default function SocialBroadcastPage() {
             <label className="soc-check">
               <input
                 type="checkbox"
-                checked={instagramStory}
+                checked={instagramStory && !(video && video.duration > MAX_STORY_SECONDS)}
+                disabled={!!video && video.duration > MAX_STORY_SECONDS}
                 onChange={(e) => setInstagramStory(e.target.checked)}
               />
-              <span>Instagram Hikâye (Story) olarak da paylaş</span>
+              <span>
+                Instagram Hikâye (Story) olarak da paylaş
+                {video && video.duration > MAX_STORY_SECONDS ? ' (yalnız 60 saniyeye kadar videolar)' : ''}
+              </span>
             </label>
+          )}
+
+          {video && (
+            <ul className="pay-video-notes">
+              {platforms.includes('instagram') && <li>Instagram: video Reels olarak yayınlanır.</li>}
+              {platforms.includes('tiktok') && (
+                <li>TikTok: video taslak olarak gelen kutusuna gider; metni uygulamada ekleyip yayınlarsınız.</li>
+              )}
+              {platforms.includes('pinterest') && <li>Pinterest: video gönderilmez, atlanır.</li>}
+            </ul>
           )}
         </div>
 
@@ -996,6 +1125,11 @@ export default function SocialBroadcastPage() {
             {busy === 'create:draft' ? 'Kaydediliyor…' : 'Taslak Kaydet'}
           </button>
         </div>
+        {video && busy === 'create:instant' && (
+          <p className="soc-note warn" role="status">
+            Video hazırlanıp hesaplara gönderiliyor. 1–4 dakika sürebilir; bu sayfayı açık tutun.
+          </p>
+        )}
       </section>
 
       {/* 4. Gönderi Havuzu & Geçmiş Listesi */}
@@ -1041,7 +1175,10 @@ export default function SocialBroadcastPage() {
               const isEditing = editing?.id === item.id;
               const canEdit = item.status === 'queued' || item.status === 'draft';
               const canPublish = item.status === 'queued' || item.status === 'draft';
-              const canRetry = item.status === 'partial' || item.status === 'failed';
+              const canRetry =
+                item.status === 'partial' ||
+                item.status === 'failed' ||
+                (item.status === 'publishing' && Date.now() - item.updatedAt > STALE_PUBLISH_MS);
 
               return (
                 <article
@@ -1065,6 +1202,21 @@ export default function SocialBroadcastPage() {
                     </div>
                     <Pill tone={statusTone(item.status)}>{BROADCAST_STATUS_LABELS[item.status]}</Pill>
                   </div>
+
+                  {item.video && (
+                    <div className="pay-item-thumbs">
+                      <a
+                        href={videoUrl(item.video.publicId)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pay-item-thumb is-video"
+                        aria-label="Gönderi videosunu aç"
+                      >
+                        <img src={videoPosterUrl(item.video.publicId)} alt="Videonun ilk karesi" loading="lazy" />
+                        <span>▶ {formatDuration(item.video.duration)}</span>
+                      </a>
+                    </div>
+                  )}
 
                   {images.length > 0 && (
                     <div className="pay-item-thumbs">
@@ -1226,6 +1378,7 @@ export default function SocialBroadcastPage() {
                             <Pill tone={pill.tone}>{pill.label}</Pill>
                           </div>
                           {res?.error && <div className="pay-target-msg">{res.error}</div>}
+                          {res?.note && <div className="pay-target-msg">{res.note}</div>}
                           {res?.permalink && (
                             <a
                               href={res.permalink}
