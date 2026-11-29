@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Veritabanı için günlük otomatik yedek
+- Neden: durum incelemesinde veritabanı için kurulu bir yedekleme görülmedi; kullanıcı günlük yedek kurulmasını onayladı.
+- Ne: her gece TSİ 04:15’te bütün Firestore koleksiyonları sunucuda sıkıştırılmış dosyaya yazılıyor; son 30 yedek tutuluyor; yedek alınamazsa ya da 36 saattir yenisi yoksa Telegram uyarısı. Seçmeli geri yükleme aracı (varsayılanı yalnız karşılaştırma). Kullanım: `docs/YAYIN.md`.
+- Nasıl: `tools/sunucu/yedek.js` ve `geri-yukle.js` uygulama kapsayıcısında çalışır (anahtarlar kapsayıcıdan; ek bağımlılık ve imaj derlemesi yok); `zamanlayici.sh` içine `yedek` adımı ve nöbet uyarısı eklendi; ubuntu crontab’ına tek satır eklendi (önceki hâli `~/kartabaski-crontab.onceki.txt`, eski betik `~/kartabaski-zamanlayici.onceki.sh`). Erişim anahtarı alanları yedeğe yazılmaz.
+- Doğrulama: testler; sunucuda ilk yedek alındı (235 belge, 24 koleksiyon, yaklaşık 160 KB; izinler 700/600). Yedek gerçek Firestore türleriyle geri çevrilip canlıyla karşılaştırıldı: 235/235 aynı, açıkta anahtar yok. Deneme geri yüklemesi “yazılan 0” verdi.
+- Açık / dikkat: gerçek yazma (`--uygula`) canlı veride denenmedi. Görseller, Auth hesapları ve `.env` bu yedekte yok. Yedekler yalnız sunucuda; sunucu dışında ikinci kopya yok. Telegram uyarısı yeni koşullar için denenmedi. Zamanlanmış ilk otomatik yedek 30.11 gecesi beklenir.
+
 ## 29.11.2026 — Kurumsal ve çeşitlilik videoları; üç video yayınlandı
 - Neden: kullanıcı biri kurumsal, biri model, renk ve şablon çeşitliliğini gösteren iki coşkulu video daha istedi ve üç videonun bütün aktif hesaplarda yayınlanmasını söyledi.
 - Ne: iki yeni dikey 30 saniyelik video (müzik ve efektli). Üç video Instagram (Reels), Facebook sayfası, Threads ve Telegram kanalında yayınlandı (12 gönderi). TikTok’a üçü de **taslak** olarak gelen kutusuna gönderildi (yayınlamayı hesap sahibi uygulamada yapar). Pinterest’e gönderilmedi (uygulama erişimi onaylı değil).

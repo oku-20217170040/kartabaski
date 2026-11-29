@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sunucu zamanlayıcısı (ubuntu crontab):
 #   */30 4-21 * * *  bash /home/ubuntu/kartabaski/tools/sunucu/zamanlayici.sh cron    # otomasyon turu (TSİ 07:00-00:30)
-#   */5  *    * * *  bash /home/ubuntu/kartabaski/tools/sunucu/zamanlayici.sh nobet   # site ve disk nöbeti
+#   */5  *    * * *  bash /home/ubuntu/kartabaski/tools/sunucu/zamanlayici.sh nobet   # site, disk ve yedek nöbeti
+#   15   1    * * *  bash /home/ubuntu/kartabaski/tools/sunucu/zamanlayici.sh yedek   # veritabanı yedeği (TSİ 04:15)
 # Anahtarlar .env'den okunur ve curl'e standart girdiden verilir (işlem listesinde görünmez).
 set -uo pipefail
 
@@ -10,6 +11,9 @@ HOST="${HOST:-www.kartabaski.com}"
 STATE="${STATE:-/home/ubuntu/.kartabaski-nobet}"
 LOG="${LOG:-/home/ubuntu/kartabaski-zamanlayici.log}"
 DISK_LIMIT="${DISK_LIMIT:-85}"
+CONTAINER="${CONTAINER:-kartabaski}"
+DB_DIR="${DB_DIR:-/home/ubuntu/kartabaski-db}"
+DB_KEEP="${DB_KEEP:-30}"
 umask 077
 mkdir -p "$STATE"
 
@@ -47,6 +51,26 @@ run_cron() {
   note "cron: HTTP $code"
 }
 
+# Veritabanı yedeği: uygulama kapsayıcısında alınır, aynı kapsayıcıda okunarak denetlenir.
+run_backup() {
+  local file tmp summary old
+  mkdir -p "$DB_DIR" && chmod 700 "$DB_DIR"
+  file="$DB_DIR/db-$(date -u +%Y%m%d-%H%M%S).json.gz"
+  tmp="$file.yarim"
+  if sudo -n docker exec "$CONTAINER" node -e "$(cat "$APP/tools/sunucu/yedek.js")" > "$tmp" 2>> "$LOG" &&
+     summary="$(sudo -n docker exec -i "$CONTAINER" node -e "$(cat "$APP/tools/sunucu/geri-yukle.js")" -- --dogrula < "$tmp" 2>> "$LOG")"; then
+    mv "$tmp" "$file"
+    note "yedek: $(basename "$file") $(du -h "$file" | cut -f1) ($summary)"
+    # Yalnız en yeni DB_KEEP yedek kalır.
+    ls -1t "$DB_DIR"/db-*.json.gz | tail -n +$((DB_KEEP + 1)) | while read -r old; do rm -f -- "$old"; done
+  else
+    rm -f -- "$tmp"
+    note "yedek: BASARISIZ"
+    send "Veritabanı yedeği alınamadı. Sunucu kaydı: $LOG"
+    return 1
+  fi
+}
+
 run_watch() {
   local code fails today used
   code="$(local_curl -o /dev/null -m 20 -w '%{http_code}' "https://$HOST/robots.txt" 2>/dev/null)"
@@ -72,10 +96,17 @@ run_watch() {
   if [ "${used:-0}" -ge "$DISK_LIMIT" ] && [ "$(cat "$STATE/disk" 2>/dev/null)" != "$today" ]; then
     send "Sunucu diski %$used dolu." && echo "$today" > "$STATE/disk"
   fi
+
+  # 36 saattir yeni yedek yoksa (zamanlayıcı hiç çalışmasa da) günde bir uyarılır.
+  if [ -d "$DB_DIR" ] && [ -z "$(find "$DB_DIR" -name 'db-*.json.gz' -mmin -2160 -print -quit)" ] &&
+     [ "$(cat "$STATE/yedek" 2>/dev/null)" != "$today" ]; then
+    send "Veritabanının 36 saattir yeni yedeği yok." && echo "$today" > "$STATE/yedek"
+  fi
 }
 
 case "${1:-}" in
   cron) run_cron ;;
   nobet) run_watch ;;
-  *) echo "kullanim: $0 cron|nobet" >&2; exit 2 ;;
+  yedek) run_backup ;;
+  *) echo "kullanim: $0 cron|nobet|yedek" >&2; exit 2 ;;
 esac

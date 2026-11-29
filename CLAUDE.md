@@ -21,6 +21,7 @@ npm run test:coverage # Jest with coverage report
 - Admin paneli modülleri, otomasyon (`/api/cron/main`) ve env listesi: `docs/ADMIN_PANEL.md`
 - Telegram yönetim botu ve sunucu zamanlayıcısı: `docs/TELEGRAM_BOTU.md`
 - Canlıya alma (Oracle Docker): `docs/YAYIN.md` ve `docs/DEVAM_NOTLARI.md` bölüm 5
+- Veritabanı yedeği ve geri yükleme: `docs/YAYIN.md` (`tools/sunucu/yedek.js`, `geri-yukle.js`)
 
 ## Kurallar
 
