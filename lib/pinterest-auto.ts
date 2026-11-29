@@ -9,20 +9,21 @@ import { trDayKey } from './tr-time';
 import type { CycleResult, PlatformStatus } from './social-types';
 import { createPin, createBoard, listBoards, refreshPinterestTokenIfNeeded, pinterestConfigured } from './pinterest';
 import {
-  pinTitle, pinDescription, blogPinDescription, findBoard, boardNameFor, altBoardName, isBoardNameTaken, BLOG_BOARD,
+  pinTitle, pinDescription, findBoard, boardNameFor, altBoardName, isBoardNameTaken,
   PIN_MAX_IMAGES, type PinterestBoard,
 } from './pinterest-utils';
-import { getSocialProducts, getSocialPosts, toChannelRow, toBlogRow, getPlatformGate } from './telegram-channel-data';
+import { getSocialProducts, toChannelRow, getPlatformGate } from './telegram-channel-data';
 import {
-  buildQueue, pickNewBlog, pickBacklog, channelGate, manualGate, channelTodayCount, blogKey,
+  buildQueue, pickBacklog, channelGate, manualGate, channelTodayCount,
   CHANNEL_PER_RUN,
 } from './telegram-channel-utils';
 import { yeniSistemAktif } from './paylasim/depo';
 
 /**
- * Pinterest için otomatik paylaşım (yeni kupa modelleri + yeni blog yazıları): kota ve saat penceresi panelden ayarlanır
+ * Pinterest için otomatik paylaşım (yeni kupa modelleri): kota ve saat penceresi panelden ayarlanır
  * (social_settings/pinterest; varsayılan kapalı); önce yeni eklenenler, sonra mevcut katalog (en yeni önce). Pin, kategorisine göre panoya konur
- * (pano hesapta yoksa kendiliğinden oluşturulur); blog yazıları "Kupa Rehberi" panosuna gider.
+ * (pano hesapta yoksa kendiliğinden oluşturulur).
+ * Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.
  * Pinterest pin düzenleme/silme yapılmaz: pasife alınan ürünün pini kalır (bağlantı ürün sayfasına gider).
  * Token yoksa tur "bağlı değil" diye atlanır. Durum: pinterest_auto/state (Admin SDK).
  */
@@ -104,30 +105,16 @@ export async function runPinterestCycleWith(now = Date.now(), opts: { ignoreWind
 
   await refreshPinterestTokenIfNeeded(now);
 
-  const [products, posts] = await Promise.all([getSocialProducts(), getSocialPosts()]);
+  const products = await getSocialProducts();
   const byId = new Map(products.map((p) => [p.id, p]));
-  const postById = new Map(posts.map((p) => [p.id, p]));
   let todayCount = channelTodayCount(st.day, st.todayCount, now);
   const limit = Math.min(cfg.dailyLimit - todayCount, opts.max ?? CHANNEL_PER_RUN);
 
   type Item = { key: string; board: string; title: string; description: string; link: string; images: string[] };
   const items: Item[] = [];
-  for (const b of pickNewBlog(posts.map(toBlogRow), st.posted, startedAt, limit)) {
-    const p = postById.get(b.id);
-    if (!p?.coverImage) continue;
-    items.push({
-      key: blogKey(p.id),
-      board: BLOG_BOARD,
-      title: pinTitle(p.title),
-      description: blogPinDescription({ excerpt: p.excerpt, tags: p.tags }),
-      link: `${SITE_URL}/blog/${p.slug}`,
-      images: [p.coverImage.startsWith('http') ? p.coverImage : cloudinaryUrl(p.coverImage, 'f_jpg,q_auto,w_1000,c_limit')],
-    });
-  }
-  const room = limit - items.length;
   const devir = !opts.ignoreWindow && (await yeniSistemAktif());
-  if (room > 0 && !devir) {
-    for (const r of buildQueue(products.map(toChannelRow), st.posted, startedAt, room)) {
+  if (limit > 0 && !devir) {
+    for (const r of buildQueue(products.map(toChannelRow), st.posted, startedAt, limit)) {
       const p = byId.get(r.id);
       if (!p) continue;
       // Çok görselli pinde Pinterest tüm görsellerin en/boy oranını aynı ister: Cloudinary ile beyaz dolgulu kareye getiririz

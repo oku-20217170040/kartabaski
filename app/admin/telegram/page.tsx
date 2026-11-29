@@ -92,7 +92,7 @@ export default function AdminTelegramPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Telegram Kanalı</h1>
-          <p className="adm-page-sub">Yeni kupa modelleri ve blog yazıları kanala otomatik gider</p>
+          <p className="adm-page-sub">Yeni kupa modelleri kanala otomatik gider; blog yazıları yalnız sitede yayınlanır</p>
         </div>
       </div>
 

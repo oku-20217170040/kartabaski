@@ -2,18 +2,19 @@ import 'server-only';
 import type { CycleResult, PlatformStatus } from './social-types';
 import { getSocialSettings } from './social-settings';
 import { isConnected, refreshTokenIfNeeded, getConnection } from './instagram';
-import { ensureDailyPlan, ensureBlogDraft, expireStaleDrafts, publishDue, listPostsBetween } from './instagram-posts';
+import { ensureDailyPlan, expireStaleDrafts, publishDue, listPostsBetween } from './instagram-posts';
 
 /**
  * Instagram otomasyon turu (cron + panelden "Şimdi çalıştır"):
- * token yenile → günlük plan (karusel + hikâye + kampanya) → yeni blog yazısı taslağı → eski taslakları temizle
+ * token yenile → günlük plan (karusel + hikâye + kampanya) → eski taslakları temizle
  * → zamanı gelen taslakları yayınla. Token yoksa ya da otomasyon kapalıysa zararsızca atlanır.
+ * Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.
  * Taslaklar, açık/kapalı ve kotalar için bkz. `instagram-posts.ts` ve `social_settings/instagram`.
  */
 const DAY = 24 * 3600 * 1000;
 
 export async function runInstagramCycle(now = Date.now()): Promise<CycleResult> {
-  const result: CycleResult = { posted: [], errors: [], planCreated: 0, blogDrafts: 0 };
+  const result: CycleResult = { posted: [], errors: [], planCreated: 0 };
   if (!(await isConnected())) return { ...result, skipped: 'Instagram bağlı değil (INSTAGRAM_ACCESS_TOKEN tanımlı değil)' };
   const s = await getSocialSettings('instagram');
   if (!s.enabled) return { ...result, skipped: 'otomasyon kapalı' };
@@ -24,8 +25,6 @@ export async function runInstagramCycle(now = Date.now()): Promise<CycleResult> 
   try {
     const plan = await ensureDailyPlan(now);
     result.planCreated = plan.created;
-    const blog = await ensureBlogDraft(now);
-    result.blogDrafts = blog.created;
     await expireStaleDrafts(now);
   } catch (e) {
     result.errors.push(`plan: ${e instanceof Error ? e.message.slice(0, 160) : 'hata'}`);

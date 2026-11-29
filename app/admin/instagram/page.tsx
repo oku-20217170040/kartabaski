@@ -249,7 +249,7 @@ export default function AdminInstagramPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Instagram</h1>
-          <p className="adm-page-sub">@kartabaskii için günlük plan: karusel gönderi, hikâye, blog yazısı ve özel gün kampanyası taslakları.</p>
+          <p className="adm-page-sub">@kartabaskii için günlük plan: karusel gönderi, hikâye ve özel gün kampanyası taslakları. Blog yazıları yalnız sitede yayınlanır.</p>
         </div>
         <div className="soc-actions">
           <button type="button" className="btn btn-secondary" onClick={() => load(true)} disabled={loading}><IconRefresh size={16} /> Yenile</button>
