@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Yenilenen dört video yayınlandı
+- Neden: kullanıcı yılbaşı içeriği çıkarılmış dört videonun paylaşılmasını istedi.
+- Ne: lansman, tanıtım, çeşitlilik ve kurumsal videoları 17:00–18:30 arasında yarım saat arayla yayınlandı: Instagram, Facebook, Threads, Telegram; TikTok’a taslak gitti; Pinterest bağlı olmadığı için atlandı.
+- Nasıl: videolar Hızlı Paylaşım’ın imzalı yüklemesiyle Cloudinary’ye konup sunucuda “Sırada” kayıtları açıldı (`scheduledAt` ile aralıklı); yayını otomasyon turu yaptı. Metinler indirme klasöründeki dosyalardan.
+- Doğrulama: dört kaydın durumu “yayınlandı”, platform sonuçları başarılı. Gönderilerin görünümü platformlarda ayrıca incelenmedi.
+- Açık / dikkat: TikTok taslakları uygulamada yayınlanmayı bekliyor (eski yılbaşılı taslaklar yayınlanmamalı). Hesaplardaki eski yılbaşılı paylaşımları hesap sahibi kaldıracak.
+
 ## 29.11.2026 — Hesaplardaki yılbaşı içerikli paylaşımların listesi
 - Neden: kullanıcı, daha önce paylaşılmış yılbaşı içeriklerinin bağlantılarını istedi.
 - Ne: Instagram 4, Facebook 5, Threads 5, Telegram 4 gönderi bulundu (videolar ve blog paylaşımları). Liste depoya girmedi (kullanıcının indirme klasöründe).
