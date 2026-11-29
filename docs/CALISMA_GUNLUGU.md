@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Kurumsal ve çeşitlilik videoları; üç video yayınlandı
+- Neden: kullanıcı biri kurumsal, biri model, renk ve şablon çeşitliliğini gösteren iki coşkulu video daha istedi ve üç videonun bütün aktif hesaplarda yayınlanmasını söyledi.
+- Ne: iki yeni dikey 30 saniyelik video (müzik ve efektli). Üç video Instagram (Reels), Facebook sayfası, Threads ve Telegram kanalında yayınlandı (12 gönderi). TikTok’a üçü de **taslak** olarak gelen kutusuna gönderildi (yayınlamayı hesap sahibi uygulamada yapar). Pinterest’e gönderilmedi (uygulama erişimi onaylı değil).
+- Nasıl: kareler ayrı kopyadaki geçici sayfada tuvale çizildi (ürün fotoğrafları ve kupa baskısı sitenin kendi malzemesi), müzik betikle sıfırdan üretildi. Videolar Cloudinary’ye (`karta-baski/video/`) yüklendi; sunucudaki uygulamanın kayıtlı bağlantılarıyla, kapsayıcı içinde geçici betikle gönderildi (anahtar okunup yazdırılmadı). Betik kaydı yinelenen gönderiyi engeller.
+- Doğrulama: yayın öncesi dört hesabın adı okundu; Facebook videoları “hazır” ve yayında, Telegram gönderilerinde video görülüyor, bir Instagram Reels sayfasında video açılıyor; TikTok durumu üçünde de “gelen kutusuna gönderildi”. Müzik kulakla dinlenmedi (ses düzeyi ölçüldü, yaklaşık -13 ile -14 LUFS).
+- Bağlantılar: Instagram `DgT31vQIsIz`, `DgT4CrDhgM5`, `DgT4Pdhhnv3` (instagram.com/reel/…); Facebook reel `2285403952376681`, `1504280235129686`, `1679578203698237`; Threads `DgT38mTu_5x`, `DgT4JoEJgIP`, `DgT4WcxhrlX`; Telegram t.me/kartabaski/6, /7, /8.
+- Açık / dikkat: TikTok taslaklarının metni elle eklenecek (İndirilenler klasöründe dosya var). Sitede video paylaşım özelliği yok; bir sonraki video için aynı geçici yol gerekir. Ürün fotoğraflarından birinde başka bir markanın adı (“MORNING BREW”) görülüyor; videolarda kullanılmadı, sitede kaldırılması önerilir.
+
 ## 29.11.2026 — Noktalı “i” bazı yazı tiplerinde noktasız basılıyordu
 - Neden: küçük harfi olmayan yazı tipleri “i” harfini noktasız büyük harf çiziyor; kupaya “İYİ Kİ” yerine “İYI KI” basılacaktı. Kullanıcı düzeltilmesini istedi.
 - Ne: böyle bir yazı tipinde küçük “i” noktalı “İ” olarak çiziliyor: vitrin, tasarım ekranı, 3D kupa, sepet görseli ve yönetimdeki baskı dosyası birlikte. Yazılan metin değişmez. Etkilenen iki vitrin görseli yenilendi (“DAKİKA DAHA”, “BİR FİNCAN SÜPER GÜÇ”).
