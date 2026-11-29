@@ -36,7 +36,7 @@ export default function Footer() {
                 </li>
               ))}
               <li><Link href="/sablonlar">Şablonlar</Link></li>
-              <li><Link href="/yilbasi">Yılbaşı kupaları</Link></li>
+              <li><Link href="/kis">Kış kupaları</Link></li>
               <li><Link href="/kategoriler">Tüm kategoriler</Link></li>
             </ul>
           </div>

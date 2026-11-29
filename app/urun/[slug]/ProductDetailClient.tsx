@@ -253,7 +253,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
         <SablonSeridi
           id="urun-sablon" title="Bu kupaya hazır şablonlar" cup={productSlug}
           moreHref={`/sablonlar?kupa=${productSlug}`} moreLabel="Bütün şablonlar"
-          items={showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'yilbasi', 'komik-sozler', 'anneler', 'ogretmen'], 4)}
+          items={showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'kis', 'tesekkur', 'komik-sozler', 'anneler', 'ogretmen'], 4)}
         />
 
         {similar.length > 0 && (

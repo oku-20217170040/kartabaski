@@ -12,9 +12,8 @@ export interface Handoff {
   slug: string;
   text: string;
   font: 'duz' | 'el';
-  /** Süslü vitrin stili (fotoğrafsız) ve yılbaşı stilinin yılı. */
+  /** Süslü vitrin stili (yalnız fotoğrafsız). */
   style?: DecoratedStyle;
-  year?: number;
   photo?: string;
   placement?: Placement;
   removeBg?: boolean;
@@ -38,7 +37,7 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
       slug,
       text,
       font: d.font === 'el' ? 'el' : 'duz',
-      ...(!photo && text && isDecorated(d.style) ? { style: d.style, year: Number.isInteger(d.year) ? (d.year as number) : new Date(now).getFullYear() + 1 } : {}),
+      ...(!photo && text && isDecorated(d.style) ? { style: d.style } : {}),
       ...(photo ? { photo, ...(placed ? { placement: clampPlacement(p) } : {}), ...(d.removeBg === true ? { removeBg: true } : {}) } : {}),
       ...(d.photoLost === true ? { photoLost: true } : {}),
       at: d.at,
@@ -50,7 +49,7 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
 
 /** Tasarım ekranının beklediği yüz kaydı. */
 export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg'> => (h.style
-  ? { photos: [], layers: styleLayers(h.style, h.text, h.year!) }
+  ? { photos: [], layers: styleLayers(h.style, h.text) }
   : { photos: h.photo ? [h.photo] : [], text: h.text || undefined, font: h.font, placement: h.placement, removeBg: h.removeBg });
 
 export function saveHandoff(h: Handoff) {

@@ -69,7 +69,7 @@ const CROSS: [string, string, string, string, string?][] = [
 ];
 
 const HUNT: [string, string, string[], [number, number, number][], string][] = [
-  ['Kelime avı: yeni yıl', 'İLK GÖRDÜĞÜN SENİN YILIN', ['XPARAKLM', 'DAŞKBTRO', 'FHUZURZÇ', 'GSAĞLIKV', 'TATİLNEB'], [[0, 1, 4], [1, 1, 3], [2, 1, 5]], C.limon],
+  ['Kelime avı: kış', 'İLK GÖRDÜĞÜN KIŞ KEYFİN', ['XSALEPKM', 'DÇAYBTRO', 'FKAZAKZÇ', 'GSOBABLV', 'TKİTAPNE'], [[0, 1, 5], [1, 1, 3], [2, 1, 5]], C.buz],
   ['Kelime avı: kahve', 'BUL BAKALIM', ['QWKAHVEB', 'UYKUZSÖT', 'ÇAYOLMAZ', 'FİNCANDR', 'KÖPÜKLÜM'], [[0, 2, 5], [3, 0, 6], [4, 0, 6]], C.bej],
   ['Kelime avı: aşk', 'KALBİNDE NE VAR?', ['SENİMKOÇ', 'RTAŞKBÇA', 'HUZURDEM', 'ÖMÜRBOYU', 'SARILBAN'], [[0, 0, 3], [1, 2, 3], [3, 0, 8]], C.seker],
   ['Kelime avı: ofis', 'MESAİDE ARANAN', ['ZAMMOLUR', 'KDİZİNPS', 'TATİLŞÇE', 'MAAŞBGHY', 'PRİMFLAN'], [[0, 0, 3], [2, 0, 5], [3, 0, 4]], C.nane],

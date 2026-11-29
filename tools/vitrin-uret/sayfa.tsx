@@ -20,11 +20,11 @@ import { VITRIN_MUGS } from '@/lib/vitrin';
 
 /** Grup başına görsel sayısı; mevsimlik grupta hepsi alınır. */
 const PER_GROUP = 12;
-const ALL_OF = ['Yılbaşı'];
+const ALL_OF = ['Kış', 'Teşekkür'];
 const WIDTH = 560;
 /** Sosyal medya görseli kare ve büyüktür. */
 const SOCIAL = 1080;
-/** Paylaşım sırasına girecek karışık başlıklar (yılbaşı ayrıca bütünüyle girer). */
+/** Paylaşım sırasına girecek karışık başlıklar (kış ve teşekkür ayrıca bütünüyle girer). */
 const SOCIAL_GROUPS = ['Trend ve meme', 'Telefon ekranı', 'Oyun dünyası', 'Fiş ve etiket', 'Retro ve poster', 'Grafik ve gösterge', 'Doğum günü', 'Sevgili ve çift', 'Öğretmen', 'Anneler', 'Babalar', 'Kahve ve çay'];
 const SOCIAL_PER_GROUP = 4;
 const sources = sampleSources(0);
@@ -86,7 +86,7 @@ export default function Page() {
 
     Object.assign(window, {
       __sosyal: async () => {
-        const yeni = templatesIn('Yılbaşı').filter((t) => !photoSlots(t));
+        const yeni = ALL_OF.flatMap((g) => templatesIn(g).filter((t) => !photoSlots(t)));
         const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
         const list = [];
         const all = [...yeni, ...diger];

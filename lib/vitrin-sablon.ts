@@ -32,16 +32,17 @@ export function showcaseMix(slugs: string[], count: number): ShowcaseItem[] {
 
 export interface SeasonSection { baslik: string; metin: string; ids: string[] }
 
-/** Yılbaşı sayfasının bölümleri; şablonlar `Yılbaşı` başlığından seçilir. */
-export const NEW_YEAR: SeasonSection[] = [
-  { baslik: 'Eşe ve sevgiliye', metin: 'İsimlerinizi yazın, yeni yıla aynı kupadan girin.', ids: ['yb2-8', 'yb2-9', 'yb2-10', 'yb2-11', 'yb2-12', 'yb2-13'] },
-  { baslik: 'Ofis çekilişine', metin: 'Gülümseten, kimseyi mahcup etmeyen seçenekler.', ids: ['yb2-1', 'yb2-2', 'yb2-3', 'yb2-4', 'yb2-5', 'yb2-6', 'yb2-7'] },
-  { baslik: 'Öğretmene', metin: 'Sınıfça ya da tek tek: ismiyle yeni yıl armağanı.', ids: ['yb2-14', 'yb2-15', 'yb2-16', 'yb2-17'] },
-  { baslik: 'Aileye', metin: 'Tombaladan sarma tepsisine, evin yılbaşı hâli.', ids: ['yb2-18', 'yb2-19', 'yb2-20', 'yb2-21', 'yb2-22'] },
-  { baslik: 'Arkadaşa', metin: 'Yeni yıl şakaları, afişler ve kış görünümleri.', ids: ['yb2-23', 'yb2-24', 'yb2-25', 'yb2-26', 'yb2-27', 'yb2-28', 'yb2-31'] },
+/** Kış sayfasının bölümleri; şablonlar `Kış` ve `Teşekkür` başlıklarından seçilir. */
+export const SEASON: SeasonSection[] = [
+  { baslik: 'Çay ve kahve keyfi', metin: 'Soğuk havada elinizi ısıtacak kupalar.', ids: ['kis-2', 'kis-10', 'kis-3', 'kis-4', 'kis-14', 'kis-18'] },
+  { baslik: 'Kış havası', metin: 'Kar taneleri, kış bildirimleri ve şakaları.', ids: ['kis-1', 'kis-5', 'kis-6', 'kis-7', 'kis-8', 'kis-9', 'kis-12', 'kis-13'] },
+  { baslik: 'Öğretmene teşekkür', metin: 'İsmini yazın, emeğine teşekkür edin.', ids: ['tsk-4', 'tsk-5', 'tsk-2', 'tsk-8'] },
+  { baslik: 'Ekibe teşekkür', metin: 'Birlikte çalıştığınız kişiye küçük bir jest.', ids: ['tsk-6', 'tsk-7', 'tsk-3', 'tsk-14', 'tsk-18', 'tsk-19'] },
+  { baslik: 'Aileye ve komşuya', metin: 'Her gün yanınızda olanlara.', ids: ['tsk-9', 'tsk-10', 'tsk-11', 'tsk-17', 'tsk-20', 'tsk-12'] },
+  { baslik: 'Fotoğraflı', metin: 'Fotoğrafınızı ekleyin, kupaya basalım.', ids: ['kis-20', 'kis-21', 'kis-22', 'tsk-21', 'tsk-22'] },
 ];
 
 export function seasonItems(section: SeasonSection): ShowcaseItem[] {
-  const pool = showcaseGroup('yilbasi')?.ornekler ?? [];
+  const pool = ['kis', 'tesekkur'].flatMap((g) => showcaseGroup(g)?.ornekler ?? []);
   return section.ids.flatMap((id) => pool.find((i) => i.id === id) ?? []);
 }

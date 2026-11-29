@@ -8,20 +8,6 @@ const cav = (color: string) => ({ font: 'caveat', color, bold: true });
 const mon = (color: string) => ({ font: 'montserrat', color, bold: true });
 const osw = (color: string) => ({ font: 'oswald', color, bold: true });
 
-export const yilbasi: Template[] = group('Yılbaşı', 'yb', [
-  { ad: 'Mutlu yıllar', make: () => [desen('ph', 'snowflake', C.gok, 0.35), t('Mutlu Yıllar', 'berkshire-swash', 0.5, 0.45, 0.28, C.kirmizi), t('2027', 'cinzel', 0.5, 0.78, 0.17, C.koyu, { bold: true }), e('christmas-tree', 0.08, 0.7, 0.34)] },
-  { ad: 'Yeni yıl yeni ben', make: () => afis(['yeni yıl', cav(C.gri), 0.18], ['YENİ BEN', { font: 'bungee', color: C.mor }, 0.24], ['(eski kupa)', pac(C.turuncu), 0.15], [['fireworks', 0.1, 0.17, 0.26], ['sparkler', 0.9, 0.17, 0.26]]) },
-  { ad: 'Noel baba', ornek: ['Ece'], make: () => yanCizim('santa-claus', [['sevgili {ad},', cav(C.koyu), 0.16], ['bu yıl çok', pac(C.kirmizi), 0.2], ['uslu durdun', pac(C.kirmizi), 0.2]]) },
-  { ad: 'Kardan adam', make: () => [desen('ph', 'snowflake', C.buz, 0.6, 0.2), e('snowman', 0.17, 0.56, 0.7), t('kış', 'pacifico', 0.65, 0.3, 0.3, C.mavi), t('masalı', 'sacramento', 0.65, 0.66, 0.3, C.lacivert)] },
-  { ad: 'Yılbaşı mührü', ornek: ['Yılmaz'], make: () => muhur(C.kirmizi, '{AD} AİLESİ', '2027', 'MUTLU YILLAR', 'oswald', 'christmas-tree') },
-  { ad: 'Çam ağacı', make: () => [e('christmas-tree', 0.5, 0.46, 0.78), t('mutlu', 'great-vibes', 0.17, 0.42, 0.3, C.kirmizi, { mw: 0.28 }), t('yıllar', 'great-vibes', 0.83, 0.62, 0.3, C.koyu, { mw: 0.28 }), e('wrapped-gift', 0.3, 0.84, 0.22), e('glowing-star', 0.72, 0.18, 0.18)] },
-  { ad: 'Hediye yağmuru', make: () => [desen('fl', 'wrapped-gift', C.kirmizi, 0.35, 0.22), k('banner', 0.5, 0.5, 0.36, C.kirmizi, 3.8), t('HEDİYEN BU KUPA', 'oswald', 0.5, 0.47, 0.15, C.beyaz, { bold: true, mw: 0.66 })] },
-  { ad: 'Kırmızı kazak', make: () => [k('band', 0.5, 0.5, 0.8, C.kirmizi, 1.8), k('zigzag', 0.5, 0.2, 0.1, C.beyaz, 10), k('zigzag', 0.5, 0.8, 0.1, C.beyaz, 10), i('snowflake', 0.14, 0.5, 0.24, C.beyaz), i('snowflake', 0.86, 0.5, 0.24, C.beyaz), t('Sıcacık Yıllar', 'lobster', 0.5, 0.5, 0.2, C.beyaz, { mw: 0.54 })] },
-  { ad: '2027 hedefleri', make: () => cerceve('dashed-frame', C.koyu, [['2027 planım', dan(C.koyu), 0.2], ['bol kahve', cav(C.kahve), 0.15], ['bol kahkaha', cav(C.pembe), 0.15], ['az dert', cav(C.turkuaz), 0.15]], 'spiral-calendar') },
-  { ad: 'Işıl ışıl', make: () => desenliSoz('star-four', C.sari, 'ışıl ışıl', { font: 'allura', color: C.altin, fx: 'shadow', fxColor: C.limon }, 'bir yıl dilerim') },
-  { ad: 'Fotoğraflı yılbaşı', ornek: ['Kaya'], make: () => [k('ring', 0.5, 0.44, 0.82, C.koyu), foto(0, 0.5, 0.44, 0.72, { shape: 'circle' }), e('christmas-tree', 0.12, 0.55, 0.35), e('wrapped-gift', 0.88, 0.62, 0.32), t('{ad} · mutlu yıllar', 'berkshire-swash', 0.5, 0.9, 0.15, C.kirmizi)] },
-]);
-
 export const gunler: Template[] = group('Özel günler', 'ozg', [
   { ad: 'Sevgililer günü', make: () => [desen('ph', 'heart', C.seker, 0.55), t('14', 'abril-fatface', 0.22, 0.5, 0.5, C.kirmizi), t('Şubat', 'great-vibes', 0.66, 0.36, 0.3, C.bordo), t('sevgililer günün kutlu olsun', 'caveat', 0.66, 0.68, 0.12, C.siyah, { bold: true, mw: 0.54 })] },
   { ad: '8 Mart', make: () => yayli('Dünya Emekçi Kadınlar Günü', 'bouquet', '8 Mart kutlu olsun', { font: 'lora', color: C.mor, bold: true }, dan(C.pembe)) },
@@ -97,4 +83,4 @@ export const fotoDuzen: Template[] = group('Fotoğraflı', 'ft', [
   { ad: 'Dörtlü şerit + yazı', ornek: ['Hatıralar'], make: () => [foto(0, 0.14, 0.36, 0.54, { crop: 0.78 }), foto(1, 0.38, 0.36, 0.54, { crop: 0.78 }), foto(2, 0.62, 0.36, 0.54, { crop: 0.78 }), foto(3, 0.86, 0.36, 0.54, { crop: 0.78 }), t('{ad}', 'kaushan-script', 0.5, 0.82, 0.2, C.lacivert)] },
 ]);
 
-export const OZEL = [...yilbasi, ...gunler, ...kurumsal, ...fotoDuzen];
+export const OZEL = [...gunler, ...kurumsal, ...fotoDuzen];

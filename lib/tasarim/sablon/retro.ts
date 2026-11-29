@@ -96,7 +96,7 @@ const AYLAR: [string, string, string, string][] = [
   ['OCAK', 'yeni defter ayı', 'snowman', C.mavi], ['ŞUBAT', 'kısa ama tatlı', 'heart-with-ribbon', C.pembe], ['MART', 'kapıdan baktırır', 'cat-face', C.turkuaz],
   ['NİSAN', 'yağmur ve lale', 'tulip', C.mor], ['MAYIS', 'her yer papatya', 'blossom', C.yesil], ['HAZİRAN', 'yaz resmen açıldı', 'sun-with-face', C.turuncu],
   ['TEMMUZ', 'karpuz mevsimi', 'watermelon', C.kirmizi], ['AĞUSTOS', 'klima başkanlığı', 'hot-face', C.altin], ['EYLÜL', 'defter kokusu', 'backpack', C.kahve],
-  ['EKİM', 'yaprak dökümü', 'fallen-leaf', C.turuncu], ['KASIM', 'battaniye açılışı', 'mushroom', C.bordo], ['ARALIK', 'ışıkları yak', 'christmas-tree', C.koyu],
+  ['EKİM', 'yaprak dökümü', 'fallen-leaf', C.turuncu], ['KASIM', 'battaniye açılışı', 'mushroom', C.bordo], ['ARALIK', 'sıcak çay ayı', 'hot-beverage', C.koyu],
 ];
 
 export const gunAy: Template[] = group('Günler ve aylar', 'gun', [
