@@ -25,6 +25,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Nasıl: görseller önceden üretilir (`tools/vitrin-uret/`, kupa fotoğrafının üstüne gerçek çizim; 486 görsel, yaklaşık 6,5 MB), vitrin sayfaları şablon kodunu yüklemez. Ölçüm kişisel veri tutmayan günlük sayaçlara `tpl` ve `tplc` olarak yazılır; sıralama altı saatte bir hesaplanır.
 - Doğrulama: testler (vitrin görseli–şablon eşleşmesi dahil), tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda yılbaşı ve başlık sayfaları, vitrinden tasarıma geçiş, ana sayfa ve ürün şeridi, 360 piksel.
 - Açık / dikkat: şablon eklenince ya da sırası değişince vitrin görselleri yeniden üretilmeli. Fotoğraflı örneklerde müşteri fotoğrafı yerine çizim görünür. “Popüler” grubu veri birikene kadar görünmez.
+- Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). `/sablonlar`, `/sablonlar/yilbasi`, `/yilbasi`, site haritası ve `llms.txt` açılıyor; olmayan başlık 404. 360 pikselde taşma yok; ana sayfa ve ürün sayfası şeridi, ürün sayfasındaki yapışık düğme ve şablon bağlantısının tasarım ekranında şablonu uygulaması görüldü. Sunucu kaydında hata yok.
 
 ## 29.11.2026 — Hazır tasarım küçük resimleri ortalandı
 - Neden: kullanıcı ekran görüntüsüyle “Hazır tasarımlar” kartlarında tasarımın aşağı kayıp yarım göründüğünü bildirdi.
