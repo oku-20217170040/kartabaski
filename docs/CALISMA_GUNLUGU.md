@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Konfigüratörü anlatan blog yazısı şablonlara göre yenilendi
+- Neden: sayfa kaldırılınca `/blog/konfigurator-ile-hazir-desen-secmek` olmayan bir özelliği anlatıyordu; kullanıcı güncellenmesini istedi.
+- Ne: yazının başlığı “Hazır Şablonlarla Kupa Tasarlamak” oldu; özet, metin, etiketler ve sık sorulanlar yeni tasarım ekranını anlatıyor. Adres ve kapak görseli aynı kaldı.
+- Nasıl: yalnız bu belge, geçici bir betikle (yönetici bağlantısı, önce yedek, yedekten sonra değiştiyse durur) güncellendi; kod değişmedi, dağıtım yapılmadı.
+- Doğrulama: kayıt geri okundu, “konfigüratör” sözü kalmadı. Canlı sayfa önbellek yüzünden eski hâlini gösterebilir: en geç 6 saatte ya da sıradaki otomatik yazı yayımlanınca yenilenir; yenilenmiş hâli ekranda henüz görülmedi.
+- Açık / dikkat: konfigüratörü hâlâ anan 7 yazı var (yayında: `tasarimi-olmayanlar-icin-kupa`, `luks-kupa-250ml`, `afilli-porselen-kupa-180ml`; planlı: `sinav-donemindeki-ogrenciye-hediye`, `kedi-sahiplerine-hediye-kupa`, `muzik-severlere-hediye-kupa`, `minimalist-kupa-tasarimi`). Eski tasarım ekranını (iki yazı tipi) anlatan 3 yazı var: `kupa-tasarlama-sayfasi-nasil-kullanilir`, `el-yazisi-mi-duz-yazi-mi`, `porselen-motto-fincan-yuvarlak-kulp`. Güncellenmeleri kullanıcıya soruldu. Doğrudan veritabanına yazılan yazı değişikliği önbelleği temizlemez; panelden kaydetmek hemen temizler.
+
 ## 29.11.2026 — Trend şablonlar, hazır tasarımlar şablonlara taşındı, “Kendin Tasarla” kaldırıldı
 - Neden: kullanıcı telefonda denedi; var olanlar kalarak çok daha yaratıcı şablonlar (güncel sosyal medya kalıpları dahil) istedi. Ayrı “Kendin Tasarla” sayfasına gerek kalmadığını, oradaki görsellerin şablonlar arasında ve yine panelden eklenebilir olmasını, tasarımın kupaların sepete ekleme adımından açılmasının yeterli olduğunu söyledi.
 - Ne: şablon sayısı 761’den 1.115’e çıktı; yeni başlıklar Trend ve meme, Telefon ekranı, Oyun dünyası, Kelime oyunu (isimlerden bulmaca, mors, ikilik), Fiş ve etiket, Retro ve poster, Grafik ve gösterge, Günler ve aylar; var olan başlıklara dergi kapağı, koleksiyon kartı, koordinat, takımyıldız, kalp atışı, karakter kartı. Süslere 31 yeni boyanabilir şekil. Panelden eklenen görseller şablonların başında “Hazır tasarımlar” grubunda. `/konfigurator` sayfası, menü ve alt bilgi bağlantıları kaldırıldı (adres ana sayfaya yönlenir); ana sayfa bloğu şablonları anlatıyor. Yönetim panelinde “Konfiguratör” yerine “Hazır Tasarımlar”; bardak ekleme ekranları kaldırıldı.
