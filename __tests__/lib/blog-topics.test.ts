@@ -24,7 +24,8 @@ describe('özel gün takvimi', () => {
 
   it('upcomingOccasions yakın günleri sırayla verir', () => {
     const list = upcomingOccasions(at('2026-11-10'), 60).map((o) => o.def.id);
-    expect(list.slice(0, 2)).toEqual(['ogretmenler-gunu', 'yilbasi']);
+    expect(list[0]).toBe('ogretmenler-gunu');
+    expect(list).not.toContain('yilbasi');
     expect(list).not.toContain('anneler-gunu');
   });
 });
@@ -37,9 +38,10 @@ describe('pickNextTopic', () => {
     expect(p.topic.title).toContain('Öğretmenler Günü');
   });
 
-  it('kullanılmış özel gün atlanır; sıradaki özel gün gelir', () => {
-    const p = pickNextTopic(at('2026-12-10'), { usedIds: ['occ-ogretmenler-gunu-2026'] })!;
-    expect(p.topic.id).toBe('occ-yilbasi-2026');
+  it('yılbaşı için yazı üretilmez', () => {
+    const p = pickNextTopic(at('2026-12-10'), { usedIds: [] })!;
+    expect(p.topic.id).not.toContain('yilbasi');
+    expect(p.urgent).toBe(false);
   });
 
   it('gününe 4 günden az kaldıysa kargo yetişmez: özel gün yazısı üretilmez', () => {

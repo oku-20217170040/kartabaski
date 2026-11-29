@@ -108,13 +108,6 @@ export const OCCASIONS: OccasionDef[] = [
     note: 'Sınıf velileri ortak sipariş verirse tek tasarımla öğretmene uygun fiyatlı, anlamlı bir hediye hazırlanır.',
   },
   {
-    id: 'yilbasi', name: 'Yılbaşı', leadDays: 30, dateOf: fixed(12, 31),
-    who: 'sevdiklerinize ve iş arkadaşlarınıza',
-    ideas: ['Yeni yıl mesajı ve yıl baskısı', 'Kış temalı, karlı ve sıcak renkli tasarımlar', 'Ofis için yılbaşı hediye seti', 'Sihirli kupada ısınınca beliren yeni yıl dileği'],
-    categories: ['Sihirli Kupa', 'Lüks Kupa', 'Kurumsal'],
-    note: 'Yılbaşı öncesi kargo yoğunluğu arttığı için siparişi erken vermek en güvenli yoldur.',
-  },
-  {
     id: 'dunya-kahve-gunu', name: 'Dünya Kahve Günü', leadDays: 10, dateOf: fixed(10, 1),
     who: 'kahve tutkunu arkadaşlarınıza',
     ideas: ['Favori kahve türünüzün adı ve basit bir ikon', 'Latte sanatına uygun geniş ağızlı fincan', 'Kafe ya da ofis için logolu kahve fincanı', 'İsim baskılı seramik espresso fincanı'],
@@ -298,7 +291,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { h: 'Görsel nasıl ortaya çıkıyor?', p: 'Sihirli kupanın yüzeyi, ısıya tepki veren özel bir kaplamayla hazırlanır. Sıcak bir içecek koyduğunuzda kaplama saydamlaşır ve altındaki baskı görünür olur; içecek soğudukça kaplama eski rengine döner. Bu yüzden görsel her seferinde yeniden "sürpriz" olur.' },
       { h: 'Hangi tasarımlar sihirli kupada iyi görünür?', p: '- Net, yüksek kontrastlı fotoğraflar\n- Büyük puntolu isim ve kısa mesajlar\n- Sade grafikler ve logolar\n\nÇok ince ayrıntılı ya da düşük çözünürlüklü görseller, görünür olduğunda bile bulanık çıkabilir.' },
       { h: 'Bakım ipuçları', p: 'Isıya duyarlı kaplamayı korumak için kupayı elde, yumuşak bir süngerle yıkamanızı öneririz. Aşındırıcı süngerlerden, çok sıcak suyla uzun süre ıslatmaktan ve bulaşık makinesinden kaçının. Kupayı doğrudan ocağa ya da açık alevin yakınına koymayın.' },
-      { h: 'Neden iyi bir hediye?', p: 'Sürpriz etkisi sayesinde doğum günü, sevgililer günü ve yılbaşı gibi özel günlerde çok sevilir. Hediye alan kişi kupayı ilk kez sıcak içecekle doldurduğunda yaşadığı şaşkınlık, hediyenin en güzel kısmıdır.' },
+      { h: 'Neden iyi bir hediye?', p: 'Sürpriz etkisi sayesinde doğum günü ve sevgililer günü gibi özel günlerde çok sevilir. Hediye alan kişi kupayı ilk kez sıcak içecekle doldurduğunda yaşadığı şaşkınlık, hediyenin en güzel kısmıdır.' },
     ],
     faq: [
       { q: 'Sihirli kupada görsel ne zaman görünür?', a: 'Sıcak içecek koyulduktan kısa süre sonra görsel belirir; içecek soğuyunca kupa eski rengine döner.' },
