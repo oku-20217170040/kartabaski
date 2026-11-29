@@ -43,11 +43,11 @@ export function buildLinkParams(message: string, link: string, token: string): U
   return new URLSearchParams({ message, link, access_token: token });
 }
 
-async function graph(path: string, init: RequestInit & { query?: URLSearchParams } = {}): Promise<Record<string, unknown>> {
+async function graph(path: string, init: RequestInit & { query?: URLSearchParams; timeoutMs?: number } = {}): Promise<Record<string, unknown>> {
+  const { query, timeoutMs = TIMEOUT_MS, ...rest } = init;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const { query, ...rest } = init;
     const res = await fetch(`${GRAPH}/${path}${query ? `?${query.toString()}` : ''}`, { ...rest, signal: ctrl.signal, cache: 'no-store' });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
@@ -136,6 +136,27 @@ export async function publishLinkToFacebookPage(
   const page = await withPageToken(cfg);
   const r = await graphPost(`${page.pageId}/feed`, buildLinkParams(message, link, page.token));
   return String(r.id ?? '');
+}
+
+/** Sayfa videosu: Facebook dosyayı adresten kendisi çeker, işleme arka planda sürer. */
+export async function publishFacebookVideo(
+  videoUrl: string,
+  description: string,
+  cfg: FacebookConfig | null = getFacebookConfig()
+): Promise<{ id: string; permalink?: string }> {
+  if (!cfg) throw new Error('FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN tanımlı değil');
+  const { pageId, token } = await withPageToken(cfg);
+  const r = await graph(`${pageId}/videos`, {
+    method: 'POST',
+    body: new URLSearchParams({ file_url: videoUrl, description, access_token: token }),
+    timeoutMs: 120_000,
+  });
+  const id = String(r.id ?? '');
+  if (!id) throw new Error('Facebook video kimliği alınamadı');
+  // Bağlantı alınamazsa gönderi yine de başarılıdır
+  const info = await graph(id, { query: new URLSearchParams({ fields: 'permalink_url', access_token: token }) }).catch(() => null);
+  const path = typeof info?.permalink_url === 'string' ? info.permalink_url : '';
+  return { id, permalink: path ? new URL(path, 'https://www.facebook.com').toString() : undefined };
 }
 
 /** Sayfa hikâyesi: görsel yayınlanmadan yüklenir, sonra hikâye olarak paylaşılır. */

@@ -17,6 +17,7 @@ import {
   saveBroadcastSettings,
   updateBroadcast,
 } from './social-broadcast';
+import { createVideoUploadTicket, type VideoUploadTicket } from './social-video';
 import { ALL_SOCIAL_PLATFORMS } from './social-broadcast-types';
 import type {
   BroadcastPageData,
@@ -109,6 +110,12 @@ export async function previewBroadcastCaptionsAction(input: PreviewCaptionInput)
 export async function saveBroadcastSettingsAction(input: Partial<BroadcastSettings>): Promise<BroadcastSettings> {
   await requireAdmin();
   return saveBroadcastSettings({ ...(await getBroadcastSettings()), ...input });
+}
+
+/** Videonun tarayıcıdan doğrudan Cloudinary'ye yüklenmesi için imzalı bilet üretir. */
+export async function createVideoUploadAction(): Promise<VideoUploadTicket> {
+  await requireAdmin();
+  return createVideoUploadTicket();
 }
 
 /** Yeni yayın oluşturur ve seçilen moda göre (anında, kuyruk, taslak) işler. */

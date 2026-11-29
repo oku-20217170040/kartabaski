@@ -50,12 +50,16 @@ import {
   pickQueuedBroadcasts,
   sanitizeBroadcastImageIds,
 } from './social-broadcast-utils';
+import { createVideoSource, publishVideoToPlatform } from './social-video';
+import { sanitizeBroadcastVideo } from './social-video-utils';
 import type { SocialPlatform } from './social-types';
 
 const SETTINGS_COL = 'social_broadcast_meta';
 const SETTINGS_DOC = 'settings';
 const BROADCASTS_COL = 'social_broadcasts';
 const SOCIAL_IMAGE_FOLDER = 'karta-baski/sosyal';
+/** Bu süreden eski "yayınlanıyor" kaydı yarım kalmış sayılır ve yeniden denenebilir. */
+const STALE_PUBLISH_MS = 10 * 60 * 1000;
 
 const VALID_PLATFORMS = new Set<SocialPlatform>(ALL_SOCIAL_PLATFORMS);
 const VALID_KINDS = new Set<BroadcastKind>(BROADCAST_KINDS);
@@ -110,6 +114,7 @@ function parseTargetResult(raw: unknown): BroadcastTargetResult | undefined {
     ...(typeof r.remoteId === 'string' && r.remoteId ? { remoteId: r.remoteId } : {}),
     ...(typeof r.permalink === 'string' && r.permalink ? { permalink: r.permalink } : {}),
     ...(typeof r.error === 'string' && r.error ? { error: r.error } : {}),
+    ...(typeof r.note === 'string' && r.note ? { note: r.note } : {}),
     updatedAt: Number(r.updatedAt) || 0,
   };
 }
@@ -152,6 +157,7 @@ function toSocialBroadcast(id: string, data: Record<string, unknown>): SocialBro
       : 'draft';
 
   const storyStatus = parseTargetResult(data.storyStatus);
+  const video = sanitizeBroadcastVideo(data.video);
 
   return {
     id,
@@ -161,6 +167,7 @@ function toSocialBroadcast(id: string, data: Record<string, unknown>): SocialBro
     ...(typeof data.productTitle === 'string' && data.productTitle ? { productTitle: data.productTitle } : {}),
     rawImageIds,
     finalImageIds,
+    ...(video ? { video } : {}),
     studioEnhance: Boolean(data.studioEnhance),
     ...(typeof data.studioSceneId === 'string' && data.studioSceneId ? { studioSceneId: data.studioSceneId } : {}),
     instagramStory: Boolean(data.instagramStory),
@@ -247,9 +254,13 @@ async function loadProductMeta(productId: string): Promise<ProductMeta> {
 
 /** Yeni bir sosyal medya yayını oluşturur; mode 'instant' ise hemen yayınlar. */
 export async function createBroadcast(input: CreateBroadcastInput, now = Date.now()): Promise<SocialBroadcast> {
-  const rawImageIds = sanitizeBroadcastImageIds(input.imageIds, 10);
-  if (rawImageIds.length === 0) {
-    throw new Error('En az bir fotoğraf yükleyin.');
+  const video = sanitizeBroadcastVideo(input.video);
+  if (input.video && !video) {
+    throw new Error('Video bilgisi geçersiz. Videoyu yeniden yükleyin.');
+  }
+  const rawImageIds = video ? [] : sanitizeBroadcastImageIds(input.imageIds, 10);
+  if (!video && rawImageIds.length === 0) {
+    throw new Error('En az bir fotoğraf ya da bir video yükleyin.');
   }
 
   const productId = input.productId?.trim();
@@ -278,8 +289,9 @@ export async function createBroadcast(input: CreateBroadcastInput, now = Date.no
     ...(productMeta?.productTitle ? { productTitle: productMeta.productTitle } : {}),
     rawImageIds,
     finalImageIds: [...rawImageIds],
-    studioEnhance: Boolean(input.studioEnhance),
-    ...(input.studioSceneId?.trim() ? { studioSceneId: input.studioSceneId.trim() } : {}),
+    ...(video ? { video } : {}),
+    studioEnhance: !video && Boolean(input.studioEnhance),
+    ...(!video && input.studioSceneId?.trim() ? { studioSceneId: input.studioSceneId.trim() } : {}),
     instagramStory: Boolean(input.instagramStory),
     platforms,
     captions,
@@ -523,6 +535,12 @@ export async function publishBroadcast(
     throw new Error('Yayın kaydı bulunamadı.');
   }
 
+  if (item.status === 'publishing' && now - item.updatedAt < STALE_PUBLISH_MS) {
+    throw new Error('Bu gönderi şu anda yayınlanıyor.');
+  }
+  // Yarım kalmış yayında başarılı platformlara ikinci kez gönderilmez.
+  const skipPosted = opts.onlyFailedOrPending || item.status === 'publishing';
+
   const ref = broadcastRef(item.id);
   const publishingState: SocialBroadcast = {
     ...item,
@@ -537,14 +555,30 @@ export async function publishBroadcast(
   const targets: Partial<Record<SocialPlatform, BroadcastTargetResult>> = { ...item.targets };
   let storyStatus = item.storyStatus;
 
-  for (const platform of item.platforms) {
-    if (opts.onlyFailedOrPending && targets[platform]?.status === 'posted') {
-      continue;
-    }
-    const res = await publishToPlatform(platform, item, urls, finalImageIds, now);
+  const todo = item.platforms.filter((platform) => !(skipPosted && targets[platform]?.status === 'posted'));
+  const record = (platform: SocialPlatform, res: Awaited<ReturnType<typeof publishToPlatform>>) => {
     targets[platform] = res.target;
     if (res.storyStatus) {
       storyStatus = res.storyStatus;
+    }
+  };
+
+  if (item.video) {
+    // Video işleme dakikalar sürebildiği için platformlar birlikte çalışır; her sonuç hemen kaydedilir,
+    // böylece süreç yarıda kalırsa yeniden denemede aynı video iki kez paylaşılmaz.
+    const video = item.video;
+    const source = createVideoSource(video);
+    await Promise.all(
+      todo.map(async (platform) => {
+        record(platform, await publishVideoToPlatform(platform, item, video, source, now));
+        await ref
+          .set(cleanForFirestore({ ...publishingState, targets: { ...targets }, ...(storyStatus ? { storyStatus } : {}) }))
+          .catch(() => null);
+      }),
+    );
+  } else {
+    for (const platform of todo) {
+      record(platform, await publishToPlatform(platform, item, urls, finalImageIds, now));
     }
   }
 

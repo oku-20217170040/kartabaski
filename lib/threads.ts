@@ -131,6 +131,31 @@ export async function publishThreadsMedia(imageUrls: string[], text: string): Pr
   return publishContainer(userId, String(container.id ?? ''));
 }
 
+/** Video işlenene kadar bekler (40 × 5 sn). */
+async function waitForContainer(containerId: string): Promise<void> {
+  const token = await currentToken();
+  for (let i = 0; i < 40; i++) {
+    const r = await http(`${API}/${containerId}?fields=status,error_message&access_token=${encodeURIComponent(token)}`);
+    const status = String(r.json.status ?? '');
+    if (status === 'FINISHED') return;
+    if (status === 'ERROR' || status === 'EXPIRED') {
+      throw new Error(`Threads videoyu işleyemedi (${String(r.json.error_message ?? status)})`);
+    }
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+  throw new Error('Threads videoyu zamanında işleyemedi');
+}
+
+/** Videolu gönderi (en çok 5 dakika). */
+export async function publishThreadsVideo(videoUrl: string, text: string): Promise<{ id: string; permalink?: string }> {
+  const userId = await currentUserId();
+  const container = await step('video', () => post(`${userId}/threads`, { media_type: 'VIDEO', video_url: videoUrl, text: text.slice(0, 500) }));
+  const creationId = String(container.id ?? '');
+  if (!creationId) throw new Error('Threads kapsayıcı kimliği alınamadı');
+  await waitForContainer(creationId);
+  return publishContainer(userId, creationId);
+}
+
 /** Bağlantılı metin gönderisi (blog yazısı, kampanya). */
 export async function publishThreadsText(text: string, link?: string): Promise<{ id: string; permalink?: string }> {
   const userId = await currentUserId();

@@ -81,6 +81,8 @@ jest.mock('@/lib/firebase-admin', () => ({
 
 // ── Dış servis mockları ──────────────────────────────────────────────────────
 const mockIg = {
+  publishVideoStory: jest.fn(),
+  publishReel: jest.fn(),
   isConnected: jest.fn(),
   refreshTokenIfNeeded: jest.fn(),
   publishSinglePost: jest.fn(),
@@ -88,6 +90,8 @@ const mockIg = {
   publishStory: jest.fn(),
 };
 jest.mock('@/lib/instagram', () => ({
+  publishReel: (...args: unknown[]) => mockIg.publishReel(...args),
+  publishVideoStory: (...args: unknown[]) => mockIg.publishVideoStory(...args),
   isConnected: (...args: unknown[]) => mockIg.isConnected(...args),
   refreshTokenIfNeeded: (...args: unknown[]) => mockIg.refreshTokenIfNeeded(...args),
   publishSinglePost: (...args: unknown[]) => mockIg.publishSinglePost(...args),
@@ -96,30 +100,36 @@ jest.mock('@/lib/instagram', () => ({
 }));
 
 const mockFb = {
+  publishFacebookVideo: jest.fn(),
   getFacebookConfig: jest.fn(),
   publishToFacebookPage: jest.fn(),
 };
 jest.mock('@/lib/facebook-page', () => ({
+  publishFacebookVideo: (...args: unknown[]) => mockFb.publishFacebookVideo(...args),
   getFacebookConfig: (...args: unknown[]) => mockFb.getFacebookConfig(...args),
   publishToFacebookPage: (...args: unknown[]) => mockFb.publishToFacebookPage(...args),
 }));
 
 const mockThreads = {
+  publishThreadsVideo: jest.fn(),
   threadsConfigured: jest.fn(),
   refreshThreadsTokenIfNeeded: jest.fn(),
   publishThreadsMedia: jest.fn(),
 };
 jest.mock('@/lib/threads', () => ({
+  publishThreadsVideo: (...args: unknown[]) => mockThreads.publishThreadsVideo(...args),
   threadsConfigured: (...args: unknown[]) => mockThreads.threadsConfigured(...args),
   refreshThreadsTokenIfNeeded: (...args: unknown[]) => mockThreads.refreshThreadsTokenIfNeeded(...args),
   publishThreadsMedia: (...args: unknown[]) => mockThreads.publishThreadsMedia(...args),
 }));
 
 const mockTg = {
+  sendChannelVideo: jest.fn(),
   channelConfigured: jest.fn(),
   tgChannel: jest.fn(),
 };
 jest.mock('@/lib/telegram-channel', () => ({
+  sendChannelVideo: (...args: unknown[]) => mockTg.sendChannelVideo(...args),
   channelConfigured: (...args: unknown[]) => mockTg.channelConfigured(...args),
   tgChannel: (...args: unknown[]) => mockTg.tgChannel(...args),
 }));
@@ -140,11 +150,13 @@ jest.mock('@/lib/pinterest', () => ({
 }));
 
 const mockTikTok = {
+  sendVideoDraft: jest.fn(),
   tiktokConfigured: jest.fn(),
   getTikTokState: jest.fn(),
   sendPhotoDraft: jest.fn(),
 };
 jest.mock('@/lib/tiktok', () => ({
+  sendVideoDraft: (...args: unknown[]) => mockTikTok.sendVideoDraft(...args),
   tiktokConfigured: (...args: unknown[]) => mockTikTok.tiktokConfigured(...args),
   getTikTokState: (...args: unknown[]) => mockTikTok.getTikTokState(...args),
   sendPhotoDraft: (...args: unknown[]) => mockTikTok.sendPhotoDraft(...args),
@@ -256,7 +268,7 @@ describe('createBroadcast', () => {
         platforms: ['instagram'],
         mode: 'queue',
       }),
-    ).rejects.toThrow('En az bir fotoğraf yükleyin.');
+    ).rejects.toThrow('En az bir fotoğraf ya da bir video yükleyin.');
   });
 
   it('productId verilmişse ürün bilgisini okuyup metinleri üretir ve queued kaydeder', async () => {
@@ -635,5 +647,104 @@ describe('runBroadcastStep', () => {
     expect((await getBroadcast(b1.id))?.status).toBe('done');
     expect((await getBroadcast(b2.id))?.status).toBe('failed');
     expect((await getBroadcast(b3.id))?.status).toBe('queued');
+  });
+});
+
+describe('videolu gönderi', () => {
+  const video = { publicId: 'karta-baski/video/klip1', duration: 30, width: 1080, height: 1920, bytes: 5_000_000 };
+  const realFetch = global.fetch;
+  /** HEAD: sürüm hazır; GET: dosya baytları. */
+  const mockFetch = jest.fn(async (_url: string, init?: RequestInit) => ({
+    ok: true,
+    status: 200,
+    headers: new Headers({ 'content-type': 'video/mp4', 'content-length': init?.method === 'HEAD' ? '4000000' : '4' }),
+    arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer,
+  }));
+
+  beforeEach(() => {
+    global.fetch = mockFetch as unknown as typeof fetch;
+    mockIg.publishReel.mockResolvedValue({ id: 'ig_reel_1', permalink: 'https://www.instagram.com/reel/x/' });
+    mockIg.publishVideoStory.mockResolvedValue('ig_vstory_1');
+    mockFb.publishFacebookVideo.mockResolvedValue({ id: 'fb_video_1' });
+    mockThreads.publishThreadsVideo.mockResolvedValue({ id: 'th_video_1' });
+    mockTg.sendChannelVideo.mockResolvedValue({ ok: true, messageId: 77 });
+    mockTikTok.sendVideoDraft.mockResolvedValue('tk_video_1');
+  });
+  afterAll(() => {
+    global.fetch = realFetch;
+  });
+
+  const create = (extra: Record<string, unknown> = {}) =>
+    createBroadcast(
+      { imageIds: [], video, kind: 'urun', platforms: [...ALL_SOCIAL_PLATFORMS], mode: 'queue', ...extra },
+      1000,
+    );
+
+  it('fotoğraf istemeden kaydeder; fotoğraf ve stüdyo alanlarını boş bırakır', async () => {
+    const created = await create({ imageIds: ['karta-baski/sosyal/foto1'], studioEnhance: true });
+    expect(created.video).toEqual(video);
+    expect(created.rawImageIds).toEqual([]);
+    expect(created.studioEnhance).toBe(false);
+    expect((await getBroadcast(created.id))?.video).toEqual(video);
+  });
+
+  it('geçersiz videoyu reddeder', async () => {
+    await expect(create({ video: { ...video, publicId: 'karta-baski/sosyal/klip' } })).rejects.toThrow('Video bilgisi geçersiz');
+    await expect(create({ video: { ...video, duration: 600 } })).rejects.toThrow('Video bilgisi geçersiz');
+  });
+
+  it('video platformlarına gönderir, Pinterest atlanır, fotoğraf yolları çağrılmaz', async () => {
+    const created = await create({ instagramStory: true });
+    const res = await publishBroadcast(created.id, {}, 2000);
+
+    expect(res.status).toBe('done');
+    expect(res.targets.instagram).toMatchObject({ status: 'posted', remoteId: 'ig_reel_1' });
+    expect(res.storyStatus).toMatchObject({ status: 'posted', remoteId: 'ig_vstory_1' });
+    expect(res.targets.facebook?.remoteId).toBe('fb_video_1');
+    expect(res.targets.threads?.remoteId).toBe('th_video_1');
+    expect(res.targets.telegram?.remoteId).toBe('77');
+    expect(res.targets.tiktok?.note).toContain('Taslak');
+    expect(res.targets.pinterest).toMatchObject({ status: 'skipped' });
+    expect(mockIg.publishReel.mock.calls[0][0]).toContain('/video/upload/');
+    expect(mockIg.publishSinglePost).not.toHaveBeenCalled();
+    expect(mockPinterest.createPin).not.toHaveBeenCalled();
+    expect((await getBroadcast(created.id))?.targets.tiktok?.note).toContain('Taslak');
+  });
+
+  it('60 saniyeyi geçen videoda hikâyeyi atlar', async () => {
+    const created = await create({ video: { ...video, duration: 90 }, instagramStory: true, platforms: ['instagram'] });
+    const res = await publishBroadcast(created.id, {}, 2000);
+    expect(res.storyStatus?.status).toBe('skipped');
+    expect(mockIg.publishVideoStory).not.toHaveBeenCalled();
+  });
+
+  it('bir platformun hatası diğerlerini durdurmaz; yeniden denemede yalnız hatalı gider', async () => {
+    mockThreads.publishThreadsVideo.mockRejectedValueOnce(new Error('işlenemedi'));
+    const created = await create({ platforms: ['facebook', 'threads'] });
+    const first = await publishBroadcast(created.id, {}, 2000);
+    expect(first.status).toBe('partial');
+
+    const second = await publishBroadcast(created.id, { onlyFailedOrPending: true }, 3000);
+    expect(second.status).toBe('done');
+    expect(mockFb.publishFacebookVideo).toHaveBeenCalledTimes(1);
+    expect(mockThreads.publishThreadsVideo).toHaveBeenCalledTimes(2);
+  });
+
+  it('süren yayını ikinci kez başlatmaz; yarım kalanı başarılıları atlayarak sürdürür', async () => {
+    const created = await create({ platforms: ['facebook', 'threads'] });
+    const doc = ensureCol('social_broadcasts').get(created.id)!;
+    ensureCol('social_broadcasts').set(created.id, {
+      ...doc,
+      status: 'publishing',
+      updatedAt: 5000,
+      targets: { facebook: { status: 'posted', updatedAt: 5000 } },
+    });
+
+    await expect(publishBroadcast(created.id, {}, 6000)).rejects.toThrow('şu anda yayınlanıyor');
+
+    const res = await publishBroadcast(created.id, {}, 5000 + 11 * 60 * 1000);
+    expect(res.status).toBe('done');
+    expect(mockFb.publishFacebookVideo).not.toHaveBeenCalled();
+    expect(mockThreads.publishThreadsVideo).toHaveBeenCalledTimes(1);
   });
 });
