@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Hesaplardaki yılbaşı içerikli paylaşımların listesi
+- Neden: kullanıcı, daha önce paylaşılmış yılbaşı içeriklerinin bağlantılarını istedi.
+- Ne: Instagram 4, Facebook 5, Threads 5, Telegram 4 gönderi bulundu (videolar ve blog paylaşımları). Liste depoya girmedi (kullanıcının indirme klasöründe).
+- Nasıl: platformların okuma uçları ve kanalın herkese açık sayfası; hiçbir şey yazılmadı ve silinmedi.
+- Doğrulama: taranan: Instagram 53, Facebook 13 gönderi ve 4 video, Threads 11, Telegram 12. TikTok listelenemiyor.
+- Açık / dikkat: silme ya da arşivleme hesap sahibinin kararında.
+
 ## 29.11.2026 — Dört tanıtım videosu yılbaşı içeriksiz yeniden üretildi
 - Neden: yılbaşına özel içerikler kaldırıldı; videolarda yılbaşı satırı, şablonu, stili ve ekran görüntüsü vardı.
 - Ne: tanıtım, kurumsal, çeşitlilik ve lansman videoları ile paylaşım metinleri yenilendi. Kapanış satırı “Kış ve teşekkür şablonları hazır”; lansmandaki çıngırak sesi çıkarıldı. Eski sürümler indirme klasöründe `eski-surumler-kullanmayin` altında.
