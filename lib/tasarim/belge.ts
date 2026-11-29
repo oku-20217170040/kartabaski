@@ -78,10 +78,12 @@ export function setReady(side: Side, ready: ReadyDesign | undefined): Side {
   return { ...side, ready, layers: ready?.image ? addLayer(layers, photoLayer(-1, { s: 0.8 })) : layers };
 }
 
+/** Hazır tasarımın katmanları: görsel baskı alanını doldurur. */
+export const readyLayers = (): Layer[] => [photoLayer(-1, { s: 1 })];
+
 /** Hazır tasarım seçildi: yüzü kaplar; müşterinin fotoğrafları listede kalır, baskıdan çıkar. */
 export function applyReady(side: Side, ready: ReadyDesign): Side {
-  const next = setReady({ ...side, layers: [], slots: undefined }, ready);
-  return { ...next, layers: next.layers.map((l) => ({ ...l, s: 1 })) };
+  return { ...side, ready, slots: undefined, layers: ready.image ? readyLayers() : [] };
 }
 
 /** Bir yüzün tasarımını diğerine kopyalar; fotoğraf sınırı aşılıyorsa sığmayanlar atlanır. */

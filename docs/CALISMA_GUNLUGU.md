@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Hazır tasarım küçük resimleri ortalandı
+- Neden: kullanıcı ekran görüntüsüyle “Hazır tasarımlar” kartlarında tasarımın aşağı kayıp yarım göründüğünü bildirdi.
+- Ne: kartlarda tasarım, baskı alanındakiyle aynı biçimde (çevresindeki boş pay atılmış, ortalanmış) tam görünüyor.
+- Nasıl: `HazirKart` artık görseli `img` yerine tuvale `drawPrint` ile çizer (`readyLayers`, kaynakta `trim`); yalnız ekrandaki kart çizilir. Sorun, kart yüksekliği orandan geldiği için görselin yüzde yüksekliğinin çalışmamasıydı.
+- Doğrulama: tip denetimi, tasarım testleri, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda canlıdaki 14 görselle bakıldı.
+- Ek düzeltme: iki görselin köşesindeki neredeyse görünmeyen soluk leke boş payın atılmasını engelliyor, tasarım küçülüp alta kayıyordu. `contentBounds` (`lib/trim.ts`) artık küçük (içeriğin %2’sinden az), soluk ve ayrı duran parçaları saymaz; koyu küçük noktalar ve büyük soluk bölümler korunur. Aynı kural yönetim panelindeki baskı dosyasında da geçerli.
+
 ## 29.11.2026 — Eski tasarım ekranını anlatan 10 blog yazısı güncellendi
 - Neden: kullanıcı, kaldırılan konfigüratörü ya da eski tasarım ekranını anlatan 10 yazının da güncellenmesini istedi.
 - Ne: yalnız eskiyen cümle, ara başlık, özet, etiket ve sık sorulanlar değişti; `kupa-tasarlama-sayfasi-nasil-kullanilir` baştan yazıldı. Yayın durumu ve planlı tarihler aynı.
