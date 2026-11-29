@@ -199,13 +199,9 @@ export const CAMPAIGNS: Campaign[] = [
     line: 'Sınıfça ortak tasarım ya da toplu sipariş için bize yazabilirsiniz.',
     tags: ['#öğretmenlergünü', '#öğretmenehediye', '#24kasım'], categories: ['Lüks Kupa', 'Özel Tasarım', 'Kurumsal'] },
   { id: 'kara-cuma', name: 'Kara Cuma', month: 11, nth: { weekday: 5, n: 4 }, leadDays: 4,
-    hook: 'Kara Cuma haftasında yılbaşı hediyeniz için erken davranın.',
+    hook: 'Kara Cuma haftasında hediyeniz için erken davranın.',
     line: 'Hediye kupalar için güncel fırsatları öğrenmek üzere bize yazın.',
     tags: ['#karacuma', '#blackfriday', '#hediyefırsatı'], categories: ['Lüks Kupa', 'Sihirli Kupa', 'Özel Tasarım'] },
-  { id: 'yilbasi', name: 'Yılbaşı', month: 12, day: 31, leadDays: 14,
-    hook: 'Yılbaşı hediyesi arıyorsanız: kişiye özel baskılı kupa.',
-    line: 'Yeni yıla sevdikleriniz için anlamlı bir sürprizle girin. Kurumsal toplu siparişler de alınır.',
-    tags: ['#yılbaşı', '#yılbaşıhediyesi', '#yeniyıl'], categories: ['Sihirli Kupa', 'Lüks Kupa', 'Kurumsal'] },
 ];
 
 /** Ayın n. haftanın günü (UTC takvimi; yalnızca gün sayısı için). */

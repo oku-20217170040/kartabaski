@@ -13,9 +13,6 @@ export const sablonDosyasi = (id: string) => `sosyal/${id}.jpg`;
 export const sablonGorseli = (id: string) => `${SITE_URL}/${sablonDosyasi(id)}`;
 export const sablonBaglantisi = (t: SosyalSablon) => `${SITE_URL}/sablonlar/${t.slug}`;
 
-/** Yılbaşı şablonları yalnız kasım ve aralıkta (Türkiye saatiyle) paylaşılır. */
-const yilbasiZamani = (at: number) => [10, 11].includes(new Date(at + 3 * 3600_000).getUTCMonth());
-
 /** Başlıklar art arda gelmesin diye sırayla birer birer alınır. */
 function karistir(list: SosyalSablon[]): SosyalSablon[] {
   const groups = new Map<string, SosyalSablon[]>();
@@ -28,25 +25,22 @@ function karistir(list: SosyalSablon[]): SosyalSablon[] {
 
 /**
  * O gün paylaşılacak şablon: önce hiç paylaşılmamış olan, hepsi paylaşıldıysa en eskisi.
- * Mevsiminde yılbaşı şablonları bir gün arayla öne geçer.
+ * Yılbaşı şablonları paylaşılmaz.
  */
 export function sablonSec(
-  templates: SosyalSablon[], usedAt: Record<string, number>, at: number, last?: string
+  templates: SosyalSablon[], usedAt: Record<string, number>, last?: string
 ): SosyalSablon | null {
-  const season = yilbasiZamani(at);
-  const allowed = templates.filter((t) => season || t.grup !== YILBASI);
+  const allowed = templates.filter((t) => t.grup !== YILBASI);
   const fresh = allowed.filter((t) => usedAt[t.id] === undefined);
   const pool = fresh.length ? fresh : [...allowed].sort((a, b) => usedAt[a.id] - usedAt[b.id]).slice(0, 1);
   const lastGroup = templates.find((t) => t.id === last)?.grup;
-  const ny = pool.filter((t) => t.grup === YILBASI);
-  const others = karistir(pool.filter((t) => t.grup !== YILBASI));
-  const first = season && lastGroup !== YILBASI ? [...ny, ...others] : [...others, ...ny];
+  const mixed = karistir(pool);
   // Karışık başlıklarda da bir öncekiyle aynı başlık gelmesin.
-  return first.find((t) => t.grup !== lastGroup) ?? first[0] ?? null;
+  return mixed.find((t) => t.grup !== lastGroup) ?? mixed[0] ?? null;
 }
 
 const etiketler = (t: SosyalSablon) => [
-  '#kişiyeözelkupa', '#kupabaskı', '#hediyefikirleri', ...(t.grup === YILBASI ? ['#yılbaşıhediyesi'] : ['#kupa']), '#kartabaski',
+  '#kişiyeözelkupa', '#kupabaskı', '#hediyefikirleri', '#kupa', '#kartabaski',
 ].join(' ');
 const baslik = (t: SosyalSablon) => `☕ ${t.ad} (${t.grup} şablonu)`;
 

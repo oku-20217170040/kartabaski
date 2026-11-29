@@ -10,7 +10,6 @@ import { trTime } from '@/lib/tr-time';
 const t = (id: string, grup: string): SosyalSablon => ({ id, ad: id.toUpperCase(), grup, slug: grup.toLowerCase() });
 const list = [t('y1', YILBASI), t('y2', YILBASI), t('a1', 'Anneler'), t('a2', 'Anneler'), t('b1', 'Babalar')];
 const NOW = trTime('2026-11-29', 12);
-const SUMMER = trTime('2026-07-10', 12);
 const ayar = { ...VARSAYILAN_AYAR, kinds: { karusel: true, hikaye: true, sablon: true } };
 const base = { products: [], items: [] as Paylasim[], ayar, imageUsedAt: {}, white: {}, now: NOW, templates: list };
 const item = (over: Partial<Paylasim>): Paylasim => ({
@@ -30,17 +29,13 @@ describe('paylaşım listesi', () => {
 });
 
 describe('sablonSec', () => {
-  it('mevsiminde yılbaşıyla başlar, aynı başlığı art arda vermez', () => {
-    expect(sablonSec(list, {}, NOW)?.id).toBe('y1');
-    expect(sablonSec(list, { y1: 1 }, NOW, 'y1')?.grup).not.toBe(YILBASI);
-    expect(sablonSec(list, { y1: 1, a1: 2 }, NOW, 'a1')?.id).toBe('y2');
-  });
-  it('mevsim dışında yılbaşı şablonu paylaşılmaz', () => {
-    expect(sablonSec(list, {}, SUMMER)?.grup).not.toBe(YILBASI);
-    expect(sablonSec(list.slice(0, 2), {}, SUMMER)).toBeNull();
+  it('yılbaşı şablonu hiçbir tarihte paylaşılmaz', () => {
+    expect(sablonSec(list, {})?.id).toBe('a1');
+    expect(sablonSec(list, { a1: 1 }, 'a1')?.id).toBe('b1');
+    expect(sablonSec(list.slice(0, 2), {})).toBeNull();
   });
   it('hepsi paylaşıldıysa en eskisine döner', () => {
-    expect(sablonSec(list, { y1: 50, y2: 40, a1: 10, a2: 30, b1: 20 }, NOW)?.id).toBe('a1');
+    expect(sablonSec(list, { y1: 5, y2: 4, a1: 10, a2: 30, b1: 20 })?.id).toBe('a1');
   });
 });
 
@@ -52,12 +47,12 @@ describe('planla: şablon paylaşımı', () => {
     const r = planla(base).create;
     expect(r.map((p) => p.key)).toEqual(['s|2026-11-29 16:00', 's|2026-11-30 16:00', 's|2026-12-01 16:00']);
     expect(new Set(r.map((p) => p.productId)).size).toBe(3);
-    expect(r[0]).toMatchObject({ kind: 'sablon', productId: 'y1', imageIds: ['sosyal/y1.jpg'], at: trTime('2026-11-29', 16) });
+    expect(r[0]).toMatchObject({ kind: 'sablon', productId: 'a1', imageIds: ['sosyal/a1.jpg'], at: trTime('2026-11-29', 16) });
   });
   it('dolu saate ikinci paylaşım koymaz, paylaşılmışı yinelemez', () => {
-    const r = planla({ ...base, items: [item({ key: 's|2026-11-29 16:00', productId: 'y1', at: trTime('2026-11-29', 16) })] }).create;
+    const r = planla({ ...base, items: [item({ key: 's|2026-11-29 16:00', productId: 'a1', at: trTime('2026-11-29', 16) })] }).create;
     expect(r.map((p) => p.key)).toEqual(['s|2026-11-30 16:00', 's|2026-12-01 16:00']);
-    expect(r.map((p) => p.productId)).not.toContain('y1');
+    expect(r.map((p) => p.productId)).not.toContain('a1');
   });
   it('listeden çıkan şablonun bekleyeni kaldırılır; liste yoksa dokunulmaz', () => {
     const gone = item({ productId: 'yok', at: trTime('2026-11-29', 16) });
