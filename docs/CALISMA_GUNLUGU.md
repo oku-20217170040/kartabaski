@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — 30 saniyelik tanıtım videosu hazırlandı
+- Neden: kullanıcı süreci anlatan bir tanıtım videosunun, ek bilgi istenmeden hazırlanmasını istedi.
+- Ne: 1080×1920, 30 saniyelik sessiz MP4, kapak görseli ve paylaşım metni; bilgisayarın İndirilenler klasöründe (`kartabaski-tanitim-videosu`), depoda değil. Akış: yazarak kupada görme, stil ve renk, hazır şablonlar, tasarım ekranı, sipariş adımları, yılbaşı ve iletişim. Yayınlanmadı.
+- Nasıl: ayrı kopyadaki geçici bir sayfa kareleri tuvale çizdi (kupa baskısı sitenin çizim koduyla), `ffmpeg` birleştirdi; telefon ekranları canlı sitenin başsız tarayıcı görüntüsü (istatistiğe sayılmaz). Gerçek üretim çekimi ya da yapay zekâ sahnesi yok.
+- Doğrulama: örnek kareler tek tek ve toplu incelendi; süre, ölçü ve biçim `ffprobe` ile bakıldı.
+- Açık / dikkat: **sitede hata bulundu.** Küçük harfi olmayan bazı yazı tiplerinde noktalı “i” noktasız basılıyor (“İyi ki” → “İYI KI”). Vitrindeki “Kutlama” stilinde ekranda görüldü; ölçümde `luckiest-guy`, `bungee`, `cinzel-decorative`, `monoton` aynı davranıyor (yaklaşık 30 aile ölçüldü, tamamı değil). Videoda büyük harfe Türkçe kurala göre çevrilerek giderildi; sitede henüz düzeltilmedi.
+
 ## 29.11.2026 — Vitrine hazır yazı stilleri ve yılbaşı satırı
 - Neden: vitrin yalnız iki yazı tipi sunuyor, şablonlardan ve yılbaşından söz etmiyordu; kullanıcı bu iki önerinin eklenmesini istedi.
 - Ne: yazı alanının altında beş küçük karo: düz, el yazısı, kalpli, kutlama ve yılbaşı. Karoya dokununca ziyaretçinin yazısı o düzenle kupada görünüyor; sepete aynen ekleniyor ve tasarım ekranına düzenlenebilir katman olarak geçiyor. Üstte kasım–aralıkta sarı satır: “Yılbaşı kupaları · Sipariş için öneri: 18 Aralık” (19 Aralık’tan sonra tarihsiz), `/yilbasi` sayfasına gider. Düğmelerin yanına “Şablonlar” bağlantısı. Süslü stil seçimi de sayılıyor.
