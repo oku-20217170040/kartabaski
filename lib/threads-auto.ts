@@ -6,8 +6,8 @@ import { trDayKey } from './tr-time';
 import { getSocialSettings, ensureSocialMeta, patchSocialMeta } from './social-settings';
 import { getSocialRows } from './social-products';
 import {
-  isShareable, imageUrls, buildProductCaption, blogCaption, blogUrl, campaignCaption, campaignDue, activeCampaign,
-  pickBlogToShare, pickQueue, newArrivals, retryableFailures, type SocialProductRow, type PostedEntry,
+  isShareable, imageUrls, buildProductCaption, campaignCaption, campaignDue, activeCampaign,
+  pickQueue, newArrivals, retryableFailures, type SocialProductRow, type PostedEntry,
 } from './social-content-utils';
 import { inWindow } from './social-settings-utils';
 import { threadsDetailChunks, threadsGate, threadsTodayCount } from './threads-utils';
@@ -15,12 +15,12 @@ import {
   publishThreadsMedia, publishThreadsText, replyToThreadsPost, refreshThreadsTokenIfNeeded, threadsConfigured,
 } from './threads';
 import { SITE_URL } from './site';
-import { listPublishedPosts } from '@/lib/posts';
 import { yeniSistemAktif } from './paylasim/depo';
 
 /**
  * Threads için otomatik paylaşım: günlük kota ve saat aralığı `social_settings/threads` ayarından gelir.
- * Önce yeni eklenen ürünler (kota dışı), sonra yeni blog yazısı, özel gün kampanyası ve kota kuyruğu.
+ * Önce yeni eklenen ürünler (kota dışı), sonra özel gün kampanyası ve kota kuyruğu.
+ * Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.
  * Threads gönderi düzenlemeyi desteklemez; ürün ayrıntıları gönderinin altına zincirleme yanıt olarak yazılır.
  * Durum: threads_auto/state (Admin SDK).
  */
@@ -144,18 +144,8 @@ export async function runThreadsCycle(now = Date.now(), opts: ThreadsRunOpts = {
       }
     }
 
-    // 2) Yeni blog yazısı ve özel gün kampanyası (kota dışı, yalnız paylaşım saatlerinde)
+    // 2) Özel gün kampanyası (kota dışı, yalnız paylaşım saatlerinde)
     if (open && !opts.ignoreWindow) {
-      try {
-        const post = pickBlogToShare(await listPublishedPosts(10), meta.blogShared, meta.startedAt);
-        if (post) {
-          await publishThreadsText(blogCaption(post, 'threads'), blogUrl(post.slug));
-          await patchSocialMeta('threads', { blogShared: { ...meta.blogShared, [post.id]: now } });
-          result.posted.push(`blog:${post.id}`);
-        }
-      } catch (e) {
-        result.errors.push(`blog: ${msg(e, 160)}`);
-      }
       const ac = activeCampaign(now);
       if (ac && campaignDue(meta.campaigns[ac.key], now)) {
         try {

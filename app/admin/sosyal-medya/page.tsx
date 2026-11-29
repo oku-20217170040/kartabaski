@@ -19,9 +19,9 @@ interface IconProps { size?: number }
 interface PlatformMeta { key: SocialPlatform; name: string; role: string; href: string; Icon: ComponentType<IconProps> }
 
 const PLATFORMS: PlatformMeta[] = [
-  { key: 'instagram', name: 'Instagram', role: 'Karusel, hikâye, blog ve kampanya', href: '/admin/instagram', Icon: IconInstagram },
-  { key: 'facebook', name: 'Facebook', role: 'Sayfa gönderisi, blog ve kampanya', href: '/admin/facebook', Icon: IconFacebook },
-  { key: 'threads', name: 'Threads', role: 'Görselli gönderi ve blog bağlantısı', href: '/admin/threads', Icon: IconThreads },
+  { key: 'instagram', name: 'Instagram', role: 'Karusel, hikâye ve kampanya', href: '/admin/instagram', Icon: IconInstagram },
+  { key: 'facebook', name: 'Facebook', role: 'Sayfa gönderisi ve kampanya', href: '/admin/facebook', Icon: IconFacebook },
+  { key: 'threads', name: 'Threads', role: 'Görselli gönderi ve kampanya', href: '/admin/threads', Icon: IconThreads },
   { key: 'telegram', name: 'Telegram', role: 'Kanal gönderisi', href: '/admin/telegram', Icon: IconTelegram },
   { key: 'pinterest', name: 'Pinterest', role: 'Pano pini', href: '/admin/pinterest', Icon: IconPinterest },
   { key: 'tiktok', name: 'TikTok', role: 'Fotoğraf taslağı', href: '/admin/tiktok', Icon: IconTikTok },
@@ -97,7 +97,7 @@ export default function SocialHubPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Sosyal Medya</h1>
-          <p className="adm-page-sub">Altı platformda ürün, blog ve özel gün paylaşımları tek yerden.</p>
+          <p className="adm-page-sub">Altı platformda ürün ve özel gün paylaşımları tek yerden.</p>
         </div>
         <div className="soc-actions">
           <Link href="/admin/sosyal-medya/paylas" className="btn btn-primary">

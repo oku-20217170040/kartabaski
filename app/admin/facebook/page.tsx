@@ -52,7 +52,7 @@ export default function AdminFacebookPage() {
   };
 
   const runNow = async () => {
-    const ok = await confirm({ title: 'Facebook turunu çalıştır', message: 'Yeni ürünler, blog yazısı, kampanya ve kota kuyruğu için tur şimdi bir kez çalışır. Otomasyon kapalıysa atlanır.', confirmLabel: 'Çalıştır' });
+    const ok = await confirm({ title: 'Facebook turunu çalıştır', message: 'Yeni ürünler, kampanya ve kota kuyruğu için tur şimdi bir kez çalışır. Otomasyon kapalıysa atlanır.', confirmLabel: 'Çalıştır' });
     if (!ok) return;
     setBusy(true);
     try {
@@ -107,7 +107,7 @@ export default function AdminFacebookPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Facebook Sayfası</h1>
-          <p className="adm-page-sub">Kupa modelleri, yeni blog yazıları ve özel gün kampanyaları sayfaya otomatik paylaşılır.</p>
+          <p className="adm-page-sub">Kupa modelleri ve özel gün kampanyaları sayfaya otomatik paylaşılır. Blog yazıları yalnız sitede yayınlanır.</p>
         </div>
         <div className="soc-actions">
           <button type="button" className="btn btn-secondary" onClick={() => load(true)} disabled={loading}>

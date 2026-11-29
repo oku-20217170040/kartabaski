@@ -12,11 +12,10 @@ import {
   PLAN_START_HOUR, LEAD_MS, MAX_CAROUSEL_IMAGES, isDue, survivors, slideUrl, feedImageUrl,
   type IgPost, type IgItem, type PostKind,
 } from './instagram-utils';
-import { buildPlan, buildBlogDraft } from './instagram-auto-utils';
+import { buildPlan } from './instagram-auto-utils';
 import {
-  buildProductCaption, activeCampaign, campaignDue, pickBlogToShare, isShareable, type SocialProductRow,
+  buildProductCaption, activeCampaign, campaignDue, isShareable, type SocialProductRow,
 } from './social-content-utils';
-import { listPublishedPosts } from '@/lib/posts';
 import { yeniSistemAktif } from './paylasim/depo';
 
 /**
@@ -139,21 +138,6 @@ async function notifyPlan(day: string, posts: Omit<IgPost, 'id'>[], enabled: boo
   await notifyAdmin('Instagram', lines.join('\n')).catch(() => {});
 }
 
-/** Yeni yayınlanan bir blog yazısı için tek görselli taslak üretir (yazı başına bir kez). */
-export async function ensureBlogDraft(now = Date.now()): Promise<{ created: number; skipped?: string }> {
-  const meta = await ensureSocialMeta('instagram', now);
-  const post = pickBlogToShare(await listPublishedPosts(10), meta.blogShared, meta.startedAt);
-  if (!post) return { created: 0, skipped: 'paylaşılacak yeni yazı yok' };
-  const s = await getSocialSettings('instagram');
-  const fallback = (await getSocialRows()).find(isShareable)?.imageIds[0];
-  const draft = buildBlogDraft(post, { now, day: trDayKey(now), windowStart: s.windowStart, windowEnd: s.windowEnd, leadMs: LEAD_MS, fallbackImage: fallback });
-  // Görseli olmayan yazı bir daha denenmesin
-  await patchSocialMeta('instagram', { blogShared: { ...meta.blogShared, [post.id]: now } });
-  if (!draft) return { created: 0, skipped: 'yazının kapak görseli yok' };
-  await adminDb.collection(COL).add(draft);
-  return { created: 1 };
-}
-
 /** Yayın zamanı 12 saatten fazla geçmiş taslakları iptal eder (eski hikâyeler bir daha çıkmasın). */
 export async function expireStaleDrafts(now = Date.now()): Promise<number> {
   const old = await listPostsBetween(now - 72 * HOUR, now - 12 * HOUR, 200);
@@ -215,6 +199,11 @@ async function claim(id: string, now: number): Promise<boolean> {
 }
 
 export async function publishPost(p: IgPost, now = Date.now()): Promise<{ ok: boolean; error?: string }> {
+  // Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez. Önceden hazırlanmış blog taslakları iptal edilir.
+  if (p.kind === 'blog') {
+    await patch(p.id, { status: 'iptal', error: 'Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.', claimUntil: 0 });
+    return { ok: false, error: 'Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.' };
+  }
   if (!(await claim(p.id, now))) return { ok: false, error: 'Bu taslak şu an yayınlanıyor ya da zaten yayınlandı' };
   const items = await revalidateItems(p);
   if (!items) {
@@ -250,7 +239,8 @@ export async function publishPost(p: IgPost, now = Date.now()): Promise<{ ok: bo
 /** Zamanı gelen taslakları yayınlar (her çalışmada en fazla `max`; geç kalmışlar 12 saat içindeyse). */
 export async function publishDue(now = Date.now(), max = 2): Promise<{ published: string[]; errors: string[] }> {
   const devir = await yeniSistemAktif();
-  const due = (await listPostsBetween(now - 12 * HOUR, now + 1)).filter((p) => isDue(p, now) && (!devir || p.kind === 'blog')).slice(0, max);
+  // Yeni paylaşım sistemi açıkken ürün paylaşımlarını o yapar
+  const due = devir ? [] : (await listPostsBetween(now - 12 * HOUR, now + 1)).filter((p) => isDue(p, now) && p.kind !== 'blog').slice(0, max);
   const out = { published: [] as string[], errors: [] as string[] };
   for (const p of due) {
     const r = await publishPost(p, now);

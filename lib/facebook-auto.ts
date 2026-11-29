@@ -6,8 +6,8 @@ import { trDayKey } from './tr-time';
 import { getSocialSettings, ensureSocialMeta, patchSocialMeta } from './social-settings';
 import { getSocialRows } from './social-products';
 import {
-  isShareable, imageUrls, buildProductCaption, blogCaption, blogUrl, campaignCaption, campaignDue, activeCampaign,
-  pickBlogToShare, pickCampaignProducts, pickQueue, newArrivals, retryableFailures, withPassiveNote, REPOST_AFTER_DAYS, DAY_MS,
+  isShareable, imageUrls, buildProductCaption, campaignCaption, campaignDue, activeCampaign,
+  pickCampaignProducts, pickQueue, newArrivals, retryableFailures, withPassiveNote, REPOST_AFTER_DAYS, DAY_MS,
   type SocialProductRow,
 } from './social-content-utils';
 import { inWindow } from './social-settings-utils';
@@ -15,17 +15,17 @@ import {
   canPostNow, emptyState, statusChanges, todayCountFor, type FbPosted, type FbState,
 } from './facebook-auto-utils';
 import {
-  getFacebookConfig, publishToFacebookPage, publishLinkToFacebookPage, updateFacebookPostMessage,
+  getFacebookConfig, publishToFacebookPage, updateFacebookPostMessage,
 } from './facebook-page';
-import { listPublishedPosts } from '@/lib/posts';
 import { yeniSistemAktif } from './paylasim/depo';
 
 /**
  * Facebook sayfası için otomatik paylaşım. Durum tek belgede: `facebook_auto/main`
  * ({ startedAt, day, todayCount, lastPostAt, posted: { [ürün]: FbPosted } }) → tur başına tek okuma.
  * Ayarlar `social_settings/facebook` (açık/kapalı, günlük kota, saat aralığı).
- * Sıra: yeni ürünler (kota dışı) → hatalı kayıtların yeniden denemesi → yeni blog yazısı → özel gün kampanyası
+ * Sıra: yeni ürünler (kota dışı) → hatalı kayıtların yeniden denemesi → özel gün kampanyası
  * → kota kuyruğu → pasife alınan ürünlerin gönderi notu.
+ * Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.
  */
 
 const NEW_PER_RUN = 2;
@@ -105,7 +105,7 @@ async function shareProduct(row: SocialProductRow, now: number): Promise<{ ok: b
 
 /** Zamanlanmış çalışma (cron ile). Hata fırlatmaz; sonucu döndürür. */
 export async function runFacebookCycle(now = Date.now()): Promise<CycleResult> {
-  const result: CycleResult = { posted: [], errors: [], newPosted: [] as string[], backlogPosted: [] as string[], statusUpdated: 0, blogPosted: 0, campaignPosted: 0 };
+  const result: CycleResult = { posted: [], errors: [], newPosted: [] as string[], backlogPosted: [] as string[], statusUpdated: 0, campaignPosted: 0 };
   const cfg = getFacebookConfig();
   if (!cfg) return { ...result, skipped: 'Facebook bağlı değil (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN tanımlı değil)' };
   const s = await getSocialSettings('facebook');
@@ -140,21 +140,6 @@ export async function runFacebookCycle(now = Date.now()): Promise<CycleResult> {
     if (!(await reserveRetry(r.id, now)).ok) continue;
     const out = await shareProduct(r, now);
     if (out.ok) done('newPosted', r.id); else result.errors.push(`${r.title.slice(0, 30)}: ${out.error}`);
-  }
-
-  // 2) Yeni blog yazısı (otomasyon başladıktan sonra yayınlananlar; tur başına en fazla 1)
-  if (open) {
-    try {
-      const post = pickBlogToShare(await listPublishedPosts(10), meta.blogShared, meta.startedAt);
-      if (post) {
-        await publishLinkToFacebookPage(blogCaption(post, 'facebook'), blogUrl(post.slug));
-        await patchSocialMeta('facebook', { blogShared: { ...meta.blogShared, [post.id]: now } });
-        result.blogPosted = 1;
-        result.posted.push(`blog:${post.id}`);
-      }
-    } catch (e) {
-      result.errors.push(`blog: ${msg(e, 160)}`);
-    }
   }
 
   // 3) Özel gün kampanyası (kampanya başına en fazla 3 günde bir, kota dışı)

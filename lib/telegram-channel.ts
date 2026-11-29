@@ -6,18 +6,18 @@ import { getTitle, getSlug, getCategory, getDeliveryDays, getPriceMin, getPriceM
 import { SITE_URL } from './site';
 import { trDayKey } from './tr-time';
 import type { Product } from '@/types';
-import type { Post } from './posts-types';
 import type { CycleResult, PlatformStatus } from './social-types';
-import { getSocialProducts, getSocialPosts, toChannelRow, toBlogRow, getPlatformGate } from './telegram-channel-data';
+import { getSocialProducts, toChannelRow, getPlatformGate } from './telegram-channel-data';
 import {
-  buildQueue, pickNewBlog, pickBacklog, pickChannelUpdates, channelCaption, blogCaption, channelGate, manualGate,
-  channelTodayCount, blogKey, CHANNEL_PER_RUN, UPDATES_PER_RUN, type ChannelPosted,
+  buildQueue, pickBacklog, pickChannelUpdates, channelCaption, channelGate, manualGate,
+  channelTodayCount, CHANNEL_PER_RUN, UPDATES_PER_RUN, type ChannelPosted,
 } from './telegram-channel-utils';
 import { yeniSistemAktif } from './paylasim/depo';
 
 /**
- * Telegram kanalına otomatik duyuru (yeni kupa modelleri + yeni blog yazıları). Bot kanalda yönetici olmalı
+ * Telegram kanalına otomatik duyuru (yeni kupa modelleri). Bot kanalda yönetici olmalı
  * (mesaj gönderme ve düzenleme izni). Env (yalnızca sunucuda): TELEGRAM_BOT_TOKEN + TELEGRAM_CHANNEL_ID (@kanal_adi veya -100…).
+ * Blog yazıları yalnız sitede yayınlanır; sosyal hesaplara gönderilmez.
  * Token/kanal yoksa tur "bağlı değil" diye atlanır; diğer akışlar etkilenmez.
  * Kota ve saat penceresi panelden ayarlanır (social_settings/telegram; varsayılan kapalı). Önce yeni yazılar ve kurulumdan sonra eklenen modeller,
  * sonra mevcut katalog (en yeni önce). Güncelleme (kotadan bağımsız): pasife alınan ürünün gönderisi "satışta değil" olur;
@@ -104,9 +104,6 @@ function productCaption(p: Product, closed: boolean): string {
   });
 }
 
-const blogCaptionFor = (p: Post) =>
-  blogCaption({ title: p.title, excerpt: p.excerpt, url: `${SITE_URL}/blog/${p.slug}`, tags: p.tags });
-
 export interface ChannelState {
   startedAt: number;
   day: string;
@@ -153,21 +150,15 @@ export async function runTelegramCycleWith(now = Date.now(), opts: { ignoreWindo
   if (!gate.ok) {
     result.skipped = gate.reason;
   } else {
-    const [products, posts] = await Promise.all([getSocialProducts(), getSocialPosts()]);
+    const products = await getSocialProducts();
     const byId = new Map(products.map((p) => [p.id, p]));
-    const postById = new Map(posts.map((p) => [p.id, p]));
     const limit = Math.min(cfg.dailyLimit - todayCount, opts.max ?? CHANNEL_PER_RUN);
 
     type Item = { key: string; photo: string; caption: string; priceMin?: number; priceMax?: number };
     const items: Item[] = [];
-    for (const b of pickNewBlog(posts.map(toBlogRow), posted, startedAt, limit)) {
-      const p = postById.get(b.id);
-      if (p?.coverImage) items.push({ key: blogKey(p.id), photo: imageSrc(p.coverImage), caption: blogCaptionFor(p) });
-    }
-    const room = limit - items.length;
     const devir = !opts.ignoreWindow && (await yeniSistemAktif());
-    if (room > 0 && !devir) {
-      for (const r of buildQueue(products.map(toChannelRow), posted, startedAt, room)) {
+    if (limit > 0 && !devir) {
+      for (const r of buildQueue(products.map(toChannelRow), posted, startedAt, limit)) {
         const p = byId.get(r.id);
         const img = p?.images?.[0];
         if (p && img) items.push({ key: p.id, photo: imageSrc(img), caption: productCaption(p, false), priceMin: getPriceMin(p), priceMax: getPriceMax(p) });

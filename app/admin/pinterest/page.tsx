@@ -109,7 +109,7 @@ export default function AdminPinterestPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Pinterest</h1>
-          <p className="adm-page-sub">Kupa modelleri kategori panolarına, blog yazıları &quot;Kupa Rehberi&quot; panosuna pinlenir</p>
+          <p className="adm-page-sub">Kupa modelleri kategori panolarına pinlenir; blog yazıları yalnız sitede yayınlanır</p>
         </div>
       </div>
 

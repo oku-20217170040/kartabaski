@@ -108,7 +108,7 @@ export default function AdminThreadsPage() {
       <div className="admin-header">
         <div>
           <h1 className="adm-page-title">Threads</h1>
-          <p className="adm-page-sub">Kupa modelleri, yeni blog yazıları ve özel gün kampanyaları otomatik paylaşılır.</p>
+          <p className="adm-page-sub">Kupa modelleri ve özel gün kampanyaları otomatik paylaşılır. Blog yazıları yalnız sitede yayınlanır.</p>
         </div>
         <div className="soc-actions">
           <button type="button" className="btn btn-secondary" onClick={() => load(true)} disabled={loading}>

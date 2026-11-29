@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Blog yazıları artık yalnız sitede yayınlanıyor
+- Neden: kullanıcı blog yazılarının Instagram’da ve diğer sosyal hesaplarda paylaşılmasını istemedi.
+- Ne: Instagram, Facebook, Threads, Telegram ve Pinterest otomasyonları blog yazısı paylaşmıyor; ürün, hikâye ve kampanya paylaşımları aynen sürüyor. Panel açıklamaları güncellendi.
+- Nasıl: beş otomasyon turundaki blog adımları kaldırıldı. Daha önce hazırlanmış Instagram blog taslakları yayınlanmıyor (elle denenirse iptal ediliyor). Eski metin yardımcıları duruyor ama çağrılmıyor; `__tests__/lib/blog-sosyal.test.ts` yeniden bağlanmasını engelliyor.
+- Doğrulama: 874 test, tip ve lint. Bu değişiklik için ayrı derleme alınmadı; canlıdaki derleme esas alındı.
+- Açık / dikkat: daha önce paylaşılmış blog gönderileri hesaplarda duruyor, silinmedi. Site, blog dizini ve RSS aynen çalışıyor.
+
 ## 29.11.2026 — Hızlı Paylaşım’da ilk gerçek video yayını
 - Neden: video paylaşımı gerçek hesaplarda henüz denenmemişti; hesap sahibi lansman videosunu panelden yayınladı.
 - Ne: Instagram, Facebook, Threads ve Telegram “Paylaşıldı”; TikTok’a taslak gitti; Pinterest bağlı olmadığı için atlandı.
