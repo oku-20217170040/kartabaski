@@ -25,6 +25,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Nasıl: `lib/tasarim/noktali-i.ts`, harfin pikselleri “ı” ya da “I” ile aynıysa noktasız sayar (yazı tipi listesi elle tutulmaz); `ciz.ts` içindeki yazı ve desen yolları bundan geçer.
 - Doğrulama: testler, tip denetimi, ayrı kopyada üretim derlemesi; tarayıcıda şablonların ve öne çıkanların 84 yazı tipi tarandı, dördü noktasız çıktı (`bungee`, `monoton`, `luckiest-guy`, `cinzel-decorative`), 20 tipin çizimi gözle kontrol edildi (diğerleri değişmedi).
 - Açık / dikkat: kalan yaklaşık 1.180 aile tek tek taranmadı; tanıma çizim sırasında her aileye uygulanır. Daha önce bu yazı tipleriyle verilmiş sipariş varsa baskı dosyası artık noktalı çıkar; müşterinin gördüğü eski önizleme noktasızdır.
+- Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). Vitrinde “İyi ki biz ıslık” Kutlama stilinde “İYİ Kİ BİZ ISLIK” olarak görüldü; yenilenen iki görsel depodakiyle aynı; sunucu kaydında hata yok; disk %82.
 
 ## 29.11.2026 — Tanıtım videosuna ses eklendi
 - Neden: video sessizdi; kullanıcı ses istedi.
