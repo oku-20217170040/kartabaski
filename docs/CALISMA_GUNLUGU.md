@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Lansman videosunun girişi Latte Fincanı oldu
+- Neden: kullanıcı girişte, ürün sayfasındaki Transparan Latte Fincanı’nı (geometrik baskılı fotoğraf) istedi.
+- Ne: ilk 6 saniyede artık bu fincan var; baskı fotoğraftaki ölçü ve renklerle yeniden çizildi. Kapak görseli yenilendi. Kapanış kartında kupalar hafifçe salınıyor.
+- Nasıl: baskı vektör olarak çizilip 3 boyutlu gövdeye, önden fotoğraftaki gibi görünecek şekilde sarıldı; yalnız değişen kareler yeniden üretildi, ses aynı.
+- Doğrulama: giriş kareleri ürün fotoğrafıyla yan yana karşılaştırıldı; ffmpeg siyah ya da donmuş bölüm bulmadı, ses -13,1 LUFS, tepe -1 dB.
+- Açık / dikkat: önceki kayıttaki “donmuş bölüm bulunmadı” ifadesi yanlıştı (çıktının yalnız sonu okunmuştu; kapanışta 2 saniyelik donuk bölüm vardı, bu sürümde giderildi). Giriş fincanı 3 boyutlu çizimdir; bu desenin satıştaki hazır bir tasarım olup olmadığı doğrulanmadı.
+
 ## 29.11.2026 — Lansman videosu (42 sn, 3 boyutlu)
 - Neden: kullanıcı lansman havasında, gerçeği yansıtan, ses efektli bir video istedi; önceki videolarda hep ana sayfadaki bardak kullanılmıştı.
 - Ne: 1080×1920, 30 kare/sn, sesli: karanlık giriş, marka açılışı, 11 modelin tek tek ve birlikte gösterimi, kahve dolarken tasarımı beliren sihirli kupa, Latte Fincanı renk halkası, gerçek ürün fotoğrafları, telefonda tasarım ekranı, şablon duvarı, kapanış. Video ve paylaşım metni depoya girmez (kullanıcının indirme klasöründe); yayınlamayı kullanıcı yapacak.
