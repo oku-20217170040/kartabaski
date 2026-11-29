@@ -2,6 +2,7 @@
 // Bilgi sekmede bir kez okunmak üzere durur; fotoğrafın kendisi IndexedDB'dedir.
 import type { DesignSide } from '../cart-types';
 import { Placement, clampPlacement } from '../photo-layout';
+import { DecoratedStyle, isDecorated, styleLayers } from '../vitrin-stil';
 
 const KEY = 'kartabaski-vitrin-devir';
 export const HANDOFF_TTL_MS = 10 * 60_000;
@@ -11,6 +12,9 @@ export interface Handoff {
   slug: string;
   text: string;
   font: 'duz' | 'el';
+  /** Süslü vitrin stili (fotoğrafsız) ve yılbaşı stilinin yılı. */
+  style?: DecoratedStyle;
+  year?: number;
   photo?: string;
   placement?: Placement;
   removeBg?: boolean;
@@ -34,6 +38,7 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
       slug,
       text,
       font: d.font === 'el' ? 'el' : 'duz',
+      ...(!photo && text && isDecorated(d.style) ? { style: d.style, year: Number.isInteger(d.year) ? (d.year as number) : new Date(now).getFullYear() + 1 } : {}),
       ...(photo ? { photo, ...(placed ? { placement: clampPlacement(p) } : {}), ...(d.removeBg === true ? { removeBg: true } : {}) } : {}),
       ...(d.photoLost === true ? { photoLost: true } : {}),
       at: d.at,
@@ -44,13 +49,9 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
 }
 
 /** Tasarım ekranının beklediği yüz kaydı. */
-export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'text' | 'font' | 'placement' | 'removeBg'> => ({
-  photos: h.photo ? [h.photo] : [],
-  text: h.text || undefined,
-  font: h.font,
-  placement: h.placement,
-  removeBg: h.removeBg,
-});
+export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg'> => (h.style
+  ? { photos: [], layers: styleLayers(h.style, h.text, h.year!) }
+  : { photos: h.photo ? [h.photo] : [], text: h.text || undefined, font: h.font, placement: h.placement, removeBg: h.removeBg });
 
 export function saveHandoff(h: Handoff) {
   try { window.sessionStorage.setItem(KEY, JSON.stringify(h)); } catch { /* depolama kapalı */ }

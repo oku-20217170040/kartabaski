@@ -52,7 +52,7 @@ export const EVENT_NAMES = ['whatsapp', 'cart_add', 'cart_send', 'blog_read', 's
 export type EventName = (typeof EVENT_NAMES)[number];
 
 /** Ana sayfa vitrininde sayılan eylemler (`hero` olayının `src` alanı). */
-export const HERO_ACTIONS = ['yazi', 'foto', 'basla', 'devam', 'sepet'] as const;
+export const HERO_ACTIONS = ['yazi', 'foto', 'stil', 'basla', 'devam', 'sepet'] as const;
 export type HeroAction = (typeof HERO_ACTIONS)[number];
 
 /** İstemcinin /api/track'e gönderdiği gövde. */

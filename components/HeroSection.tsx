@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import '@fontsource-variable/shantell-sans';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '@/types';
-import MugPreview, { MugPreviewHandle, PrintFont } from '@/components/MugPreview';
+import MugPreview, { MugPreviewHandle } from '@/components/MugPreview';
+import StilKarosu from '@/components/StilKarosu';
+import { ArrowRightIcon } from '@/components/icons';
 import PhotoControls from '@/components/PhotoControls';
 import { CartIcon } from '@/components/cart/CartLink';
 import { VITRIN_MUGS } from '@/lib/vitrin';
@@ -17,6 +19,9 @@ import { usePrintPhoto } from '@/lib/use-print-photo';
 import { trackEvent } from '@/lib/analytics-client';
 import { saveHandoff } from '@/lib/tasarim/devir';
 import type { HeroAction } from '@/lib/analytics-types';
+import { layersText } from '@/lib/tasarim/model';
+import { DECORATED, HeroStyle, STYLES, heroAssets, isDecorated, loadStyleFonts, styleLayers } from '@/lib/vitrin-stil';
+import type { YilbasiSatiri } from '@/lib/yilbasi-satiri';
 
 const MAX_LEN = 40;
 const SAMPLE = 'Önce kahve';
@@ -25,15 +30,18 @@ interface Props {
   lowestPrice?: number | null;
   /** Fotoğraftaki kupanın katalog kaydı (varsa). */
   mugProduct?: { slug: string; title: string; price: string; product: Product } | null;
+  /** Mevsimindeyse yılbaşı satırı ve yılbaşı stili görünür. */
+  season?: YilbasiSatiri | null;
 }
 
-export default function HeroSection({ lowestPrice, mugProduct }: Props) {
+export default function HeroSection({ lowestPrice, mugProduct, season }: Props) {
   const router = useRouter();
   const cart = useCart();
   const preview = useRef<MugPreviewHandle>(null);
   const [text, setText] = useState('');
   const [colorIndex, setColorIndex] = useState(0);
-  const [font, setFont] = useState<PrintFont>('duz');
+  const [style, setStyle] = useState<HeroStyle>('duz');
+  const [fontsReady, setFontsReady] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<'sepet' | 'devam' | null>(null);
   const [error, setError] = useState('');
@@ -60,6 +68,13 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
     window.visualViewport?.addEventListener('resize', () => setTimeout(go, 80), { once: true });
   };
 
+  // Stil yazı tipleri sayfa açıldıktan sonra iner; inince karolar ve kupa yeniden çizilir.
+  useEffect(() => {
+    let alive = true;
+    const timer = setTimeout(() => { loadStyleFonts().then(() => { if (alive) setFontsReady(true); }).catch(() => {}); }, 800);
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
+
   // Diğer renkler tıklanınca beklemesin.
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -83,6 +98,22 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
   const mug = VITRIN_MUGS[colorIndex];
   const printed = text || (file ? '' : SAMPLE);
   const personalised = Boolean(text.trim() || file);
+  // Fotoğrafla birlikte yalnız iki düz stil: süslü düzenler tasarım ekranında kurulur.
+  const decorated = !file && isDecorated(style) ? style : null;
+  const font = style === 'el' ? 'el' : 'duz';
+  const year = season?.year ?? new Date().getFullYear() + 1;
+  const layers = useMemo(() => (decorated ? styleLayers(decorated, printed, year) : undefined), [decorated, printed, year]);
+  // Yazı tipi inince yeni nesne: kupa yeniden çizilir.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const assets = useMemo(() => heroAssets(), [fontsReady]);
+  const styles = DECORATED.filter((d) => d !== 'yilbasi' || season);
+
+  const pickStyle = (next: HeroStyle) => {
+    setStyle(next);
+    if (!isDecorated(next)) return;
+    count('stil');
+    loadStyleFonts().then(() => setFontsReady(true)).catch(() => {});
+  };
 
   const editorHref = mugProduct ? `/tasarla/${mugProduct.slug}?renk=${encodeURIComponent(mug.color)}` : '#urunler';
 
@@ -99,6 +130,7 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
       slug: mugProduct.slug,
       text: text.trim(),
       font,
+      ...(decorated ? { style: decorated, year } : {}),
       ...(photo ? { photo, placement: print.placement, removeBg: print.removeBg } : {}),
       ...(file && !photo ? { photoLost: true } : {}),
       at: Date.now(),
@@ -113,13 +145,17 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
     try {
       const photos = file ? [await saveFile(await prepareUpload(file))] : [];
       const shot = await preview.current?.snapshot(mug.field);
+      const styled = decorated ? styleLayers(decorated, text.trim(), year) : undefined;
+      // Süslü stilde yazı katmanlardan okunur (tasarım ekranıyla aynı).
+      const written = styled ? layersText(styled) : text.trim();
       cart.save(productToCartItem(mugProduct.product, {
         color: mug.color,
         design: {
           photos,
           preview: shot ? await saveFile(shot) : undefined,
-          text: text.trim() || undefined,
-          font: text.trim() ? font : undefined,
+          layers: styled,
+          text: written || undefined,
+          font: !styled && written ? font : undefined,
           placement: file ? print.placement : undefined,
           removeBg: file && print.removeBg ? true : undefined,
         },
@@ -139,6 +175,15 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
       aria-labelledby="vitrin-baslik"
       style={{ ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField }}
     >
+      {season && (
+        <Link className="vitrin-yilbasi" href="/yilbasi">
+          <span className="wrap">
+            <b>Yılbaşı kupaları</b>
+            <span>{season.note}</span>
+            <ArrowRightIcon size={18} />
+          </span>
+        </Link>
+      )}
       <div className="wrap vitrin-grid">
         <h1 id="vitrin-baslik" className="vitrin-title">
           <span>Kupanıza</span> <span>ne yazalım?</span>
@@ -153,6 +198,8 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
             photo={print.image}
             placement={print.placement}
             onPlacementChange={print.setPlacement}
+            layers={layers}
+            assets={layers ? assets : undefined}
           />
           {!file && mugProduct && (
             <p className="vitrin-caption">
@@ -190,12 +237,15 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
           </span>
 
           <div className="vitrin-tools">
-            <button type="button" className="vitrin-tool" aria-pressed={font === 'duz'} onClick={() => setFont('duz')}>
-              Düz yazı
-            </button>
-            <button type="button" className="vitrin-tool is-hand" aria-pressed={font === 'el'} onClick={() => setFont('el')}>
-              El yazısı
-            </button>
+            <div className="vitrin-stiller" role="group" aria-label="Yazı stili">
+              <button type="button" className="vitrin-stil" aria-label="Düz yazı" title="Düz yazı" aria-pressed={!decorated && font === 'duz'} onClick={() => pickStyle('duz')}>Aa</button>
+              <button type="button" className="vitrin-stil is-hand" aria-label="El yazısı" title="El yazısı" aria-pressed={!decorated && font === 'el'} onClick={() => pickStyle('el')}>Aa</button>
+              {!file && styles.map((d) => (
+                <button key={d} type="button" className="vitrin-stil" aria-label={`${STYLES[d].name} stil`} title={STYLES[d].name} aria-pressed={decorated === d} onClick={() => pickStyle(d)}>
+                  <StilKarosu style={d} year={year} ready={fontsReady} />
+                </button>
+              ))}
+            </div>
             <label className="vitrin-tool vitrin-file">
               {file ? 'Başka fotoğraf' : <span>Fotoğraf<span className="vitrin-uzun"> ekleyin</span></span>}
               <input type="file" accept="image/*" className="sr-only" onChange={pickPhoto} />
@@ -242,6 +292,7 @@ export default function HeroSection({ lowestPrice, mugProduct }: Props) {
             <div className="vitrin-alt">
               {/* Telefonda fiyat kupanın altı yerine düğmenin altında durur. */}
               {mugProduct && <Link className="text-link vitrin-fiyat" href={`/urun/${mugProduct.slug}`}>{mugProduct.title}, {mugProduct.price}</Link>}
+              <Link className="text-link" href="/sablonlar">Şablonlar</Link>
               <Link className="text-link" href="#urunler">Bütün kupalar</Link>
             </div>
           </div>

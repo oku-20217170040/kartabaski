@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 29.11.2026 — Vitrine hazır yazı stilleri ve yılbaşı satırı
+- Neden: vitrin yalnız iki yazı tipi sunuyor, şablonlardan ve yılbaşından söz etmiyordu; kullanıcı bu iki önerinin eklenmesini istedi.
+- Ne: yazı alanının altında beş küçük karo: düz, el yazısı, kalpli, kutlama ve yılbaşı. Karoya dokununca ziyaretçinin yazısı o düzenle kupada görünüyor; sepete aynen ekleniyor ve tasarım ekranına düzenlenebilir katman olarak geçiyor. Üstte kasım–aralıkta sarı satır: “Yılbaşı kupaları · Sipariş için öneri: 18 Aralık” (19 Aralık’tan sonra tarihsiz), `/yilbasi` sayfasına gider. Düğmelerin yanına “Şablonlar” bağlantısı. Süslü stil seçimi de sayılıyor.
+- Nasıl: stiller `lib/vitrin-stil.ts` içinde sıradan tasarım katmanları (katalog yazı tipi kimlikleri, tuvale çizilen şekiller); ana sayfa şablon kataloğunu ve yazı tipi listesini yüklemez (ortak yükleyici `lib/tasarim/yazi-dosya.ts`). Fotoğraf eklenince yalnız iki düz stil kalır. Yılbaşı satırı sunucuda hesaplanır (`lib/yilbasi-satiri.ts`).
+- Doğrulama: testler, tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda 360×640 ve 390×664’te düğme ilk ekranda, yatay taşma yok; üç stil, tasarım ekranına geçiş, sepete ekleme (yazı sepet satırında görünüyor), fotoğrafla süslü karoların gizlenmesi, 1440×800.
+- Açık / dikkat: 18 Aralık yalnız 2026 için bir öneridir, teslim garantisi değildir; her yıl güncellenmeli. Gerçek telefonda denenmedi.
+
 ## 29.11.2026 — Ana sayfa vitrini telefonda tek ekrana sığdırıldı
 - Neden: vitrin incelemesinde telefonda ana düğmenin ilk ekranın altında kaldığı, klavye açılınca kupanın görünmeyebildiği ve yazdıktan sonra tasarım ekranına geçiş olmadığı görüldü; kullanıcı önerilerin doğrudan uygulanmasını istedi.
 - Ne: telefonda kupa, yazı alanı, yazı tipi/fotoğraf düğmeleri, kulp renkleri ve ana düğme ilk ekranda. Yazı alanına dokununca sayfa kupayı alanın üstünde görünür tutuyor. Yazınca ya da fotoğraf ekleyince iki düğme: “Sepete ekle” ve “Tasarıma devam et” (yazı, yazı tipi, fotoğraf, yerleşim ve kulp rengi tasarım ekranına geçiyor). Vitrinde yazma, fotoğraf ekleme ve düğme tıklamaları sayılıyor (İstatistikler → Etkileşimler → Ana sayfa vitrini). Masaüstü görünümü ikinci düğme dışında aynı.
