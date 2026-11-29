@@ -25,6 +25,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Nasıl: aktarım sekmede bir kez okunan kayıtla (`lib/tasarim/devir.ts`); tasarım ekranında ön yüze konur, yarım kalan tasarım “geri al” ile döner. Telefonda alan başlıkları görsel olarak gizli (ekran okuyucu okur), kupa altındaki fiyat bağlantısı düğmenin altında, fotoğraf ayarlarında “Ortala” ve ipucu gizli. Sayaç `hero` (`HERO_ACTIONS`), sayfa açılışı başına bir kez.
 - Doğrulama: testler, tip denetimi, lint, ayrı kopyada üretim derlemesi; sahte verili tarayıcıda 360×640, 390×664, 390×760 ve 1440×800: yatay taşma yok, düğme ilk ekranda, yazı ve fotoğraf tasarım ekranına geçti, sepete ekleme çalıştı.
 - Açık / dikkat: gerçek telefonda (özellikle iPhone klavyesiyle kaydırma) denenmedi. Vitrine şablon örnekleri ve yılbaşı satırı eklenmedi (öneri olarak duruyor). Sayaçlar yeni; karşılaştırma için birkaç hafta veri gerekir.
+- Canlı: 29.11.2026 dağıtıldı (öncesinde yedek ve görüntü etiketi). 390×664 benzetimde düğme ilk ekranda; yazı yazılıp “Tasarıma devam et” ile tasarım ekranına geçtiği görüldü (deneme sırasında sayaç kapalıydı). Sunucu kaydında hata yok.
 
 ## 29.11.2026 — Deneme baskısı seti hazırlandı
 - Neden: ekranda iyi görünen bazı yerleşimlerin (ince çizgi, açık renk, koyu dolgu, küçük beyaz yazı) baskıda nasıl çıktığı bilinmiyor; kullanıcı önerilen deneme setini istedi.
