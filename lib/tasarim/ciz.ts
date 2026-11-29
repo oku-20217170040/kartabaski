@@ -4,6 +4,7 @@ import type { Layer, PatternLayer, PhotoLayer, ShapeLayer, TextLayer } from './m
 import { MAX_TEXT_LINES } from './model';
 import { shapeAspect, shapePath } from './foto';
 import { drawBasicShape } from './sekiller';
+import { printedText } from './noktali-i';
 
 export type Drawable = CanvasImageSource & { width: number; height: number };
 export interface FontSpec { family: string; weight: number; style: 'normal' | 'italic' }
@@ -141,9 +142,9 @@ function arcBlock(ctx: CanvasRenderingContext2D, text: string, curve: number): T
 export const textLines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, MAX_TEXT_LINES);
 
 function measureText(ctx: CanvasRenderingContext2D, l: TextLayer, sheet: Sheet, assets: Assets): Measured | null {
-  const lines = textLines(l.text);
-  if (!lines.length) return null;
   const spec = assets.font(l);
+  const lines = textLines(l.text).map((line) => printedText(line, spec));
+  if (!lines.length) return null;
   ctx.save();
   ctx.font = cssFont(spec, REF);
   const block = l.curve ? arcBlock(ctx, lines.join(' '), l.curve) : straightBlock(ctx, lines);
@@ -272,13 +273,13 @@ function measurePhoto(l: PhotoLayer, sheet: Sheet, assets: Assets): Measured | n
 
 function drawPattern(ctx: CanvasRenderingContext2D, l: PatternLayer, sheet: Sheet, assets: Assets) {
   const tile = l.s * sheet.height;
-  const text = l.text?.trim();
+  const spec = assets.font(l);
+  const text = printedText(l.text?.trim() ?? '', spec);
   const basic = !text && l.set === 'kt' ? l.name : undefined;
   const img = !text && !basic && l.set && l.name ? assets.shape({ set: l.set, name: l.name, color: l.color }) : null;
   if (!text && !img && !basic) return;
   ctx.save();
   ctx.globalAlpha = l.opacity;
-  const spec = assets.font(l);
   let itemWidth = tile * 0.62;
   if (text) {
     ctx.font = cssFont(spec, tile * 0.46);
