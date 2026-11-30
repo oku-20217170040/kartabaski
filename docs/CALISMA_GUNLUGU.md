@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Bildirim onayı ve eski paylaşımların kontrolü
+- Neden: kullanıcı deneme siparişinin bildiriminin geldiğini ve eski yılbaşılı paylaşımları kaldırdığını bildirdi.
+- Ne: Telegram bildirimi kullanıcı tarafından doğrulandı. Listedeki 18 paylaşımdan 12’si kaldırılmış; 6’sı hâlâ görünüyor (Instagram 1, Facebook 2, Threads 2, Telegram 1; çoğu blog paylaşımı).
+- Nasıl: platformların okuma uçları ve kanalın herkese açık sayfası; hiçbir şey yazılmadı ve silinmedi.
+- Doğrulama: taranan: Instagram 55, Facebook 21, Threads 14, Telegram 15 kayıt. TikTok listelenemiyor.
+- Açık / dikkat: kalan 6 gönderi hesap sahibince kaldırılacak.
+
 ## 30.11.2026 — Sepette yüzen WhatsApp düğmesi kaldırıldı
 - Neden: deneme siparişinde, telefonda yüzen düğmenin sepet formundaki alanların üstüne geldiği görüldü.
 - Ne: düğme `/sepet` sayfasında artık gösterilmiyor (`components/WhatsAppFloat.tsx`); üst çubuktaki WhatsApp düğmesi duruyor.
