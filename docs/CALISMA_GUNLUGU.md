@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Sepette yüzen WhatsApp düğmesi kaldırıldı
+- Neden: deneme siparişinde, telefonda yüzen düğmenin sepet formundaki alanların üstüne geldiği görüldü.
+- Ne: düğme `/sepet` sayfasında artık gösterilmiyor (`components/WhatsAppFloat.tsx`); üst çubuktaki WhatsApp düğmesi duruyor.
+- Nasıl: sayfa, düğmenin gizlendiği yollar listesine eklendi; test `__tests__/app/whatsapp-float.test.tsx`.
+- Doğrulama: 890 test, tip kontrolü, lint ve yalıtılmış derleme geçti.
+- Canlı: 30.11’de yayınlandı (geri dönüş etiketi `onceki-20261130-140003`); telefon boyutunda aynı kaydırmayla Hakkımızda’da düğme göründü, sepette görünmedi.
+- Açık / dikkat: yorum formu sayfasında düğme hâlâ çıkabilir (incelenmedi).
+
 ## 30.11.2026 — Deneme siparişi silindi
 - Neden: kullanıcı “QA Test” deneme siparişinin silinmesini onayladı.
 - Ne: sipariş kaydı, fotoğrafları (3 görsel) ve üretim hattındaki işi silindi.
