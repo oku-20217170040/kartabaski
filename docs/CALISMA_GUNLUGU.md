@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — İlk 30 Pin Pinterest’e yüklendi
+- Neden: kullanıcı hazırlanan taslağın yüklenmesini onayladı.
+- Ne: 11 ürün ve 19 hazır şablon Pini, 1–15 Aralık arasında günde iki (12:00 ve 20:00) yayınlanacak şekilde toplu yükleme dosyasıyla gönderildi.
+- Nasıl: Pinterest ayarlarındaki “Toplu Pin oluşturma”; panolar dosyadaki adlarla açılacak. Aynı sayfadaki otomatik yayın (RSS) bağlanmadı.
+- Doğrulama: Pinterest “Yükleme başarılı” dedi ve Pinlerin yaklaşık 2 saat içinde oluşacağını bildirdi.
+- Açık / dikkat: Pinlerin planlandığı ve panoların açıldığı henüz görülmedi; sorun olursa Pinterest e-posta gönderiyor. Aynı dosya ikinci kez yüklenmemeli (Pinler çiftlenir). Liste 15 Aralık’ta bitiyor.
+
 ## 30.11.2026 — Pinterest site doğrulaması ve ilk Pin taslağı
 - Neden: Pinterest’in başlangıç adımlarının (profil, site sahiplenme, Pin ekleme) tamamlanması istendi.
 - Ne: kök sayfa bilgisine Pinterest doğrulama etiketi eklendi (`lib/seo-meta.ts`; sayfa kaynağında görünen, gizli olmayan bir kod). Profil (fotoğraf, ad, açıklama, site) zaten doluydu, değiştirilmedi. 15 güne yayılmış 30 Pinlik toplu yükleme dosyası taslak olarak hazırlandı (depoya girmedi, indirme klasöründe); yüklenmedi.
