@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Pinterest site doğrulaması ve ilk Pin taslağı
+- Neden: Pinterest’in başlangıç adımlarının (profil, site sahiplenme, Pin ekleme) tamamlanması istendi.
+- Ne: kök sayfa bilgisine Pinterest doğrulama etiketi eklendi (`lib/seo-meta.ts`; sayfa kaynağında görünen, gizli olmayan bir kod). Profil (fotoğraf, ad, açıklama, site) zaten doluydu, değiştirilmedi. 15 güne yayılmış 30 Pinlik toplu yükleme dosyası taslak olarak hazırlandı (depoya girmedi, indirme klasöründe); yüklenmedi.
+- Nasıl: etiket Pinterest’in sahiplenme penceresinden alındı. Taslak canlı ürün akışı (`/meta-feed.xml`) ve `public/sosyal` şablon görsellerinden üretildi; “Mutlu yıllar” yazan doğum günü şablonu yanlış anlaşılmasın diye alınmadı.
+- Doğrulama: 881 test, tip kontrolü, lint ve yalıtılmış derleme geçti; etiket derlenen sayfada görüldü. Taslaktaki 30 görsel ve bağlantı açıldı.
+- Canlı: 30.11’de yayınlandı (geri dönüş etiketi `onceki-20261130-114630`); etiket canlı ana sayfada görüldü ve Pinterest kartabaski.com’u hesaba bağladı (ayarlarda site listeleniyor).
+- Açık / dikkat: Pinterest geliştirici uygulamasının deneme erişimi hâlâ onay bekliyor; sitenin kendiliğinden Pin paylaşması o onaya ve gizli anahtarın hesap sahibince girilmesine bağlı. Taslağın yüklenmesi onay bekliyor.
+
 ## 29.11.2026 — Yenilenen dört video yayınlandı
 - Neden: kullanıcı yılbaşı içeriği çıkarılmış dört videonun paylaşılmasını istedi.
 - Ne: lansman, tanıtım, çeşitlilik ve kurumsal videoları 17:00–18:30 arasında yarım saat arayla yayınlandı: Instagram, Facebook, Threads, Telegram; TikTok’a taslak gitti; Pinterest bağlı olmadığı için atlandı.
