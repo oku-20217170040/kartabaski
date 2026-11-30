@@ -19,6 +19,22 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Google dizin durumu incelendi, ana sayfaya ürün bağlantıları eklendi
+- Neden: kullanıcı dizine girmeyen sayfaların nedeninin bulunmasını ve önemli sayfalar için dizine ekleme istenmesini istedi.
+- Ne: site haritasındaki 107 adresin 81’i dizinde; 20’si Google’ca bilinmiyor, 6’sı keşfedilmiş ama dizine alınmamış. Ürün sayfalarından yalnız 3/11’i dizinde. Daha önce söylenen “yalnız birkaç sayfa dizinde” bilgisi yanlıştı (Search Console özet grafiği geride kalmıştı). Ana sayfadaki ürün listesi yalnız tarayıcıda çiziliyordu; sunucu sayfasında artık bütün ürünler bağlantılarıyla var (`app/page.tsx`), sıralama `byFeaturedThenNewest` ile ortak.
+- Nasıl: Search Console URL Inspection (salt okunur, sitenin hizmet hesabı); sayfaların etiketleri ve iç bağlantıları denetlendi: engelleyen `noindex`, robots ya da yanlış kanonik yok.
+- Doğrulama: 882 test, tip kontrolü, lint ve yalıtılmış derleme geçti; derlenen ana sayfada 11 ürün bağlantısı görüldü.
+- Canlı: 30.11’de yayınlandı (geri dönüş etiketi `onceki-20261130-132148`); canlı ana sayfanın sunucu çıktısında 11 ürün bağlantısı görüldü.
+- Dizine ekleme: mülk sahibi hesabın oturumundan 10 adres için istendi: dizinde olmayan 8 ürün sayfası, `/nasil-siparis-verilir` ve `/sablonlar/kis`. İki denemede Google “bir sorun oluştu” dedi, tekrarında kabul etti.
+- Açık / dikkat: kalan dizin dışı sayfalar (şablon başlıkları, blog yazıları, `/hakkimizda`, `/kategoriler`) için istek yapılmadı; günlük sınır nedeniyle başka gün yapılabilir. Dizine girme günler sürebilir ve garanti değildir.
+
+## 30.11.2026 — Uçtan uca deneme siparişi (QA Test)
+- Neden: henüz hiç gerçek deneme siparişi verilmemişti.
+- Ne: telefon boyutunda ürün sayfası → tasarım (ön yüze fotoğraf, arka yüze Türkçe harfli yazı) → sepet → teslimat formu → sipariş; panelde liste, ayrıntı, iki yüz için 2400 px baskı şablonu, önizleme gönderme, müşteri onayı, üretime aktarma, Tasarım → Baskı → Paketleme → Kargoda; müşteri sipariş sayfası ve kodla takip.
+- Nasıl: canlı sitede, açıkça sahte bilgilerle. Fotoğraf dosya seçici yerine tarayıcıda kodla eklendi. “Teslim edildi” yapılmadı (muhasebeye satış yazardı), WhatsApp mesajı gönderilmedi.
+- Doğrulama: bütün adımlar çalıştı; kodla takip sayfasında ad, telefon ve tasarım yazısı görünmüyor; baskı tuvallerinin dolu olduğu denetlendi.
+- Açık / dikkat: Telegram bildiriminin gruba ulaştığı buradan görülemedi (bot gruba bağlı). Baskı dosyası indirilmedi. Telefon görünümünde yüzen WhatsApp düğmesi sepet formundaki alanların üstüne geliyor. Deneme siparişi duruyor; silinmesi onay bekliyor (açıkken panel cirosuna ve hatırlatmalara girer).
+
 ## 30.11.2026 — Google Arama sekmesi çalışır hale geldi
 - Neden: paneldeki İstatistikler → Google Arama sekmesi “Search Console API etkin değil” hatası veriyordu.
 - Ne: sitenin Google Cloud projesinde Search Console API etkinleştirildi; Search Console’daki `https://www.kartabaski.com/` mülküne sitenin hizmet hesabı “Sınırlı” (yalnız görüntüleme) kullanıcı olarak eklendi. Kod değişmedi.
