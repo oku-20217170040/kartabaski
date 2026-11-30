@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Pinterest otomasyonunun durumu (araştırma)
+- Neden: kullanıcı kurulum ve otomasyonun bitip bitmediğini sordu.
+- Ne: hesap kurulumu tamam; sitenin kendiliğinden Pin paylaşması henüz çalışmıyor. Geliştirici uygulaması “Trial erişimi bekliyor”, sunucuda Pinterest anahtarlarının dördü de boş.
+- Nasıl: Pinterest’in erişim düzeyleri belgesi, geliştirici sayfası ve sunucu ortam değişkenlerinin yalnız dolu/boş bilgisi.
+- Doğrulama: belgeye göre deneme (Trial) erişimiyle oluşturulan Pin ve panoları yalnız oluşturan görüyor; herkese açık paylaşım için Standard erişim ve bağlantı akışını gösteren ekran videosu gerekiyor.
+- Açık / dikkat: sıra: Trial onayı, anahtarı hesap sahibinin sunucuya yazması, `/admin/pinterest`’ten bağlanma, ekran videosuyla Standard başvurusu, onaydan sonra otomasyonu açma. Standard gelmeden otomasyon açılmamalı (Pinler görünmez ama sistem paylaşıldı sayar). Videolar Pinterest’e kendiliğinden gitmiyor.
+
 ## 30.11.2026 — İlk 30 Pin Pinterest’e yüklendi
 - Neden: kullanıcı hazırlanan taslağın yüklenmesini onayladı.
 - Ne: 11 ürün ve 19 hazır şablon Pini, 1–15 Aralık arasında günde iki (12:00 ve 20:00) yayınlanacak şekilde toplu yükleme dosyasıyla gönderildi.
