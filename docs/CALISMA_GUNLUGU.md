@@ -19,6 +19,20 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Google Arama sekmesi çalışır hale geldi
+- Neden: paneldeki İstatistikler → Google Arama sekmesi “Search Console API etkin değil” hatası veriyordu.
+- Ne: sitenin Google Cloud projesinde Search Console API etkinleştirildi; Search Console’daki `https://www.kartabaski.com/` mülküne sitenin hizmet hesabı “Sınırlı” (yalnız görüntüleme) kullanıcı olarak eklendi. Kod değişmedi.
+- Nasıl: hesap sahibinin onayıyla, kendi oturumundaki Google panellerinden (API’yi açmak Google API’leri Hizmet Şartları’nı kabul etmek sayılıyor; onay bunu da kapsadı).
+- Doğrulama: panel sekmesi veri gösterdi (28 gün: 1 tıklama, 27 gösterim, ortalama sıra 9,4). Search Console’da site haritası gönderilmiş ve başarıyla okunmuş.
+- Açık / dikkat: veriler az ve 1–2 gün gecikmeli. Geri almak için kullanıcı listeden kaldırılır, API kapatılır.
+
+## 30.11.2026 — Reddedilen 5 Pin yeniden yüklendi
+- Neden: kullanıcı düzeltilmiş dosyanın yüklenmesini onayladı.
+- Ne: ayrı bağlantılı 5 Pinlik dosya yüklendi; toplam 30 Pin 1–15 Aralık için planlı.
+- Nasıl: Pinterest “Toplu Pin oluşturma”.
+- Doğrulama: profilde “Planlanan Pinler: 30”.
+- Açık / dikkat: iki dosya da yeniden yüklenmemeli. Liste 15 Aralık’ta bitiyor.
+
 ## 30.11.2026 — Toplu Pin yüklemesinde 25 Pin planlandı, 5’i reddedildi
 - Neden: Pinterest, dosyadaki 5 satır için “Yinelenen Pin bağlantısı” e-postası gönderdi.
 - Ne: profilde 25 Pin planlanmış görünüyor. Reddedilen 5 satır, aynı şablon başlığı sayfasına ikinci kez bağlanan satırlar. Bu 5 Pin için her biri tasarım ekranını kendi şablonuyla açan ayrı bağlantılı bir dosya hazırlandı; henüz yüklenmedi.
