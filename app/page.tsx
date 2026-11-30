@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { getProductsServer } from '@/lib/products-server';
 import { displayTitle, formatPriceRange } from '@/lib/format';
-import { getActive, getPriceMin, getPriceMax, getSlug, getTitle } from '@/lib/product-utils';
+import { byFeaturedThenNewest, getActive, getPriceMin, getPriceMax, getSlug, getTitle } from '@/lib/product-utils';
+import ProductCard from '@/components/ProductCard';
+import type { Product } from '@/types';
 import { jsonLdString } from '@/lib/site';
 import Navbar from '@/components/Navbar';
 import SablonSeridi from '@/components/sablon/SablonSeridi';
@@ -42,15 +44,14 @@ const faqSchema = {
   })),
 };
 
-function GridFallback() {
+/**
+ * Liste istemcide çizilene kadar (ve JavaScript çalıştırmayan arama motorları için) sunucu HTML'indeki hali:
+ * bütün ürünler, istemcinin varsayılan sırasıyla ve ürün sayfasına bağlantılı.
+ */
+function GridFallback({ products }: { products: Product[] }) {
   return (
-    <div className="product-grid" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, i) => (
-        <div key={i}>
-          <div className="skeleton" style={{ aspectRatio: '1' }} />
-          <div className="skeleton" style={{ height: 16, width: '70%', marginTop: 14 }} />
-        </div>
-      ))}
+    <div className="product-grid">
+      {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}
     </div>
   );
 }
@@ -82,7 +83,7 @@ export default async function HomePage() {
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
           <div className="wrap">
-            <Suspense fallback={<GridFallback />}>
+            <Suspense fallback={<GridFallback products={[...active].sort(byFeaturedThenNewest)} />}>
               <ProductsClient initialProducts={products} />
             </Suspense>
           </div>

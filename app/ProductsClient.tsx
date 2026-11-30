@@ -7,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import CuratedMoods from '@/components/CuratedMoods';
 import StudioPromoCard from '@/components/StudioPromoCard';
 import { SearchIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
-import { getTitle, getCategory, getActive, getPriceMin, getFeatured } from '@/lib/product-utils';
+import { getTitle, getCategory, getActive, getPriceMin, byFeaturedThenNewest } from '@/lib/product-utils';
 import { buildMoodsWithCounts, isValidMoodId, matchesMood } from '@/lib/catalog-moods';
 import type { MoodId } from '@/lib/catalog-moods-types';
 
@@ -71,8 +71,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
         case 'price_desc': return getPriceMin(b) - getPriceMin(a);
         case 'newest': return (b.createdAt ?? 0) - (a.createdAt ?? 0);
         default:
-          if (getFeatured(a) !== getFeatured(b)) return getFeatured(a) ? -1 : 1;
-          return (b.createdAt ?? 0) - (a.createdAt ?? 0);
+          return byFeaturedThenNewest(a, b);
       }
     });
   }, [activeProducts, activeMood, category, search, sort]);

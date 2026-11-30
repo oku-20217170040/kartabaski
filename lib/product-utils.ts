@@ -89,3 +89,9 @@ export function getDescription(p: Product): string {
 export function getFirstImageId(p: Product): string | null {
   return p.images?.[0] ?? null;
 }
+
+/** Ana sayfanın varsayılan sırası: önce öne çıkanlar, sonra en yeniler. Sunucu ve istemci aynı sırayı kullanır. */
+export function byFeaturedThenNewest(a: Product, b: Product): number {
+  if (getFeatured(a) !== getFeatured(b)) return getFeatured(a) ? -1 : 1;
+  return (b.createdAt ?? 0) - (a.createdAt ?? 0);
+}

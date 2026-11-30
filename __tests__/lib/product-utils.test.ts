@@ -18,6 +18,7 @@ import {
   getActive,
   getInStock,
   getDeliveryDays,
+  byFeaturedThenNewest,
   getSlug,
   getImageSrc,
   getFeatured,
@@ -231,5 +232,16 @@ describe('getDescription', () => {
 
   it('alan yoksa boş string döner', () => {
     expect(getDescription(base)).toBe('');
+  });
+});
+
+describe('byFeaturedThenNewest', () => {
+  it('önce öne çıkanlar, sonra en yeniler gelir', () => {
+    const list = [
+      { id: 'eski', createdAt: 1 },
+      { id: 'yeni', createdAt: 3 },
+      { id: 'one', createdAt: 2, featured: true },
+    ] as unknown as Parameters<typeof byFeaturedThenNewest>[0][];
+    expect([...list].sort(byFeaturedThenNewest).map((p) => p.id)).toEqual(['one', 'yeni', 'eski']);
   });
 });
