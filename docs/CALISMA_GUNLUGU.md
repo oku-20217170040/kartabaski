@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Deneme siparişi silindi
+- Neden: kullanıcı “QA Test” deneme siparişinin silinmesini onayladı.
+- Ne: sipariş kaydı, fotoğrafları (3 görsel) ve üretim hattındaki işi silindi.
+- Nasıl: silmeden önce tek kayıt ve tek işin “QA Test” olduğu, satış satırı bulunmadığı kontrol edildi; panelin kendi “Sil” düğmeleri kullanıldı.
+- Doğrulama: sipariş 0, üretim işi 0, satış satırı 0; üç görsel depoda yok (404).
+- Açık / dikkat: yok. Günlük istatistiklerde deneme sırasındaki ziyaret ve sepet sayıları kalır.
+
 ## 30.11.2026 — Google dizin durumu incelendi, ana sayfaya ürün bağlantıları eklendi
 - Neden: kullanıcı dizine girmeyen sayfaların nedeninin bulunmasını ve önemli sayfalar için dizine ekleme istenmesini istedi.
 - Ne: site haritasındaki 107 adresin 81’i dizinde; 20’si Google’ca bilinmiyor, 6’sı keşfedilmiş ama dizine alınmamış. Ürün sayfalarından yalnız 3/11’i dizinde. Daha önce söylenen “yalnız birkaç sayfa dizinde” bilgisi yanlıştı (Search Console özet grafiği geride kalmıştı). Ana sayfadaki ürün listesi yalnız tarayıcıda çiziliyordu; sunucu sayfasında artık bütün ürünler bağlantılarıyla var (`app/page.tsx`), sıralama `byFeaturedThenNewest` ile ortak.
