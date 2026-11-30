@@ -18,8 +18,9 @@ export default function WhatsAppFloat() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Ürün, tasarım ve sipariş sayfalarının kendi düğmesi var; yönetimde gerekmiyor.
-  if (pathname.startsWith('/urun/') || pathname.startsWith('/admin') || pathname.startsWith('/tasarla') || pathname.startsWith('/siparis') || !visible) return null;
+  // Ürün, tasarım ve sipariş sayfalarının kendi düğmesi var; sepette formun üstüne gelirdi (üst çubukta WhatsApp duruyor);
+  // yönetimde gerekmiyor.
+  if (['/urun/', '/sepet', '/admin', '/tasarla', '/siparis'].some((p) => pathname.startsWith(p)) || !visible) return null;
 
   return (
     <a className="wa-float" href={WA_HREF} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp üzerinden yazın">
