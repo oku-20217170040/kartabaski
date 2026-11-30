@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 30.11.2026 — Toplu Pin yüklemesinde 25 Pin planlandı, 5’i reddedildi
+- Neden: Pinterest, dosyadaki 5 satır için “Yinelenen Pin bağlantısı” e-postası gönderdi.
+- Ne: profilde 25 Pin planlanmış görünüyor. Reddedilen 5 satır, aynı şablon başlığı sayfasına ikinci kez bağlanan satırlar. Bu 5 Pin için her biri tasarım ekranını kendi şablonuyla açan ayrı bağlantılı bir dosya hazırlandı; henüz yüklenmedi.
+- Nasıl: yüklenen dosyadaki yinelenen bağlantılar sayıldı (30 satır, 25 farklı bağlantı); yeni bağlantılar `/tasarla/luks-kupa?sablon=<kimlik>`.
+- Doğrulama: profildeki “Planlanan Pinler: 25”; 5 yeni bağlantı 200 döndü (şablonun ekranda açıldığı ayrıca izlenmedi).
+- Açık / dikkat: 5 Pinlik dosyanın yüklenmesi onay bekliyor; ilk 30’luk dosya yeniden yüklenmemeli. Sonraki toplu dosyalarda her satırın bağlantısı farklı olmalı.
+
 ## 30.11.2026 — Pinterest otomasyonunun durumu (araştırma)
 - Neden: kullanıcı kurulum ve otomasyonun bitip bitmediğini sordu.
 - Ne: hesap kurulumu tamam; sitenin kendiliğinden Pin paylaşması henüz çalışmıyor. Geliştirici uygulaması “Trial erişimi bekliyor”, sunucuda Pinterest anahtarlarının dördü de boş.
