@@ -11,6 +11,9 @@ export const SEO_DESC_MAX = 155;
 
 const FALLBACK_OG = '/logo.png';
 
+/** Pinterest'in sitenin sahibini doğruladığı etiket. Sayfa kaynağında herkese görünür, gizli bilgi değildir. */
+export const PINTEREST_VERIFICATION = '2d68c0b33a77a2b4df85fa72c3d1b637';
+
 /** 'ok' sınır içinde, 'long' arama sonucunda kesilir, 'empty' boş. */
 export function lengthStatus(text: string, max: number): 'ok' | 'long' | 'empty' {
   const n = text.trim().length;
@@ -47,14 +50,13 @@ export function composeRootMetadata(s: SeoSettings): Metadata {
       images: [{ url: og, alt: SITE_NAME }],
     },
     twitter: { card: 'summary_large_image', title: s.siteTitle, description: s.description, images: [og] },
-    ...(s.googleVerification || s.bingVerification
-      ? {
-          verification: {
-            ...(s.googleVerification ? { google: s.googleVerification } : {}),
-            ...(s.bingVerification ? { other: { 'msvalidate.01': s.bingVerification } } : {}),
-          },
-        }
-      : {}),
+    verification: {
+      ...(s.googleVerification ? { google: s.googleVerification } : {}),
+      other: {
+        'p:domain_verify': PINTEREST_VERIFICATION,
+        ...(s.bingVerification ? { 'msvalidate.01': s.bingVerification } : {}),
+      },
+    },
   };
 }
 

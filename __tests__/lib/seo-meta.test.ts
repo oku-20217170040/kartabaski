@@ -1,4 +1,4 @@
-import { composeRootMetadata, lengthStatus, categorySeoFor, SEO_TITLE_MAX, SEO_DESC_MAX } from '@/lib/seo-meta';
+import { composeRootMetadata, lengthStatus, categorySeoFor, SEO_TITLE_MAX, SEO_DESC_MAX, PINTEREST_VERIFICATION } from '@/lib/seo-meta';
 import { DEFAULT_SEO, normalizeSeoSettings, cleanVerification } from '@/lib/seo-settings';
 
 describe('varsayılan SEO metinleri', () => {
@@ -14,15 +14,15 @@ describe('varsayılan SEO metinleri', () => {
 });
 
 describe('composeRootMetadata', () => {
-  it('doğrulama kodu yokken verification eklenmez', () => {
+  it('panelde kod yokken yalnız Pinterest doğrulaması eklenir', () => {
     const m = composeRootMetadata(DEFAULT_SEO);
-    expect(m.verification).toBeUndefined();
+    expect(m.verification).toEqual({ other: { 'p:domain_verify': PINTEREST_VERIFICATION } });
     expect(m.keywords).toEqual(DEFAULT_SEO.keywords);
   });
   it('Google ve Bing kodlarını ekler, OG görseli Cloudinary adresi olur', () => {
     const s = normalizeSeoSettings({ googleVerification: 'abcDEF12345', bingVerification: 'BING1234567', ogImage: 'karta-baski/urunler/og1' });
     const m = composeRootMetadata(s);
-    expect(m.verification).toEqual({ google: 'abcDEF12345', other: { 'msvalidate.01': 'BING1234567' } });
+    expect(m.verification).toEqual({ google: 'abcDEF12345', other: { 'p:domain_verify': PINTEREST_VERIFICATION, 'msvalidate.01': 'BING1234567' } });
     const og = (m.openGraph?.images as { url: string }[])[0].url;
     expect(og).toContain('res.cloudinary.com');
     expect(og).toContain('karta-baski/urunler/og1');
