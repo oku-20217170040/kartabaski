@@ -23,7 +23,8 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Neden: telefonda "Düzenle" yazısı düğmesinden taşıyordu, kod rozeti bütün satıra yayılıyordu (sahibin ekran görüntüsü).
 - Ne: telefonda satırın altında "Aktif" rozeti ve eşit genişlikte iki düğme; kod rozeti kendi boyunda.
 - Nasıl: ≤560px'te ürün listesi için konan 44px simge düğme kuralı bu sayfanın yazılı düğmelerini de sıkıştırıyordu. Satıra `adm-cfg-row` sınıfı eklendi, `app/admin/mobile.css` içinde yalnız bu sayfa için geçersiz kılındı.
-- Doğrulama: sahte verili kopyada 360px: sayfa genişliği 360, düğmeler 118×44, yazı taşmıyor.
+- Doğrulama: sahte verili kopyada 360px: sayfa genişliği 360, düğmeler 118×44, yazı taşmıyor. Canlıda (PR #104) konteyner sağlıklı, `/admin/konfigurator` 307.
+- Yönetim kılavuzu PDF'i (depoda değil, yerel indirme klasöründe) yenilendi: Hazır Tasarımlar ekranları yeniden çekildi. Önceki telefon görüntüleri sağdan kesikti, çünkü headless Chrome `--window-size` ile pencereyi 500px'in altına indirmiyor. Telefon görüntüleri artık CDP `Emulation.setDeviceMetricsOverride` (390×844, mobile) ile çekiliyor; sipariş önizlemeleri sahte kopyada örnek görsellerle gösterildi.
 - Açık / dikkat: yok.
 
 ## 03.12.2026 — Pinterest Standard başvurusu hazırlandı (demo videosu)
