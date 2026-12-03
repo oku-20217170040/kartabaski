@@ -4,13 +4,14 @@
  */
 
 export type MugModelId =
-  | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli';
+  | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
+  | 'elegance' | 'bella' | 'takim' | 'set';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
- * `saucer` tabak, `plain` renksiz, `magic` sıcakken beyaza dönen siyah.
+ * `saucer` tabak, `set` kulp ve tabak, `plain` renksiz, `magic` sıcakken beyaza dönen siyah.
  */
-export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'plain' | 'magic';
+export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'set' | 'plain' | 'magic';
 
 /** Kulbun bir parçası: orta çizgi (x: eksenden uzaklık, y: yükseklik) boyunca boru. */
 export interface Tube {
@@ -182,9 +183,48 @@ function afilli(): MugModel {
   return model('afilli', 'accent', m, [{ path, radius: m.r(19), depth: 1.3, to: 0.05 }], { print: area(m.height, 0.12) });
 }
 
+/** Elegance: üst üste konabilen fincan; gövde alttan basamakla daralır, kulp halka. */
+function elegance(): MugModel {
+  const m = measure(172, 461, 221, 468);
+  const path = m.path([[461, 252], [490, 244], [522, 247], [547, 262], [561, 287], [564, 315], [557, 343], [540, 365], [514, 377], [487, 372], [461, 356]]);
+  return model('elegance', 'plain', m, [{ path, radius: m.r(13), depth: 1.25 }], {
+    base: { radius: 0.34, foot: 0.02, rise: 0.25 }, print: area(m.height, 0.27, 0.1),
+  });
+}
+
+/** Bella: uzun düz gövdeli porselen kupa, tabanda ince bir basamak. */
+function bella(): MugModel {
+  const m = measure(130, 486, 178, 590);
+  const path = m.path([[486, 245], [530, 240], [570, 248], [600, 268], [616, 300], [624, 340], [622, 380], [614, 415], [598, 440], [570, 458], [530, 468], [486, 470]]);
+  return model('bella', 'plain', m, [{ path, radius: m.r(16), depth: 1.2 }], {
+    base: { radius: 0.38, foot: 0.01, rise: 0.19 }, print: area(m.height, 0.22, 0.1),
+  });
+}
+
+const SET_COLORS: Record<string, string> = { siyah: '#141416', 'kırmızı': '#E3231A' };
+
+/** T kulplu fincan takımı: yatay sap ve dikey tutamak; kulp ve tabak renkli. */
+function takim(): MugModel {
+  const m = measure(221, 478, 101, 300);
+  return model('takim', 'set', m, [
+    { path: m.path([[478, 236], [520, 236], [562, 236]], 'start'), radius: m.r(20), depth: 1, from: 0.3 },
+    { path: m.path([[568, 140], [568, 236], [568, 290]], 'none'), radius: m.r(20), depth: 1, caps: true },
+  ], { saucer: { radius: 1.0, height: 0.17, seat: 0.08 }, colors: SET_COLORS });
+}
+
+/** Fincan seti: C kulplu küçük fincan; kulp ve tabak renkli. */
+function set(): MugModel {
+  const m = measure(211, 468, 128, 303);
+  const path = m.path([[466, 180], [500, 177], [540, 181], [563, 196], [567, 218], [563, 240], [554, 260], [542, 280], [526, 290], [498, 297], [466, 292]]);
+  return model('set', 'set', m, [{ path, radius: m.r(13), depth: 1.2 }], {
+    saucer: { radius: 0.97, height: 0.17, seat: 0.08 }, colors: SET_COLORS,
+  });
+}
+
 export const MUG_MODELS: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
+  elegance: elegance(), bella: bella(), takim: takim(), set: set(),
 };
 
 /** Ürün ya da bardak adının başı → model. */
@@ -197,6 +237,10 @@ const NAMES: [string, MugModelId][] = [
   ['porselen kahve fincani', 'porselen'],
   ['porselen motto fincan', 'motto'],
   ['afilli porselen kupa', 'afilli'],
+  ['elegance beyaz kahve fincani', 'elegance'],
+  ['bella porselen kupa', 'bella'],
+  ['kahve fincan takimi', 'takim'],
+  ['kahve fincan seti', 'set'],
   ['buyuk beyaz kupa', 'buyuk'],
   ['latte fincani', 'latte'],
   ['kahve fincani', 'kahve'],
@@ -253,6 +297,7 @@ export function mugPalette(m: MugModel, color?: string): MugColors {
     case 'handle': return { ...all(CREAM), handle: hex };
     case 'band': return { ...all(CREAM), band: hex };
     case 'accent': return { ...all(WHITE), inner: hex, handle: hex };
+    case 'set': return { ...all(WHITE), handle: hex, saucer: hex };
     default: return { ...all(WHITE), saucer: hex };
   }
 }

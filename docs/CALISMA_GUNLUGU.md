@@ -19,6 +19,40 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Şablon sayfası 404 düzeltmesi, Taraftar ve Dini şablonlar, admin şablon/fotoğraf ekleme, 4 yeni 3D kupa
+- Neden: `/sablonlar/<grup>` sayfaları canlıda 404 veriyordu. Sahip, panelden şablon ve hazır fotoğraf eklemek; dört büyükler, Vanspor ve Amedspor için taraftar şablonları; ayet, hadis, hat yazısı, elif-vav ve latifelerden oluşan dini şablonlar; panelde eklenen yeni kupaların 3D modellerini istedi.
+- Ne:
+  - `/sablonlar/[grup]` yeniden açılıyor.
+  - Tasarım ekranında "Şablonlar → Hazır tasarımlar" üç bölüm: Şablonlar, Tasarımlar, Fotoğraflar.
+  - Yeni gruplar: "Taraftar" (6 takım × 15 şablon + 8 genel) ve "Dini" (83 şablon: Arapça hat, mihrap, madalyon, kaynaklı ayet mealleri ve sahih hadisler, tesbihat, mübarek günler, Nasreddin Hoca ve Ramazan-bayram latifeleri).
+  - 3D modeller: Elegance fincan, Bella porselen kupa, kahve fincan takımı (T kulp, tabaklı), kahve fincan seti (renkli kulp ve tabak).
+- Nasıl:
+  - 404 nedeni: `dynamicParams = false` ile ISR, standalone Docker derlemesinde önceden üretilmiş sayfaları bile 404 döndürüyordu. Satır kaldırıldı; bilinmeyen grup zaten `notFound()`.
+  - `configurator_designs` belgelerine `kind` (`gorsel` / `sablon` / `foto`) ve `layers` eklendi. Eski belgeler `gorsel` sayılır.
+  - Admin, `/tasarla` içindeki "Şablon olarak kaydet" düğmesiyle o yüzün katmanlarını şablon olarak saklar (`saveLayoutTemplateAction`, `requireAdmin` + `LayersSchema`). Müşteri fotoğrafları boş yere döner (`lib/hazir-tasarim-turleri.ts`).
+  - Hazır fotoğraf seçilince Cloudinary'den alınıp müşteri fotoğrafı gibi eklenir.
+  - Panel `/admin/konfigurator`: tür süzgeci ve "+ Görsel / + Fotoğraf / + Şablon tasarla" düğmeleri. Telefonda tam genişlik, 44px.
+  - Arapça için `ARABIC_FONTS` ailelerinde fontsource `arabic` alt kümesi de yüklenir (`lib/tasarim/yazi-dosya.ts`, `/api/yazi-tipi`).
+  - Yeni `kt` şekilleri: `octagram`, `crescent`.
+  - Takım armaları kendi çizimimiz (kalkan + kısa ad + yıl); kulüp logo dosyası gömülmedi.
+  - Yeni 3D şekiller ürün fotoğraflarından ölçüldü (`lib/mug3d.ts`). Yeni yüzey türü `set`: kulp ve tabak renkli.
+  - Vitrin görselleri `tools/vitrin-uret` ile Taraftar grubundan sonuna kadar yeniden üretildi.
+- Doğrulama:
+  - Bütün yeni şablonlar gerçek yazı tipleriyle ekranda tek tek görüldü. Taşmalar düzeltildi: kemer yan yazısı, kalbim yazısı, Amedspor renkleri.
+  - jest: şablon, hazır şablon, mug3d ve vitrin testleri geçti.
+  - Canlıda `/sablonlar/trend-ve-meme`, `/sablonlar/taraftar` ve `/sablonlar/dini` için 200 beklendi; sonuç aşağıdaki dağıtım notunda.
+- Açık / dikkat:
+  - Hadisler yalnız bilinen sahih kaynaklardan, kaynak kartta yazılı. Yeni söz eklerken uydurma olduğu bilinen sözlerden kaçının.
+  - Amedspor kuruluş yılı 1990 olarak yazıldı.
+  - Paneldeki "Şablon olarak kaydet" düğmesi yalnız admin oturumunda görünür.
+
+## 02.12.2026 — Meta geliştirici hesabı kısıtlandı; Instagram, Facebook, Threads otomasyonu kapatıldı
+- Neden: 01.12 akşamından beri Instagram, Facebook ve Threads paylaşımları "API access blocked (kod 200)" ile başarısız; Telegram grubuna hata bildirimleri yağıyordu.
+- Ne: neden kodda değil. `developers.facebook.com` "Account confirmation needed — unusual activity on this developer account" gösteriyor; Meta geliştirici hesabı kısıtlı, uygulamanın API erişimi kesik. Telegram ve TikTok etkilenmedi.
+- Nasıl: panelde `/admin/sosyal-medya` üzerinden üç platformun "Otomasyon" düğmesi kapatıldı. Paylaşım Paneli (`/admin/paylasim`) önizleme modunda, yayın yapmadığı için dokunulmadı.
+- Doğrulama: panelde üç kart "Kapalı" görünüyor. Meta tarafı denenmedi: "Confirm Account" adımı Meta'da "teknik sorun oluştu" hatasıyla açılmıyor (kullanıcı birkaç kez denedi).
+- Açık / dikkat: kullanıcı Meta doğrulamasını (telefon uygulaması, gizli pencere ya da Meta Business Support) tamamlayınca belirteçler kontrol edilip üç otomasyon yeniden açılacak.
+
 ## 30.11.2026 — Bildirim onayı ve eski paylaşımların kontrolü
 - Neden: kullanıcı deneme siparişinin bildiriminin geldiğini ve eski yılbaşılı paylaşımları kaldırdığını bildirdi.
 - Ne: Telegram bildirimi kullanıcı tarafından doğrulandı. Listedeki 18 paylaşımdan 12’si kaldırılmış; 6’sı hâlâ görünüyor (Instagram 1, Facebook 2, Threads 2, Telegram 1; çoğu blog paylaşımı).

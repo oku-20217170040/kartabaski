@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
+import { READY_GROUP, ReadyTemplate, readyAsTemplate } from '@/lib/hazir-tasarim-turleri';
 import type { Side } from '@/lib/tasarim/belge';
 import type { Assets } from '@/lib/tasarim/ciz';
 import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
@@ -17,8 +17,9 @@ import HazirKart from './HazirKart';
 
 const PAGE = 24;
 const ROW = 8;
-/** Yönetim panelinden eklenen görsellerin grubu. */
-const READY = 'Hazır tasarımlar';
+/** Yönetim panelinden eklenenlerin grubu: görseller, şablonlar ve hazır fotoğraflar. */
+const READY = READY_GROUP;
+const KIND_TITLES: [ReadyTemplate['kind'], string][] = [['sablon', 'Şablonlar'], ['gorsel', 'Tasarımlar'], ['foto', 'Fotoğraflar']];
 /** Son günlerde en çok seçilenler. */
 const POPULAR = 'Popüler';
 /** Bu sayıdan az veri varsa "Popüler" gösterilmez. */
@@ -104,8 +105,14 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
     const words = plain(query).split(/\s+/).filter(Boolean);
     return designs.filter((d) => words.every((w) => plain(`${d.name} ${d.category}`).includes(w)));
   }, [group, query, designs]);
-  const categories = useMemo(() => Array.from(new Set(ready.map((d) => d.category))), [ready]);
-  const card = (d: ReadyTemplate) => <HazirKart key={d.id} design={d} sheet={sheet} background={background} onPick={onDesign} />;
+  /** Yönetimden kaydedilen düzenler katalog şablonu gibi çizilir. */
+  const layouts = useMemo(() => new Map(designs.filter((d) => d.kind === 'sablon').map((d) => [d.id, readyAsTemplate(d)])), [designs]);
+  const card = (d: ReadyTemplate) => {
+    const layout = layouts.get(d.id);
+    return layout
+      ? <Card key={d.id} template={layout} {...thumb} onPick={() => onDesign(d)} />
+      : <HazirKart key={d.id} design={d} sheet={sheet} background={background} onPick={onDesign} />;
+  };
   const chips = [
     ...(designs.length ? [{ ad: READY, ikon: 'framed-picture' }] : []),
     ...(liked.length >= POPULAR_MIN ? [{ ad: POPULAR, ikon: 'trophy' }] : []),
@@ -150,12 +157,22 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
         <>
           <h3 className="std-sub" role="status">{group || 'Arama'} <b>· {list.length + ready.length} şablon</b></h3>
           {!list.length && !ready.length && <p className="std-empty">Bu aramayla şablon yok. Başka bir sözcük deneyin.</p>}
-          {group === READY ? categories.map((c) => (
-            <section key={c} className="std-shelf" aria-label={c}>
-              <h4 className="std-sub">{c}</h4>
-              <div className="std-cards">{ready.filter((d) => d.category === c).map(card)}</div>
-            </section>
-          )) : ready.length > 0 && <div className="std-cards">{ready.map(card)}</div>}
+          {group === READY ? KIND_TITLES.map(([kind, title]) => {
+            const items = ready.filter((d) => d.kind === kind);
+            if (!items.length) return null;
+            const categories = Array.from(new Set(items.map((d) => d.category)));
+            return (
+              <section key={kind} className="std-shelf" aria-label={title}>
+                <h4 className="std-sub">{title} <b>· {items.length}</b></h4>
+                {categories.length > 1 ? categories.map((c) => (
+                  <div key={c}>
+                    <p className="std-empty">{c}</p>
+                    <div className="std-cards">{items.filter((d) => d.category === c).map(card)}</div>
+                  </div>
+                )) : <div className="std-cards">{items.map(card)}</div>}
+              </section>
+            );
+          }) : ready.length > 0 && <div className="std-cards">{ready.map(card)}</div>}
           <div className="std-cards">
             {list.slice(0, count).map((t) => <Card key={t.id} template={t} {...thumb} onPick={onPick} />)}
           </div>

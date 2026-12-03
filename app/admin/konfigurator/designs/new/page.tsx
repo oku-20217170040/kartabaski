@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/admin/Toast';
 import ConfiguratorItemForm, { ConfiguratorItemFormData } from '@/components/ConfiguratorItemForm';
@@ -9,9 +9,11 @@ import { createDesignAction } from '@/lib/actions';
 export default function NewDesignPage() {
   const router = useRouter();
   const toast = useToast();
+  const photo = useSearchParams().get('tur') === 'foto';
 
   const handleSubmit = async (data: ConfiguratorItemFormData) => {
     await createDesignAction({
+      kind:          data.kind,
       code:          data.code,
       name:          data.name,
       imagePublicId: data.imagePublicId,
@@ -30,10 +32,11 @@ export default function NewDesignPage() {
           <div style={{ marginBottom: 6 }}>
             <Link href="/admin/konfigurator" className="adm-back-link">← Hazır tasarımlar</Link>
           </div>
-          <h1 className="adm-page-title">Yeni Tasarım Ekle</h1>
+          <h1 className="adm-page-title">{photo ? 'Hazır Fotoğraf Ekle' : 'Yeni Tasarım Ekle'}</h1>
         </div>
       </div>
       <ConfiguratorItemForm
+        initial={{ kind: photo ? 'foto' : 'gorsel', category: photo ? 'Manzara & Doku' : undefined }}
         onSubmit={handleSubmit}
         submitLabel="Tasarımı Kaydet"
         backHref="/admin/konfigurator"

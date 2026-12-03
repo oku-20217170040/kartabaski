@@ -73,11 +73,17 @@ export interface ConfiguratorDesign {
   gradient?: string;
   textColor?: string;
   category?: string;
+  /** `gorsel` hazır tasarım görseli (eski kayıtlarda boş), `sablon` tasarım ekranından kaydedilen düzen, `foto` hazır fotoğraf. */
+  kind?: DesignKind;
+  /** Şablonun katmanları (`lib/tasarim/model` biçiminde). */
+  layers?: unknown[];
   active: boolean;
   order: number;
   createdAt: number;
   updatedAt: number;
 }
+
+export type DesignKind = 'gorsel' | 'sablon' | 'foto';
 
 export interface FilterState {
   search: string;

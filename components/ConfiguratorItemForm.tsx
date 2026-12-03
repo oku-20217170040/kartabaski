@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { IconCamera, IconClose, IconPalette } from '@/components/admin/icons';
 import { useToast, errorMessage } from '@/components/admin/Toast';
+import type { DesignKind } from '@/types';
 
 const CLOUDINARY_CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
 
@@ -19,10 +20,13 @@ export const DESIGN_CATEGORIES = [
   'Sanat & Soyut',
   'Ayet & Hadis',
   'Özlü Sözler',
+  'Taraftar & Spor',
+  'Manzara & Doku',
   'Diğer',
 ] as const;
 
 export interface ConfiguratorItemFormData {
+  kind: DesignKind;
   code: string;
   name: string;
   imagePublicId?: string;
@@ -52,6 +56,7 @@ async function uploadToCloudinary(file: File): Promise<string> {
 
 export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }: Props) {
   const toast = useToast();
+  const [kind,          setKind]          = useState<DesignKind>(initial?.kind || 'gorsel');
   const [code,          setCode]          = useState(initial?.code          || '');
   const [name,          setName]          = useState(initial?.name          || '');
   const [imagePublicId, setImagePublicId] = useState(initial?.imagePublicId || '');
@@ -75,9 +80,11 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
 
   const handleSubmit = async () => {
     if (!code.trim() || !name.trim()) { setError('Kod ve isim zorunludur.'); return; }
+    if (kind !== 'sablon' && !imagePublicId) { setError(kind === 'foto' ? 'Bir fotoğraf yükleyin.' : 'Tasarım görselini yükleyin.'); return; }
     setSaving(true); setError('');
     try {
       await onSubmit({
+        kind,
         code:          code.trim().toUpperCase(),
         name:          name.trim(),
         imagePublicId: imagePublicId || undefined,
@@ -102,6 +109,18 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
         {/* Temel bilgiler */}
         <div className="card adm-card-pad">
           <h2 className="adm-card-title">Tasarım Bilgileri</h2>
+
+          <div className="form-group">
+            <label className="form-label">Tür</label>
+            {kind === 'sablon' ? (
+              <p className="adm-page-sub">Şablon: tasarım ekranından kaydedildi. Yazı ve süsleri değiştirmek için tasarım ekranında yeniden kaydedin; burada ad, kategori, sıra ve görünürlük değişir.</p>
+            ) : (
+              <select className="form-select" value={kind} onChange={e => setKind(e.target.value as DesignKind)}>
+                <option value="gorsel">Hazır tasarım görseli (kupanın yüzünü kaplar)</option>
+                <option value="foto">Hazır fotoğraf (müşteri kendi fotoğrafı gibi kullanır)</option>
+              </select>
+            )}
+          </div>
 
           <div className="adm-field-row adm-field-row-2">
             <div className="form-group">
@@ -131,7 +150,7 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
 
           {/* Ana fotoğraf */}
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label">Tasarım Görseli</label>
+            <label className="form-label">{kind === 'foto' ? 'Fotoğraf' : kind === 'sablon' ? 'Zemin görseli (isteğe bağlı)' : 'Tasarım Görseli'}</label>
             <div className="adm-photo-box">
               {imagePublicId ? (
                 <div style={{ position: 'relative', width: '100%', maxWidth: 220 }}>

@@ -211,6 +211,12 @@
 .adm-row { padding: 12px 14px; display: flex; gap: 14px; align-items: center; }
 .adm-row.is-inactive { opacity: .7; }
 .adm-row-thumb { width: 64px; height: 64px; border-radius: var(--radius); object-fit: cover; background: var(--paper-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.adm-cfg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-cfg-help { margin: 0 0 12px; max-width: 70ch; }
+.adm-cfg-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.adm-cfg-filter .btn { min-height: 44px; }
+.adm-cfg-filter .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.adm-cfg-kind-ico { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .adm-cfg-thumb { width: 48px; height: 48px; border-radius: var(--radius); flex-shrink: 0; overflow: hidden; background: var(--paper-2); position: relative; }
 .adm-row-main { flex: 1; min-width: 0; }
 .adm-row-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }

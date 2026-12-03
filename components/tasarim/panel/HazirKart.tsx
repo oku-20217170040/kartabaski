@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { cloudinaryUrl } from '@/lib/format';
-import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
+import type { ReadyTemplate } from '@/lib/hazir-tasarim-turleri';
 import { readyLayers } from '@/lib/tasarim/belge';
 import { useAssets } from '@/lib/tasarim/use-varliklar';
 import type { PhotoSource } from '@/lib/tasarim/varliklar';

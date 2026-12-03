@@ -8,7 +8,6 @@ import { showcaseCups } from '@/lib/vitrin-kupalar';
 import { DEFAULT_CUP, SHOWCASE, groupDesignHref, showcaseGroup, showcaseImage } from '@/lib/vitrin-sablon';
 
 export const revalidate = 3600;
-export const dynamicParams = false;
 
 export const generateStaticParams = () => SHOWCASE.map((g) => ({ grup: g.slug }));
 

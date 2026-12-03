@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { deleteDesignAction } from '@/lib/actions';
-import { ConfiguratorDesign } from '@/types';
+import { ConfiguratorDesign, DesignKind } from '@/types';
+import { VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { IconPalette } from '@/components/admin/icons';
@@ -17,6 +18,9 @@ export default function AdminHazirTasarimlarPage() {
   const [designs, setDesigns] = useState<ConfiguratorDesign[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [filter, setFilter] = useState<DesignKind | ''>('');
+  const kindOf = (d: ConfiguratorDesign): DesignKind => d.kind ?? 'gorsel';
+  const shown = filter ? designs.filter((d) => kindOf(d) === filter) : designs;
 
   const load = async () => {
     setLoading(true);
@@ -58,10 +62,25 @@ export default function AdminHazirTasarimlarPage() {
         <div>
           <h1 className="adm-page-title">Hazır Tasarımlar</h1>
           <p className="adm-page-sub">
-            {designs.length} tasarım · Aktif olanlar tasarım ekranında “Şablonlar → Hazır tasarımlar” altında görünür
+            {designs.length} kayıt · Aktif olanlar tasarım ekranında “Şablonlar → Hazır tasarımlar” altında görünür
           </p>
         </div>
-        <Link href="/admin/konfigurator/designs/new" className="btn btn-primary">+ Tasarım Ekle</Link>
+        <div className="adm-cfg-actions">
+          <Link href="/admin/konfigurator/designs/new" className="btn btn-primary">+ Görsel</Link>
+          <Link href="/admin/konfigurator/designs/new?tur=foto" className="btn btn-secondary">+ Fotoğraf</Link>
+          <a href={`/tasarla/${VITRIN_PRODUCT_SLUG}`} target="_blank" rel="noopener" className="btn btn-secondary">+ Şablon tasarla</a>
+        </div>
+      </div>
+      <p className="adm-page-sub adm-cfg-help">
+        Şablon eklemek için “Şablon tasarla”ya basın: tasarım ekranında yazı, süs ve fotoğraf yerlerini yerleştirin, üst çubuktaki
+        şablon simgesiyle kaydedin. Müşterinin fotoğrafları kaydettiğiniz fotoğraf yerlerine oturur.
+      </p>
+      <div className="adm-cfg-filter" role="group" aria-label="Türe göre süz">
+        {([['', 'Hepsi'], ['sablon', 'Şablonlar'], ['gorsel', 'Görseller'], ['foto', 'Fotoğraflar']] as [DesignKind | '', string][]).map(([k, label]) => (
+          <button key={k || 'hepsi'} type="button" className="btn btn-secondary btn-sm" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {label} ({k ? designs.filter((d) => kindOf(d) === k).length : designs.length})
+          </button>
+        ))}
       </div>
 
       {loading ? (
@@ -71,7 +90,7 @@ export default function AdminHazirTasarimlarPage() {
 
           {/* ── TASARIMLAR ── */}
           <div>
-            {designs.length === 0 ? (
+            {shown.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-state-icon"><IconPalette size={40} /></div>
                 <div className="empty-state-title">Henüz tasarım yok</div>
@@ -81,7 +100,7 @@ export default function AdminHazirTasarimlarPage() {
               </div>
             ) : (
               <div className="adm-list">
-                {designs.map(design => (
+                {shown.map(design => (
                   <div key={design.id} className={`card adm-row ${design.active ? '' : 'is-inactive'}`}>
                     <div className="adm-cfg-thumb">
                       {design.imagePublicId ? (
@@ -92,12 +111,13 @@ export default function AdminHazirTasarimlarPage() {
                           style={{ objectFit: 'cover' }}
                           sizes="44px"
                         />
-                      ) : null}
+                      ) : <span className="adm-cfg-kind-ico"><IconPalette size={22} /></span>}
                     </div>
                     <div className="adm-row-main">
                       <div className="adm-row-title">{design.name}</div>
                       <div className="adm-row-slug">
                         <span className="adm-code">{design.code}</span>
+                        <span className="badge badge-muted">{{ sablon: 'Şablon', gorsel: 'Görsel', foto: 'Fotoğraf' }[kindOf(design)]}</span>
                         <span>Sıra: {design.order}</span>
                       </div>
                     </div>

@@ -28,6 +28,7 @@ export default function EditDesignPage() {
 
   const handleSubmit = async (data: ConfiguratorItemFormData) => {
     await updateDesignAction(id, {
+      kind:          data.kind,
       code:          data.code,
       name:          data.name,
       imagePublicId: data.imagePublicId,
