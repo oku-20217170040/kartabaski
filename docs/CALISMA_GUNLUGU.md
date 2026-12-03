@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Kalan 10 kupanın 3D modeli kontrol edildi; Afilli kulbu düzeltildi
+- Neden: sahip, Elegance / Bella / set / takım düzeltmelerinden sonra diğer kupaların da kontrol edilmesini istedi.
+- Ne: Lüks, Kahve, Latte, Pro, Seramik, Büyük, Sihirli, Porselen Kahve ve Porselen Motto fotoğraflarla uyumlu bulundu, değişmedi. Afilli Porselen Kupa'nın kulbu yuvarlak ve aşağıdaydı; artık fotoğraftaki gibi köşeli yamuk, ağzın hemen altından çıkıyor.
+- Nasıl: her ürünün ilk üç fotoğrafı tek sayfada toplanıp canlı tasarım ekranındaki 3D görüntüyle yan yana karşılaştırıldı. Afilli 800×800 fotoğraftan (uhfzycwki1qy9l4mgbkn) yeniden ölçüldü: gövde 151–567 px; kulp köşelerine yakın noktalar eklendi ki eğri köşeleri yuvarlamasın.
+- Doğrulama: `__tests__/mug3d.test.ts` geçti, tür ve lint temiz; Afilli yerelde siyah kulpla fotoğrafla karşılaştırıldı.
+- Açık / dikkat: Pro Kupa'nın kulbu fotoğrafta biraz daha uzun oval ve ağza daha yakın; fark küçük olduğu için dokunulmadı.
+
 ## 04.12.2026 — Tabaklı Kahve Fincanı 3D modeli kontrol edildi (değişiklik yok)
 - Neden: set ve takımdaki basık fincan sorunu bu modelde de var mı diye sahip kontrol istedi.
 - Ne: model ürün fotoğrafıyla uyumlu bulundu; kod değişmedi.

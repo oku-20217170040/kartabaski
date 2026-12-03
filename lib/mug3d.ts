@@ -184,9 +184,16 @@ function motto(): MugModel {
   });
 }
 
+/**
+ * Afilli: köşeli yamuk kulp; ağzın hemen altından düze yakın çıkar, dış kenarı aşağı doğru dışa açılır,
+ * alt kolu çapraz gövdeye döner. Ölçüler 800×800 ürün fotoğrafından (uhfzycwki1qy9l4mgbkn), gövde 151–567 px.
+ */
 function afilli(): MugModel {
-  const m = measure(40, 508, 60, 508);
-  const path = m.path([[502, 150], [532, 132], [564, 127], [592, 137], [612, 164], [637, 213], [655, 262], [660, 300], [648, 331], [620, 353], [578, 374], [533, 392], [502, 408]]);
+  const m = measure(151, 567, 205, 603);
+  const path = m.path([
+    [566, 262], [600, 256], [635, 254], [655, 258], [666, 272], [674, 300], [684, 340], [693, 380],
+    [696, 404], [688, 422], [665, 432], [630, 444], [598, 455], [566, 466],
+  ]);
   return model('afilli', 'accent', m, [{ path, radius: m.r(19), depth: 1.3, to: 0.05 }], { print: area(m.height, 0.12) });
 }
 
