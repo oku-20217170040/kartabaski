@@ -240,12 +240,20 @@ function takim(): MugModel {
   ], { saucer: { radius: 1.0, height: 0.17, seat: 0.08 }, colors: SET_COLORS });
 }
 
-/** Fincan seti: C kulplu küçük fincan; kulp ve tabak renkli. */
+/**
+ * Fincan seti: çapı kadar yüksek düz fincan; kulp üstte yataya yakın çıkar, dışta kıvrılıp aşağı ve içe iner
+ * (kulak biçimi). Tabak ince ve sığ. Kulp ve tabak renkli.
+ * Ölçüler 1176×1043 ürün fotoğrafından (fjs64jqf7zyboa39neuq); gövde 354–786 px, yükseklik bakış açısı düzeltilerek.
+ */
 function set(): MugModel {
-  const m = measure(211, 468, 128, 303);
-  const path = m.path([[466, 180], [500, 177], [540, 181], [563, 196], [567, 218], [563, 240], [554, 260], [542, 280], [526, 290], [498, 297], [466, 292]]);
-  return model('set', 'set', m, [{ path, radius: m.r(13), depth: 1.2 }], {
-    saucer: { radius: 0.97, height: 0.17, seat: 0.08 }, colors: SET_COLORS,
+  const m = measure(354, 786, 262, 716);
+  const path = m.path([
+    [786, 314], [840, 310], [895, 312], [938, 322], [962, 345], [968, 378], [960, 418],
+    [943, 458], [920, 495], [890, 528], [855, 550], [818, 560], [786, 560],
+  ]);
+  // Uçlar gövde renginde: fotoğrafta kulp gövdedeki beyaz pabuçlara oturur.
+  return model('set', 'set', m, [{ path, radius: m.r(23), depth: 1.3, from: 0.07, to: 0.07 }], {
+    saucer: { radius: 0.97, height: 0.12, seat: 0.055 }, colors: SET_COLORS, print: area(m.height, 0.12, 0.1),
   });
 }
 

@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Kahve Fincan Seti 3D modeli yeniden yapıldı
+- Neden: sahip, `/tasarla/kahve-fincan-seti-6li-set` modelinin ürün fotoğrafına benzemediğini bildirdi (fincan basık, kulp farklı, tabak kalın).
+- Ne: fincan çapı kadar yüksek (eski model 0,68 oranındaydı); kulp üstte yataya yakın çıkıp dışta kıvrılan, aşağıda gövdeye dönen kulak biçiminde, uçları gövdedeki beyaz pabuçlara oturur; tabak ince ve sığ.
+- Nasıl: 1176×1043 ürün fotoğrafından (fjs64jqf7zyboa39neuq) gövde 354–786 px ölçüldü; fotoğraf üstten çekildiği için yükseklik bakış açısıyla düzeltildi (~1,05 × çap). Kulp uçları `from`/`to` ile gövde renginde. Tabak `height` 0.17 → 0.12, `seat` 0.08 → 0.055. Eski ölçü üstten çekilmiş bir görselden alındığı için fincan basık çıkmıştı.
+- Doğrulama: `__tests__/mug3d.test.ts` geçti, tür ve lint temiz; yerelde siyah ve kırmızı renkte fotoğrafla karşılaştırıldı.
+- Açık / dikkat: yükseklik oranı fotoğraftan tahmin; gerçek cm ölçüsü gelirse güncellenmeli.
+
 ## 03.12.2026 — Bella kupa 3D modeli ve Elegance kulp bağlantısı düzeltildi
 - Neden: sahip Bella'nın modelinin kontrol edilmesini istedi; Elegance'ta kulbun gövdeye bağlandığı iki yerde ince "boyun" olduğunu ekran görüntüsüyle gösterdi.
 - Ne: Bella'nın kulbu fotoğraftaki gibi iri, kalın, D biçiminde; ağzın hemen altından tabana yakın yere iniyor. Taban yuvarlağı fotoğraftan ölçüldü. Elegance'ın kulbu boyunsuz, gövdeye oturan tam halka.
