@@ -199,7 +199,8 @@ function elegance(): MugModel {
     const a = (deg * Math.PI) / 180;
     return [884 + 98 * Math.cos(a), 554 + 98 * Math.sin(a)];
   };
-  const path = m.path([[805, 468], ...[-125, -90, -55, -25, 0, 25, 55, 90, 125].map(ring), [805, 640]]);
+  // Halka gövdeye boyunsuz oturur: sol yayı gövdenin içinde kalır (uçlar ±170°, eksenden ~0.465).
+  const path = m.path([-170, -145, -120, -90, -60, -30, 0, 30, 60, 90, 120, 145, 170].map(ring), 'none');
   const step = m.r(825 - 688);
   return model('elegance', 'plain', m, [{ path, radius: m.r(27), depth: 1.3 }], {
     base: { radius: 0.3, foot: 0.008, rise: step },
@@ -211,12 +212,20 @@ function elegance(): MugModel {
   });
 }
 
-/** Bella: uzun düz gövdeli porselen kupa, tabanda ince bir basamak. */
+/**
+ * Bella: uzun düz gövdeli porselen kupa; taban yuvarlanarak daralır. Kulp iri ve kalın, D biçiminde,
+ * ağzın hemen altından tabana yakın yere iner. Ölçüler 1220×1403 ürün fotoğrafından (bkc1qjgud0pwds0jgedh).
+ */
 function bella(): MugModel {
-  const m = measure(130, 486, 178, 590);
-  const path = m.path([[486, 245], [530, 240], [570, 248], [600, 268], [616, 300], [624, 340], [622, 380], [614, 415], [598, 440], [570, 458], [530, 468], [486, 470]]);
-  return model('bella', 'plain', m, [{ path, radius: m.r(16), depth: 1.2 }], {
-    base: { radius: 0.38, foot: 0.01, rise: 0.19 }, print: area(m.height, 0.22, 0.1),
+  const m = measure(227, 847, 335, 1040);
+  const path = m.path([
+    [847, 438], [900, 432], [960, 440], [1020, 465], [1060, 505], [1080, 550], [1088, 610],
+    [1084, 670], [1070, 720], [1045, 765], [1005, 800], [955, 818], [900, 818], [847, 815],
+  ]);
+  return model('bella', 'plain', m, [{ path, radius: m.r(32), depth: 1.05 }], {
+    base: { radius: 0.31, foot: 0.006, rise: 0.2 },
+    profile: [[0.31, 0.006], [0.33, 0.016], [0.382, 0.048], [0.429, 0.081], [0.465, 0.129], [0.485, 0.177], [0.496, 0.226], [0.5, 0.26]],
+    print: area(m.height, 0.22, 0.1),
   });
 }
 
