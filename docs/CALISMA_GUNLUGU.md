@@ -48,11 +48,12 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Doğrulama:
   - Bütün yeni şablonlar gerçek yazı tipleriyle ekranda tek tek görüldü. Taşmalar düzeltildi: kemer yan yazısı, kalbim yazısı, Amedspor renkleri.
   - jest: şablon, hazır şablon, mug3d ve vitrin testleri geçti.
-  - Canlıda `/sablonlar/trend-ve-meme`, `/sablonlar/taraftar` ve `/sablonlar/dini` için 200 beklendi; sonuç aşağıdaki dağıtım notunda.
+  - Canlı (PR #101, Oracle Docker, geri dönüş imajı `kartabaski:onceki-20261203`): `/sablonlar/trend-ve-meme`, `/sablonlar/taraftar`, `/sablonlar/dini`, `/tasarla/luks-kupa` 200; Arapça yazı tipi dosyası 200; `/admin/konfigurator` girişe yönlendiriyor (307). Disk %83.
 - Açık / dikkat:
   - Hadisler yalnız bilinen sahih kaynaklardan, kaynak kartta yazılı. Yeni söz eklerken uydurma olduğu bilinen sözlerden kaçının.
   - Amedspor kuruluş yılı 1990 olarak yazıldı.
   - Paneldeki "Şablon olarak kaydet" düğmesi yalnız admin oturumunda görünür.
+  - Yönetim paneli kullanım kılavuzu (27 sayfa PDF, 19 bölüm) depoya konmadı; sahibin bilgisayarında. Ekranlar gerçek panel arayüzünden, örnek veriyle (müşteri bilgisi yok) çekildi: proje kopyası + sahte Firestore + headless Chrome `--screenshot`, sonra HTML → `--print-to-pdf`.
 
 ## 02.12.2026 — Meta geliştirici hesabı kısıtlandı; Instagram, Facebook, Threads otomasyonu kapatıldı
 - Neden: 01.12 akşamından beri Instagram, Facebook ve Threads paylaşımları "API access blocked (kod 200)" ile başarısız; Telegram grubuna hata bildirimleri yağıyordu.
