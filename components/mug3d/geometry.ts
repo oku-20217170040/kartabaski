@@ -107,7 +107,7 @@ export function paintHandle(part: HandlePart, model: MugModel, colors: MugColors
       mixed.copy(band).lerp(body, THREE.MathUtils.smoothstep(position.getY(i), model.band - 0.004, model.band + 0.004));
     } else {
       const t = part.rings ? Math.floor(i / (part.around + 1)) / part.rings : 0.5;
-      let k = 1;
+      let k = part.tube.plain ? 0 : 1;
       if (from) k *= THREE.MathUtils.smoothstep(t, from - 0.018, from + 0.018);
       if (to) k *= THREE.MathUtils.smoothstep(1 - t, to - 0.018, to + 0.018);
       mixed.copy(body).lerp(handle, k);

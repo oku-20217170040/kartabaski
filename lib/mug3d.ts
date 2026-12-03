@@ -24,6 +24,8 @@ export interface Tube {
   to?: number;
   /** Uçlar yuvarlatılır (gövdeye değmeyen parçalar). */
   caps?: boolean;
+  /** Parça hiç boyanmaz, gövde renginde kalır (kulbun oturduğu pabuç). */
+  plain?: boolean;
 }
 
 export interface MugModel {
@@ -232,12 +234,16 @@ function bella(): MugModel {
 const SET_COLORS: Record<string, string> = { siyah: '#141416', 'kırmızı': '#E3231A' };
 
 /** T kulplu fincan takımı: yatay sap ve dikey tutamak; kulp ve tabak renkli. */
+/**
+ * Ölçüler 1120×873 ürün fotoğrafından (shiylkkso5oezgfnauwz): gövde 353–767 px; fincan çapından biraz yüksek.
+ * Sap gövdenin ortasının biraz üstünden çıkar; tutamak ağız hizasından tabağa yakın yere iner.
+ */
 function takim(): MugModel {
-  const m = measure(221, 478, 101, 300);
+  const m = measure(353, 767, 190, 620);
   return model('takim', 'set', m, [
-    { path: m.path([[478, 236], [520, 236], [562, 236]], 'start'), radius: m.r(20), depth: 1, from: 0.3 },
-    { path: m.path([[568, 140], [568, 236], [568, 290]], 'none'), radius: m.r(20), depth: 1, caps: true },
-  ], { saucer: { radius: 1.0, height: 0.17, seat: 0.08 }, colors: SET_COLORS });
+    { path: m.path([[767, 390], [830, 390], [900, 390]], 'start'), radius: m.r(34), depth: 1, from: 0.3 },
+    { path: m.path([[910, 242], [910, 390], [910, 560]], 'none'), radius: m.r(33), depth: 1, caps: true },
+  ], { saucer: { radius: 0.99, height: 0.12, seat: 0.055 }, colors: SET_COLORS });
 }
 
 /**
@@ -246,13 +252,15 @@ function takim(): MugModel {
  * Ölçüler 1176×1043 ürün fotoğrafından (fjs64jqf7zyboa39neuq); gövde 354–786 px, yükseklik bakış açısı düzeltilerek.
  */
 function set(): MugModel {
-  const m = measure(354, 786, 262, 716);
+  // Yandan çekilmiş ürün fotoğrafı (1043 px genişlik): gövde 462–805 px, ağız 440, taban 790.
+  const m = measure(462, 805, 440, 790);
   const path = m.path([
-    [786, 314], [840, 310], [895, 312], [938, 322], [962, 345], [968, 378], [960, 418],
-    [943, 458], [920, 495], [890, 528], [855, 550], [818, 560], [786, 560],
+    [815, 492], [860, 486], [900, 488], [925, 500], [935, 520], [932, 550], [920, 590],
+    [900, 630], [875, 668], [848, 695], [815, 708],
   ]);
-  // Uçlar gövde renginde: fotoğrafta kulp gövdedeki beyaz pabuçlara oturur.
-  return model('set', 'set', m, [{ path, radius: m.r(23), depth: 1.3, from: 0.07, to: 0.07 }], {
+  // Kulbun oturduğu beyaz pabuçlar: gövde renginde kısa çıkıntılar.
+  const lug = (y: number): Tube => ({ path: m.path([[808, y - 16], [808, y], [808, y + 16]], 'none'), radius: m.r(13), depth: 1.7, plain: true, caps: true });
+  return model('set', 'set', m, [{ path, radius: m.r(16), depth: 1.25 }, lug(496), lug(706)], {
     saucer: { radius: 0.97, height: 0.12, seat: 0.055 }, colors: SET_COLORS, print: area(m.height, 0.12, 0.1),
   });
 }
