@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Kahve Fincan Takımı (T kulp) 3D modeli düzeltildi
+- Neden: sahip, T kulbun modelde çok aşağıda durduğunu bildirdi.
+- Ne: fincan çapından biraz yüksek (eski model 0,77 oranında basıktı); tutamak ağız hizasından tabağa yakın yere iniyor, sap gövdenin ortasının biraz üstünden çıkıyor; tabak ince.
+- Nasıl: 1120×873 ürün fotoğrafından (shiylkkso5oezgfnauwz) gövde 353–767 px, sap ve tutamak satır taramasıyla ölçüldü. Eski ölçüler de setteki gibi üstten çekilmiş bir görselden alınmıştı. Tabak `height` 0.17 → 0.12, `seat` 0.08 → 0.055.
+- Doğrulama: `__tests__/mug3d.test.ts` geçti, tür ve lint temiz; yerelde ekranda fotoğrafla karşılaştırıldı.
+- Açık / dikkat: oranlar fotoğraftan; tabaklı Kahve Fincanı (`tabakli`) da aynı yöntemle bakılmadı.
+- Aynı işte Kahve Fincan Seti kulbu da düzeltildi (sahip: "onun da kulpu sıkıntılı"): kulp ağza dayanıyor, pabuçlar kulp üstünde şerit gibi duruyordu. Yandan çekilmiş ürün fotoğrafından (gövde 462–805 px) kulp ağzın altından çıkıp gövdenin alt dörtte birine inecek biçimde yeniden ölçüldü; pabuçlar ayrı, dik, gövde renginde parçalar (`Tube.plain`, `paintHandle` boyamaz).
+
 ## 03.12.2026 — Kahve Fincan Seti 3D modeli yeniden yapıldı
 - Neden: sahip, `/tasarla/kahve-fincan-seti-6li-set` modelinin ürün fotoğrafına benzemediğini bildirdi (fincan basık, kulp farklı, tabak kalın).
 - Ne: fincan çapı kadar yüksek (eski model 0,68 oranındaydı); kulp üstte yataya yakın çıkıp dışta kıvrılan, aşağıda gövdeye dönen kulak biçiminde, uçları gövdedeki beyaz pabuçlara oturur; tabak ince ve sığ.
