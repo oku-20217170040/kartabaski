@@ -19,6 +19,12 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Tabaklı Kahve Fincanı 3D modeli kontrol edildi (değişiklik yok)
+- Neden: set ve takımdaki basık fincan sorunu bu modelde de var mı diye sahip kontrol istedi.
+- Ne: model ürün fotoğrafıyla uyumlu bulundu; kod değişmedi.
+- Nasıl: 1024×1024 ürün fotoğrafı (goldbb3vy27s53zwuayp) ölçüldü: gövde 272–636 px, yükseklik/çap ≈ 1,0 (modelde 1,03); kulp ağzın ~%16 altından çıkıp gövdenin alt dörtte birine iniyor, dışa çıkıntısı çapın ~0,34'ü (modelde 0,32); tabak kalın kenarlı derin çanak, çapı fincanın ~2 katı (modelde aynı). Canlı tasarım ekranında siyah tabakla karşılaştırıldı.
+- Açık / dikkat: fotoğraftaki kulp biraz daha köşeli ve kalın; sahip isterse ince ayar yapılabilir.
+
 ## 04.12.2026 — Kahve Fincan Takımı (T kulp) 3D modeli düzeltildi
 - Neden: sahip, T kulbun modelde çok aşağıda durduğunu bildirdi.
 - Ne: fincan çapından biraz yüksek (eski model 0,77 oranında basıktı); tutamak ağız hizasından tabağa yakın yere iniyor, sap gövdenin ortasının biraz üstünden çıkıyor; tabak ince.
