@@ -5,7 +5,7 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
@@ -45,6 +45,8 @@ export interface MugModel {
   profile?: [number, number][];
   /** Renkli alt bandın yüksekliği (`band`). */
   band?: number;
+  /** Ürünün kendi renk seçeneği yoksa (renk adı boş) kupanın varsayılan rengi. */
+  defaultColor?: string;
   saucer?: { radius: number; height: number; seat: number };
   /** Gövde krem sır mı (beyaz porselen değil). */
   cream: boolean;
@@ -290,10 +292,27 @@ function halka(): MugModel {
   });
 }
 
+/**
+ * Karizma: beyaz gövde, siyah iç yüzey, siyah kulp ve gövdeden biraz içeri çekilmiş siyah alt bant.
+ * Ölçü 1500 px ürün fotoğrafından: gövde çapı 840 px, gövde 318→1270 px arası (rim merkezi → taban merkezi).
+ */
+function karizma(): MugModel {
+  const m = measure(490, 1330, 318, 1270);
+  const path = m.path([[455, 421], [400, 421], [330, 425], [265, 445], [215, 490], [180, 560], [163, 640], [172, 740], [205, 820], [265, 875], [340, 905], [455, 915]]);
+  return model('karizma', 'accent', m, [{ path, radius: m.r(41), depth: 1 }], {
+    colors: { siyah: '#141414' },
+    defaultColor: 'siyah',
+    base: { radius: 0.3, foot: 0.006, rise: 0.33 },
+    profile: [[0.3, 0.006], [0.335, 0.02], [0.372, 0.06], [0.39, 0.107], [0.4, 0.155], [0.41, 0.2], [0.421, 0.248], [0.433, 0.295], [0.44, 0.325], [0.5, 0.345]],
+    band: 0.33,
+    print: area(m.height, 0.37, 0.08),
+  });
+}
+
 export const MUG_MODELS: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
-  elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(),
+  elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(),
 };
 
 /** Ürün ya da bardak adının başı → model. */
@@ -311,6 +330,7 @@ const NAMES: [string, MugModelId][] = [
   ['kahve fincan takimi', 'takim'],
   ['kahve fincan seti', 'set'],
   ['halka kulplu kupa', 'halka'],
+  ['karizma kupa', 'karizma'],
   ['buyuk beyaz kupa', 'buyuk'],
   ['latte fincani', 'latte'],
   ['kahve fincani', 'kahve'],
@@ -357,7 +377,7 @@ export function swatchColor(m: MugModel | null, name: string): string {
 
 /** Katalogdaki renk adından kupa renkleri; bilinmeyen ve "Beyaz" düz beyazdır. */
 export function mugPalette(m: MugModel, color?: string): MugColors {
-  const key = (color ?? '').trim().toLocaleLowerCase('tr-TR');
+  const key = (color || m.defaultColor || '').trim().toLocaleLowerCase('tr-TR');
   if (key === 'transparan') return { ...all(CREAM), handle: '#F4F1E9' };
   const hex = m.colors[key];
   if (!hex || m.finish === 'plain' || m.finish === 'magic') return all(WHITE);
@@ -366,7 +386,8 @@ export function mugPalette(m: MugModel, color?: string): MugColors {
   switch (m.finish) {
     case 'handle': return { ...all(CREAM), handle: hex };
     case 'band': return { ...all(CREAM), band: hex };
-    case 'accent': return { ...all(WHITE), inner: hex, handle: hex };
+    // Alt bantlı aksan (Karizma): iç yüzey, kulp ve alt bant aynı renk; gövde beyaz.
+    case 'accent': return { ...all(WHITE), inner: hex, handle: hex, band: m.band ? hex : WHITE.body };
     case 'set': return { ...all(WHITE), handle: hex, saucer: hex };
     default: return { ...all(WHITE), saucer: hex };
   }

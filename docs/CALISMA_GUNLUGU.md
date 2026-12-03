@@ -19,6 +19,22 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Karizma Kupa için 3D model eklendi (KB-017)
+- Neden: Yeni eklenen Karizma Kupa (KB-017) tasarım ekranında 3D görünmüyordu; kullanıcı 3D model ve teknik özellik istedi.
+- Ne: Beyaz gövde, siyah iç yüzey, siyah kulp ve gövdeden içeri çekilmiş siyah alt bant. Varsayılan renk siyah.
+- Nasıl: Ürün fotoğrafı (1500 px) ölçüldü; gövde çapı 840 px, rim merkezi 318 px, taban merkezi 1270 px. lib/mug3d.ts: karizma() (finish accent + band + profile), NAMES, MUG_MODELS. Yeni alan MugModel.defaultColor (renk adı boşken varsayılan renk). mugPalette accent case: band alanı yalnız modelin bandı varsa aksan renginde. components/mug3d/geometry.ts paintHandle: accent+band modellerde üst kısım kulp rengi.
+- Doğrulama: npx jest __tests__/mug3d.test.ts (92/92), tsc ve eslint temiz; yerelde /tasarla/karizma-kupa ekranında 3D görünüm kontrol edildi (beyaz gövde, siyah iç, kulp ve alt bant).
+- Açık / dikkat: (1) Teknik özellikler yazılmadı: Teknofinal'de Karizma yok, arama sonucu boş; web aramasında da güvenilir ölçü bulunamadı. Ürün ml/ölçüsü sahibinden ya da fiziksel örnekten alınmalı. (2) Kulp fotoğraftaki gibi solda; 3D görünümde model kuralına göre sağda. (3) Alt bant düz siyah; fotoğraftaki dokulu desen yok.
+
+---
+## 04.12.2026 — KB-012..016 ve Afilli/Motto teknik özellikleri (veri, PR yok)
+- Neden: Kullanıcı son 5 ürünün (KB-012..016) ve diğer ürünlerin teknik özelliklerinin tedarikçi Teknofinal'e göre girilmesini istedi.
+- Ne: KB-012..016 açıklamalarına özellik satırları yazıldı (boştu). KB-009 Afilli ve KB-010 Motto özellik satırları tedarikçiyle güncellendi; fiyat blokları aynen kaldı. Sonradan KB-002 Pro Kupa özellik satırları (çap 8,2 cm, baskı alanı 8,5 × 20 cm) Premium kutulu kupa ile eşlenerek güncellendi. Fiyat alanlarına hiç dokunulmadı (doğrulandı).
+- Nasıl: Teknofinal ürün sayfalarından ölçü ve hacim okundu; metinler kendi cümlelerimizle yazıldı, tedarikçi görseli kullanılmadı. Yazım Firestore products belgelerine Admin SDK ile yapıldı (kod değişikliği yok). Önceki açıklamalar yedeklendi (scratchpad, depoya girmez).
+- Doğrulama: Firestore'dan geri okunup kontrol edildi. Canlı sayfa önbelleği (1 saat) nedeniyle site görünümü henüz kontrol edilmedi.
+- Açık / dikkat: (1) Fiyat tier satırları (tek adet / set / 45+) KB-012..016 için yok; sahibin fiyat listesinden eklenmeli. (2) KB-001, KB-003..008 ve KB-011 için Teknofinal karşılığı netleşmedi; eşleşme onayı bekliyor. (3) KB-016 tek adet mi 2'li set mi teyit edilmedi. (4) Afilli ve Motto değerleri sahibin önceki ölçüleriyle farklı (Afilli 6,8→7,5 cm, 180→225 ml; Motto 6,8→6 cm, 180→150 ml); fiziksel örnekten teyit edilmeli. (5) Git değişikliği yok; bu kayıt commit edilmedi. (6) HATA VE DÜZELTME: Admin SDK ile `updatedAt: new Date()` yazıldığı için ürün şeması (sayı bekliyor) belgeleri geçersiz saydı; KB-002, 009, 010, 012–016 canlıda 404 verdi. updatedAt ve createdAt sayıya (ms) çevrildi, alanlar doğrulandı. Canlı sayfa yeniden doğrulanana kadar ürün önbelleği (1 saat) 404'ü tutabilir; hemen yenilemek için ürün admin panelinden kaydedilebilir (revalidateTag tetiklenir).
+
+---
 ## 04.12.2026 — Halka Kulplu Kupa için 3D model eklendi
 - Neden: panelden yeni eklenen ürün (Halka Kulplu Kupa) tasarım ekranında 3D göstermiyordu; sahip modellenmesini istedi.
 - Ne: düz beyaz gövde, yanında tam daire kulp; halkanın dış yarısı seçilen renkte (Siyah, Kırmızı, Mavi), gövdeye bakan yarısı beyaz.

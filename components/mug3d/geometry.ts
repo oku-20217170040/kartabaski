@@ -104,7 +104,9 @@ export function paintHandle(part: HandlePart, model: MugModel, colors: MugColors
   const { from, to } = part.tube;
   for (let i = 0; i < attribute.count; i += 1) {
     if (model.band) {
-      mixed.copy(band).lerp(body, THREE.MathUtils.smoothstep(position.getY(i), model.band - 0.004, model.band + 0.004));
+      // Üstte kulp aksan renginde olan kupalarda (Karizma) üst kısım kulpla, diğerlerinde gövdeyle aynıdır.
+      const upper = model.finish === 'accent' ? handle : body;
+      mixed.copy(band).lerp(upper, THREE.MathUtils.smoothstep(position.getY(i), model.band - 0.004, model.band + 0.004));
     } else {
       const t = part.rings ? Math.floor(i / (part.around + 1)) / part.rings : 0.5;
       let k = part.tube.plain ? 0 : 1;
