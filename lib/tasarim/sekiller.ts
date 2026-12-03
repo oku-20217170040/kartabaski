@@ -284,6 +284,38 @@ const SHAPES: Record<string, { ad: string; draw: Draw }> = {
       c.fill();
     },
   },
+  octagram: {
+    ad: 'Sekiz köşeli yıldız',
+    draw: (c, w, h) => {
+      // İki kare üst üste: İslam süslemesindeki sekiz köşeli yıldız.
+      const k = 0.5 / Math.SQRT2;
+      poly(c, [[-k * w, -k * h], [k * w, -k * h], [k * w, k * h], [-k * w, k * h]]);
+      c.fill();
+      poly(c, [[0, -h / 2], [w / 2, 0], [0, h / 2], [-w / 2, 0]]);
+      c.fill();
+    },
+  },
+  crescent: {
+    ad: 'Hilal',
+    draw: (c, w, h) => {
+      // Dış dairenin sol yayı ile içteki dairenin yayı arasında kalan ay.
+      const d = 0.42;
+      const r = 0.86;
+      const x = (1 - r * r + d * d) / (2 * d);
+      const y = Math.sqrt(Math.max(0, 1 - x * x));
+      const a = Math.atan2(y, x);
+      const b = Math.atan2(y, x - d);
+      c.save();
+      c.scale(w / 2, h / 2);
+      c.rotate(-0.35);
+      c.beginPath();
+      c.arc(0, 0, 1, a, TAU - a);
+      c.arc(d, 0, r, -b, b, true);
+      c.closePath();
+      c.restore();
+      c.fill();
+    },
+  },
   'half-circle': { ad: 'Yarım daire', draw: (c, w, h) => { c.beginPath(); c.ellipse(0, h / 2, w / 2, h, 0, Math.PI, TAU); c.closePath(); c.fill(); } },
   hexagon: { ad: 'Altıgen', draw: (c, w, h) => { poly(c, [[0, -h / 2], [w / 2, -h / 4], [w / 2, h / 4], [0, h / 2], [-w / 2, h / 4], [-w / 2, -h / 4]]); c.fill(); } },
   diamond: { ad: 'Baklava', draw: (c, w, h) => { poly(c, [[0, -h / 2], [w / 2, 0], [0, h / 2], [-w / 2, 0]]); c.fill(); } },

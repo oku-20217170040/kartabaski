@@ -37,7 +37,10 @@ import type { DesignSide } from '@/lib/cart-types';
 import { trackEvent } from '@/lib/analytics-client';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { Side, applyReady, copySide, emptySide, insertPhotoLayer, isEmptySide, placePhoto, removePhoto, setReady } from '@/lib/tasarim/belge';
-import type { ReadyTemplate } from '@/lib/hazir-tasarimlar';
+import { ReadyTemplate, layersForTemplate, readyAsTemplate } from '@/lib/hazir-tasarim-turleri';
+import { useAuth } from '@/lib/auth-context';
+import { saveLayoutTemplateAction } from '@/lib/actions';
+import { cloudinaryUrl } from '@/lib/format';
 import { hitLayer, Geometry } from '@/lib/tasarim/ciz';
 import { PatternStyle, TextStyle, patternFrom } from '@/lib/tasarim/hazir-parcalar';
 import { moveTo } from '@/lib/tasarim/hareket';
@@ -301,18 +304,57 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   /** Bir yüzde tek desen olur; yenisi eskisinin yerini alır. */
   const addPattern = (style: PatternStyle) => add(patternFrom(style));
 
-  /** Yönetim panelinden eklenen hazır tasarım: yüzün tasarımı olur. */
+  /** Yönetim panelinden eklenen hazır tasarım: görsel yüzü kaplar, şablon uygulanır, fotoğraf eklenir. */
   const pickDesign = (design: ReadyTemplate) => {
+    if (design.kind === 'sablon') {
+      pickTemplate(readyAsTemplate(design), design.image ? { id: design.id, name: design.name, image: design.image } : undefined);
+      return;
+    }
+    if (design.kind === 'foto') {
+      void addReadyPhoto(design);
+      return;
+    }
     store.change(editing, (s) => applyReady(s, { id: design.id, name: design.name, image: design.image }));
     select(null); if (!desktop) setTab(null);
   };
 
-  const pickTemplate = (template: Template) => {
-    store.change(editing, (s) => ({ ...s, ready: undefined, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
+  const pickTemplate = (template: Template, ready?: { id: string; name: string; image: string }) => {
+    store.change(editing, (s) => ({ ...s, ready, ...applyTemplate(s.layers, template, s.photos.length, templateName) }));
     used.current[editing] = template.id;
     trackEvent('tpl_pick', { slug: template.id });
     select(null);
     if (!desktop) setTab(null);
+  };
+
+  /** Hazır fotoğraf, müşterinin kendi fotoğrafı gibi eklenir: siparişle birlikte gönderilir. */
+  const addReadyPhoto = async (design: ReadyTemplate) => {
+    if (current.photos.length >= room) { setError(`En fazla ${MAX_LINE_PHOTOS} fotoğraf eklenebilir.`); return; }
+    setError('');
+    setAdding(true);
+    try {
+      const res = await fetch(cloudinaryUrl(design.image, 'f_jpg,q_90,w_2400,c_limit'));
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const file = new File([blob], `${design.name || 'hazir-foto'}.jpg`, { type: blob.type || 'image/jpeg' });
+      await store.addFiles(editing, [file], sheet);
+      if (!desktop) setTab(null);
+    } catch {
+      setError('Hazır fotoğraf eklenemedi. Bağlantınızı kontrol edip yeniden deneyin.');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  /** Yönetici: bu yüzü "Hazır tasarımlar → Şablonlar" altına kaydeder. */
+  const { isAdmin } = useAuth();
+  const saveAsTemplate = async () => {
+    const layers = layersForTemplate(current.layers, Boolean(current.ready?.image));
+    if (!layers.length) { setError('Kaydetmek için önce bir tasarım yapın.'); return; }
+    const name = window.prompt('Şablonun adı (müşteri görür):', '')?.trim();
+    if (!name) return;
+    const category = window.prompt('Kategori (ör. Ayet & Hadis, Sevgi & Aile):', 'Diğer')?.trim() || 'Diğer';
+    const result = await saveLayoutTemplateAction({ name, category, layers, image: current.ready?.image });
+    window.alert(result.error ?? `"${name}" kaydedildi. Birkaç dakika içinde Şablonlar → Hazır tasarımlar altında görünür.`);
   };
 
   const addPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -559,6 +601,9 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         <button type="button" className="std-icon-btn" onClick={store.redo} disabled={!store.canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
         <button type="button" className="std-icon-btn" aria-pressed={shownTab === 'katman'} onClick={() => pickTab('katman')} aria-label="Katmanlar" title="Katmanlar"><ILayers /></button>
         <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /></button>
+        {isAdmin && (
+          <button type="button" className="std-icon-btn" onClick={saveAsTemplate} disabled={!hasContent} aria-label="Şablon olarak kaydet (yönetici)" title="Şablon olarak kaydet (yönetici)"><ITemplates /></button>
+        )}
         <button type="button" className="std-buy" onClick={() => { setError(''); select(null); setFinish(true); }} disabled={!hydrated}>
           <ICart size={20} /> <span>{lineKey ? 'Kaydet' : 'Sepete ekle'}</span>
         </button>

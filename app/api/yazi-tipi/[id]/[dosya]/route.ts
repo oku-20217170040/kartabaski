@@ -2,13 +2,14 @@ import { mkdir, readFile, rename, writeFile } from 'fs/promises';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
 import { fontInfo, isKnownFont } from '@/lib/tasarim/yazi-tipleri';
+import { ARABIC_FONTS } from '@/lib/tasarim/yazi-dosya';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Diskte tutulur (Docker'da ayrı birim): siparişte kullanılan tip kaynak kapansa da basılabilir. */
 const CACHE_DIR = path.join(process.cwd(), '.next', 'cache', 'yazi-tipleri');
-const FILE_RE = /^(latin|latin-ext)-([1-9]00)-(normal|italic)\.woff2$/;
+const FILE_RE = /^(latin|latin-ext|arabic)-([1-9]00)-(normal|italic)\.woff2$/;
 
 const send = (body: Buffer) =>
   new NextResponse(new Uint8Array(body), {
@@ -24,6 +25,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string;
   if (!parts || id === 'duz' || id === 'el' || !isKnownFont(id)) return missing(404);
   const font = fontInfo(id);
   const weight = Number(parts[2]);
+  if (parts[1] === 'arabic' && !ARABIC_FONTS.has(id)) return missing(404);
   if ((weight !== font.n && weight !== font.b) || (parts[3] === 'italic' && !font.i)) return missing(404);
 
   const file = path.join(CACHE_DIR, `${id}-${dosya}`);

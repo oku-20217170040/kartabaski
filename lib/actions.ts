@@ -88,3 +88,31 @@ export async function deleteDesignAction(id: string): Promise<void> {
   await _deleteDesign(id);
   revalidateTag('designs');
 }
+
+/**
+ * Tasarım ekranındaki bir yüzü "Hazır tasarımlar → Şablonlar" altına kaydeder. Katmanlar sunucuda yeniden
+ * doğrulanır; geçersizse kayıt yapılmaz ve sebebi döner.
+ */
+export async function saveLayoutTemplateAction(input: { name: string; category: string; layers: unknown; image?: string }): Promise<{ id?: string; error?: string }> {
+  await requireAdmin();
+  const { LayersSchema } = await import('./tasarim/model');
+  const name = String(input.name ?? '').trim().slice(0, 60);
+  const category = String(input.category ?? '').trim().slice(0, 40) || 'Diğer';
+  if (!name) return { error: 'Şablona bir ad verin.' };
+  const layers = LayersSchema.safeParse(input.layers);
+  if (!layers.success || !layers.data.length) return { error: 'Tasarım boş ya da okunamadı.' };
+  const image = typeof input.image === 'string' && /^[\w/-]{1,200}$/.test(input.image) ? input.image : undefined;
+  const id = await _createDesign({
+    code: `S${Date.now().toString(36).slice(-5).toUpperCase()}`,
+    name,
+    category,
+    kind: 'sablon',
+    // Firestore tanımsız alan kabul etmez.
+    layers: JSON.parse(JSON.stringify(layers.data)),
+    ...(image ? { imagePublicId: image } : {}),
+    active: true,
+    order: 1,
+  });
+  revalidateTag('designs');
+  return { id };
+}

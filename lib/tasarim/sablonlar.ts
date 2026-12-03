@@ -16,12 +16,14 @@ import { retroPoster, gunAy } from './sablon/retro';
 import { ekler } from './sablon/ekler';
 import { kis } from './sablon/kis';
 import { tesekkur } from './sablon/tesekkur';
+import { din } from './sablon/din';
+import { taraftar } from './sablon/taraftar';
 
 export type { Names, Template };
 
 export const TEMPLATES: Template[] = [
   ...trend, ...ekran, ...oyun, ...kelime, ...fisEtiket, ...retroPoster, ...grafik, ...gunAy,
-  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...kis, ...tesekkur,
+  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...kis, ...tesekkur, ...taraftar, ...din,
 ];
 
 /** Gruplar listede bu sırayla görünür; her birinin simgesi bir renkli çizimdir. */
@@ -51,6 +53,8 @@ export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
   { ad: 'Şehirler', ikon: 'round-pushpin' },
   { ad: 'Burçlar', ikon: 'crystal-ball' },
   { ad: 'Yaş günü', ikon: 'party-popper' },
+  { ad: 'Taraftar', ikon: 'stadium' },
+  { ad: 'Dini', ikon: 'mosque' },
   { ad: 'Spor', ikon: 'soccer-ball' },
   { ad: 'Hobiler', ikon: 'artist-palette' },
   { ad: 'Evcil dost', ikon: 'cat-face' },
@@ -156,7 +160,7 @@ export function searchTemplates(query: string): Template[] {
   return index.filter(([, text]) => words.every((w) => text.includes(w))).map(([t]) => t);
 }
 
-const FRESH = new Set([...ekler, ...kis, ...tesekkur].map((t) => t.id));
+const FRESH = new Set([...ekler, ...kis, ...tesekkur, ...taraftar, ...din].map((t) => t.id));
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
 

@@ -15,12 +15,24 @@ describe('mugModelFor', () => {
     ['Büyük Beyaz Kupa — Kişiye Özel Baskı', 'buyuk'],
     ['Latte Fincanı — Kişiye Özel Baskı', 'latte'],
     ['Kahve Fincanı — Kişiye Özel Baskı', 'kahve'],
+    ['ELEGANCE BEYAZ KAHVE FİNCANI', 'elegance'],
+    ['BELLA PORSELEN KUPA', 'bella'],
+    ['KAHVE FİNCAN TAKIMI (T Kulplu)', 'takim'],
+    ['KAHVE FİNCAN SETİ', 'set'],
   ])('%s → %s', (title, id) => {
     expect(mugModelFor(title)?.id).toBe(id);
   });
 
   it('modeli olmayan kupada null döner', () => {
     expect(mugModelFor('Termos Bardak')).toBeNull();
+  });
+});
+
+describe('takım ve set renkleri', () => {
+  it('kulp ve tabak boyanır, gövde beyaz kalır', () => {
+    const c = mugPalette(MUG_MODELS.set, 'Kırmızı');
+    expect([c.handle, c.saucer]).toEqual(['#E3231A', '#E3231A']);
+    expect(c.body).not.toBe('#E3231A');
   });
 });
 
