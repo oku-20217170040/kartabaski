@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Halka Kulplu Kupa için 3D model eklendi
+- Neden: panelden yeni eklenen ürün (Halka Kulplu Kupa) tasarım ekranında 3D göstermiyordu; sahip modellenmesini istedi.
+- Ne: düz beyaz gövde, yanında tam daire kulp; halkanın dış yarısı seçilen renkte (Siyah, Kırmızı, Mavi), gövdeye bakan yarısı beyaz.
+- Nasıl: `lib/mug3d.ts` içinde `halka()` modeli, ad eşlemesi `halka kulplu kupa`. 1500×1500 ürün fotoğrafından (naoojzuxybfljfpcvpgz) ölçüldü: gövde 226–845 px, halka merkezi (1083, 966), orta çizgi yarıçapı 224 px, kalınlık 81 px. Renk bölgesi `from`/`to` ile (tepeden −85°, dibe 90°). Gövde ve kulp boyası için `set` kaplaması kullanıldı (beyaz gövde, renkli kulp; tabak yok). Test listesine eklendi; CLAUDE.md'de model sayısı 16.
+- Doğrulama: `__tests__/mug3d.test.ts` (89) geçti, tür ve lint temiz; yerelde siyah ve kırmızıda fotoğrafla karşılaştırıldı.
+- Açık / dikkat: renk sınırı fotoğraftakinden biraz yumuşak; halka geniş olduğu için dar ekranda sağdaki görünüm düğmelerinin altına biraz giriyor. Yeni ürün eklendiğinde 3D model ancak adı `NAMES` listesindeki bir başlangıçla eşleşirse çıkar.
+
 ## 04.12.2026 — Kalan 10 kupanın 3D modeli kontrol edildi; Afilli kulbu düzeltildi
 - Neden: sahip, Elegance / Bella / set / takım düzeltmelerinden sonra diğer kupaların da kontrol edilmesini istedi.
 - Ne: Lüks, Kahve, Latte, Pro, Seramik, Büyük, Sihirli, Porselen Kahve ve Porselen Motto fotoğraflarla uyumlu bulundu, değişmedi. Afilli Porselen Kupa'nın kulbu yuvarlak ve aşağıdaydı; artık fotoğraftaki gibi köşeli yamuk, ağzın hemen altından çıkıyor.
