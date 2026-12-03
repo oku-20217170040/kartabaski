@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Bella kupa 3D modeli ve Elegance kulp bağlantısı düzeltildi
+- Neden: sahip Bella'nın modelinin kontrol edilmesini istedi; Elegance'ta kulbun gövdeye bağlandığı iki yerde ince "boyun" olduğunu ekran görüntüsüyle gösterdi.
+- Ne: Bella'nın kulbu fotoğraftaki gibi iri, kalın, D biçiminde; ağzın hemen altından tabana yakın yere iniyor. Taban yuvarlağı fotoğraftan ölçüldü. Elegance'ın kulbu boyunsuz, gövdeye oturan tam halka.
+- Nasıl: Bella ölçüleri 1220×1403 ürün fotoğrafından (gövde 227–847 px, kulp orta çizgisi satır satır iç/dış kenardan), tabanı `profile` ile. Elegance halkası −170°…170° arası; sol yayı gövdenin içinde kaldığı için uçlar kırpılmıyor (`'none'`). Eski yolda uçlar gövdeye 0.47'ye çekildiği için yatay bir boyun oluşuyordu.
+- Doğrulama: `__tests__/mug3d.test.ts` geçti, tür ve lint temiz; yerelde iki model döndürülerek fotoğrafla karşılaştırıldı.
+- Açık / dikkat: öbür modellerde de uçlar 0.47'ye çekiliyor; ince kulplarda bu boyun görünebilir, şikâyet gelirse aynı yöntemle bakılmalı.
+
 ## 03.12.2026 — Elegance fincanın 3D modeli yeniden yapıldı
 - Neden: sahip, `/tasarla/elegance-beyaz-kahve-fincani` ekranındaki 3D modelin ürüne hiç benzemediğini bildirdi. Model düz bir kupa gibiydi; kulp küçük bir C biçimindeydi.
 - Ne: üstte düz silindir, alt üçte birde dışa taşan basamak, altında tabana doğru daralan koni; kulp kalın, tam bir halka.
