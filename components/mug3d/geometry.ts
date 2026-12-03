@@ -24,13 +24,14 @@ function rim(r: number, lip: number, from: number, to: number): [number, number]
   });
 }
 
-export function buildBody({ radius: r, height: h, base, band }: MugModel, outer: THREE.Material, inner: THREE.Material, bottom: THREE.Material) {
+export function buildBody({ radius: r, height: h, base, band, profile }: MugModel, outer: THREE.Material, inner: THREE.Material, bottom: THREE.Material) {
   const group = new THREE.Group();
   const lip = h - WALL / 2;
   const { radius: rb, foot, rise } = base;
+  const side = profile ?? corner(rb, foot, r, rise);
   const outside: [number, number][] = [
     [0, 0.012], [rb - 0.025, 0.012], [rb - 0.012, 0], [rb - 0.002, foot * 0.5],
-    ...corner(rb, foot, r, rise),
+    ...side,
     [r, lip], ...rim(r, lip, 1, 6),
   ];
   if (band) {
@@ -42,9 +43,13 @@ export function buildBody({ radius: r, height: h, base, band }: MugModel, outer:
     group.add(new THREE.Mesh(lathe(outside), outer));
   }
   const floor = foot + 0.055;
+  // Basamaklı gövdede iç duvar dış çizgiyi duvar kalınlığı kadar içeriden izler (dışarı taşmaz).
+  const wall: [number, number][] = profile
+    ? [[profile[0][0] - WALL - 0.02, floor], ...profile.filter(([, y]) => y > floor + 0.02).map(([x, y]): [number, number] => [x - WALL, y])]
+    : corner(rb - WALL - 0.02, floor, r - WALL, Math.max(rise, floor + 0.055));
   const inside: [number, number][] = [
     ...rim(r, lip, 6, 12),
-    ...corner(rb - WALL - 0.02, floor, r - WALL, Math.max(rise, floor + 0.055)).reverse(),
+    ...wall.reverse(),
     [0, floor],
   ];
   group.add(new THREE.Mesh(lathe(inside), inner));

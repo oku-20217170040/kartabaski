@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Elegance fincanın 3D modeli yeniden yapıldı
+- Neden: sahip, `/tasarla/elegance-beyaz-kahve-fincani` ekranındaki 3D modelin ürüne hiç benzemediğini bildirdi. Model düz bir kupa gibiydi; kulp küçük bir C biçimindeydi.
+- Ne: üstte düz silindir, alt üçte birde dışa taşan basamak, altında tabana doğru daralan koni; kulp kalın, tam bir halka.
+- Nasıl: `MugModel`'e isteğe bağlı `profile` (tabandan gövdeye dış çizgi) eklendi; `buildBody` (`components/mug3d/geometry.ts`) bunu taban köşesi yerine kullanıyor, iç duvar da aynı çizgiyi duvar kalınlığı kadar içeriden izliyor (basamakta dışarı taşmasın diye). Ölçüler 1220×1125 ürün fotoğrafından piksel taramasıyla alındı (gövde 299–805 px, basamak tabandan 137 px, kulp merkezi (884, 554) ve yarıçapı 98 px). Baskı alanı basamağın üstünde başlıyor. Öbür modeller değişmedi.
+- Doğrulama: `__tests__/mug3d.test.ts` (86 test) geçti, tür denetimi ve lint temiz; yerelde tasarım ekranında model döndürülerek fotoğrafla karşılaştırıldı, konsolda hata yok.
+- Açık / dikkat: ölçüler fotoğraftan; gerçek cm ölçüleri hâlâ yok. Gerçek telefonda denenmedi.
+
 ## 03.12.2026 — Hazır Tasarımlar listesi telefonda düzeltildi
 - Neden: telefonda "Düzenle" yazısı düğmesinden taşıyordu, kod rozeti bütün satıra yayılıyordu (sahibin ekran görüntüsü).
 - Ne: telefonda satırın altında "Aktif" rozeti ve eşit genişlikte iki düğme; kod rozeti kendi boyunda.

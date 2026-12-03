@@ -36,6 +36,11 @@ export interface MugModel {
   tubes: Tube[];
   /** Baskı alanı: ön yüzü saran açı (radyan), yükseklik ve merkezin tabandan yüksekliği. */
   print: { angle: number; height: number; centerY: number };
+  /**
+   * Dış çizgi (tabandan gövdeye, x: eksenden uzaklık, y: yükseklik). Verilirse taban köşesi yerine bu kullanılır;
+   * son nokta gövde yarıçapında olmalı. Basamaklı gövdeler için.
+   */
+  profile?: [number, number][];
   /** Renkli alt bandın yüksekliği (`band`). */
   band?: number;
   saucer?: { radius: number; height: number; seat: number };
@@ -183,12 +188,26 @@ function afilli(): MugModel {
   return model('afilli', 'accent', m, [{ path, radius: m.r(19), depth: 1.3, to: 0.05 }], { print: area(m.height, 0.12) });
 }
 
-/** Elegance: üst üste konabilen fincan; gövde alttan basamakla daralır, kulp halka. */
+/**
+ * Elegance: üst üste konabilen fincan. Üstte düz silindir; alt üçte birde dışa taşan bir basamak,
+ * altında tabana doğru daralan koni. Kulp gövdenin üst yarısında tam bir halka.
+ * Ölçüler 1220×1125 ürün fotoğrafından (gefnu17zlwqgilufcvea).
+ */
 function elegance(): MugModel {
-  const m = measure(172, 461, 221, 468);
-  const path = m.path([[461, 252], [490, 244], [522, 247], [547, 262], [561, 287], [564, 315], [557, 343], [540, 365], [514, 377], [487, 372], [461, 356]]);
-  return model('elegance', 'plain', m, [{ path, radius: m.r(13), depth: 1.25 }], {
-    base: { radius: 0.34, foot: 0.02, rise: 0.25 }, print: area(m.height, 0.27, 0.1),
+  const m = measure(299, 805, 387, 825);
+  const ring = (deg: number): [number, number] => {
+    const a = (deg * Math.PI) / 180;
+    return [884 + 98 * Math.cos(a), 554 + 98 * Math.sin(a)];
+  };
+  const path = m.path([[805, 468], ...[-125, -90, -55, -25, 0, 25, 55, 90, 125].map(ring), [805, 640]]);
+  const step = m.r(825 - 688);
+  return model('elegance', 'plain', m, [{ path, radius: m.r(27), depth: 1.3 }], {
+    base: { radius: 0.3, foot: 0.008, rise: step },
+    profile: [
+      [0.3, 0.008], [0.31, 0.02], [0.322, 0.05], [0.358, 0.09], [0.39, 0.13], [0.41, 0.18], [0.418, 0.22],
+      [0.42, step - 0.035], [0.43, step - 0.02], [0.462, step - 0.008], [0.488, step - 0.003], [0.497, step + 0.004], [0.5, step + 0.02],
+    ],
+    print: area(m.height, step + 0.04, 0.08),
   });
 }
 
