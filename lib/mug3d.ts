@@ -5,7 +5,7 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
@@ -272,10 +272,28 @@ function set(): MugModel {
   });
 }
 
+/**
+ * Halka Kulplu Kupa: düz beyaz gövde, yanında tam daire kulp. Kulbun dış yarısı renkli (siyah, kırmızı, mavi),
+ * gövdeye bakan yarısı beyaz. Ölçüler 1500×1500 ürün fotoğrafından (naoojzuxybfljfpcvpgz): gövde 226–845 px,
+ * halka merkezi (1083, 966), orta çizgi yarıçapı 224 px, kalınlığı 81 px.
+ */
+function halka(): MugModel {
+  const m = measure(226, 845, 672, 1255);
+  const ring: [number, number][] = [];
+  for (let deg = -180; deg <= 180; deg += 20) {
+    const a = (deg * Math.PI) / 180;
+    ring.push([1083 + 224 * Math.cos(a), 966 + 224 * Math.sin(a)]);
+  }
+  // Renk tepeden (-85°) dibe (90°) dış yarıda; yol -180°'den başlar.
+  return model('halka', 'set', m, [{ path: m.path(ring, 'none'), radius: m.r(40), depth: 1, from: 95 / 360, to: 90 / 360 }], {
+    base: { radius: 0.4, foot: 0.004, rise: 0.09 }, print: area(m.height, 0.11, 0.08),
+  });
+}
+
 export const MUG_MODELS: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
-  elegance: elegance(), bella: bella(), takim: takim(), set: set(),
+  elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(),
 };
 
 /** Ürün ya da bardak adının başı → model. */
@@ -292,6 +310,7 @@ const NAMES: [string, MugModelId][] = [
   ['bella porselen kupa', 'bella'],
   ['kahve fincan takimi', 'takim'],
   ['kahve fincan seti', 'set'],
+  ['halka kulplu kupa', 'halka'],
   ['buyuk beyaz kupa', 'buyuk'],
   ['latte fincani', 'latte'],
   ['kahve fincani', 'kahve'],
