@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Pinterest API bağlandı (Trial, sandbox), deneme Pini başarılı
+- Neden: Pinterest geliştirici uygulaması "KartaBaski Paylasim" Trial erişimi onaylandı; hesap sahibi bağlantının kurulmasını istedi.
+- Ne: sunucu `.env` dosyasına `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` (hesap sahibi kendi terminalinden, gizli girişle yazdı; anahtar sohbete ve depoya girmedi) ve `PINTEREST_API_BASE=https://api-sandbox.pinterest.com/v5` eklendi, konteyner yeniden oluşturuldu. `/admin/pinterest` "Bağlı (OAuth)". Deneme Pini (BELLA PORSELEN KUPA, "Kahve Fincanı - KAR-TA BASKI" panosu) başarıyla oluştu.
+- Nasıl: ilk bağlantı üretim API'siyle kuruldu; Pin denemesi "Apps with Trial access may not create Pins in production … use API Sandbox (kod 29)" hatası verdi. API adresi sandbox'a çekilince eski (üretim) token "Authentication failed (kod 2)" aldı; "Pinterest'e yeniden bağlan" ile token sandbox'tan alındı (kod `base()`'i token değişiminde de kullanıyor) ve Pin geçti. Hatalı satır panelden "Kuyruğa al" ile geri alındı.
+- Otomasyon: Pinterest sayfasındaki eski "Otomasyon açık" kutusu bağlantıyla birlikte açık görünüyordu, kapatıldı. Paylaşım Paneli ayarlarında Pinterest zaten kapalı, panel önizleme modunda. Kendiliğinden hiçbir şey Pinterest'e gitmez.
+- Doğrulama: değişkenler sunucuda tek ve konteynerde etkin (değer gösterilmeden denetlendi); panelde Toplam pin 1, durum "Satışta", pano adı görünüyor.
+- Açık / dikkat: sandbox Pinleri pinterest.com'da herkese görünmez. Herkese açık paylaşım için Standard erişim başvurusu gerekiyor (developers.pinterest.com/apps/1645713/upgrade/): .mp4 demo videosu (panelden bağlanma, Pinterest izin ekranı, "Bağlı", 1 Pin paylaşma) yüklenecek; başvuru hesap sahibinin onayıyla gönderilecek. Standard gelince `.env`'den `PINTEREST_API_BASE` satırı silinir, konteyner yeniden oluşturulur ve "Pinterest'e yeniden bağlan" ile üretim token'ı alınır (sandbox token'ı üretimde geçmez). Otomasyon ancak bundan sonra ve kullanıcı onayıyla açılır.
+
 ## 03.12.2026 — Şablon sayfası 404 düzeltmesi, Taraftar ve Dini şablonlar, admin şablon/fotoğraf ekleme, 4 yeni 3D kupa
 - Neden: `/sablonlar/<grup>` sayfaları canlıda 404 veriyordu. Sahip, panelden şablon ve hazır fotoğraf eklemek; dört büyükler, Vanspor ve Amedspor için taraftar şablonları; ayet, hadis, hat yazısı, elif-vav ve latifelerden oluşan dini şablonlar; panelde eklenen yeni kupaların 3D modellerini istedi.
 - Ne:
