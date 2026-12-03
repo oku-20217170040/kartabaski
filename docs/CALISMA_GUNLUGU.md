@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Pinterest Standard başvurusu hazırlandı (demo videosu)
+- Neden: Trial Pinleri herkese görünmüyor; hesap sahibi Standard başvurusu için videonun çekilip gönderilmesini istedi.
+- Ne: ekran kaydı (ffmpeg gdigrab) ile 75 sn'lik demo: panelde "Bağlı değil" → "Pinterest'e bağlan" → Pinterest izin ekranı → "Bağlı (OAuth)" → "Şimdi 1 pin paylaş" → Pin "Kahve Fincanı - KAR-TA BASKI" panosunda. Sekme şeridi ve tarayıcı uyarı şeridi kırpıldı, İngilizce adım yazıları eklendi, 30 fps .mp4 (Pinterest 20–60 fps istiyor). Video yükleme formuna yüklendi; "Uygulamanın amacı" İngilizceye çevrildi ve blog ifadesi çıkarıldı (blog paylaşılmıyor). Kullanım: Pin oluşturma; hedef kitle: İşletmeler. Video depoya girmedi (yerel indirme klasöründe).
+- Dikkat: 04:11 UTC'deki bir yayında konteyner `PINTEREST_API_BASE` olmadan oluştu (satır .env'de duruyordu); Pin kod 29 ile düştü ve token üretimden alındı. `docker compose up -d --force-recreate kartabaski` ile düzeldi, yeniden bağlanıldı. Yayından sonra `sudo docker exec kartabaski printenv PINTEREST_API_BASE` kontrol edilmeli.
+- Doğrulama: ikinci Pin (ELEGANCE BEYAZ KAHVE FİNCANI) sandbox'ta oluştu; panelde Toplam pin 2. Otomasyon kapalı.
+- Açık: reCAPTCHA ve "Gönder" hesap sahibinde. Onay gelince: `.env`'den `PINTEREST_API_BASE` silinir, konteyner yeniden oluşturulur, "Pinterest'e yeniden bağlan", otomasyon kullanıcı onayıyla açılır.
+
 ## 03.12.2026 — Pinterest API bağlandı (Trial, sandbox), deneme Pini başarılı
 - Neden: Pinterest geliştirici uygulaması "KartaBaski Paylasim" Trial erişimi onaylandı; hesap sahibi bağlantının kurulmasını istedi.
 - Ne: sunucu `.env` dosyasına `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` (hesap sahibi kendi terminalinden, gizli girişle yazdı; anahtar sohbete ve depoya girmedi) ve `PINTEREST_API_BASE=https://api-sandbox.pinterest.com/v5` eklendi, konteyner yeniden oluşturuldu. `/admin/pinterest` "Bağlı (OAuth)". Deneme Pini (BELLA PORSELEN KUPA, "Kahve Fincanı - KAR-TA BASKI" panosu) başarıyla oluştu.
