@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 03.12.2026 — Hazır Tasarımlar listesi telefonda düzeltildi
+- Neden: telefonda "Düzenle" yazısı düğmesinden taşıyordu, kod rozeti bütün satıra yayılıyordu (sahibin ekran görüntüsü).
+- Ne: telefonda satırın altında "Aktif" rozeti ve eşit genişlikte iki düğme; kod rozeti kendi boyunda.
+- Nasıl: ≤560px'te ürün listesi için konan 44px simge düğme kuralı bu sayfanın yazılı düğmelerini de sıkıştırıyordu. Satıra `adm-cfg-row` sınıfı eklendi, `app/admin/mobile.css` içinde yalnız bu sayfa için geçersiz kılındı.
+- Doğrulama: sahte verili kopyada 360px: sayfa genişliği 360, düğmeler 118×44, yazı taşmıyor.
+- Açık / dikkat: yok.
+
 ## 03.12.2026 — Pinterest Standard başvurusu hazırlandı (demo videosu)
 - Neden: Trial Pinleri herkese görünmüyor; hesap sahibi Standard başvurusu için videonun çekilip gönderilmesini istedi.
 - Ne: ekran kaydı (ffmpeg gdigrab) ile 75 sn'lik demo: panelde "Bağlı değil" → "Pinterest'e bağlan" → Pinterest izin ekranı → "Bağlı (OAuth)" → "Şimdi 1 pin paylaş" → Pin "Kahve Fincanı - KAR-TA BASKI" panosunda. Sekme şeridi ve tarayıcı uyarı şeridi kırpıldı, İngilizce adım yazıları eklendi, 30 fps .mp4 (Pinterest 20–60 fps istiyor). Video yükleme formuna yüklendi; "Uygulamanın amacı" İngilizceye çevrildi ve blog ifadesi çıkarıldı (blog paylaşılmıyor). Kullanım: Pin oluşturma; hedef kitle: İşletmeler. Video depoya girmedi (yerel indirme klasöründe).
