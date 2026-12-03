@@ -101,7 +101,7 @@ export default function AdminHazirTasarimlarPage() {
             ) : (
               <div className="adm-list">
                 {shown.map(design => (
-                  <div key={design.id} className={`card adm-row ${design.active ? '' : 'is-inactive'}`}>
+                  <div key={design.id} className={`card adm-row adm-cfg-row ${design.active ? '' : 'is-inactive'}`}>
                     <div className="adm-cfg-thumb">
                       {design.imagePublicId ? (
                         <Image

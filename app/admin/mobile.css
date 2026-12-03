@@ -136,6 +136,11 @@
   .admin-layout .adm-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .admin-layout .adm-row-buttons .btn { width: 44px; padding: 0; justify-content: center; }
   .admin-layout .adm-status { padding: 0 10px; }
+  /* Hazır Tasarımlar: düğmeler yazılı, simge değil; tam satır ve eşit genişlik */
+  .admin-layout .adm-cfg-row .adm-row-slug > span:first-child { flex: 0 0 auto; }
+  .admin-layout .adm-cfg-row .adm-row-buttons { flex: 1 1 100%; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .admin-layout .adm-cfg-row .adm-row-buttons .badge { flex: 0 0 auto; }
+  .admin-layout .adm-cfg-row .adm-row-buttons .btn { width: auto; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px; }
 }
 
 @media (max-width: 860px) {
