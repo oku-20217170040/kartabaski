@@ -6,7 +6,7 @@ import { useCart } from '@/lib/cart-context';
 import { loadFile, saveFile } from '@/lib/cart-files';
 import { MAX_LINE_PDFS } from '@/lib/cart-schemas';
 import type { CartItem } from '@/lib/cart-types';
-import { isLowRes, measurePhoto, PRINT_GOOD_SIDE } from '@/lib/foto-kalite';
+import { isLowRes, measurePhoto } from '@/lib/foto-kalite';
 import { pdfProblem } from '@/lib/siparis-client';
 
 /** Satırın en küçük fotoğrafı (uzun kenar, px); fotoğraf yoksa ya da ölçülemiyorsa null. */
@@ -78,7 +78,7 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
           />
           <span>
             <b>Kaliteyi artır</b>
-            Fotoğrafınız baskı için küçük ({small} px, önerilen en az {PRINT_GOOD_SIDE} px). İşaretliyse gönderirken büyütülüp keskinleştirilir.
+            Fotoğrafınız küçük ({small} px); net basılsın diye büyütülür.
           </span>
         </label>
       )}
@@ -97,8 +97,11 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
         </ul>
       )}
       {pdfs.length < MAX_LINE_PDFS && (pdfs.length === 0 ? (
-        <div
+        <button
+          type="button"
           className={`cart-pdf-drop${over ? ' is-over' : ''}`}
+          onClick={() => input.current?.click()}
+          disabled={busy || adding}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(e) => {
@@ -108,19 +111,12 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
             if (file && !busy) takePdf(file);
           }}
         >
-          <PdfUploadArt size={60} />
-          <div className="cart-pdf-text">
-            <b>Hazır baskı dosyanız var mı?</b>
-            <p>
-              Tasarımınızı kendiniz ya da grafikerinizle hazırladıysanız PDF olarak ekleyin; kupanızı bu dosyaya göre basarız.
-              Logo, kurumsal baskı ve hazır çizimler için en net sonuç budur.
-            </p>
-            <small>İsteğe bağlı · en çok {MAX_LINE_PDFS} dosya · her biri en çok 10 MB</small>
-          </div>
-          <button type="button" className="btn btn-outline cart-pdf-btn" onClick={() => input.current?.click()} disabled={busy || adding}>
-            {adding ? 'Ekleniyor…' : 'PDF yükleyin'}
-          </button>
-        </div>
+          <PdfUploadArt size={30} />
+          <span className="cart-pdf-text">
+            <b>{adding ? 'Ekleniyor…' : 'Hazır PDF ekleyin'}</b>
+            <small>İsteğe bağlı</small>
+          </span>
+        </button>
       ) : (
         <button type="button" className="cart-edit" onClick={() => input.current?.click()} disabled={busy || adding}>
           {adding ? 'Ekleniyor…' : 'Bir PDF daha ekleyin'}
