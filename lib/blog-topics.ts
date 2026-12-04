@@ -486,7 +486,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { h: 'Model ve malzeme', p: 'Sade seramik kupa, sihirli kupa ve özel formlu fincanlar farklı fiyatlardadır. Isıya duyarlı kaplama ya da özel kulp ve iç renk seçenekleri fiyata yansır.' },
       { h: 'Adet', p: 'Adet arttıkça birim fiyat düşer. Tek adet de sipariş verebilirsiniz; toplu siparişlerde adede göre özel fiyat sunuyoruz.' },
       { h: 'Tasarım', p: 'Hazır tasarımla gelen siparişlerde ek tasarım çalışması gerekmez. Biz tasarımı ücretsiz hazırlıyoruz; çok karmaşık, sıfırdan illüstrasyon gerektiren işlerde önceden bilgi veririz.' },
-      { h: 'Kargo', p: 'Türkiye geneline kargo ile gönderim yapıyoruz. Kargo ücreti ve süresi, adet ve adrese göre değişebilir; teklifte açıkça belirtilir.' },
+      { h: 'Kargo', p: 'Türkiye geneline kargo ile gönderim yapıyoruz. Kargo ücreti 1–4 adet için 89 TL, 5 adet ve üzeri için 190 TL’dir; sepette toplamla birlikte görünür.' },
     ],
     faq: [
       { q: 'Güncel fiyatları nereden görebilirim?', a: 'Ürün sayfalarında başlangıç fiyatları yazar; kesin fiyat model, adet ve tasarıma göre WhatsApp üzerinden netleştirilir.' },

@@ -273,7 +273,7 @@ export default function SepetClient() {
           <AddressFields form={form} onChange={patch} errors={shownErrors} />
 
           <label className="cart-label" htmlFor="c-note">Sipariş notu <span>(isteğe bağlı)</span></label>
-          <textarea id="c-note" className="cart-input" rows={3} maxLength={500} placeholder="Teslim tarihi, fatura vb." value={form.note} onChange={(e) => set('note', e.target.value)} />
+          <textarea id="c-note" className="cart-input" rows={3} maxLength={500} placeholder="Teslim tarihi, özel isteğiniz vb." value={form.note} onChange={(e) => set('note', e.target.value)} />
 
           <label className="cart-consent">
             <input id="c-kvkk" type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />

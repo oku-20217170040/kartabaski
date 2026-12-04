@@ -99,3 +99,16 @@ export function CheckIcon(props: IconProps) {
 export function SlidersIcon(props: IconProps) {
   return <Stroke {...props}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Stroke>;
 }
+
+/** Sepetteki PDF kartı: kıvrık köşeli belge, üstünde kırmızı "PDF" etiketi ve yükleme oku. */
+export function PdfUploadArt({ size = 64 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M14 4h26l12 12v42a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M40 4v12h12" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+      <rect x="4" y="24" width="34" height="16" rx="2" fill="var(--red)" />
+      <text x="21" y="36.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--on-brand)" fontFamily="var(--sans), sans-serif">PDF</text>
+      <path d="M38 54V44m-5 5 5-5 5 5" fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

@@ -19,7 +19,7 @@ const json = async <T,>(url: string): Promise<T> => {
   return res.json();
 };
 
-/** Teslimat adresi, teslim alacak kişi ve kurumsal fatura alanları. */
+/** Teslimat adresi ve teslim alacak kişi alanları. (Kurumsal fatura seçeneği sahiplerin isteğiyle kaldırıldı; eski siparişlerdeki kayıt panelde görünür.) */
 export default function AddressFields({ form, onChange, errors }: Props) {
   const [provinces, setProvinces] = useState<Province[] | null>(null);
   const [places, setPlaces] = useState<{ province: number; byDistrict: Record<string, PlaceRow[]> } | null>(null);
@@ -147,23 +147,6 @@ export default function AddressFields({ form, onChange, errors }: Props) {
           {field('recipientName', 'Alıcının adı soyadı', { maxLength: 80, autoComplete: 'off' })}
           {field('recipientPhone', 'Alıcının telefonu', { type: 'tel', maxLength: 18, autoComplete: 'off', placeholder: '05xx xxx xx xx' })}
         </div>
-      )}
-
-      <label className="cart-consent">
-        <input type="checkbox" checked={form.corporate} onChange={(e) => onChange({ corporate: e.target.checked })} />
-        <span>Kurumsal fatura istiyorum</span>
-      </label>
-      {form.corporate && (
-        <>
-          {field('company', 'Firma ünvanı', { maxLength: 120, autoComplete: 'organization' })}
-          <div className="cart-two">
-            {field('taxOffice', 'Vergi dairesi', { maxLength: 60, autoComplete: 'off' })}
-            {field('taxNo', 'Vergi numarası', {
-              inputMode: 'numeric', maxLength: 11, autoComplete: 'off',
-              onChange: (e) => onChange({ taxNo: e.target.value.replace(/\D/g, '').slice(0, 11) }),
-            })}
-          </div>
-        </>
       )}
     </>
   );

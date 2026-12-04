@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Blog kargo bilgisi, kurumsal fatura kaldırıldı, sepette PDF kartı
+- Neden: Kullanıcı blog yazılarındaki kargo bilgisinin yeni kurala (1–4 adet 89₺, 5+ 190₺) göre güncellenmesini, sepetteki "Kurumsal fatura istiyorum" seçeneğinin kaldırılmasını ve PDF ekleme bağlantısının dikkat çekici, açıklamalı bir alana dönüşmesini istedi.
+- Ne: Sepette kurumsal fatura kutusu ve alanları yok (eski siparişlerdeki fatura bilgisi panelde görünmeye devam eder). PDF alanı kesik çizgili mavi kart: belge çizimi (`PdfUploadArt`), "Hazır baskı dosyanız var mı?" başlığı, açıklama, sınırlar ve "PDF yükleyin" düğmesi; sürükle-bırak da çalışır. Veritabanında 6 blog yazısının kargo cümlesi güncellendi (4'ü yayında: kupa-baski-fiyatlari, 45-adet-ve-uzeri-toplu-kupa, teslimat-adresi-ve-hediye-gonderimi, kupa-siparisi-adim-adim; 2'si yayında olmayan yılbaşı yazısı). Koddaki metinler: `lib/faq.ts`, `lib/blog-topics.ts`, `lib/blog-draft.ts`, kullanım şartları.
+- Nasıl: Blog güncellemesi tam metin değişimiyle, önce kuru deneme sonra yazma; değişen yazıların önceki hali yerel İndirilenler klasöründe JSON yedek. Sipariş notu örneğindeki "fatura" kelimesi çıkarıldı.
+- Doğrulama: 1821 test, tsc, lint, build geçti; sepet kartı yerelde görüldü, 360 px'te taşma yok. Veritabanı sonrası tarama yeni cümleleri gösterdi.
+- Açık / dikkat: 45 adet yazısında "Fatura kurumsal mı kesilecek?" soruları duruyor (yalnız sepetteki alan kaldırıldı; kurumsal fatura kesilip kesilmeyeceği sahiplere sorulmalı).
+
 ## 04.12.2026 — Kargo ücreti, PDF baskı dosyası, fotoğraf kalitesi, "iki yüz aynı fiyat" notu
 - Neden: Kullanıcı istedi: iki yüze baskının aynı fiyat olduğu tasarım ekranında yazsın; sepette kargo ücreti görünsün (1–4 adet 89₺, üstü 190₺); müşteri isterse baskı için PDF gönderebilsin; fotoğraflar en yüksek kalitede gelsin, gerekirse "kaliteyi artır" seçeneği olsun.
 - Ne: Tasarım ekranında "Arka yüz ekle · aynı fiyat" rozeti ve Kupa panelinde not. Sepette ürün tutarı + kargo + toplam, kargo kuralı ve "iki yüz aynı fiyat" açıklaması. Her sepet satırında "Hazır baskı dosyanız varsa PDF ekleyin" (satır başına 2 PDF, 10 MB). Fotoğrafı 2000 px'ten küçük satırda "Kaliteyi artır" kutusu (varsayılan işaretli). Sipariş sayfasında toplam kargoyla birlikte, admin siparişte "Kargo ücreti" satırı, kalemde "PDF baskı dosyası" rozeti ve "PDF'i indir" düğmesi.

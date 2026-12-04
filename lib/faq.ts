@@ -14,7 +14,7 @@ export const HOME_FAQ = [
   },
   {
     q: 'Siparişim ne zaman kargoya verilir?',
-    a: 'Tasarım onayından sonra 3 iş günü içinde kargoya teslim ediyoruz. Türkiye’nin her yerine gönderim yapıyoruz.',
+    a: 'Tasarım onayından sonra 3 iş günü içinde kargoya teslim ediyoruz. Türkiye’nin her yerine gönderim yapıyoruz. Kargo ücreti 1–4 adet için 89 TL, 5 adet ve üzeri için 190 TL.',
   },
   {
     q: 'Toplu siparişte indirim var mı?',
