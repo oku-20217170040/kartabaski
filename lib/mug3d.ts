@@ -98,31 +98,48 @@ function model(id: MugModelId, finish: Finish, m: ReturnType<typeof measure>, tu
   };
 }
 
-const luks: MugModel = {
-  id: 'luks',
-  finish: 'handle',
-  radius: RADIUS,
-  height: 0.95,
-  base: FLAT,
-  tubes: [{
-    path: [
-      [0.47, 0.79], [0.56, 0.845], [0.66, 0.875], [0.745, 0.865], [0.79, 0.81], [0.815, 0.66],
-      [0.845, 0.45], [0.85, 0.33], [0.815, 0.265], [0.72, 0.225], [0.6, 0.185], [0.47, 0.165],
-    ],
-    radius: 0.037, depth: 1.35, from: 0.12, to: 0.12,
-  }],
-  print: { angle: 2.1, height: 0.69, centerY: 0.46 },
-  cream: true,
-  colors: {
-    ...CREAMWARE,
-    'sarı': '#F5C400', 'koyu yeşil': '#23514C', mavi: '#1D88B7', turuncu: '#F27A0C', 'kırmızı': '#C0221A', pembe: '#E8604C', 'yeşil': '#80C25E', lacivert: '#2A2D66',
-  },
-};
+/**
+ * Lüks Kupa: düz silindir gövde, yamuk kulp (dış bacağı aşağı doğru açılır, alt köşesi keskin).
+ * Kulbun gövdeye bağlandığı kalın boyunlar beyaz kalır, kulp renkli.
+ * Ölçü üreticinin yandan çekilmiş 900 × 1200 px ürün fotoğrafından: gövde 93–630 px, ağız / taban merkezi 308 / 902 px.
+ */
+function luksModel(): MugModel {
+  const m = measure(93, 630, 308, 902);
+  const neck = (y: number): Tube => ({ path: m.path([[620, y], [650, y - 1]], 'start'), radius: m.r(28), depth: 1.15, plain: true, caps: true });
+  return model('luks', 'handle', m, [
+    {
+      path: m.path([
+        [626, 394], [690, 390], [742, 387], [769, 397], [781, 425], [790, 490], [801, 570], [811, 645], [816, 694],
+        [810, 714], [786, 720], [740, 723], [690, 725], [626, 726],
+      ]),
+      radius: m.r(24), depth: 1.3, from: 0.08, to: 0.08,
+    },
+    neck(394), neck(723),
+  ], {
+    base: { radius: 0.44, foot: 0.01, rise: 0.06 },
+    cream: true,
+    colors: {
+      ...CREAMWARE,
+      'sarı': '#F5C400', 'koyu yeşil': '#23514C', mavi: '#1D88B7', turuncu: '#F27A0C', 'kırmızı': '#C0221A', pembe: '#E8604C', 'yeşil': '#80C25E', lacivert: '#2A2D66',
+    },
+  });
+}
+const luks = luksModel();
 
+/**
+ * Kahve (Nescafe) Fincanı: alçak, geniş silindir; alt kenarı yuvarlatılmış. Kulp köşeli dikdörtgen, kalın,
+ * gövdenin ortasında. Ölçü üreticinin yandan çekilmiş 2400 × 3200 px fotoğrafından: gövde 636–1710 px,
+ * ağız / taban merkezi 1236 / 2022 px.
+ */
 function kahve(): MugModel {
-  const m = measure(22, 515, 57, 405);
-  const path = m.path([[505, 170], [540, 168], [585, 170], [612, 176], [621, 196], [617, 250], [611, 305], [601, 326], [575, 332], [540, 328], [505, 325]]);
-  return model('kahve', 'handle', m, [{ path, radius: m.r(16), depth: 1.5, from: 0.1, to: 0.1 }], { cream: true, colors: CREAMWARE });
+  const m = measure(636, 1710, 1236, 2022);
+  const path = m.path([
+    [1700, 1512], [1790, 1510], [1872, 1510], [1912, 1520], [1926, 1556], [1926, 1700], [1926, 1862],
+    [1914, 1896], [1874, 1906], [1790, 1906], [1700, 1904],
+  ]);
+  return model('kahve', 'handle', m, [{ path, radius: m.r(35), depth: 1.05, from: 0.06, to: 0.06 }], {
+    base: { radius: 0.45, foot: 0.01, rise: 0.06 }, cream: true, colors: CREAMWARE,
+  });
 }
 
 function latte(): MugModel {
