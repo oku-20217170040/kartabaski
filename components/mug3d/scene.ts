@@ -34,6 +34,38 @@ function shadowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
+/** Golf topu gibi çukurlar: kabartma haritası (gri zemin, koyu merkez, açık kenar), iki sıra kaydırmalı. */
+function dimpleTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const cols = 24;
+  const rows = 5;
+  const cw = canvas.width / cols;
+  const ch = canvas.height / rows;
+  const radius = Math.min(cw, ch) * 0.62;
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const x = (c + (r % 2) * 0.5) * cw;
+      const y = (r + 0.5) * ch;
+      for (const dx of [-canvas.width, 0, canvas.width]) {
+        const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, radius);
+        g.addColorStop(0, '#2a2a2a');
+        g.addColorStop(0.7, '#9a9a9a');
+        g.addColorStop(1, '#808080');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + dx - radius, y - radius, radius * 2, radius * 2);
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
 export function createMugScene(host: HTMLElement, model: MugModel) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -53,6 +85,10 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   const outer = new THREE.MeshPhysicalMaterial(glaze);
   const inner = new THREE.MeshPhysicalMaterial({ ...glaze, side: THREE.DoubleSide });
   const bandMaterial = new THREE.MeshPhysicalMaterial(glaze);
+  if (model.dimples) {
+    bandMaterial.bumpMap = dimpleTexture();
+    bandMaterial.bumpScale = 3;
+  }
   const handleMaterial = new THREE.MeshPhysicalMaterial({ ...glaze, vertexColors: true });
   // Yatay duran tabak tavan ışığını çok yansıtır; koyu renk gri görünmesin diye parlaklığı kısılır.
   const saucerMaterial = new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.1, specularIntensity: 0.3, side: THREE.DoubleSide });

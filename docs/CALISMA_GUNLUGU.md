@@ -19,6 +19,15 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Son eklenen ürünlere AI görselleri, Karizma taban/kulp, Emaye 3D ve özellikleri
+- Neden: Son eklenen ürünlerin (KB-012–KB-018) mağazada yeterli görseli yoktu; her ürünün ilgili rengi için 6 görsel istendi. Karizma 3D'sinde taban düz ve kulp referanstan farklıydı. Emaye Kupa (KB-018) için teknik özellik, 3D model ve görseller istendi.
+- Ne: Gemini (tarayıcıda) ile referans fotoğraftan 6 görsel: 1. saf beyaz ürün; 2–6. mutfak, kafe, masa, hediye, bahçe sahneleri. Baskısız. Görseller Cloudinary `karta-baski/urunler/` klasörüne yüklendi ve ürüne eklendi (renkli ürünlerde renk girişine, diğerlerinde `images` başına).
+- Nasıl: KB-018 için 6 görsel tek sohbette üretildi, `scratchpad\gen` içine JPEG'e çevrilip kontrol tablosuyla incelendi, `attach.cjs` ile eklendi. Emaye teknik özellikleri Teknofinal'in siyah kulplu enamel kupa sayfasından (SKUPA40SI-1: 8 cm yükseklik, 9 cm çap, 5×20 cm baskı, 300 ml, kutulu, koli 36) alındı; açıklamaya yalnız özellik satırları yazıldı, fiyata dokunulmadı. `updatedAt` sayı (Date.now) olarak yazıldı. Emaye 3D: lib/mug3d.ts `emaye()` (finish accent, siyah iç ve kulp, düz gövde), NAMES'e 'emaye kupa', testlere EMAYE KUPA. Karizma: taban bump map ile çukurlu (golf topu) doku (`dimples: true`, components/mug3d/scene.ts `dimpleTexture`), kulp alt bağlantısı referansa göre yukarı alındı.
+- Doğrulama: `npx jest __tests__/mug3d.test.ts` 95/95; `tsc --noEmit` uygulama kaynağında hata yok (test dosyalarındaki eski jest tip hataları bu işle ilgisiz). /tasarla/karizma-kupa ve /tasarla/emaye-kupa yerelde açıldı, konsol hatası yok. Karizma çukurları bu önizleme boyutunda net seçilmedi; canlıda ve büyük ekranda ayrıca bakılmalı.
+- Açık / dikkat: (1) KB-013 bahçe sahnesi, önceki kayıtta eksik görünüyordu; durumu canlıda kontrol edin. (2) Emaye özellikleri Teknofinal'in siyah kulplu kupasından; KB-018'in birebir aynı ürün olduğu tedarikçi kodu ile teyit edilmedi. (3) Gemini kotası dolarsa mevcut oturumlar kullanıldı; yeni hesap açılmadı. (4) Canlı sayfa 1 saat önbellekten eski görünebilir; admin kaydı önbelleği temizler.
+
+---
+
 ## 04.12.2026 — Karizma Kupa için 3D model eklendi (KB-017)
 - Neden: Yeni eklenen Karizma Kupa (KB-017) tasarım ekranında 3D görünmüyordu; kullanıcı 3D model ve teknik özellik istedi.
 - Ne: Beyaz gövde, siyah iç yüzey, siyah kulp ve gövdeden içeri çekilmiş siyah alt bant. Varsayılan renk siyah.
