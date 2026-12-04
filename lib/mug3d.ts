@@ -47,6 +47,8 @@ export interface MugModel {
   band?: number;
   /** Alt bant çukurlu (golf topu gibi) dokulu. */
   dimples?: boolean;
+  /** Yalnız ağız dudağında renkli halka (iç yüzey gövde rengi kalır). */
+  ring?: boolean;
   /** Ürünün kendi renk seçeneği yoksa (renk adı boş) kupanın varsayılan rengi. */
   defaultColor?: string;
   saucer?: { radius: number; height: number; seat: number };
@@ -320,7 +322,8 @@ function emaye(): MugModel {
   // Gövde alta doğru daralır (referans fotoğraf); kulp ince ve yuvarlak bir D.
   const m = measure(100, 1000, 100, 901);
   const path = m.path([[1000, 253], [1100, 253], [1170, 275], [1205, 330], [1211, 430], [1200, 560], [1170, 670], [1100, 721], [1000, 721]]);
-  return model('emaye', 'accent', m, [{ path, radius: m.r(32), depth: 1 }], {
+  return model('emaye', 'set', m, [{ path, radius: m.r(32), depth: 1 }], {
+    ring: true,
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
     base: { radius: 0.38, foot: 0.006, rise: 0.1 },
@@ -408,7 +411,7 @@ export function mugPalette(m: MugModel, color?: string): MugColors {
     case 'band': return { ...all(CREAM), band: hex };
     // Alt bantlı aksan (Karizma): iç yüzey, kulp ve alt bant aynı renk; gövde beyaz.
     case 'accent': return { ...all(WHITE), inner: hex, handle: hex, band: m.band ? hex : WHITE.body };
-    case 'set': return { ...all(WHITE), handle: hex, saucer: hex };
+    case 'set': return { ...all(WHITE), handle: hex, saucer: hex, band: m.ring ? hex : WHITE.body };
     default: return { ...all(WHITE), saucer: hex };
   }
 }

@@ -24,7 +24,7 @@ function rim(r: number, lip: number, from: number, to: number): [number, number]
   });
 }
 
-export function buildBody({ radius: r, height: h, base, band, profile }: MugModel, outer: THREE.Material, inner: THREE.Material, bottom: THREE.Material) {
+export function buildBody({ radius: r, height: h, base, band, profile, ring }: MugModel, outer: THREE.Material, inner: THREE.Material, bottom: THREE.Material) {
   const group = new THREE.Group();
   const lip = h - WALL / 2;
   const { radius: rb, foot, rise } = base;
@@ -53,6 +53,10 @@ export function buildBody({ radius: r, height: h, base, band, profile }: MugMode
     [0, floor],
   ];
   group.add(new THREE.Mesh(lathe(inside), inner));
+  if (ring) {
+    // Dudak halkası: ağızdaki yuvarlak kenarın üstüne ince renkli bir kat (gövde ve iç yüzey beyaz kalır).
+    group.add(new THREE.Mesh(lathe(rim(r + 0.002, lip, 1, 12)), bottom));
+  }
   return group;
 }
 
