@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Kargo kademeleri: 1–9 adet 89₺, 10–20 adet 120₺, 21–45 adet 190₺
+- Neden: Kullanıcı kargo ücretini adede göre üç kademeye çevirdi ("hepsini güncelle").
+- Ne: Sepet, sipariş kaydı (`shippingFee`), blog (veritabanında 6 yazı), SSS (`lib/faq.ts`), blog taslak şablonları ve kullanım şartları yeni kademeleri yazıyor. 45 adetten fazlasında sepette kargo "WhatsApp’ta belirlenir", toplamın yanında "+ kargo" görünür ve siparişe `shippingFee` yazılmaz.
+- Nasıl: Kural tek yerde, `lib/kargo.ts` (`SHIPPING_TIERS`); `shippingFee` 45 üstünde null döner. Kullanıcının "9-20" aralığı 10–20 olarak alındı (9 adet 89₺ diliminde). Blog metinleri tam metin değişimiyle, önce kuru deneme; önceki hal İndirilenler'de JSON yedek.
+- Doğrulama: Kargo testi sınırları (9/10/20/21/45/46) denetliyor; 1821 test ve tsc temiz. Veritabanında eski kargo cümlesi kalmadı.
+- Açık / dikkat: 45 adet üstü kargo ücreti kullanıcı tarafından belirtilmedi; WhatsApp'ta belirlenir diye bırakıldı.
+
 ## 04.12.2026 — Blog kargo bilgisi, kurumsal fatura kaldırıldı, sepette PDF kartı
 - Neden: Kullanıcı blog yazılarındaki kargo bilgisinin yeni kurala (1–4 adet 89₺, 5+ 190₺) göre güncellenmesini, sepetteki "Kurumsal fatura istiyorum" seçeneğinin kaldırılmasını ve PDF ekleme bağlantısının dikkat çekici, açıklamalı bir alana dönüşmesini istedi.
 - Ne: Sepette kurumsal fatura kutusu ve alanları yok (eski siparişlerdeki fatura bilgisi panelde görünmeye devam eder). PDF alanı kesik çizgili mavi kart: belge çizimi (`PdfUploadArt`), "Hazır baskı dosyanız var mı?" başlığı, açıklama, sınırlar ve "PDF yükleyin" düğmesi; sürükle-bırak da çalışır. Veritabanında 6 blog yazısının kargo cümlesi güncellendi (4'ü yayında: kupa-baski-fiyatlari, 45-adet-ve-uzeri-toplu-kupa, teslimat-adresi-ve-hediye-gonderimi, kupa-siparisi-adim-adim; 2'si yayında olmayan yılbaşı yazısı). Koddaki metinler: `lib/faq.ts`, `lib/blog-topics.ts`, `lib/blog-draft.ts`, kullanım şartları.

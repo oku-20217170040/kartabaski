@@ -131,7 +131,7 @@ export function buildLlmPrompt(topic: BlogTopic, products: Product[], extraKeywo
     '- Minimum sipariş adedi yok; tek adet de basılır. Toplu/kurumsal siparişte adede göre özel fiyat verilir.',
     '- Siparişler yalnızca WhatsApp üzerinden alınır; sepet ya da online ödeme sayfası yoktur.',
     '- Tasarım ücretsiz hazırlanır; baskıdan önce dijital önizleme gönderilir, onay olmadan baskı yapılmaz.',
-    '- Onaydan sonra yaklaşık 3 iş günü içinde kargoya verilir; Türkiye geneline gönderim yapılır. Kargo ücreti 1–4 adet için 89 TL, 5 adet ve üzeri için 190 TL.',
+    '- Onaydan sonra yaklaşık 3 iş günü içinde kargoya verilir; Türkiye geneline gönderim yapılır. Kargo ücreti 1–9 adet için 89 TL, 10–20 adet için 120 TL, 21–45 adet için 190 TL.',
     '- Baskı tekniği sublimasyondur; elde yıkama önerilir. Sihirli kupa ısıya duyarlıdır, bulaşık makinesine girmemelidir.',
     'Bu ürünlerden bahsedebilirsin ama ürün adı dışında fiyat/özellik yazma (liste yazının sonuna otomatik eklenecek):',
     prod,

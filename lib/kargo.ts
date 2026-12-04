@@ -1,14 +1,21 @@
 /** Kargo ücreti: sepetteki toplam kupa adedine göre (istemci ve sunucu ortak). */
 export const SHIPPING_TIERS = [
-  { maxQty: 4, fee: 89 },
-  { maxQty: Infinity, fee: 190 },
+  { maxQty: 9, fee: 89 },
+  { maxQty: 20, fee: 120 },
+  { maxQty: 45, fee: 190 },
 ] as const;
 
-/** 1–4 adet 89₺, 5 adet ve üzeri 190₺. Boş sepette kargo yoktur. */
-export function shippingFee(qty: number): number {
+/** Bu adedin üstünde kargo ücreti WhatsApp'ta belirlenir. */
+export const SHIPPING_MAX_QTY = SHIPPING_TIERS[SHIPPING_TIERS.length - 1].maxQty;
+
+/**
+ * 1–9 adet 89₺, 10–20 adet 120₺, 21–45 adet 190₺. Boş sepette 0;
+ * 45 adetten fazlasında null (ücret WhatsApp'ta belirlenir).
+ */
+export function shippingFee(qty: number): number | null {
   if (!Number.isFinite(qty) || qty <= 0) return 0;
-  return SHIPPING_TIERS.find((t) => qty <= t.maxQty)!.fee;
+  return SHIPPING_TIERS.find((t) => qty <= t.maxQty)?.fee ?? null;
 }
 
-/** Sepette gösterilen kısa açıklama. */
-export const SHIPPING_NOTE = 'Kargo: 1–4 adet 89₺, 5 adet ve üzeri 190₺';
+/** Sepette ve metinlerde kullanılan kısa açıklama. */
+export const SHIPPING_NOTE = 'Kargo: 1–9 adet 89₺, 10–20 adet 120₺, 21–45 adet 190₺; daha fazlası için kargo WhatsApp’ta belirlenir';
