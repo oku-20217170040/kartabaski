@@ -40,7 +40,13 @@ export interface CartItem {
   color?: string;
   note?: string; // kişiselleştirme notu (isim / yazı)
   design?: CartDesign;
+  /** Müşterinin hazır baskı dosyaları (PDF); dosya cihazda (IndexedDB) durur. */
+  pdfs?: CartPdf[];
+  /** false: müşteri düşük çözünürlüklü fotoğrafın büyütülmesini istemedi (varsayılan: büyütülür). */
+  enhance?: boolean;
 }
+
+export interface CartPdf { id: string; name: string }
 
 /** /sepet sayfasının sunucudan aldığı güncel ürün bilgisi. */
 export interface CartProductInfo {

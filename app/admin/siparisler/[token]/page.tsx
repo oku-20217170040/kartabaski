@@ -161,6 +161,7 @@ export default function SiparisDetayPage({ params }: { params: { token: string }
               {order.recipient && <div className="is-wide"><dt>Teslim alacak kişi</dt><dd>{order.recipient.name} · <a href={`tel:${order.recipient.phone}`}>{order.recipient.phone}</a></dd></div>}
               {order.invoice && <div className="is-wide"><dt>Kurumsal fatura</dt><dd>{order.invoice.company} · {order.invoice.taxOffice} VD · {order.invoice.taxNo}</dd></div>}
               {order.total > 0 && <div><dt>Tahmini toplam</dt><dd>{fmt(order.total)}₺</dd></div>}
+              {order.shippingFee ? <div><dt>Kargo ücreti</dt><dd>{fmt(order.shippingFee)}₺</dd></div> : null}
             </dl>
             {order.note && <p className="sip-note"><b>Sipariş notu:</b> {order.note}</p>}
             {order.address && <button type="button" className="btn btn-secondary btn-sm sip-copy" onClick={copyAddress}>Kargo adresini kopyala</button>}

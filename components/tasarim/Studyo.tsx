@@ -57,7 +57,7 @@ export function YuzSecici({ two, side, filled, onSide, onAdd, onRemove }: SidesP
       {two ? (
         <button type="button" className="std-sides-remove" onClick={onRemove} aria-label="Arka yüzü kaldır" title="Arka yüzü kaldır"><IClose size={18} /></button>
       ) : (
-        <button type="button" className="std-sides-add" onClick={onAdd}><IPlus size={18} /> Arka yüz ekle</button>
+        <button type="button" className="std-sides-add" onClick={onAdd}><IPlus size={18} /> Arka yüz ekle <small>aynı fiyat</small></button>
       )}
     </div>
   );

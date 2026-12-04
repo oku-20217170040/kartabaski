@@ -176,7 +176,7 @@ Copy `.env.local.example` to `.env.local` and fill in:
 | `/kategoriler` | Category index page |
 | `/nasil-siparis-verilir` | 3-step order guide page |
 | `/hakkimizda` | About page |
-| `/sepet` | Cart → creates the order |
+| `/sepet` | Cart → creates the order. Shows shipping (`lib/kargo.ts`: 1–4 pcs 89₺, 5+ 190₺, stored as order `shippingFee`), optional PDF print files per line (Cloudinary `raw`, downloaded via `/api/siparis/[token]/belge`) and "Kaliteyi artır" for low-res photos (`lib/foto-kalite.ts`) |
 | `/sablonlar`, `/sablonlar/[grup]`, `/kis` | Template showcase on mug images; opens the designer with the template |
 | `/blog`, `/blog/sayfa/[n]`, `/blog/[slug]` | Blog (24 posts per page). Publishing rule: `lib/blog-cadence.ts` (2 per day); cover sources in `docs/BLOG_GORSELLERI.md`; cron drafts only with `BLOG_AUTO_GENERATE=1` |
 | `/yorum/[token]` | Customer review form (invite link) |

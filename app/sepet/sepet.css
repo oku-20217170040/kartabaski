@@ -50,3 +50,19 @@
   .cart-two { grid-template-columns: 1fr; gap: 0; }
   .cart-thumb { flex-basis: 72px; width: 72px; height: 72px; }
 }
+
+/* Satır ekleri: PDF baskı dosyası ve "Kaliteyi artır" */
+.cart-extras { display: grid; justify-items: start; gap: 4px; margin-top: 4px; }
+.cart-quality { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 13.5px; line-height: 1.45; color: var(--ink-2); cursor: pointer; }
+.cart-quality input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; accent-color: var(--brand); }
+.cart-quality b { display: block; color: var(--ink); font-size: 14.5px; }
+.cart-pdfs { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.cart-pdfs li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; }
+.cart-pdf-tag { flex-shrink: 0; padding: 2px 6px; border-radius: 4px; background: var(--red); color: var(--on-brand); font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+.cart-pdf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cart-pdfs button { flex-shrink: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); border-radius: 999px; }
+.cart-pdfs button:hover { color: var(--danger); background: var(--paper-2); }
+.cart-summary-rows { display: grid; gap: 6px; margin: 0; font-size: 14.5px; }
+.cart-summary-rows div { display: flex; justify-content: space-between; gap: 12px; }
+.cart-summary-rows dt { color: var(--ink-2); }
+.cart-summary-rows dd { margin: 0; font-weight: 600; }

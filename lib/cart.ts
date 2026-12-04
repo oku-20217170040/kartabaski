@@ -1,6 +1,6 @@
 import { MAX_SUMMARY, parseLayers } from './tasarim/model';
-import type { CartDesign, CartItem, CartProductInfo, DesignSide } from './cart-types';
-import { MAX_CART_ITEMS, MAX_QTY } from './cart-schemas';
+import type { CartDesign, CartItem, CartPdf, CartProductInfo, DesignSide } from './cart-types';
+import { MAX_CART_ITEMS, MAX_LINE_PDFS, MAX_QTY } from './cart-schemas';
 
 // Saf sepet mantığı: Firebase / ürün bağımlılığı yok (istemci ve sunucu ortak).
 
@@ -34,15 +34,32 @@ export function addToCart(items: CartItem[], item: CartItem): CartItem[] {
 
 /** Düzenlenen satırı yerinde değiştirir; yeni satırsa ekler. */
 export function upsertLine(items: CartItem[], item: CartItem): CartItem[] {
-  if (items.some((i) => i.key === item.key)) return items.map((i) => (i.key === item.key ? { ...item, qty: clampQty(item.qty) } : i));
+  // Tasarım yeniden kaydedilince sepette eklenen PDF'ler ve kalite tercihi korunur.
+  const keep = (old: CartItem): Partial<CartItem> => {
+    const pdfs = item.pdfs ?? old.pdfs;
+    const enhance = item.enhance ?? old.enhance;
+    return { ...(pdfs ? { pdfs } : {}), ...(enhance === false ? { enhance } : {}) };
+  };
+  if (items.some((i) => i.key === item.key)) return items.map((i) => (i.key === item.key ? { ...item, ...keep(i), qty: clampQty(item.qty) } : i));
   return addToCart(items, item);
 }
 
 /** Satırların cihazda tuttuğu dosya kimlikleri. */
 export function designFileIds(items: CartItem[]): string[] {
-  return items.flatMap((i) => (i.design
-    ? [...i.design.photos, ...(i.design.back?.photos ?? []), ...(i.design.preview ? [i.design.preview] : [])]
-    : []));
+  return items.flatMap((i) => [
+    ...(i.design ? [...i.design.photos, ...(i.design.back?.photos ?? []), ...(i.design.preview ? [i.design.preview] : [])] : []),
+    ...(i.pdfs ?? []).map((p) => p.id),
+  ]);
+}
+
+/** Cihazda saklanan PDF listesini güvenle okur. */
+function parsePdfs(x: unknown): CartPdf[] | undefined {
+  if (!Array.isArray(x)) return undefined;
+  const list = x
+    .filter((p): p is { id: string; name: string } => Boolean(p) && typeof p.id === 'string' && FILE_ID.test(p.id) && typeof p.name === 'string')
+    .map((p) => ({ id: p.id, name: p.name.slice(0, 120) }))
+    .slice(0, MAX_LINE_PDFS);
+  return list.length ? list : undefined;
 }
 
 export function removeFromCart(items: CartItem[], key: string): CartItem[] {
@@ -172,6 +189,8 @@ export function parseStoredCart(raw: string | null): CartItem[] {
         color,
         note: typeof r.note === 'string' && r.note.trim() ? r.note.slice(0, NOTE_MAX) : undefined,
         design,
+        ...(parsePdfs(r.pdfs) ? { pdfs: parsePdfs(r.pdfs) } : {}),
+        ...(r.enhance === false ? { enhance: false } : {}),
       });
     }
     return out.slice(0, MAX_CART_ITEMS);

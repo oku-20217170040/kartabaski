@@ -44,6 +44,7 @@ export function KupaPaneli({ colors, color, onColor, twoSided, onSides, ready, o
         <button type="button" aria-pressed={!twoSided} onClick={() => onSides(false)}><MugGlyph face="front" size={52} /> Tek yüz</button>
         <button type="button" aria-pressed={twoSided} onClick={() => onSides(true)}><MugGlyph face="both" size={52} /> İki yüz</button>
       </div>
+      <p className="std-note">İki yüze baskı aynı fiyat: arka yüze ayrı yazı ya da fotoğraf ekleyebilirsiniz.</p>
 
       {ready && (
         <>

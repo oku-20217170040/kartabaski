@@ -82,6 +82,8 @@ export default function OrderClient({ order, tracking }: { order: CustomerOrder;
                   {item.unitPrice > 0 ? ` · ${fmt(item.unitPrice)}₺’den başlayan` : ''}
                 </p>
                 {item.back && <p><b>İki yüze baskı</b></p>}
+                {(item.pdfs?.length ?? 0) > 0 && <p>{item.pdfs.length} PDF baskı dosyası gönderdiniz.</p>}
+                {item.enhance && <p>Fotoğraf kalitesi artırılarak gönderildi.</p>}
                 {item.needsDesign && <p>Tasarımı biz hazırlayacağız.</p>}
                 {item.note && <p>Not: {item.note}</p>}
                 {lineSides(item).map((s) => (
@@ -114,7 +116,12 @@ export default function OrderClient({ order, tracking }: { order: CustomerOrder;
       </ul>
 
       <section className="ord-foot" aria-label="Sipariş özeti">
-        {order.total > 0 && <p className="ord-total">Tahmini toplam: <b>{fmt(order.total)}₺</b> <small>Kesin fiyat WhatsApp’ta onaylanır.</small></p>}
+        {order.total > 0 && (
+          <p className="ord-total">
+            Tahmini toplam: <b>{fmt(order.total + (order.shippingFee ?? 0))}₺</b>
+            <small>{order.shippingFee ? `Ürünler ${fmt(order.total)}₺ + kargo ${fmt(order.shippingFee)}₺. ` : ''}Kesin fiyat WhatsApp’ta onaylanır.</small>
+          </p>
+        )}
         <p>{order.name} · {order.phone}{place ? ` · ${place}` : ''}</p>
         {order.note && <p>Sipariş notu: {order.note}</p>}
         {order.photosDeletedAt && <p>Saklama süresi dolduğu için fotoğraflar silindi.</p>}

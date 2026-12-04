@@ -17,12 +17,14 @@ interface CartCtx {
   save: (item: CartItem) => void;
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
+  /** Satırın PDF listesi ya da kalite tercihi gibi alanlarını değiştirir. */
+  patch: (key: string, change: Partial<Pick<CartItem, 'pdfs' | 'enhance'>>) => void;
   clear: () => void;
 }
 
 const noop = () => {};
 const CartContext = createContext<CartCtx>({
-  items: [], ready: false, count: 0, save: noop, remove: noop, setQty: noop, clear: noop,
+  items: [], ready: false, count: 0, save: noop, remove: noop, setQty: noop, patch: noop, clear: noop,
 });
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -67,11 +69,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return next;
   }), [update]);
   const setQty = useCallback((key: string, qty: number) => update((prev) => setQtyFn(prev, key, qty)), [update]);
+  const patch = useCallback((key: string, change: Partial<Pick<CartItem, 'pdfs' | 'enhance'>>) => update((prev) => {
+    const next = prev.map((i) => (i.key === key ? { ...i, ...change } : i));
+    dropFiles(prev, next);
+    return next;
+  }), [update]);
   const clear = useCallback(() => update((prev) => { dropFiles(prev, []); return []; }), [update]);
 
   const value = useMemo<CartCtx>(() => ({
-    items, ready, count: cartCount(items), save, remove, setQty, clear,
-  }), [items, ready, save, remove, setQty, clear]);
+    items, ready, count: cartCount(items), save, remove, setQty, patch, clear,
+  }), [items, ready, save, remove, setQty, patch, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

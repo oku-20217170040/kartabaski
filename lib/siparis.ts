@@ -7,7 +7,8 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getOrder } from './orders';
 import type { Production } from './siparis-takip';
 import { adminDb } from './firebase-admin';
-import { deletePrivate, uploadPrivate } from './cloudinary-private';
+import { deletePrivate, uploadPrivate, uploadPrivateFile } from './cloudinary-private';
+import { shippingFee } from './kargo';
 import { ProductSchema } from './schemas';
 import { displayTitle } from './format';
 import { formatAddress } from './address';
@@ -19,8 +20,8 @@ import { CUP_ID_PREFIX, cupToProduct, isCupId } from './configurator-lines';
 import type { CartOverview, CartProductInfo } from './cart-types';
 import { missingProductInfo } from './cart';
 import {
-  ImageKind, MAX_PHOTO_BYTES, MAX_PROOF_IMAGES, ORDER_FOLDER, ORDER_TOKEN_RE, OrderInput, OrderLine, OrderRequest, OrderRequestSchema,
-  PHOTO_TTL_MS, Proof, Shipping, UPLOAD_TTL_MS, appendImage, canAddImage, canReplyProof, makeOrderCode, orderImageIds, uploadsComplete,
+  ImageKind, MAX_PDF_BYTES, MAX_PHOTO_BYTES, MAX_PROOF_IMAGES, ORDER_FOLDER, ORDER_TOKEN_RE, OrderInput, OrderLine, OrderRequest, OrderRequestSchema,
+  PHOTO_TTL_MS, Proof, Shipping, UPLOAD_TTL_MS, appendImage, canAddImage, canReplyProof, makeOrderCode, orderImageIds, orderPdfIds, uploadsComplete,
 } from './siparis-types';
 import type { TalepStatus } from './talep-status';
 
@@ -124,7 +125,7 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     };
     const { readyId: backReadyId, ...backSide } = back ?? { readyId: undefined };
     lines.push(compact({
-      ...settleSide(line), ready: findReady(readyId), productId, slug: getSlug(p), title: displayTitle(getTitle(p)), unitPrice: getPriceMin(p) || 0, files: [],
+      ...settleSide(line), ready: findReady(readyId), productId, slug: getSlug(p), title: displayTitle(getTitle(p)), unitPrice: getPriceMin(p) || 0, files: [], pdfs: [],
       back: back ? compact({ ...settleSide(backSide), ready: findReady(backReadyId), files: [] }) : undefined,
     }));
   });
@@ -138,6 +139,7 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     code: makeOrderCode(randomInt),
     items: lines,
     total: cartTotal(lines as unknown as OrderLine[]),
+    shippingFee: shippingFee(input.items.reduce((n, i) => n + i.qty, 0)),
     status: 'yukleniyor', createdAt: now, updatedAt: now, kvkkAt: now,
   });
   return { token };
@@ -181,6 +183,14 @@ async function storeImage(file: Blob): Promise<string> {
   return uploadPrivate(`data:${type};base64,${bytes.toString('base64')}`, ORDER_FOLDER);
 }
 
+/** PDF olduğunu doğrulayıp kapalı depoya ("raw") yükler. */
+async function storePdf(file: Blob): Promise<string> {
+  if (file.size > MAX_PDF_BYTES) throw new OrderError('PDF dosyası 10 MB’dan büyük olamaz.', 413);
+  const head = Buffer.from(await file.slice(0, 5).arrayBuffer()).toString('latin1');
+  if (head !== '%PDF-') throw new OrderError('Yalnızca PDF dosyası yükleyebilirsiniz.');
+  return uploadPrivateFile(file, 'baski.pdf', ORDER_FOLDER);
+}
+
 /** Yükleme aşamasındaki siparişin bir satırına fotoğraf ya da önizleme ekler. */
 export async function addOrderImage(token: string, line: number, kind: ImageKind, file: Blob): Promise<void> {
   const check = (o: OrderRequest | null) => {
@@ -189,11 +199,12 @@ export async function addOrderImage(token: string, line: number, kind: ImageKind
     const item = o.items[line];
     if (!item) throw new OrderError('Sipariş satırı bulunamadı.', 404);
     if (!canAddImage(item, kind)) {
-      throw new OrderError('Bu satır için fotoğraf sınırına ulaşıldı.', 409);
+      throw new OrderError(kind === 'pdf' ? 'Bu satır için PDF sınırına ulaşıldı.' : 'Bu satır için fotoğraf sınırına ulaşıldı.', 409);
     }
   };
   check(await getOrderRequest(token));
-  const id = await storeImage(file);
+  const pdf = kind === 'pdf';
+  const id = pdf ? await storePdf(file) : await storeImage(file);
 
   try {
     await adminDb.runTransaction(async (tx) => {
@@ -205,7 +216,7 @@ export async function addOrderImage(token: string, line: number, kind: ImageKind
       tx.update(ref(token), { items: items.map((x, i) => (i === line ? item : x)), updatedAt: Date.now() });
     });
   } catch (error) {
-    await deletePrivate([id]);
+    await deletePrivate([id], pdf ? 'raw' : 'image');
     throw error;
   }
 }
@@ -230,6 +241,7 @@ export async function deleteOrderRequest(token: string): Promise<void> {
   const order = await getOrderRequest(token);
   if (!order) return;
   await deletePrivate(orderImageIds(order));
+  await deletePrivate(orderPdfIds(order), 'raw');
   await ref(token).delete();
 }
 
@@ -407,8 +419,9 @@ export async function cleanupOrderRequests(limit = 20): Promise<{ abandoned: num
     const order = parse(d.id, d.data());
     if (!order) continue;
     await deletePrivate(orderImageIds(order));
+    await deletePrivate(orderPdfIds(order), 'raw');
     const items = (d.data().items as Record<string, unknown>[]).map(({ preview: _p, ...i }) => ({
-      ...i, files: [], ...(i.back ? { back: { ...(i.back as object), files: [] } } : {}),
+      ...i, files: [], ...(i.pdfs ? { pdfs: [] } : {}), ...(i.back ? { back: { ...(i.back as object), files: [] } } : {}),
     }));
     const blank = (p: Proof) => ({ ...p, images: [] });
     await ref(d.id).update(compactUpdate({

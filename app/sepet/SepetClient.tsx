@@ -20,6 +20,8 @@ import { trackEvent } from '@/lib/analytics-client';
 import { formatPriceRange } from '@/lib/format';
 import { lineHref } from '@/lib/configurator-lines';
 import { SIDE_LABELS, sideSummary } from '@/lib/design-sides';
+import { SHIPPING_NOTE, shippingFee } from '@/lib/kargo';
+import SatirEkleri from '@/components/cart/SatirEkleri';
 import '@/components/cart/cart.css';
 import './sepet.css';
 
@@ -49,10 +51,10 @@ function Thumb({ item }: { item: CartItem }) {
 
 function designSummary(item: CartItem): string[] {
   const d = item.design;
-  if (!d) return ['Tasarım eklenmedi'];
+  if (!d) return item.pdfs?.length ? [] : ['Tasarım eklenmedi'];
   if (d.back) {
     return [
-      'İki yüze baskı',
+      'İki yüze baskı (fiyat değişmez)',
       `${SIDE_LABELS.front}: ${sideSummary(d) || 'boş'}`,
       `${SIDE_LABELS.back}: ${sideSummary(d.back) || 'boş'}`,
       ...(d.needsDesign ? ['Tasarımı biz hazırlayacağız'] : []),
@@ -66,7 +68,7 @@ function designSummary(item: CartItem): string[] {
     d.removeBg ? 'Arka plan silinecek' : '',
     d.needsDesign ? 'Tasarımı biz hazırlayacağız' : '',
   ].filter(Boolean);
-  return parts.length ? parts : ['Tasarım eklenmedi'];
+  return parts.length || item.pdfs?.length ? parts : ['Tasarım eklenmedi'];
 }
 
 export default function SepetClient() {
@@ -97,6 +99,7 @@ export default function SepetClient() {
   const total = cartTotal(available);
   const unpriced = available.filter((i) => i.unitPrice <= 0).length;
   const qtyTotal = available.reduce((s, i) => s + i.qty, 0);
+  const shipping = shippingFee(qtyTotal);
 
   const fields = contactErrors(toContact(form));
   const consentError = kvkk ? '' : 'Devam etmek için onaylayın';
@@ -126,7 +129,7 @@ export default function SepetClient() {
           kvkk,
           website: form.website,
         },
-        (done, count) => setProgress(count ? `Fotoğraflar yükleniyor ${done}/${count}` : 'Sipariş hazırlanıyor…'),
+        (done, count) => setProgress(count ? `Dosyalar yükleniyor ${done}/${count}` : 'Sipariş hazırlanıyor…'),
       );
       trackEvent('cart_send', { items: available.length, qty: qtyTotal });
       setLeaving(true);
@@ -194,6 +197,7 @@ export default function SepetClient() {
               {item.note && <li>Not: {item.note}</li>}
             </ul>
             <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>
+            <SatirEkleri item={item} busy={busy} />
             <div className="cart-row-price">
               {item.unitPrice > 0 ? <>{formatPriceRange(item.unitPrice, 0)}<small> &apos;den başlayan / adet</small></> : 'Fiyat için yazın'}
             </div>
@@ -233,11 +237,16 @@ export default function SepetClient() {
 
       <aside className="cart-side" aria-label="Sipariş özeti">
         <div className="cart-summary">
+          <dl className="cart-summary-rows">
+            <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `≈ ${fmt(total)}₺` : 'Fiyat için yazın'}</dd></div>
+            {shipping > 0 && <div><dt>Kargo</dt><dd>{fmt(shipping)}₺</dd></div>}
+          </dl>
           <div className="cart-summary-line">
-            <span>{available.length} tasarım · {qtyTotal} adet</span>
-            <strong>{total > 0 ? `≈ ${fmt(total)}₺` : 'Fiyat için yazın'}</strong>
+            <span>Toplam</span>
+            <strong>{total > 0 ? `≈ ${fmt(total + shipping)}₺` : 'Fiyat için yazın'}</strong>
           </div>
           <p className="cart-hint">
+            {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.
             Fiyatlar &quot;başlayan&quot; birim fiyatlardır{unpriced > 0 ? ` (${unpriced} ürün için fiyat sorulacak)` : ''}.
             Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödeme bu sitede alınmaz.
           </p>
@@ -280,7 +289,7 @@ export default function SepetClient() {
             <WhatsAppIcon /> {progress ?? 'Siparişi oluşturun'}
           </button>
           {available.length === 0 && <p className="cart-hint">Sepetinizdeki ürünlerin hiçbiri artık satışta değil.</p>}
-          <p className="cart-hint">Fotoğraflarınız bu düğmeye bastığınızda yüklenir. Sonraki sayfada WhatsApp&apos;a yalnızca sipariş bağlantınız gider.</p>
+          <p className="cart-hint">Fotoğraflarınız ve PDF dosyalarınız bu düğmeye bastığınızda, sıkıştırılmadan orijinal kalitede yüklenir. Sonraki sayfada WhatsApp&apos;a yalnızca sipariş bağlantınız gider.</p>
         </form>
       </aside>
     </div>
