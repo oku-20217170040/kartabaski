@@ -108,14 +108,20 @@ describe('gerçek ölçüler', () => {
     expect(printWidthMm(emaye)).toBeCloseTo(100, 5);
     expect(motto.print.height * 8).toBeCloseTo(5, 5);
     expect(printWidthMm(elegance)).toBeCloseTo(90, 5);
+    // Lüks: bayi açıklamasındaki 6,5 × 20 cm. Pro: 20 cm en, baskı renkli bandın üstünde.
+    expect(MUG_MODELS.pro.print.centerY - MUG_MODELS.pro.print.height / 2).toBeGreaterThanOrEqual(MUG_MODELS.pro.band!);
+    expect(MUG_MODELS.luks.print.height * 8).toBeCloseTo(6.5, 5);
+    expect(printWidthMm(MUG_MODELS.pro)).toBeCloseTo(100, 5);
   });
 
   it('düz duvara sığmayan baskı kısaltılır, ölçüsü olmayan model aynı kalır', () => {
     const { bella } = MUG_MODELS;
     expect(bella.print.height * 8).toBeLessThan(8.5);
     expect(bella.print.centerY - bella.print.height / 2).toBeGreaterThanOrEqual(bella.base.rise);
-    expect(MUG_MODELS.karizma.size).toBeUndefined();
-    expect(fitToSize(MUG_MODELS.karizma, undefined)).toBe(MUG_MODELS.karizma);
+    // Karizma: baskı siyah alt bandın üstünde kalır.
+    const { karizma } = MUG_MODELS;
+    expect(karizma.print.centerY - karizma.print.height / 2).toBeGreaterThanOrEqual(karizma.band!);
+    expect(fitToSize(MUG_MODELS.luks, undefined)).toBe(MUG_MODELS.luks);
   });
 });
 

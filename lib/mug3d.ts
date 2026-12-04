@@ -353,11 +353,12 @@ export interface RealSize {
 }
 
 export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
-  luks: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
-  kahve: { height: 5.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
-  latte: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
-  pro: { height: 9.5, diameter: 8.2, source: 'katalog (tedarikçide yok)' },
-  seramik: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
+  luks: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'Bayi açıklaması: Lüks Kupa 7,5 × 8 cm, baskı 6,5 × 20 cm' },
+  kahve: { height: 5.5, diameter: 8, print: { width: 20, height: 4.5 }, source: 'tahmini: kaynak yok, aynı çaptaki kupaların eni ve gövde boyu' },
+  latte: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'tahmini: kaynak yok, aynı ölçüdeki Lüks Kupa ve T Latte (6,5 × 20 cm)' },
+  pro: { height: 9.5, diameter: 8.2, print: { width: 20, height: 5.5 }, source: 'en: 9,5 cm kupaların 20 cm standardı; yükseklik renkli alt bandın üstündeki beyaz kısım' },
+  seramik: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'tahmini: kaynak yok, aynı ölçüdeki Lüks Kupa (6,5 × 20 cm)' },
+  karizma: { height: 9.5, diameter: 8, print: { width: 20, height: 6 }, source: 'Bayi açıklaması: Karizma Sapı ve İçi Siyah Kupa KSAN202' },
   buyuk: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Promosyon Beyaz Porselen Kupa' },
   sihirli: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Siyah Sihirli Parlak Porselen Kupa' },
   tabakli: { height: 5.7, diameter: 5.4, print: { width: 13, height: 5.5 }, source: 'Teknofinal Tekli Türk Kahvesi Fincanı YPS-88' },
