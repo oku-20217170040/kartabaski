@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CloseIcon } from '@/components/icons';
+import { CloseIcon, PdfUploadArt } from '@/components/icons';
 import { useCart } from '@/lib/cart-context';
 import { loadFile, saveFile } from '@/lib/cart-files';
 import { MAX_LINE_PDFS } from '@/lib/cart-schemas';
@@ -35,6 +35,7 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
+  const [over, setOver] = useState(false);
   const pdfs = item.pdfs ?? [];
   const small = useSmallestPhoto(item);
   const enhance = item.enhance !== false;
@@ -42,7 +43,10 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
   const addPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (file) await takePdf(file);
+  };
+
+  const takePdf = async (file: File) => {
     setError('');
     const problem = await pdfProblem(file);
     if (problem) { setError(problem); return; }
@@ -92,13 +96,38 @@ export default function SatirEkleri({ item, busy }: { item: CartItem; busy: bool
           ))}
         </ul>
       )}
-      {pdfs.length < MAX_LINE_PDFS && (
-        <>
-          <button type="button" className="cart-edit" onClick={() => input.current?.click()} disabled={busy || adding}>
-            {adding ? 'Ekleniyor…' : pdfs.length ? 'Bir PDF daha ekleyin' : 'Hazır baskı dosyanız varsa PDF ekleyin'}
+      {pdfs.length < MAX_LINE_PDFS && (pdfs.length === 0 ? (
+        <div
+          className={`cart-pdf-drop${over ? ' is-over' : ''}`}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file && !busy) takePdf(file);
+          }}
+        >
+          <PdfUploadArt size={60} />
+          <div className="cart-pdf-text">
+            <b>Hazır baskı dosyanız var mı?</b>
+            <p>
+              Tasarımınızı kendiniz ya da grafikerinizle hazırladıysanız PDF olarak ekleyin; kupanızı bu dosyaya göre basarız.
+              Logo, kurumsal baskı ve hazır çizimler için en net sonuç budur.
+            </p>
+            <small>İsteğe bağlı · en çok {MAX_LINE_PDFS} dosya · her biri en çok 10 MB</small>
+          </div>
+          <button type="button" className="btn btn-outline cart-pdf-btn" onClick={() => input.current?.click()} disabled={busy || adding}>
+            {adding ? 'Ekleniyor…' : 'PDF yükleyin'}
           </button>
-          <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} onChange={addPdf} />
-        </>
+        </div>
+      ) : (
+        <button type="button" className="cart-edit" onClick={() => input.current?.click()} disabled={busy || adding}>
+          {adding ? 'Ekleniyor…' : 'Bir PDF daha ekleyin'}
+        </button>
+      ))}
+      {pdfs.length < MAX_LINE_PDFS && (
+        <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} onChange={addPdf} />
       )}
       {error && <div className="cart-err" role="alert">{error}</div>}
     </div>
