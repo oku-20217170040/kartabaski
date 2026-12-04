@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Mug3D from '@/components/mug3d/Mug3DLazy';
 import { MUG_MODELS, mugModelFor, mugPalette } from '@/lib/mug3d';
 import { lineHref } from '@/lib/configurator-lines';
-import { OrderLine, lineSides, orderImageUrl } from '@/lib/siparis-types';
+import { OrderLine, lineSides, orderImageUrl, orderPdfUrl } from '@/lib/siparis-types';
 import type { SideId } from '@/lib/design-sides';
 import { displayTitle } from '@/lib/format';
 import PrintSide from './PrintSide';
@@ -45,12 +45,23 @@ export default function PrintCard({ token, code, index, item }: Props) {
             )}
             <span className={`prn-chip${item.back ? ' is-strong' : ''}`}>{item.back ? 'İki yüze baskı' : 'Tek yüz'}</span>
             {item.needsDesign && <span className="prn-chip is-warn">Tasarımı siz hazırlayacaksınız</span>}
+            {(item.pdfs?.length ?? 0) > 0 && <span className="prn-chip is-strong">PDF baskı dosyası</span>}
+            {item.enhance && <span className="prn-chip">Fotoğraf kalitesi artırıldı</span>}
           </p>
         </div>
         <p className="prn-qty"><b>{item.qty}</b><span>adet</span></p>
       </header>
 
       {item.note && <p className="prn-note"><b>Müşteri notu:</b> {item.note}</p>}
+
+      {(item.pdfs?.length ?? 0) > 0 && (
+        <div className="prn-pdfs">
+          <p className="prn-note"><b>Müşterinin baskı dosyası:</b> baskıyı bu PDF&apos;e göre hazırlayın.</p>
+          {item.pdfs.map((id, i) => (
+            <a key={id} className="btn btn-primary btn-sm" href={orderPdfUrl(token, id)}>PDF {i + 1}&apos;i indir</a>
+          ))}
+        </div>
+      )}
 
       {item.preview && (
         <a className="prn-preview" href={orderImageUrl(token, item.preview, 900)} target="_blank" rel="noopener noreferrer">

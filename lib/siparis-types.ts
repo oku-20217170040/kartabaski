@@ -1,6 +1,6 @@
 // Sipariş: müşteri ve yönetici tarafının ortak kuralları (server-only değil, testli).
 import { z } from 'zod';
-import { MAX_CART_ITEMS, MAX_QTY, PHONE_RE } from './cart-schemas';
+import { MAX_CART_ITEMS, MAX_LINE_PDFS, MAX_PDF_BYTES, MAX_PHOTO_BYTES, MAX_QTY, PHONE_RE } from './cart-schemas';
 import { SITE_URL } from './site';
 import { TALEP_STATUSES, type TalepStatus } from './talep-status';
 import { SIDE_LABELS } from './design-sides';
@@ -9,7 +9,8 @@ import { LayerSchema, LayersSchema, MAX_SUMMARY } from './tasarim/model';
 
 export const ORDER_FOLDER = 'karta-baski/siparisler';
 export const MAX_LINE_PHOTOS = 8;
-export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+/** Dosya sınırları ortak: fotoğraf, PDF boyutu ve satır başına PDF sayısı. */
+export { MAX_LINE_PDFS, MAX_PDF_BYTES, MAX_PHOTO_BYTES };
 export const MAX_TEXT = 40;
 export const MAX_PROOF_IMAGES = 4;
 export const MAX_PROOF_TEXT = 500;
@@ -129,6 +130,9 @@ const OrderItemInput = z
     photoCount: PhotoCount,
     hasPreview: z.boolean(),
     readyId: ReadyId,
+    pdfCount: z.number().int().min(0).max(MAX_LINE_PDFS).default(0),
+    /** Düşük çözünürlüklü fotoğraflar tarayıcıda büyütülüp keskinleştirildi. */
+    enhance: z.boolean().optional(),
     ...LineDesign,
     /** Varsa baskı iki yüzedir; yukarıdaki alanlar ön yüzdür. */
     back: z.object({ ...SideStyle, photoCount: PhotoCount, readyId: ReadyId }).optional(),
@@ -180,6 +184,9 @@ export const OrderLineSchema = z.object({
   hasPreview: z.boolean().catch(false),
   files: z.array(z.string()).catch([]),
   preview: z.string().optional(),
+  pdfCount: z.number().catch(0),
+  pdfs: z.array(z.string()).catch([]),
+  enhance: z.boolean().optional(),
   ready: ReadySchema.optional(),
   back: z.object({
     ...SideStyle,
@@ -190,16 +197,18 @@ export const OrderLineSchema = z.object({
   }).optional(),
 });
 export type OrderLine = z.infer<typeof OrderLineSchema>;
-export type ImageKind = 'photo' | 'back' | 'preview';
+export type ImageKind = 'photo' | 'back' | 'preview' | 'pdf';
 
 /** İki yüzün bütün fotoğrafları (önce ön yüz). */
 export const lineFiles = (l: Pick<OrderLine, 'files' | 'back'>) => [...l.files, ...(l.back?.files ?? [])];
 
-export const uploadsComplete = (l: Pick<OrderLine, 'files' | 'photoCount' | 'back'>) =>
-  l.files.length >= l.photoCount && (!l.back || l.back.files.length >= l.back.photoCount);
+export const uploadsComplete = (l: Pick<OrderLine, 'files' | 'photoCount' | 'back'> & Partial<Pick<OrderLine, 'pdfs' | 'pdfCount'>>) =>
+  l.files.length >= l.photoCount && (!l.back || l.back.files.length >= l.back.photoCount)
+  && (l.pdfs?.length ?? 0) >= (l.pdfCount ?? 0);
 
 export function canAddImage(l: OrderLine, kind: ImageKind): boolean {
   if (kind === 'preview') return l.hasPreview && !l.preview;
+  if (kind === 'pdf') return l.pdfs.length < l.pdfCount;
   if (kind === 'back') return Boolean(l.back && l.back.files.length < l.back.photoCount);
   return l.files.length < l.photoCount;
 }
@@ -208,6 +217,7 @@ export function canAddImage(l: OrderLine, kind: ImageKind): boolean {
 export function appendImage(item: Record<string, unknown>, kind: ImageKind, id: string): Record<string, unknown> {
   if (kind === 'preview') return { ...item, preview: id };
   if (kind === 'photo') return { ...item, files: [...((item.files as string[]) ?? []), id] };
+  if (kind === 'pdf') return { ...item, pdfs: [...((item.pdfs as string[]) ?? []), id] };
   const back = item.back as { files?: string[] };
   return { ...item, back: { ...back, files: [...(back.files ?? []), id] } };
 }
@@ -228,7 +238,12 @@ export function lineNote(l: OrderLine): string {
     if (!s.label) return parts;
     return `${s.label}: ${parts || `${s.files.length} fotoğraf`}`;
   });
-  return [l.back ? 'İki yüze baskı' : '', ...sides, l.needsDesign ? 'Tasarım hazırlanacak' : '', l.note].filter(Boolean).join(' · ');
+  return [
+    l.back ? 'İki yüze baskı' : '', ...sides,
+    l.pdfs?.length ? `${l.pdfs.length} PDF baskı dosyası` : '',
+    l.enhance ? 'Fotoğraf kalitesi artırıldı' : '',
+    l.needsDesign ? 'Tasarım hazırlanacak' : '', l.note,
+  ].filter(Boolean).join(' · ');
 }
 
 /** Yöneticinin gönderdiği baskı önizlemesi ve müşterinin cevabı. */
@@ -300,6 +315,8 @@ export const OrderRequestSchema = z.object({
   /** Müşteri cevap verdi, yönetici henüz bakmadı. */
   attention: z.boolean().optional(),
   shipping: ShippingSchema.optional(),
+  /** Sepette gösterilen kargo ücreti (₺); eski siparişte yok. */
+  shippingFee: z.number().optional(),
   closedAt: z.number().optional(),
 });
 export type OrderRequest = z.infer<typeof OrderRequestSchema>;
@@ -308,6 +325,9 @@ export const orderImageIds = (o: Pick<OrderRequest, 'items' | 'proof' | 'proofHi
   ...o.items.flatMap((i) => [...lineFiles(i), ...(i.preview ? [i.preview] : [])]),
   ...[...(o.proofHistory ?? []), ...(o.proof ? [o.proof] : [])].flatMap((p) => p.images),
 ];
+
+/** Satırlara eklenen PDF baskı dosyaları (Cloudinary "raw"). */
+export const orderPdfIds = (o: Pick<OrderRequest, 'items'>): string[] => o.items.flatMap((i) => i.pdfs ?? []);
 
 /** Sipariş açıkken (iptal/tamamlanmamış) bekleyen önizleme cevaplanabilir. */
 export const canReplyProof = (o: Pick<OrderRequest, 'status' | 'proof'>) =>
@@ -340,6 +360,8 @@ export const trackingMessage = (o: { token: string; code?: string; name?: string
 
 export const orderImageUrl = (token: string, id: string, width?: 240 | 900) =>
   `/api/siparis/${token}/gorsel?id=${encodeURIComponent(id)}${width ? `&w=${width}` : '&indir=1'}`;
+
+export const orderPdfUrl = (token: string, id: string) => `/api/siparis/${token}/belge?id=${encodeURIComponent(id)}`;
 
 export function maskPhone(phone: string): string {
   const d = phone.replace(/\D/g, '');

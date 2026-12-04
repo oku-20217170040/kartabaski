@@ -76,6 +76,9 @@
 .prn-qty b { font-size: 34px; line-height: 1; font-weight: 880; font-stretch: 75%; }
 .prn-qty span { font-size: 12px; }
 .prn-note, .prn-flag { margin: 0; padding: 10px 12px; border: 2px solid var(--sun); border-radius: var(--radius); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.prn-pdfs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.prn-pdfs .prn-note { flex-basis: 100%; }
+.prn-pdfs .btn { min-height: 44px; }
 .prn-preview { display: grid; gap: 4px; justify-items: start; font-size: 13px; color: var(--ink-3); }
 .prn-preview img { display: block; width: min(100%, 460px); max-height: 300px; object-fit: contain; background: var(--paper-2); border-radius: var(--radius); }
 .admin-layout .prn > .btn { justify-self: start; }
