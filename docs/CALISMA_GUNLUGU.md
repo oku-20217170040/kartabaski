@@ -19,6 +19,11 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Sepette PDF alanı küçültüldü
+- Neden: Kullanıcı telefonda PDF kartının ekranı kapladığını, metnin fazla olduğunu söyledi.
+- Ne: Kart tek satırlık şerit oldu: küçük PDF simgesi, "Hazır PDF ekleyin", altında "İsteğe bağlı"; şeridin tamamı tıklanır, sürükle-bırak sürüyor. "Kaliteyi artır" açıklaması tek cümleye indi.
+- Doğrulama: 375 px'te şerit 192×49 px, taşma yok; tsc temiz.
+
 ## 04.12.2026 — Kargo kademeleri: 1–9 adet 89₺, 10–20 adet 120₺, 21–45 adet 190₺
 - Neden: Kullanıcı kargo ücretini adede göre üç kademeye çevirdi ("hepsini güncelle").
 - Ne: Sepet, sipariş kaydı (`shippingFee`), blog (veritabanında 6 yazı), SSS (`lib/faq.ts`), blog taslak şablonları ve kullanım şartları yeni kademeleri yazıyor. 45 adetten fazlasında sepette kargo "WhatsApp’ta belirlenir", toplamın yanında "+ kargo" görünür ve siparişe `shippingFee` yazılmaz.
