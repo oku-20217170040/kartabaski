@@ -239,11 +239,11 @@ export default function SepetClient() {
         <div className="cart-summary">
           <dl className="cart-summary-rows">
             <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `≈ ${fmt(total)}₺` : 'Fiyat için yazın'}</dd></div>
-            {shipping > 0 && <div><dt>Kargo</dt><dd>{fmt(shipping)}₺</dd></div>}
+            {shipping !== 0 && <div><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : `${fmt(shipping)}₺`}</dd></div>}
           </dl>
           <div className="cart-summary-line">
             <span>Toplam</span>
-            <strong>{total > 0 ? `≈ ${fmt(total + shipping)}₺` : 'Fiyat için yazın'}</strong>
+            <strong>{total > 0 ? `≈ ${fmt(total + (shipping ?? 0))}₺${shipping === null ? ' + kargo' : ''}` : 'Fiyat için yazın'}</strong>
           </div>
           <p className="cart-hint">
             {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.

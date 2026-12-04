@@ -139,7 +139,8 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     code: makeOrderCode(randomInt),
     items: lines,
     total: cartTotal(lines as unknown as OrderLine[]),
-    shippingFee: shippingFee(input.items.reduce((n, i) => n + i.qty, 0)),
+    // 45 adetten fazlasında kargo WhatsApp'ta belirlenir: alan yazılmaz.
+    ...((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(input.items.reduce((n, i) => n + i.qty, 0))),
     status: 'yukleniyor', createdAt: now, updatedAt: now, kvkkAt: now,
   });
   return { token };

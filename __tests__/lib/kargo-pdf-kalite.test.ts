@@ -7,12 +7,15 @@ import { designFileIds, parseStoredCart, upsertLine } from '@/lib/cart';
 import type { CartItem } from '@/lib/cart-types';
 
 describe('kargo ücreti', () => {
-  it('1–4 adet 89₺, 5 ve üzeri 190₺', () => {
+  it('1–9 adet 89₺, 10–20 adet 120₺, 21–45 adet 190₺, üstü WhatsApp’ta', () => {
     expect(shippingFee(0)).toBe(0);
     expect(shippingFee(1)).toBe(89);
-    expect(shippingFee(4)).toBe(89);
-    expect(shippingFee(5)).toBe(190);
-    expect(shippingFee(120)).toBe(190);
+    expect(shippingFee(9)).toBe(89);
+    expect(shippingFee(10)).toBe(120);
+    expect(shippingFee(20)).toBe(120);
+    expect(shippingFee(21)).toBe(190);
+    expect(shippingFee(45)).toBe(190);
+    expect(shippingFee(46)).toBeNull();
   });
 });
 
