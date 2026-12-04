@@ -19,6 +19,17 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Pro Kupa baskı alanı araştırıldı (veri, kod yok)
+- Neden: Pro Kupa açıklamasında 8,5 × 20 cm yazıyordu, tasarım ekranı ise 5,5 cm kullanıyordu. Kullanıcı internetten araştırılıp düzeltilmesini istedi.
+- Ne: Açıklama "beyaz kupada 8,5 × 20 cm; renkli kupalarda alttaki renkli bandın üstünde 5,5 × 20 cm" oldu.
+- Nasıl:
+  - Üretici Yaprak Seramik'in Pro Kupa sayfası bizimkiyle aynı ürün: oval kulp, renkli alt bant. Ölçü olarak 9,5 cm yükseklik, 8 cm ağız çapı ve 300 ml veriyor; baskı alanı yazmıyor.
+  - Ürün fotoğraflarından ölçüldü:
+    - Renkli modellerde alttaki yaklaşık 3,5 cm boyalı, üstteki beyaz kısım yaklaşık 6 cm. Ağız payı düşülünce 5,5 cm baskı kalıyor.
+    - Beyaz model tamamen beyaz; düz duvar yaklaşık 9 cm, 8,5 cm baskıya yetiyor.
+- Doğrulama: Firestore'dan geri okundu; fiyat satırları aynı.
+- Açık / dikkat: Tasarım ekranı (`REAL_SIZES.pro`) her renkte 5,5 cm kullanıyor. Beyaz seçilince 8,5 cm'ye çıkması için baskı alanının renge bağlı olması gerekir; bu yapılmadı.
+
 ## 04.12.2026 — Bütün bardakların açıklamasına baskı alanı yazıldı (veri, kod yok)
 - Neden: Kullanıcı bulunan ölçülerin bütün bardakların teknik özellik satırlarına yazılmasını istedi.
 - Ne: 18 ürünün hepsinin açıklamasında artık "Baskı alanı" satırı var.
