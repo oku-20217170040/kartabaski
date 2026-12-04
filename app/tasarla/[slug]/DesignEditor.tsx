@@ -690,7 +690,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
           ) : mug ? (
             <MugPreview
               ref={preview} mug={mug} text="" font="duz" photo={null}
-              layers={render.content.layers} assets={render.content.assets} mirrored={editing === 'back'}
+              layers={render.content.layers} assets={render.content.assets} mirrored={editing !== 'back'}
             />
           ) : colorImage ? (
             // eslint-disable-next-line @next/next/no-img-element

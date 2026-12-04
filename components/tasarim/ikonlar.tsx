@@ -64,20 +64,20 @@ export const IPencil = (p: Props) => <Icon {...p}><path d="m227.31 73.37l-44.68-
 export const ICenter = (p: Props) => <Icon {...p}><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m8 191.63V184a8 8 0 0 0-16 0v31.63A88.13 88.13 0 0 1 40.37 136H72a8 8 0 0 0 0-16H40.37A88.13 88.13 0 0 1 120 40.37V72a8 8 0 0 0 16 0V40.37A88.13 88.13 0 0 1 215.63 120H184a8 8 0 0 0 0 16h31.63A88.13 88.13 0 0 1 136 215.63"/></Icon>;
 
 /**
- * Kupa çizimi: `face` hangi yüze bakıldığını (kulp sağda: ön), dolu alan baskıyı gösterir.
+ * Kupa çizimi: `face` hangi yüze bakıldığını (ön yüzde kulp solda, arkada sağda), dolu alan baskıyı gösterir.
  * `both` iki yüzü yan yana çizer.
  */
 export function MugGlyph({ face = 'front', size = 40 }: { face?: 'front' | 'back' | 'both'; size?: number }) {
-  const one = (x: number, back: boolean) => (
+  const one = (x: number, left: boolean) => (
     <g transform={`translate(${x} 0)`}>
-      <path d={back ? 'M12 13H8.5a6 6 0 0 0 0 14H12' : 'M30 13h3.5a6 6 0 0 1 0 14H30'} fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d={left ? 'M12 13H8.5a6 6 0 0 0 0 14H12' : 'M30 13h3.5a6 6 0 0 1 0 14H30'} fill="none" stroke="currentColor" strokeWidth="3" />
       <rect x="12" y="8" width="18" height="25" rx="3" fill="none" stroke="currentColor" strokeWidth="3" />
       <rect x="16.5" y="15" width="9" height="11" rx="1" fill="currentColor" />
     </g>
   );
   return (
     <svg width={face === 'both' ? size * 2 : size} height={size} viewBox={face === 'both' ? '0 0 84 40' : '0 0 42 40'} aria-hidden="true" focusable="false">
-      {face === 'both' ? <>{one(0, false)}{one(42, true)}</> : one(0, face === 'back')}
+      {face === 'both' ? <>{one(0, true)}{one(42, false)}</> : one(0, face === 'front')}
     </svg>
   );
 }
