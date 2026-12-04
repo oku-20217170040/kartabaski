@@ -19,6 +19,24 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Lüks kulbu ikinci fotoğrafa göre düzeltildi; hazır tasarıma serbest kategori (PR #131)
+- Neden:
+  - Sahip, PR #130'daki kulbun fotoğraftaki kavisi ve çıkıntıyı vermediğini söyledi.
+  - Sahip ayrıca Hazır Tasarımlar'a kendi kategori adını ekleyebilmek istedi.
+- Ne:
+  - Lüks kulbu ağza yakın, kısa bir üst kolla başlıyor. Dış üst köşede belirgin bir çıkıntı var. Dış bacak aşağı doğru eğik açılıyor (yamuk delik). Kulp daha kalın.
+  - Hazır tasarım formundaki kategori listesinde artık "+ Yeni kategori ekle…" seçeneği var; serbest ad yazılabiliyor.
+  - Daha önce kaydedilmiş özel kategoriler de listede çıkıyor.
+- Nasıl:
+  - `lib/mug3d.ts` `luksModel()`: Sahibin işaretlediği fotoğraftan (kulp sağda) eksen noktaları ölçüldü ve referans çerçevesine aynalanarak aktarıldı. Kol yükseklikleri render üzerinde fotoğraf oranlarına eşlendi: üst kol %12, alt kol %69. Yarıçap `m.r(33)`.
+  - `components/ConfiguratorItemForm.tsx`: Kullanılmış kategoriler `configurator_designs` koleksiyonundan okunuyor. Yeni kategori metin kutusuyla giriliyor (en çok 40 karakter, boşluklar sadeleştiriliyor).
+  - Sunucu ve vitrin zaten serbest kategori adı kabul ediyordu.
+- Doğrulama:
+  - jest 936/936 geçti; build başarılı; uygulama kodunda tip hatası yok.
+  - Kulp, `/tasarla/luks-kupa` sayfasında iki açıdan gözle kontrol edildi.
+  - Admin formu tarayıcıda denenmedi; giriş gerekiyor.
+- Açık / dikkat: Kulp ölçüleri fotoğraftan gözle alındı.
+
 ## 05.12.2026 — Lüks Kupa kulbu referans fotoğrafa göre yeniden çizildi
 - Neden: Sahip, PR #128'deki Lüks kulbunu beğenmedi. Kıvrımlar bozuktu ve kulbun ucu gövdeden geçip kupanın içine taşıyordu. Sahibin gönderdiği referans fotoğraftaki kulbun aynısı istendi.
 - Ne: Lüks Kupa'nın 3D kulbu artık tek parça ve kalın. Üst kol gövdeden yatay çıkıyor, dış üst köşede hafif bir çıkıntı var. Dış bacak aşağı doğru dışa açılıyor (yamuk delik). Alt köşe yuvarlak, alt kol gövdeye yatay dönüyor. Kulbun ucu artık kupanın içinde görünmüyor.

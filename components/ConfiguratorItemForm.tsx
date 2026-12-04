@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { IconCamera, IconClose, IconPalette } from '@/components/admin/icons';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import type { DesignKind } from '@/types';
@@ -61,6 +63,16 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
   const [name,          setName]          = useState(initial?.name          || '');
   const [imagePublicId, setImagePublicId] = useState(initial?.imagePublicId || '');
   const [category,      setCategory]      = useState(initial?.category      || '');
+  const [usedCategories, setUsedCategories] = useState<string[]>([]);
+  const [newCategory,   setNewCategory]   = useState(false);
+
+  // Önceden eklenmiş özel kategoriler de listede çıksın.
+  useEffect(() => {
+    getDocs(collection(db, 'configurator_designs'))
+      .then(snap => setUsedCategories(snap.docs.map(d => String(d.data().category ?? '').trim()).filter(Boolean)))
+      .catch(() => {});
+  }, []);
+  const categoryOptions = Array.from(new Set<string>([...DESIGN_CATEGORIES, ...usedCategories, ...(category ? [category] : [])]));
   const [active,        setActive]        = useState(initial?.active        ?? true);
   const [order,         setOrder]         = useState(String(initial?.order  ?? 1));
   const [uploading,     setUploading]     = useState(false);
@@ -88,7 +100,7 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
         code:          code.trim().toUpperCase(),
         name:          name.trim(),
         imagePublicId: imagePublicId || undefined,
-        category:      category || undefined,
+        category:      category.trim().replace(/\s+/g, ' ') || undefined,
         active,
         order: Number(order) || 1,
       });
@@ -142,10 +154,20 @@ export default function ConfiguratorItemForm({ initial, onSubmit, submitLabel }:
 
           <div className="form-group">
             <label className="form-label">Kategori</label>
-            <select className="form-select" value={category} onChange={e => setCategory(e.target.value)}>
-              <option value="">— Kategori seç —</option>
-              {DESIGN_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            {newCategory ? (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input className="form-input" autoFocus value={category} maxLength={40}
+                  onChange={e => setCategory(e.target.value)} placeholder="Örn. Öğretmenler Günü" />
+                <button type="button" className="btn btn-secondary" onClick={() => { setNewCategory(false); setCategory(''); }}>Vazgeç</button>
+              </div>
+            ) : (
+              <select className="form-select" value={category}
+                onChange={e => { if (e.target.value === '__yeni__') { setNewCategory(true); setCategory(''); } else setCategory(e.target.value); }}>
+                <option value="">— Kategori seç —</option>
+                {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                <option value="__yeni__">+ Yeni kategori ekle…</option>
+              </select>
+            )}
           </div>
 
           {/* Ana fotoğraf */}
