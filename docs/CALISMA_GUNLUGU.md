@@ -19,6 +19,20 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Lüks Kupa kulbu referans fotoğrafa göre yeniden çizildi
+- Neden: Sahip, PR #128'deki Lüks kulbunu beğenmedi. Kıvrımlar bozuktu ve kulbun ucu gövdeden geçip kupanın içine taşıyordu. Sahibin gönderdiği referans fotoğraftaki kulbun aynısı istendi.
+- Ne: Lüks Kupa'nın 3D kulbu artık tek parça ve kalın. Üst kol gövdeden yatay çıkıyor, dış üst köşede hafif bir çıkıntı var. Dış bacak aşağı doğru dışa açılıyor (yamuk delik). Alt köşe yuvarlak, alt kol gövdeye yatay dönüyor. Kulbun ucu artık kupanın içinde görünmüyor.
+- Nasıl:
+  - `lib/mug3d.ts` `luksModel()`: Referans fotoğraftan (kulp solda) ölçülen tek bir boru.
+  - Boyun parçaları ve küre başlıklar kaldırıldı; içe taşmanın sebebi bunlardı. Başlık yarıçapı iç duvarı (0,46) aşıyordu.
+  - Yolun uçları `'none'` ile gövde içinde 0,48'de bitiyor, yani iç duvarın dışında kalıyor.
+  - Alt bant yüksekliği 0,05; baskı alanı 6,5 cm olarak kalıyor.
+- Doğrulama:
+  - jest 936/936 geçti; `npm run build` başarılı.
+  - Uygulama kodunda tip hatası yok. `__tests__` içindeki eski jest tip uyarıları önceden de vardı.
+  - Kulp, `/tasarla/luks-kupa` sayfasında ön yüzden ve döndürülerek gözle kontrol edildi.
+- Açık / dikkat: Ölçüler referans fotoğraftan gözle alındı. Fotoğraf depoda yok.
+
 ## 05.12.2026 — Ön yüz ile arka yüz yer değiştirdi
 - Neden: Sahip, ön yüzün kupa sağ elle tutulurken karşıdakinin gördüğü yüz olmasını istedi. Arka yüz, içenin kendi gördüğü yüz olacak.
 - Ne: Tasarım ekranında ön yüz artık kulp solda görünüyor; arka yüzde kulp sağda. 3D kupa, yüz düğmelerindeki kupa simgeleri ve ipuçları da buna göre çevrildi. İki yüzlü sepet görüntüsü de aynı kuralı izliyor.
