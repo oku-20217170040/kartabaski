@@ -355,7 +355,7 @@ export interface RealSize {
 export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
   luks: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
   kahve: { height: 5.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
-  latte: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'Teknofinal T Kupa SKUPA43' },
+  latte: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
   pro: { height: 9.5, diameter: 8.2, source: 'katalog (tedarikçide yok)' },
   seramik: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
   buyuk: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Promosyon Beyaz Porselen Kupa' },
