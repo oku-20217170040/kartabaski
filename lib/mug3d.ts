@@ -99,24 +99,21 @@ function model(id: MugModelId, finish: Finish, m: ReturnType<typeof measure>, tu
 }
 
 /**
- * Lüks Kupa: düz silindir gövde, yamuk kulp (dış bacağı aşağı doğru açılır, alt köşesi keskin).
- * Kulbun gövdeye bağlandığı kalın boyunlar beyaz kalır, kulp renkli.
- * Ölçü üreticinin yandan çekilmiş 900 × 1200 px ürün fotoğrafından: gövde 93–630 px, ağız / taban merkezi 308 / 902 px.
+ * Lüks Kupa: düz silindir gövde, yamuk kulp. Üst kol yatay çıkar, dış üst köşede hafif çıkıntı vardır;
+ * dış bacak aşağı doğru dışa açılır, alt köşe yuvarlaktır. Ölçü ürünün yandan çekilmiş referans fotoğrafından
+ * (kulp solda): gövde 318–952 px, ağız / taban merkezi 392 / 892 px. Kulbun uçları gövde duvarının içinde biter,
+ * kupanın içine taşmaz.
  */
 function luksModel(): MugModel {
-  const m = measure(93, 630, 308, 902);
-  const neck = (y: number): Tube => ({ path: m.path([[620, y], [650, y - 1]], 'start'), radius: m.r(28), depth: 1.15, plain: true, caps: true });
-  return model('luks', 'handle', m, [
-    {
-      path: m.path([
-        [626, 394], [690, 390], [742, 387], [769, 397], [781, 425], [790, 490], [801, 570], [811, 645], [816, 694],
-        [810, 714], [786, 720], [740, 723], [690, 725], [626, 726],
-      ]),
-      radius: m.r(24), depth: 1.3, from: 0.08, to: 0.08,
-    },
-    neck(394), neck(723),
-  ], {
-    base: { radius: 0.44, foot: 0.01, rise: 0.06 },
+  const m = measure(318, 952, 392, 892);
+  return model('luks', 'handle', m, [{
+    path: m.path([
+      [330, 500], [300, 499], [250, 497], [200, 495], [162, 493], [142, 488], [129, 495], [122, 514], [114, 545],
+      [104, 590], [95, 640], [89, 690], [87, 730], [93, 755], [113, 766], [160, 768], [230, 768], [300, 768], [330, 768],
+    ], 'none'),
+    radius: m.r(27), depth: 1.3, from: 0.1, to: 0.1,
+  }], {
+    base: { radius: 0.44, foot: 0.01, rise: 0.05 },
     cream: true,
     colors: {
       ...CREAMWARE,
