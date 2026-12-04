@@ -19,6 +19,14 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — 3D kupalar ve baskı alanı tedarikçi ölçülerine göre
+- Neden: Kullanıcı modellerin fotoğraftan tahmin edilen ölçüleri yerine tedarikçinin (teknofinal.com) verdiği gerçek ölçüleri istedi.
+- Ne: 17 modelin boy / çap oranı gerçek ölçüde; 13 modelde (`buyuk`, `sihirli`, `tabakli`, `porselen`, `motto`, `afilli`, `elegance`, `bella`, `takim`, `set`, `halka`, `emaye`, `latte`) baskı alanı tedarikçinin baskı ebadına göre. Tasarım ekranındaki alanın oranı, 3D baskı, sepet görüntüsü ve admin 2400 px dosyası birlikte değişti. Fotoğraf netlik uyarısı artık kupanın gerçek çapıyla hesaplanıyor.
+- Nasıl: `lib/mug3d.ts` içinde `REAL_SIZES` (cm, kaynak ürün adıyla) ve `fitToSize`: fotoğraftan ölçülen model boy / çap oranına esnetilir (kulp, profil, taban, bant yükseklikleri aynı katsayıyla). Baskı ebadı kupayı saran toplam endir; iki yüze bölünür (yüz başına en / yarıçap = açı). Baskı düz duvara sığmazsa kısaltılır, gövdede ortalanır (Bella 8,5 → 7,4 cm, Elegance 4,5 → 4,3, Tabaklı 5,5 → 5,1). Eşleştirme ürün fotoğrafları yan yana konarak yapıldı: Latte ↔ T Kupa (aynı ölçü ve kulp, gövde rengi farklı; muhtemel), Porselen Kahve Fincanı ↔ Nescafe Fincanı, Tabaklı ↔ tekli Türk kahvesi fincanı, Kahve Fincan Seti ↔ Türk Kahvesi Fincan Takımı 6'lı, Büyük Beyaz ↔ Promosyon Beyaz Porselen Kupa.
+- Tedarikçide karşılığı yok: Lüks Kupa, Kahve Fincanı, Pro Kupa, Seramik Kahve Fincanı (krem gövdeli seri) ve Karizma. İlk dördünde boy / çap kendi katalog açıklamamızdan, baskı alanı fotoğraftan ölçülen haliyle; Karizma hiç değişmedi.
+- Doğrulama: jest 935/935 (yeni: gerçek ölçü, baskı ebadı, kısaltma testleri), eslint; 18 modelin `/tasarla/<slug>?sablon=trd-5` ekranında 3D ve baskı alanı göz kontrolü, konsol hatası yok.
+- Açık / dikkat: Baskı alanı oranı değiştiği için önceden kaydedilmiş tasarımlar (sepet, sipariş) yeni oranla yeniden yerleşir: yazı ve şekil alanda kalır ama konum ve boyut biraz kayabilir (en çok Emaye ve Halka). Açık siparişlerin baskı dosyası müşteriye gösterilen önizlemeyle karşılaştırılmalı. Krem seri ve Karizma için tedarikçi bilgisi sahiplerden istenebilir.
+
 ## 04.12.2026 — Sepette PDF alanı küçültüldü
 - Neden: Kullanıcı telefonda PDF kartının ekranı kapladığını, metnin fazla olduğunu söyledi.
 - Ne: Kart tek satırlık şerit oldu: küçük PDF simgesi, "Hazır PDF ekleyin", altında "İsteğe bağlı"; şeridin tamamı tıklanır, sürükle-bırak sürüyor. "Kaliteyi artır" açıklaması tek cümleye indi.

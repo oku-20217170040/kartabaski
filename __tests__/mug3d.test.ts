@@ -1,4 +1,5 @@
-import { MUG_MODELS, mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
+import { MUG_MODELS, REAL_SIZES, fitToSize, mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
+import { printWidthMm } from '@/lib/tasarim/netlik';
 import { contentBounds } from '@/lib/trim';
 
 describe('mugModelFor', () => {
@@ -89,6 +90,32 @@ describe('mugPalette', () => {
 
   it('Sihirli Kupa sıcakken beyazdır', () => {
     expect(mugPalette(sihirli, 'Siyah').body).toBe(mugPalette(luks, 'Beyaz').body);
+  });
+});
+
+describe('gerçek ölçüler', () => {
+  it.each(Object.entries(REAL_SIZES))('%s: boy / çap oranı tedarikçi ölçüsünde', (id, size) => {
+    const m = MUG_MODELS[id as keyof typeof MUG_MODELS];
+    expect(m.height).toBeCloseTo(size!.height / size!.diameter, 5);
+    expect(m.size).toBe(size);
+  });
+
+  it('baskı alanı tedarikçi ebadında; yüz başına toplam enin yarısı', () => {
+    const { afilli, emaye, elegance, motto } = MUG_MODELS;
+    // Afilli: 6,5 × 20 cm, çap 8 cm.
+    expect(afilli.print.height * 8).toBeCloseTo(6.5, 5);
+    expect(printWidthMm(afilli)).toBeCloseTo(100, 5);
+    expect(printWidthMm(emaye)).toBeCloseTo(100, 5);
+    expect(motto.print.height * 8).toBeCloseTo(5, 5);
+    expect(printWidthMm(elegance)).toBeCloseTo(90, 5);
+  });
+
+  it('düz duvara sığmayan baskı kısaltılır, ölçüsü olmayan model aynı kalır', () => {
+    const { bella } = MUG_MODELS;
+    expect(bella.print.height * 8).toBeLessThan(8.5);
+    expect(bella.print.centerY - bella.print.height / 2).toBeGreaterThanOrEqual(bella.base.rise);
+    expect(MUG_MODELS.karizma.size).toBeUndefined();
+    expect(fitToSize(MUG_MODELS.karizma, undefined)).toBe(MUG_MODELS.karizma);
   });
 });
 

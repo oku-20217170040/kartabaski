@@ -1,10 +1,12 @@
 // Fotoğrafın baskıda ne kadar net çıkacağı (inç başına gerçek piksel).
 import type { MugModel } from '../mug3d';
 
-/** Kupa gövdesinin gerçek çapı (mm); model ölçüleri çapa oranlıdır. */
+/** Gerçek ölçüsü bilinmeyen kupada gövde çapı (mm); model ölçüleri çapa oranlıdır. */
 export const MUG_DIAMETER_MM = 82;
 
-export const printWidthMm = (m: Pick<MugModel, 'radius' | 'print'>) => m.radius * m.print.angle * MUG_DIAMETER_MM;
+/** Bir baskı yüzünün gerçek eni (mm). */
+export const printWidthMm = (m: Pick<MugModel, 'radius' | 'print' | 'size'>) =>
+  m.radius * m.print.angle * (m.size ? m.size.diameter * 10 : MUG_DIAMETER_MM);
 
 export type Sharpness = 'iyi' | 'orta' | 'zayif';
 

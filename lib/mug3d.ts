@@ -56,6 +56,8 @@ export interface MugModel {
   cream: boolean;
   /** Renk adından (küçük harf) renk. */
   colors: Record<string, string>;
+  /** Gerçek ölçü (cm); bilinmeyen kupada yok. */
+  size?: RealSize;
 }
 
 const RADIUS = 0.5;
@@ -337,11 +339,87 @@ function emaye(): MugModel {
   });
 }
 
-export const MUG_MODELS: Record<MugModelId, MugModel> = {
+/**
+ * Gerçek ölçüler (cm). Kaynak çoğunlukla tedarikçinin (Teknofinal) ürün açıklamasıdır; tedarikçide karşılığı
+ * olmayanlarda kendi katalog açıklamamız. `print` tedarikçinin verdiği baskı ebadıdır (yükseklik × kupayı saran
+ * toplam en); yoksa fotoğraftan ölçülen alan korunur. Ölçüler yaklaşıktır, partiden partiye değişebilir.
+ */
+export interface RealSize {
+  height: number;
+  diameter: number;
+  print?: { width: number; height: number };
+  /** Tedarikçi ürünü ve kodu ya da "katalog". */
+  source: string;
+}
+
+export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
+  luks: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
+  kahve: { height: 5.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
+  latte: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'Teknofinal T Kupa SKUPA43' },
+  pro: { height: 9.5, diameter: 8.2, source: 'katalog (tedarikçide yok)' },
+  seramik: { height: 7.5, diameter: 8, source: 'katalog (tedarikçide yok)' },
+  buyuk: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Promosyon Beyaz Porselen Kupa' },
+  sihirli: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Siyah Sihirli Parlak Porselen Kupa' },
+  tabakli: { height: 5.7, diameter: 5.4, print: { width: 13, height: 5.5 }, source: 'Teknofinal Tekli Türk Kahvesi Fincanı YPS-88' },
+  porselen: { height: 6.8, diameter: 7, print: { width: 17, height: 6 }, source: 'Teknofinal Nescafe Fincanı SKUPA23' },
+  motto: { height: 6, diameter: 8, print: { width: 20, height: 5 }, source: 'Teknofinal Motto Fincan SKUPA44' },
+  afilli: { height: 7.5, diameter: 8, print: { width: 20, height: 6.5 }, source: 'Teknofinal Afilli Porselen Kupa SKUPA42' },
+  elegance: { height: 6.8, diameter: 7, print: { width: 18, height: 4.5 }, source: 'Teknofinal Elegance Kahve Fincanı' },
+  bella: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Bella Porselen Kupa SKUPA39' },
+  takim: { height: 6, diameter: 5.5, print: { width: 13, height: 5.5 }, source: 'Teknofinal T Kulplu Türk Kahvesi Fincan Takımı' },
+  set: { height: 6, diameter: 5.5, print: { width: 13, height: 5.5 }, source: 'Teknofinal Türk Kahvesi Fincan Takımı 6\'lı' },
+  halka: { height: 7.5, diameter: 8, print: { width: 20, height: 6 }, source: 'Teknofinal Halka Kulplu Kupa (yükseklik katalogdan)' },
+  emaye: { height: 8, diameter: 9, print: { width: 20, height: 5 }, source: 'Teknofinal Siyah Enamel Kupa SKUPA40SI' },
+};
+
+/** Ağız dudağından baskıya bırakılan en az boşluk (çapa oran). */
+const RIM = 0.055;
+
+/**
+ * Fotoğraftan ölçülen modeli gerçek ölçüye getirir: boy / çap oranı ve baskı alanı. Kulp, taban ve bant yükseklikleri
+ * aynı oranla esner. Baskı alanının eni iki yüze bölünür (yüz başına toplam enin yarısı); yüksekliği gövdenin düz
+ * duvarına sığmazsa sığacak kadar kısaltılır ve gövdede ortalanır.
+ */
+export function fitToSize(m: MugModel, size: RealSize | undefined): MugModel {
+  if (!size) return m;
+  const height = size.height / size.diameter;
+  const k = height / m.height;
+  const y = (points: [number, number][]) => points.map(([px, py]): [number, number] => [px, py * k]);
+  const base = { ...m.base, rise: m.base.rise * k };
+  const band = m.band === undefined ? undefined : m.band * k;
+  // Kayan nokta payı: alt sınır bant / taban yüksekliğinin hemen üstü.
+  const low = (band ?? base.rise) + 1e-6;
+  const high = height - RIM;
+  let angle = m.print.angle;
+  let printHeight = m.print.height * k;
+  if (size.print) {
+    angle = size.print.width / size.diameter;
+    printHeight = size.print.height / size.diameter;
+  }
+  printHeight = Math.min(printHeight, high - low);
+  const center = size.print ? height / 2 : m.print.centerY * k;
+  const centerY = Math.min(Math.max(center, low + printHeight / 2), high - printHeight / 2);
+  return {
+    ...m,
+    height,
+    base,
+    band,
+    profile: m.profile && y(m.profile),
+    tubes: m.tubes.map((t) => ({ ...t, path: y(t.path) })),
+    print: { angle, height: printHeight, centerY },
+    size,
+  };
+}
+
+const MEASURED: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
   elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(), emaye: emaye(),
 };
+
+export const MUG_MODELS = Object.fromEntries(
+  Object.entries(MEASURED).map(([id, m]) => [id, fitToSize(m, REAL_SIZES[id as MugModelId])]),
+) as Record<MugModelId, MugModel>;
 
 /** Ürün ya da bardak adının başı → model. */
 const NAMES: [string, MugModelId][] = [

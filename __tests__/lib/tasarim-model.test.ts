@@ -102,7 +102,7 @@ describe('netlik, renk ve filtre', () => {
   it('küçük fotoğraf büyük basılınca uyarılır', () => {
     const mm = printWidthMm(MUG_MODELS.luks);
     expect(mm).toBeGreaterThan(70);
-    expect(sharpness(dpiOf(200, 0.66, mm))).toBe('zayif');
+    expect(sharpness(dpiOf(150, 0.66, mm))).toBe('zayif');
     expect(sharpness(dpiOf(2000, 0.66, mm))).toBe('iyi');
   });
 
