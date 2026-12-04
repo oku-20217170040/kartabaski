@@ -21,6 +21,7 @@ describe('mugModelFor', () => {
     ['KAHVE FİNCAN SETİ', 'set'],
     ['Halka Kulplu Kupa', 'halka'],
     ['Karizma Kupa', 'karizma'],
+    ['EMAYE KUPA', 'emaye'],
   ])('%s → %s', (title, id) => {
     expect(mugModelFor(title)?.id).toBe(id);
   });

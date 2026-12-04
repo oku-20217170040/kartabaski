@@ -5,7 +5,7 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
@@ -45,6 +45,8 @@ export interface MugModel {
   profile?: [number, number][];
   /** Renkli alt bandın yüksekliği (`band`). */
   band?: number;
+  /** Alt bant çukurlu (golf topu gibi) dokulu. */
+  dimples?: boolean;
   /** Ürünün kendi renk seçeneği yoksa (renk adı boş) kupanın varsayılan rengi. */
   defaultColor?: string;
   saucer?: { radius: number; height: number; seat: number };
@@ -298,8 +300,9 @@ function halka(): MugModel {
  */
 function karizma(): MugModel {
   const m = measure(490, 1330, 318, 1270);
-  const path = m.path([[455, 421], [400, 421], [330, 425], [265, 445], [215, 490], [180, 560], [163, 640], [172, 740], [205, 820], [265, 875], [340, 905], [455, 915]]);
+  const path = m.path([[455, 421], [400, 421], [330, 425], [265, 445], [215, 490], [180, 560], [163, 640], [170, 720], [195, 772], [240, 800], [300, 812], [455, 815]]);
   return model('karizma', 'accent', m, [{ path, radius: m.r(41), depth: 1 }], {
+    dimples: true,
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
     base: { radius: 0.3, foot: 0.006, rise: 0.33 },
@@ -309,10 +312,23 @@ function karizma(): MugModel {
   });
 }
 
+/**
+ * Emaye kupa: düz gövde, beyaz dış yüzey, siyah iç yüzey ve siyah kulp (Teknofinal SKUPA40SI-1: 9 cm çap, 8 cm yükseklik).
+ * Ölçü 900 px ürün fotoğrafından: gövde 100→1000 px (rim üstü 100 px), taban 900 px.
+ */
+function emaye(): MugModel {
+  const m = measure(100, 1000, 100, 900);
+  const path = m.path([[1000, 280], [1100, 280], [1165, 305], [1200, 360], [1200, 500], [1165, 555], [1100, 580], [1000, 580]]);
+  return model('emaye', 'accent', m, [{ path, radius: m.r(45), depth: 1 }], {
+    colors: { siyah: '#141414' },
+    defaultColor: 'siyah',
+  });
+}
+
 export const MUG_MODELS: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
-  elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(),
+  elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(), emaye: emaye(),
 };
 
 /** Ürün ya da bardak adının başı → model. */
@@ -331,6 +347,7 @@ const NAMES: [string, MugModelId][] = [
   ['kahve fincan seti', 'set'],
   ['halka kulplu kupa', 'halka'],
   ['karizma kupa', 'karizma'],
+  ['emaye kupa', 'emaye'],
   ['buyuk beyaz kupa', 'buyuk'],
   ['latte fincani', 'latte'],
   ['kahve fincani', 'kahve'],
