@@ -6,8 +6,11 @@ export type SideId = 'front' | 'back';
 
 export const SIDES: SideId[] = ['front', 'back'];
 export const SIDE_LABELS: Record<SideId, string> = { front: 'Ön yüz', back: 'Arka yüz' };
-/** Yüzü tarif eden ipucu: kupa tutulurken kulbun durduğu yön. */
-export const SIDE_HINTS: Record<SideId, string> = { front: 'kulp sağda', back: 'kulp solda' };
+/**
+ * Yüzü tarif eden ipucu. Ön yüz kupa sağ elle tutulurken karşıdakinin gördüğü yüz (kulp bakana göre solda),
+ * arka yüz içenin kendi gördüğü yüz (kulp sağda).
+ */
+export const SIDE_HINTS: Record<SideId, string> = { front: 'karşıdan görünen yüz, kulp solda', back: 'içerken sizin gördüğünüz yüz, kulp sağda' };
 
 /** Sepet satırındaki bir yüzün kısa özeti. */
 export function sideSummary(s: DesignSide): string {

@@ -15,9 +15,12 @@ const SHOT_WIDTH = 960;
 const SHOT_HEIGHT = 720;
 
 export interface View { turn: number; tilt: number }
+/**
+ * Ön yüz karşıdakinin gördüğü yüzdür (kupa sağ elle tutulurken; kulp bakana göre solda), arka yüz içenin gördüğü yüz.
+ */
 export const VIEWS = {
-  front: { turn: 0, tilt: 0.27 },
-  back: { turn: Math.PI, tilt: 0.27 },
+  front: { turn: Math.PI, tilt: 0.27 },
+  back: { turn: 0, tilt: 0.27 },
   handle: { turn: -Math.PI / 2, tilt: 0.27 },
 } satisfies Record<string, View>;
 
@@ -122,7 +125,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
     cup.add(mesh);
     return { sheet, texture, mesh };
   };
-  const prints: Record<SideId, ReturnType<typeof buildPrint>> = { front: buildPrint(0), back: buildPrint(Math.PI) };
+  const prints: Record<SideId, ReturnType<typeof buildPrint>> = { front: buildPrint(Math.PI), back: buildPrint(0) };
   prints.back.mesh.visible = false;
 
   const shadow = new THREE.Mesh(
@@ -279,8 +282,8 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
           renderer.render(scene, camera);
           // Kulp bir yana taşar: kesit, kupanın ekrandaki sınırlarına göre alınır.
           const edge = (x: number) => ((new THREE.Vector3(x, target.y, 0).project(camera).x + 1) / 2) * width;
-          const a = edge(side === 'front' ? -size3d.left : -size3d.right);
-          const b = edge(side === 'front' ? size3d.right : size3d.left);
+          const a = edge(side === 'back' ? -size3d.left : -size3d.right);
+          const b = edge(side === 'back' ? size3d.right : size3d.left);
           const crop = Math.max(height, (b - a) * 1.08);
           const fitted = (height * height) / crop;
           ctx.drawImage(renderer.domElement, (a + b - crop) / 2, 0, crop, height, i * height, (height - fitted) / 2, height, fitted);

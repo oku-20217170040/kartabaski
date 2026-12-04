@@ -19,6 +19,20 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Ön yüz ile arka yüz yer değiştirdi
+- Neden: Sahip, ön yüzün kupa sağ elle tutulurken karşıdakinin gördüğü yüz olmasını istedi. Arka yüz, içenin kendi gördüğü yüz olacak.
+- Ne: Tasarım ekranında ön yüz artık kulp solda görünüyor; arka yüzde kulp sağda. 3D kupa, yüz düğmelerindeki kupa simgeleri ve ipuçları da buna göre çevrildi. İki yüzlü sepet görüntüsü de aynı kuralı izliyor.
+- Nasıl:
+  - `components/mug3d/scene.ts`: ön baskı 180°'ye, arka baskı 0°'ye alındı. `VIEWS` ve iki yüzlü görüntünün kesitleri buna göre değişti.
+  - `lib/design-sides.ts`: `SIDE_HINTS`.
+  - `components/tasarim/ikonlar.tsx`: `MugGlyph`, ön yüzde kulp solda.
+  - `DesignEditor`: 3D'siz önizlemede ön yüz aynalı gösteriliyor.
+  - Kayıtlı veri değişmedi: `front` / `back` alanları ve baskı dosyaları aynı.
+- Doğrulama: jest 936, tsc, build geçti. `/tasarla/luks-kupa` ekranında ön (kulp solda, baskı karşıda) ve arka (kulp sağda) yüze bakıldı.
+- Açık / dikkat:
+  - Bu değişiklikten önce verilen siparişlerde müşteri ön yüzü kulp sağdayken görerek tasarladı. Üretimde "Ön yüz" artık karşıdan görünen tarafa basılmalı; eski açık siparişlerde müşterinin gördüğü önizlemeye bakılmalı.
+  - Ana sayfa vitrini ve `/sablonlar` görselleri kulp sağda kaldı; istenirse ayrıca çevrilir.
+
 ## 05.12.2026 — Lüks Kupa ve Kahve Fincanı 3D modelleri yeniden yapıldı
 - Neden: Kullanıcı iki modeli fazla basit buldu. Ürün görselleri için üreticinin (Yaprak Seramik) sayfalarını gösterdi.
 - Ne:

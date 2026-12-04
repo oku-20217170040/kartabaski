@@ -19,7 +19,7 @@ interface Props {
   placement?: Placement;
   /** Verilirse fotoğraf kupanın üstünde sürüklenip iki parmakla büyütülebilir. */
   onPlacementChange?: (next: Placement) => void;
-  /** Arka yüz: kupa fotoğrafı aynalanır (kulp solda), baskı düz kalır. */
+  /** Kupa fotoğrafı aynalanır (kulp solda: tasarım ekranında ön yüz), baskı düz kalır. */
   mirrored?: boolean;
   /** Tasarım ekranının katmanları (verilirse yazı ve fotoğraf yerine). */
   layers?: Layer[];
