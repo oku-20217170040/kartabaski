@@ -19,6 +19,22 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Bütün bardakların açıklamasına baskı alanı yazıldı (veri, kod yok)
+- Neden: Kullanıcı bulunan ölçülerin bütün bardakların teknik özellik satırlarına yazılmasını istedi.
+- Ne: 18 ürünün hepsinin açıklamasında artık "Baskı alanı" satırı var.
+  - Eklenenler: Lüks 6,5 × 20; Kahve Fincanı 4,5 × 20; Latte 5,8 × 20; Seramik Kahve 5,8 × 20; Sihirli 8,5 × 20; Büyük Beyaz 8,5 × 20; Tabaklı 5,5 × 13; Porselen Kahve 6 × 17 cm.
+  - Karizma: yükseklik 9,5 cm, çap 8 cm, 325 ml ve 6 × 20 cm baskı eklendi.
+  - Zaten yazılı olanlar değişmedi.
+- Nasıl:
+  - Firestore `products` açıklamalarına Admin SDK ile yazıldı. Satır "Yükseklik" satırının hemen arkasına eklendi.
+  - Fiyat satırlarına dokunulmadı. `updatedAt` sayı (ms) olarak yazıldı.
+  - Önceki açıklamalar scratchpad'e yedeklendi; depoya girmez.
+- Doğrulama: Firestore geri okundu. 18 üründe baskı satırı var, hiçbir eski satır silinmemiş.
+- Açık / dikkat:
+  - Pro Kupa açıklamasında 8,5 × 20 cm yazıyor. Tasarım ekranı ise baskıyı renkli alt bandın üstünde 5,5 cm'de tutuyor. Hangisinin doğru olduğu sahibine sorulmalı.
+  - Latte, Seramik Kahve ve Kahve Fincanı değerleri tahmini; tedarikçiden teyit edilmeli.
+  - Ürün sayfası önbelleği (1 saat) yüzünden yeni satırlar sitede gecikebilir. Admin panelinden bir ürünü kaydetmek önbelleği hemen yeniler.
+
 ## 04.12.2026 — Kalan altı kupanın baskı alanı (Lüks, Kahve, Latte, Pro, Seramik Kahve, Karizma)
 - Neden: Kullanıcı tedarikçide olmayan modellerin baskı ölçülerinin internetteki güvenilir kaynaklardan, ürün görselleri karşılaştırılarak bulunmasını istedi.
 - Ne: Altı modelin baskı alanı artık cm ölçüsüne dayanıyor. Yüz başına en hepsinde 10 cm (toplam 20 cm). Yükseklikler: Lüks 6,5; Karizma 6; Latte 5,8; Seramik Kahve 5,8; Pro 5,5; Kahve Fincanı 4,5 cm.
