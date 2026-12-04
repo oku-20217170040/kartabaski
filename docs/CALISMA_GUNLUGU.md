@@ -19,6 +19,11 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Pro Kupa çapı üreticiye göre 8 cm
+- Neden: Kullanıcı üreticinin (Yaprak Seramik) Pro Kupa ürün özelliklerini gösterdi: 9,5 cm yükseklik, 8 cm ağız çapı, 300 ml.
+- Ne: Bizde 8,2 cm olan çap 8 cm oldu. Hem 3D model ve tasarım alanı (`REAL_SIZES.pro`) hem ürün açıklaması ("Ağız çapı: 8 cm") değişti.
+- Doğrulama: jest 936, tsc, build geçti; açıklama Firestore'dan geri okundu.
+
 ## 04.12.2026 — Pro Kupa baskı alanı araştırıldı (veri, kod yok)
 - Neden: Pro Kupa açıklamasında 8,5 × 20 cm yazıyordu, tasarım ekranı ise 5,5 cm kullanıyordu. Kullanıcı internetten araştırılıp düzeltilmesini istedi.
 - Ne: Açıklama "beyaz kupada 8,5 × 20 cm; renkli kupalarda alttaki renkli bandın üstünde 5,5 × 20 cm" oldu.
