@@ -317,11 +317,14 @@ function karizma(): MugModel {
  * Ölçü 900 px ürün fotoğrafından: gövde 100→1000 px (rim üstü 100 px), taban 900 px.
  */
 function emaye(): MugModel {
-  const m = measure(100, 1000, 100, 900);
-  const path = m.path([[1000, 280], [1100, 280], [1165, 305], [1200, 360], [1200, 500], [1165, 555], [1100, 580], [1000, 580]]);
-  return model('emaye', 'accent', m, [{ path, radius: m.r(45), depth: 1 }], {
+  // Gövde alta doğru daralır (referans fotoğraf); kulp ince ve yuvarlak bir D.
+  const m = measure(100, 1000, 100, 901);
+  const path = m.path([[1000, 253], [1100, 253], [1170, 275], [1205, 330], [1211, 430], [1200, 560], [1170, 670], [1100, 721], [1000, 721]]);
+  return model('emaye', 'accent', m, [{ path, radius: m.r(32), depth: 1 }], {
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
+    base: { radius: 0.38, foot: 0.006, rise: 0.1 },
+    profile: [[0.38, 0.006], [0.395, 0.02], [0.41, 0.06], [0.425, 0.14], [0.44, 0.25], [0.455, 0.38], [0.47, 0.5], [0.485, 0.62], [0.495, 0.73], [0.5, 0.8]],
   });
 }
 
