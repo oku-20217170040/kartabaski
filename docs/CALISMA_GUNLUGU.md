@@ -19,6 +19,23 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Kalan altı kupanın baskı alanı (Lüks, Kahve, Latte, Pro, Seramik Kahve, Karizma)
+- Neden: Kullanıcı tedarikçide olmayan modellerin baskı ölçülerinin internetteki güvenilir kaynaklardan, ürün görselleri karşılaştırılarak bulunmasını istedi.
+- Ne: Altı modelin baskı alanı artık cm ölçüsüne dayanıyor. Yüz başına en hepsinde 10 cm (toplam 20 cm). Yükseklikler: Lüks 6,5; Karizma 6; Latte 5,8; Seramik Kahve 5,8; Pro 5,5; Kahve Fincanı 4,5 cm.
+- Nasıl: `REAL_SIZES` (`lib/mug3d.ts`) içine `print` ve kaynak notu eklendi.
+  - Karizma: bayi açıklaması (Karizma Sapı ve İçi Siyah Kupa KSAN202: 9,5 × 8 cm, baskı 6 × 20 cm). Ürün görseli bizimkiyle aynı: siyah kulp, siyah iç, kabartmalı alt bant.
+  - Lüks: aynı ölçüdeki (7,5 × 8 cm) Lüks Kupa için bayi cevabı, 6,5 × 20 cm.
+  - Krem serinin üreticisi büyük olasılıkla Yaprak Seramik (kategori adları ve renkler aynı). Ancak baskı alanı yayınlamıyor; boy / çap ölçüleri bizimkiyle tutuyor.
+  - Latte ve Seramik Kahve: kaynak bulunamadı. Aynı ölçüdeki Lüks Kupa değeri (6,5 × 20) kullanıldı, düz duvara göre 5,8'e kısaldı.
+  - Kahve Fincanı: kaynak bulunamadı; gövde boyuna göre 4,5 × 20 cm.
+  - Pro: alt kısmı renkli bant; baskı yalnız üstteki beyaz bölüme gidiyor, 5,5 cm.
+- Doğrulama:
+  - jest 936 test, tsc, build geçti.
+  - Altı model `/tasarla/<slug>?sablon=trd-5` ile ekranda kontrol edildi; konsol hatası yok.
+- Açık / dikkat:
+  - Kaynak notunda "tahmini" yazan Latte, Seramik Kahve ve Kahve Fincanı ölçüleri tedarikçiye sorulup düzeltilmeli.
+  - Bu altı modelde baskı alanının oranı değişti: eski tasarımlar biraz kayabilir.
+
 ## 04.12.2026 — Latte Fincanı tedarikçi eşleşmesi kaldırıldı
 - Neden: Kullanıcı, Latte Fincanı'nın tedarikçideki T Kupa'dan farklı bir ürün olduğunu söyledi.
 - Ne: Latte'nin baskı alanı yeniden fotoğraftan ölçülen haline döndü; boy / çap katalog açıklamamızdan (7,5 × 8 cm).
