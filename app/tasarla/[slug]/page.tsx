@@ -7,6 +7,7 @@ import { CUP_SLUG_PREFIX, cupToProduct } from '@/lib/configurator-lines';
 import type { ConfiguratorCup, Product } from '@/types';
 import { readyTemplates } from '@/lib/hazir-tasarimlar';
 import { popularTemplates } from '@/lib/sablon-populer';
+import { SHARE_TOKEN_RE } from '@/lib/paylasim-turleri';
 import DesignEditor from './DesignEditor';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 interface Props {
   params: { slug: string };
-  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string };
+  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string; paylasim?: string };
 }
 
 /** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
@@ -51,6 +52,7 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
         popular={popular}
         startTemplate={shortId(searchParams.sablon)}
         startGroup={shortId(searchParams.grup)}
+        shareToken={typeof searchParams.paylasim === 'string' && SHARE_TOKEN_RE.test(searchParams.paylasim) ? searchParams.paylasim : undefined}
       />
     </main>
   );

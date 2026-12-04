@@ -284,3 +284,9 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
   .std-board { grid-area: board; height: 100%; padding: 36px; }
   .std-mug { grid-area: mug; height: 100%; }
 }
+
+/* Paylaşılan tasarım: kilidi açılana kadar yalnız dönen kupa görünür. */
+.std.is-locked { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top" "work"; }
+.std.is-locked .std-work { display: flex; flex-direction: column; }
+.std.is-locked .std-board, .std.is-locked .std-sides-add, .std.is-locked .std-sides-remove { display: none; }
+.std.is-locked .std-mug { flex: 1 1 0; }

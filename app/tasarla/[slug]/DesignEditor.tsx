@@ -18,6 +18,7 @@ import SablonPaneli from '@/components/tasarim/panel/SablonPaneli';
 import { FotoPaneli, KatmanListesi, KupaPaneli } from '@/components/tasarim/panel/KupaFotoKatman';
 import {
   ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IPlus, IRedo, ISticker, ITemplates, IText, IUndo,
+  ILock, IShare,
 } from '@/components/tasarim/ikonlar';
 import { TAB_TITLES, TOOL_TITLES, Tab, Tool } from '@/components/tasarim/turler';
 import { MUG_MODELS, SNAPSHOT_BACKGROUND, mugModelFor, mugPalette, printSize, swatchColor } from '@/lib/mug3d';
@@ -52,6 +53,7 @@ import {
 import { Template, applyTemplate, slotBox, templateById } from '@/lib/tasarim/sablonlar';
 import { handoffSide, takeHandoff } from '@/lib/tasarim/devir';
 import { clearSavedDesign, loadSavedDesign, storeDesign, DraftSide } from '@/lib/tasarim/taslak';
+import { openShare, shareDesign } from '@/lib/tasarim/paylas-istemci';
 import { useDoc } from '@/lib/tasarim/use-belge';
 import { useSide } from '@/lib/tasarim/use-yuz';
 import '@/components/cart/cart.css';
@@ -70,6 +72,8 @@ interface Props {
   startTemplate?: string;
   /** Vitrinden gelinen başlık (?grup=). */
   startGroup?: string;
+  /** Paylaşım bağlantısıyla açıldıysa kodu: tasarım kilitli gösterilir. */
+  shareToken?: string;
 }
 
 interface Grab { side: SideId; layer: Layer; g: Geometry; x: number; y: number; tag: string }
@@ -112,7 +116,7 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
-export default function DesignEditor({ product, initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup }: Props) {
+export default function DesignEditor({ product, initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
@@ -137,6 +141,11 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   const [tab, setTab] = useState<Tab | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [finish, setFinish] = useState(false);
+  /** Paylaşılan tasarım: kilidi açılana kadar yalnız bakılır, cihazdaki taslağa yazılmaz. */
+  const [locked, setLocked] = useState(Boolean(shareToken));
+  const [shareLink, setShareLink] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const [copied, setCopied] = useState(false);
   /** Şablonlarda görünecek isim. */
   const [templateName, setTemplateName] = useState('');
   /** Her yüze son uygulanan şablon: sepete eklenince sayılır. */
@@ -203,6 +212,13 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     if (!cart.ready || loaded.current) return;
     loaded.current = true;
     const load = async () => {
+      if (shareToken) {
+        const shared = await openShare(shareToken);
+        if (!initialColor && shared.color) setColor(shared.color);
+        setTwoSided(shared.twoSided);
+        await store.restore(shared.front, shared.back);
+        return;
+      }
       if (lineKey) {
         const line = cart.items.find((i) => i.key === lineKey);
         if (!line) return;
@@ -242,14 +258,14 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         if (handed.photoLost) setError('Fotoğraf taşınamadı. “Fotoğraf” bölümünden yeniden ekleyin.');
       } else if (!wanted && saved) setRestored(true);
     };
-    load().catch(() => setError('Kayıtlı tasarım yüklenemedi.')).finally(() => setHydrated(true));
+    load().catch((e) => setError(shareToken && e instanceof Error ? e.message : 'Kayıtlı tasarım yüklenemedi.')).finally(() => setHydrated(true));
     // Bir kez yüklenir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart.ready]);
 
   // Yarım kalan tasarım cihazda saklanır (sepet satırı düzenlenirken saklanmaz).
   useEffect(() => {
-    if (!hydrated || lineKey || finished.current) return;
+    if (!hydrated || lineKey || locked || finished.current) return;
     const timer = setTimeout(() => {
       if (finished.current) return;
       if (isEmptySide(store.doc.front) && isEmptySide(store.doc.back) && !note.trim()) { clearSavedDesign(slug); return; }
@@ -259,7 +275,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [hydrated, lineKey, slug, store.doc, color, qty, twoSided, needsDesign, note]);
+  }, [hydrated, lineKey, locked, slug, store.doc, color, qty, twoSided, needsDesign, note]);
 
   // Geri al / yinele kısayolları; yazı kutusunda tarayıcınınki çalışır.
   const { undo, redo } = store;
@@ -460,6 +476,31 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
+  /** Kilidi açar: tasarım bu cihazın taslağı olur, adres sıradan tasarım ekranına döner. */
+  const unlock = () => {
+    setLocked(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('paylasim');
+    window.history.replaceState(window.history.state, '', url);
+  };
+
+  const share = async () => {
+    setError('');
+    setCopied(false);
+    setSharing(true);
+    try {
+      setShareLink(await shareDesign({ slug, color, twoSided, front: store.doc.front, back: store.doc.back }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Paylaşılamadı.');
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(shareLink); setCopied(true); } catch { setCopied(false); }
+  };
+
   const startOver = () => {
     store.reset();
     clearSavedDesign(slug);
@@ -595,23 +636,30 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   ];
 
   return (
-    <div className={`std${layer ? ' has-selection' : ''}${shownTool || shownTab ? ' has-panel' : ''}`}>
+    <div className={`std${layer && !locked ? ' has-selection' : ''}${!locked && (shownTool || shownTab) ? ' has-panel' : ''}${locked ? ' is-locked' : ''}`}>
       <UstCubuk back={lineHref(slug)} title={title} subtitle={price}>
+        {locked ? (
+          <button type="button" className="std-buy" onClick={unlock} disabled={!hydrated}>
+            <ILock size={20} /> <span>Kilidi aç ve düzenle</span>
+          </button>
+        ) : (<>
         <button type="button" className="std-icon-btn" onClick={store.undo} disabled={!store.canUndo} aria-label="Geri al" title="Geri al"><IUndo /></button>
         <button type="button" className="std-icon-btn" onClick={store.redo} disabled={!store.canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
         <button type="button" className="std-icon-btn" aria-pressed={shownTab === 'katman'} onClick={() => pickTab('katman')} aria-label="Katmanlar" title="Katmanlar"><ILayers /></button>
         <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /></button>
+        <button type="button" className="std-icon-btn" onClick={share} disabled={!hasContent || loading || sharing} aria-label="Tasarımı paylaş" title="Tasarımı paylaş"><IShare /></button>
         {isAdmin && (
           <button type="button" className="std-icon-btn" onClick={saveAsTemplate} disabled={!hasContent} aria-label="Şablon olarak kaydet (yönetici)" title="Şablon olarak kaydet (yönetici)"><ITemplates /></button>
         )}
         <button type="button" className="std-buy" onClick={() => { setError(''); select(null); setFinish(true); }} disabled={!hydrated}>
           <ICart size={20} /> <span>{lineKey ? 'Kaydet' : 'Sepete ekle'}</span>
         </button>
+        </>)}
       </UstCubuk>
 
-      <Menu items={menu} active={shownTab} onPick={pickTab} label="Tasarım araçları" />
+      {!locked && <Menu items={menu} active={shownTab} onPick={pickTab} label="Tasarım araçları" />}
 
-      {(shownTool || shownTab) && (
+      {!locked && (shownTool || shownTab) && (
         <Panel
           title={shownTool ? TOOL_TITLES[shownTool] : TAB_TITLES[shownTab!]}
           onBack={shownTool && desktop ? () => setTool(null) : undefined}
@@ -682,8 +730,9 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
               view={view}
               onView={twoSided ? selectSide : undefined}
               onUnsupported={() => setFlat(true)}
-              onGrab={grabFromMug}
-              canGrab={(hitSide, u, v) => Boolean(underMug(hitSide, u, v))}
+              autoSpin={locked && hydrated}
+              onGrab={locked ? undefined : grabFromMug}
+              canGrab={locked ? undefined : (hitSide, u, v) => Boolean(underMug(hitSide, u, v))}
               onDrag={dragOnMug}
               onDrop={() => { grab.current = null; }}
             />
@@ -734,6 +783,11 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         </div>
 
         <div className="std-toasts">
+          {locked && hydrated && !error && (
+            <p className="std-toast" role="status">Bu tasarım sizinle paylaşıldı. Değiştirmek için “Kilidi aç ve düzenle”ye dokunun.</p>
+          )}
+          {locked && !hydrated && <p className="std-toast" role="status">Paylaşılan tasarım açılıyor…</p>}
+          {sharing && <p className="std-toast" role="status">Paylaşım bağlantısı hazırlanıyor…</p>}
           {restored && (
             <p className="std-toast" role="status">
               Yarım kalan tasarımınız yüklendi.
@@ -761,6 +815,17 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
           {hasSlots && !adding && <p className="std-toast" role="status">Artı işaretli yerlere dokunup fotoğraf ekleyin.</p>}
         </div>
       </div>
+
+      {shareLink && (
+        <Pencere title="Tasarımı paylaşın" onClose={() => setShareLink('')}>
+          <p className="std-note">Bağlantıyı açan kişi tasarımı kendi cihazında dönen kupada görür. İsterse kilidi açıp üzerinde değişiklik yapabilir; sizin tasarımınız değişmez.</p>
+          <input className="std-input" readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} aria-label="Paylaşım bağlantısı" />
+          <div className="std-row">
+            <button type="button" className="std-chip" onClick={copyLink}><ICopy size={18} /> {copied ? 'Kopyalandı' : 'Bağlantıyı kopyala'}</button>
+            <a className="std-chip" href={`https://wa.me/?text=${encodeURIComponent(`Kupa tasarımıma bak: ${shareLink}`)}`} target="_blank" rel="noopener noreferrer"><IShare size={18} /> WhatsApp&apos;ta gönder</a>
+          </div>
+        </Pencere>
+      )}
 
       {finish && (
         <Pencere title={lineKey ? 'Değişikliği kaydedin' : 'Sepete ekleyin'} onClose={() => setFinish(false)}>

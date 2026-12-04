@@ -19,6 +19,29 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Tasarım paylaşma; ana sayfa şablon şeridi askıya alındı (PR #132)
+- Neden:
+  - Sahip, tasarımın bir bağlantıyla paylaşılmasını istedi. Açan kişi tasarımı kendi cihazında kilitli görecek; isterse kilidi açıp üzerinde değişiklik yapabilecek.
+  - Paylaşılan tasarım açılınca kupa, "Döndür"e basılmış gibi kendi kendine dönecek.
+  - Sahip ayrıca ana sayfanın altındaki "Hazır şablonla başlayın" bölümünü yeni bir karar verene kadar gizlemek istedi.
+- Ne:
+  - `/tasarla` üst çubuğunda paylaş simgesi var. Tasarım ve fotoğrafları kaydediliyor; açılan pencerede bağlantıyı kopyala ve WhatsApp'ta gönder düğmeleri çıkıyor.
+  - Bağlantı `/tasarla/<ürün>?paylasim=<kod>` biçiminde. Açan kişi yalnız dönen 3D kupayı görüyor; araçlar ve baskı alanı gizli, kendi cihazındaki taslağa dokunulmuyor.
+  - "Kilidi aç ve düzenle" düğmesiyle tasarım o cihazın taslağı oluyor ve düzenlenebiliyor. Paylaşanın tasarımı değişmiyor.
+  - Ana sayfadaki şablon şeridi `SHOW_TEMPLATE_STRIP = false` ile gizli; `/sablonlar` sayfası duruyor.
+- Nasıl:
+  - Saf kurallar: `lib/paylasim-turleri.ts` (`parseShare`, 24 karakterlik kod).
+  - Sunucu: `lib/paylasim.ts`. Firestore koleksiyonu `tasarim_paylasimlari`, yalnız Admin SDK erişiyor (kurallarda eşleşme yok, istemci okuyamaz). Fotoğraflar Cloudinary'nin kapalı (`authenticated`) deposunda, `karta-baski/paylasim` klasöründe.
+  - API: `POST /api/paylas` (10 dakikada IP başına 20), `GET /api/paylas/[kod]`, `GET /api/paylas/[kod]/foto?n=`. Fotoğraf kimlikleri dışarı verilmiyor.
+  - İstemci: `lib/tasarim/paylas-istemci.ts`. Açılışta fotoğraflar cihazın IndexedDB'sine kaydediliyor, kilit açılınca düzenlenebilsin diye.
+  - `Mug3D`'ye `autoSpin` eklendi. Kilitli görünümün stili `.std.is-locked` (`studyo.css`).
+- Doğrulama:
+  - jest 939/939 geçti (yeni `__tests__/lib/paylasim.test.ts`); build başarılı.
+  - Yerelde uçtan uca denendi: şablonlu tasarım paylaşıldı, kilitli açıldı, Döndür basılı geldi. Kilit açılınca araçlar geri geldi ve taslağa yazıldı. Fotoğraflı paylaşım API ile denendi; fotoğraf kupada göründü.
+- Açık / dikkat:
+  - Paylaşımların süresi yok. Eski kayıtlar ve fotoğraflar için temizlik adımı yazılmadı.
+  - Gizli sekmede IndexedDB kapalıysa fotoğraflar gösterilmeyebilir.
+
 ## 05.12.2026 — Lüks kulbu ikinci fotoğrafa göre düzeltildi; hazır tasarıma serbest kategori (PR #131)
 - Neden:
   - Sahip, PR #130'daki kulbun fotoğraftaki kavisi ve çıkıntıyı vermediğini söyledi.

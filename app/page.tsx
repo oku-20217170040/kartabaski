@@ -56,6 +56,9 @@ function GridFallback({ products }: { products: Product[] }) {
   );
 }
 
+// Sahibin isteğiyle (05.12.2026) askıda: "Hazır şablonla başlayın" şeridi ana sayfada gösterilmiyor. Geri açmak için true yapın.
+const SHOW_TEMPLATE_STRIP = false;
+
 export default async function HomePage() {
   const products = await getProducts();
   const active = products.filter(getActive);
@@ -89,10 +92,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <SablonSeridi
+        {SHOW_TEMPLATE_STRIP && <SablonSeridi
           id="sablonlar-baslik" title="Hazır şablonla başlayın" cup={DEFAULT_CUP} moreHref="/sablonlar" moreLabel="Bütün şablonlar"
           items={showcaseMix(['trend-ve-meme', 'sevgili-ve-cift', 'telefon-ekrani', 'ogretmen', 'dogum-gunu', 'retro-ve-poster', 'oyun-dunyasi', 'anneler'], 8)}
-        />
+        />}
 
         <div className="ikili">
           <section className="ikili-blok" aria-labelledby="kurumsal-baslik">
