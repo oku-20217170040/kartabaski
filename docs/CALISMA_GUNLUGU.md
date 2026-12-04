@@ -19,6 +19,21 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Lüks Kupa ve Kahve Fincanı 3D modelleri yeniden yapıldı
+- Neden: Kullanıcı iki modeli fazla basit buldu. Ürün görselleri için üreticinin (Yaprak Seramik) sayfalarını gösterdi.
+- Ne:
+  - Lüks Kupa: yamuk kulp (dış bacak aşağı doğru açılır, alt dış köşe sivri), daha kalın kulp, gövdeye bağlanan kısa beyaz boyunlar.
+  - Kahve Fincanı: alçak ve geniş gövde, alt kenar yuvarlak, kalın köşeli dikdörtgen kulp.
+- Nasıl:
+  - İki model de üreticinin yandan çekilmiş ürün fotoğrafından ölçüldü (`measure`).
+    - Lüks: 900 × 1200 px, gövde 93–630 px.
+    - Kahve: 2400 × 3200 px, gövde 636–1710 px.
+  - Kulp orta çizgisi ve kalınlığı fotoğraftan alındı.
+  - Lüks'ün beyaz boyunları ayrı `plain` boru parçaları olarak eklendi.
+  - Boy / çap ve baskı alanı yine `REAL_SIZES` ile gerçek ölçüye esnetiliyor (Lüks 7,5 × 8 cm, Kahve 5,5 × 8 cm).
+- Doğrulama: jest 936, tsc, build geçti. İki model `/tasarla` ekranında iki açıdan ve renkli kulpla kontrol edildi.
+- Açık / dikkat: Kulp kesiti yuvarlak boru. Fotoğraftaki kare kesitli kulp (Kahve) bu yüzden biraz daha yumuşak görünüyor.
+
 ## 05.12.2026 — Pro Kupa çapı üreticiye göre 8 cm
 - Neden: Kullanıcı üreticinin (Yaprak Seramik) Pro Kupa ürün özelliklerini gösterdi: 9,5 cm yükseklik, 8 cm ağız çapı, 300 ml.
 - Ne: Bizde 8,2 cm olan çap 8 cm oldu. Hem 3D model ve tasarım alanı (`REAL_SIZES.pro`) hem ürün açıklaması ("Ağız çapı: 8 cm") değişti.
