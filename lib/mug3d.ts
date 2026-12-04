@@ -319,15 +319,21 @@ function karizma(): MugModel {
  * Ölçü 900 px ürün fotoğrafından: gövde 100→1000 px (rim üstü 100 px), taban 900 px.
  */
 function emaye(): MugModel {
-  // Gövde alta doğru daralır (referans fotoğraf); kulp ince ve yuvarlak bir D.
+  // Düz duvarlı silindir: alt kenarı yuvarlak, ağza kadar dik iner (ekran görüntüsü işaretleri). Kulp D biçiminde.
   const m = measure(100, 1000, 100, 901);
   const path = m.path([[1000, 253], [1100, 253], [1170, 275], [1205, 330], [1211, 430], [1200, 560], [1170, 670], [1100, 721], [1000, 721]]);
-  return model('emaye', 'set', m, [{ path, radius: m.r(32), depth: 1 }], {
+  // Alt köşe: taban yarıçapından (0.4) gövde duvarına (0.5) yuvarlak geçiş.
+  const foot: [number, number][] = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 8) * (Math.PI / 2);
+    return [0.4 + 0.1 * Math.sin(a), 0.006 + 0.114 * (1 - Math.cos(a))];
+  });
+  const wallTop = m.height - 0.021;
+  return model('emaye', 'set', m, [{ path, radius: m.r(36), depth: 1 }], {
     ring: true,
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
-    base: { radius: 0.38, foot: 0.006, rise: 0.1 },
-    profile: [[0.38, 0.006], [0.395, 0.02], [0.41, 0.06], [0.425, 0.14], [0.44, 0.25], [0.455, 0.38], [0.47, 0.5], [0.485, 0.62], [0.495, 0.73], [0.5, 0.8]],
+    base: { radius: 0.4, foot: 0.006, rise: 0.1 },
+    profile: [...foot, [0.5, wallTop]],
   });
 }
 

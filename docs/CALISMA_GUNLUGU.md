@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 04.12.2026 — Emaye 3D gövde ve kulp düzeltmesi
+- Neden: Canlı editörde Emaye Kupa'nın 3D modeli düzgün değildi; gövde yan yüzeyinde çıkıntı görünüyor, gövde konik duruyordu, kulp ince kalıyordu.
+- Ne: Gövde düz duvarlı silindir oldu; alt kenar yuvarlak (taban yarıçapı 0.4, duvar 0.5), üst kısım ağız dudağına kadar dik iniyor. Kulp biraz kalınlaştı (yarıçap 36/900).
+- Nasıl: `lib/mug3d.ts` `emaye()` içinde profil elle bir eğri yerine çeyrek elips (9 nokta) + düz duvar olarak yeniden yazıldı. Profilin en üst noktası artık ağız yüksekliğine (`m.height - 0.021`) kadar geliyor; önceki 0.8 değeri ile ağız arasında adım oluşuyordu (yan yüzeydeki çıkıntının olası nedeni). Taban yüksekliği (`rise`) 0.1'de tutuldu; 0.12 yapılınca baskı alanı testi bozuluyor.
+- Doğrulama: `npx jest __tests__/mug3d.test.ts` 95/95; uygulama kaynağında `tsc --noEmit` ve eslint temiz. `/tasarla/emaye-kupa` yerelde açıldı: ön görünümde düz gövde ve siyah dudak halkası, yan görünümde çıkıntı yok.
+- Açık / dikkat: Referans fotoğraflar bu oturumda yok; şekil ekran görüntüsündeki işaretlere göre ayarlandı. Canlıda büyük ekranda son bir göz gerekli.
+
 ## 04.12.2026 — Son eklenen ürünlere AI görselleri, Karizma taban/kulp, Emaye 3D ve özellikleri
 - Neden: Son eklenen ürünlerin (KB-012–KB-018) mağazada yeterli görseli yoktu; her ürünün ilgili rengi için 6 görsel istendi. Karizma 3D'sinde taban düz ve kulp referanstan farklıydı. Emaye Kupa (KB-018) için teknik özellik, 3D model ve görseller istendi.
 - Ne: Gemini (tarayıcıda) ile referans fotoğraftan 6 görsel: 1. saf beyaz ürün; 2–6. mutfak, kafe, masa, hediye, bahçe sahneleri. Baskısız. Görseller Cloudinary `karta-baski/urunler/` klasörüne yüklendi ve ürüne eklendi (renkli ürünlerde renk girişine, diğerlerinde `images` başına).
