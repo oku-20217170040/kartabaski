@@ -29,7 +29,7 @@ function parseSlots(x: unknown): Slot[] {
   });
 }
 
-function parseSide(x: unknown): DraftSide {
+export function parseSide(x: unknown): DraftSide {
   const d = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const r = d.ready as ReadyDesign | undefined;
   const slots = parseSlots(d.slots);

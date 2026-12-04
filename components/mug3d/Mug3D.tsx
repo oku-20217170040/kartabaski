@@ -35,10 +35,12 @@ export interface Mug3DProps extends PrintContent {
   onDrop?: () => void;
   /** Stüdyoda: alanı doldurur, düğmeler yazısız simge olur. */
   compact?: boolean;
+  /** Açılınca kendi kendine dönsün (paylaşılan tasarım). */
+  autoSpin?: boolean;
 }
 
 const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
-  { model, colors, label, onUnsupported, text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets, back, view: shown, onView, onGrab, canGrab, onDrag, onDrop, compact },
+  { model, colors, label, onUnsupported, text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets, back, view: shown, onView, onGrab, canGrab, onDrag, onDrop, compact, autoSpin },
   ref,
 ) {
   const host = useRef<HTMLDivElement>(null);
@@ -61,6 +63,13 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
     setScene(made);
     return () => { made.dispose(); setScene(null); };
   }, [model]);
+
+  // "Döndür" düğmesine kendiliğinden basılmış gibi.
+  useEffect(() => {
+    if (!scene || !autoSpin) return;
+    scene.setSpinning(true);
+    setSpinning(true);
+  }, [scene, autoSpin]);
 
   useImperativeHandle(ref, () => ({ snapshot: (bg, two) => scene?.snapshot(bg, two) ?? Promise.resolve(null) }), [scene]);
 
