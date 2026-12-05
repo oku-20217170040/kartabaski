@@ -8,6 +8,7 @@ import { Production, nextStep } from './siparis-takip';
 import { OrderRequest, ShippingSchema, Shipping, normalizeOrderCode, orderNo, orderUrl, trackingMessage } from './siparis-types';
 import { TALEP_LABELS } from './talep-status';
 import { amountDue, amountLeft } from './odeme';
+import { DEFAULT_CARRIER, normalizeTrackingNo } from './kargo';
 import type { Review } from './reviews-utils';
 import { DAY_MS, trDayKey, trHour } from './tr-time';
 
@@ -76,13 +77,14 @@ export function decodeAction(data: string): BotAction | null {
 
 /** "/kargo KB… Firma TakipNo [https://…]" */
 export function parseCargo(args: string): { code: string; shipping: Shipping } | string {
-  const usage = 'Şöyle yazın: /kargo KBXXXXXXXXXXX Yurtiçi Kargo 1234567890';
+  const usage = 'Şöyle yazın: /kargo KBXXXXXXXXXXX KP12345678901 (PTT dışı firma için: /kargo KBXXXXXXXXXXX Yurtiçi Kargo 1234567890)';
   const words = args.split(/\s+/).filter(Boolean);
   const code = normalizeOrderCode(words.shift() ?? '');
   if (!code) return `Sipariş kodu geçersiz. ${usage}`;
   const url = /^https?:\/\//i.test(words[words.length - 1] ?? '') ? words.pop() : undefined;
-  const trackingNo = words.pop() ?? '';
-  const parsed = ShippingSchema.safeParse({ carrier: words.join(' '), trackingNo, ...(url ? { url } : {}) });
+  const trackingNo = normalizeTrackingNo(words.pop() ?? '');
+  // Firma yazılmazsa PTT (kargoların hepsi PTT ile gidiyor).
+  const parsed = ShippingSchema.safeParse({ carrier: words.join(' ') || DEFAULT_CARRIER, trackingNo, ...(url ? { url } : {}) });
   return parsed.success ? { code, shipping: parsed.data } : `${parsed.error.issues[0]?.message ?? 'Kargo bilgisi eksik'}. ${usage}`;
 }
 
@@ -269,7 +271,7 @@ export const HELP_TEXT = [
   '/siparis KOD  Bir siparişin kartı',
   '/bugun  Günün özeti',
   '/rapor  Son 7 günün üretim raporu',
-  '/kargo KOD Firma TakipNo  Kargo bilgisi gir',
+  '/kargo KOD TakipNo  Kargo bilgisi gir (firma yazılmazsa PTT)',
   '/otomasyon  Sosyal medya otomasyonlarını aç, kapat',
   '/yoneticiler  Botu kullanabilenler',
   '/katil  Yönetici olmak için onay iste',

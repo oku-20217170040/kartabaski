@@ -19,6 +19,19 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Kargo varsayılan PTT; takip bağlantısı ptt.gov.tr (PR #135)
+- Neden: Kargoların hepsi PTT ile gidiyor. Sahip, panelde firmanın varsayılan PTT olmasını ve takip bağlantısının PTT sorgusunu açmasını istedi; KB koduyla sipariş takibinden de aynı bağlantı olmalı.
+- Ne:
+  - Panel kargo formunda firma "PTT Kargo" olarak dolu geliyor; takip numarası büyük harfe çevriliyor ve boşluksuz kaydediliyor.
+  - PTT için bağlantı boş bırakılırsa müşteri sayfasında "Kargoyu takip edin" ptt.gov.tr'yi açıyor. Basınca takip numarası panoya kopyalanıyor ve "kutuya yapıştırıp Sorgula'ya basın" açıklaması çıkıyor.
+  - Aynı kutu hem `/siparis/[token]` hem `/siparis-takip?kod=KB…` sayfasında (ortak `Shipment`).
+  - "Müşteriye haber ver" WhatsApp mesajına firma ve takip numarası eklendi.
+  - Bot: `/kargo KB… KP…` yazılabiliyor; firma yazılmazsa PTT.
+- Nasıl: `lib/kargo.ts` (`DEFAULT_CARRIER`, `trackingUrl`, `normalizeTrackingNo`, `isPtt`), `TrackingPanel.tsx`, `OrderTracking.tsx`, `parseCargo`.
+  - Önceden sorgulanmış PTT sayfası açılamıyor: ptt.gov.tr sorguyu bot doğrulamasıyla yapıyor ve adresten takip numarası almıyor (denendi: `gonderitakip.ptt.gov.tr/Track/Verify?q=` ana sayfaya yönleniyor). Doğrulama aşılmaya çalışılmadı.
+- Doğrulama: jest (kargo, bot-utils, bot), tsc, lint; yerelde sahte siparişle iki sayfada 360px görüldü, test siparişi silindi.
+- Açık / dikkat: PTT ileride numara parametresi kabul ederse yalnız `trackingUrl` değişir.
+
 ## 05.12.2026 — Havale / EFT ile ödeme, dekont ön kontrolü (PR #134)
 - Neden: Ödemeler IBAN'a havale / EFT ile alınacak. Sahip, sipariş sonrası ekranda IBAN ile ödeme, zorunlu dekont, dekontun otomatik ön kontrolü ve Telegram bildirimi istedi.
 - Ne:

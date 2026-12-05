@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { isPtt, trackingUrl } from '@/lib/kargo';
 import { CheckIcon } from '@/components/icons';
 import { CustomerOrder, MAX_PROOF_TEXT, Proof, canReplyProof, orderImageUrl } from '@/lib/siparis-types';
 import { replyProofRequest } from '@/lib/siparis-client';
@@ -26,11 +27,13 @@ export function Timeline({ tracking }: { tracking: Tracking }) {
 
 export function Shipment({ shipping }: { shipping: NonNullable<CustomerOrder['shipping']> }) {
   const [copied, setCopied] = useState(false);
+  const href = trackingUrl(shipping);
+  const ptt = isPtt(shipping.carrier) && !shipping.url;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shipping.trackingNo);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 8000);
     } catch {
       /* pano erişimi yok */
     }
@@ -40,9 +43,11 @@ export function Shipment({ shipping }: { shipping: NonNullable<CustomerOrder['sh
       <h2 id="ord-kargo" className="h3">Kargonuz yolda</h2>
       <p>{shipping.carrier} · Takip no: <b>{shipping.trackingNo}</b></p>
       <div className="ord-actions">
+        {/* Bağlantıya basınca numara da kopyalanır: PTT sayfasında kutuya yapıştırmak yeter. */}
+        {href && <a className="btn btn-primary" href={href} target="_blank" rel="noopener noreferrer" onClick={copy}>Kargoyu takip edin</a>}
         <button type="button" className="btn btn-outline" onClick={copy}>{copied ? 'Kopyalandı' : 'Numarayı kopyala'}</button>
-        {shipping.url && <a className="btn btn-primary" href={shipping.url} target="_blank" rel="noopener noreferrer">Kargoyu takip edin</a>}
       </div>
+      {href && ptt && <p className="ord-ship-hint">{copied ? 'Takip numaranız kopyalandı. ' : ''}Açılan PTT sayfasında “Gönderi takip no” kutusuna numarayı yapıştırıp Sorgula’ya basın.</p>}
     </section>
   );
 }
