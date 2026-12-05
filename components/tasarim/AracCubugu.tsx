@@ -1,8 +1,9 @@
 'use client';
 
 import type { Layer } from '@/lib/tasarim/model';
+import { isCalendarName } from '@/lib/tasarim/takvim';
 import {
-  ICheck, ICopy, ICrop, ICurve, IEffect, IFilter, IFont, IFrame, IKeyboard, IOpacity, IPalette, IPattern, IPosition,
+  ICalendar, ICheck, ICopy, ICrop, ICurve, IEffect, IFilter, IFont, IFrame, IKeyboard, IOpacity, IPalette, IPattern, IPosition,
   IRotate, IShapes, ISize, ISwap, ITrash, IWand,
 } from './ikonlar';
 import type { Tool } from './turler';
@@ -35,6 +36,7 @@ export default function AracCubugu({ layer, tool, onTool, cutting, onToggleCut, 
     t('filtre', 'Filtre', <IFilter />), t('kirp', 'Kırp', <ICrop />),
     ...(layer.shape === 'soft' ? [] : [t('kenarlik', 'Kenarlık', <IFrame />)]), ...common,
   ] : layer.kind === 'shape' ? [
+    ...(layer.set === 'kt' && isCalendarName(layer.name) ? [t('takvim', 'Takvim', <ICalendar />)] : []),
     t('degistir', 'Değiştir', <ISwap />), ...(layer.set !== 'fl' ? [t('renk', 'Renk', swatch(layer.color))] : []), ...common,
   ] : [
     t('icerik', 'İçerik', <IPattern />), ...(layer.text?.trim() ? [t('font', 'Yazı tipi', <IFont />)] : []),
