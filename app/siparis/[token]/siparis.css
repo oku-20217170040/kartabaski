@@ -64,3 +64,39 @@
   .ord-ship, .ord-proof { padding: 16px; }
   .ord-actions .btn { flex: 1 1 100%; }
 }
+
+/* Havale / EFT ödemesi */
+.ord-pay { margin-top: 28px; padding: 22px; border: 3px solid var(--brand); border-radius: var(--radius-lg); }
+.ord-pay.is-paid { border-color: var(--green); border-width: 2px; }
+.ord-pay-head { display: flex; gap: 14px; align-items: flex-start; }
+.ord-pay-head svg { flex: none; }
+.ord-pay-head p { margin-top: 6px; }
+.ord-pay-rows { margin-top: 16px; border-top: 2px solid var(--ink); }
+.ord-pay-rows > div { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ord-pay-rows dt { color: var(--ink-2); font-size: 14px; }
+.ord-pay-rows dd { font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ord-pay-rows .is-amount dd { font-size: 22px; font-stretch: 72%; }
+.ord-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ord-copy:hover { background: var(--brand-soft); }
+.ord-pay-note { margin-top: 12px; }
+.ord-pay-result { margin-top: 16px; padding: 14px 16px; border-left: 6px solid var(--brand); background: var(--brand-soft); border-radius: var(--radius); }
+.ord-pay-result p { margin: 0; font-weight: 700; }
+.ord-pay-result.is-warn { border-left-color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, var(--paper)); }
+.ord-pay-result.is-ok { border-left-color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--paper)); }
+.ord-pay-result .btn { margin-top: 12px; min-height: 48px; }
+.ord-pay-log { list-style: none; margin-top: 12px; color: var(--ink-2); font-size: 14px; }
+.ord-pay-log li { padding: 4px 0; }
+.ord-pay-form { display: grid; gap: 8px; margin-top: 16px; }
+.ord-pay-form label { font-weight: 700; }
+.ord-pay-form input { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: var(--radius); font: inherit; font-size: 16px; background: var(--paper); }
+.ord-pay-form input[type="file"] { padding: 10px; }
+.ord-pay-form small { color: var(--ink-2); }
+.ord-pay-error { color: var(--danger); font-weight: 700; }
+@media (max-width: 560px) {
+  .ord-pay { padding: 16px; }
+  .ord-pay-head svg { width: 32px; height: 32px; }
+  .ord-pay-rows > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .ord-pay-rows dt { grid-column: 1 / -1; margin-bottom: -6px; }
+  .ord-copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ord-copy { width: 44px; justify-content: center; padding: 0; }
+}

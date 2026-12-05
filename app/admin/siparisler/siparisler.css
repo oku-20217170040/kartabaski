@@ -108,3 +108,21 @@
   .sip-detail { grid-template-columns: minmax(0, 1fr); }
 }
 
+
+/* Havale / EFT ödemesi */
+.sip-pay { margin-bottom: 16px; border-left: 4px solid var(--line); }
+.sip-pay.is-reported { border-left-color: var(--orange); }
+.sip-pay.is-paid { border-left-color: var(--green); }
+.sip-pay-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sip-pay-state { font-weight: 700; }
+.sip-pay-due { margin-top: 12px; }
+.sip-pay-due-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sip-pay-due-row .form-input { flex: 1 1 140px; min-height: 44px; font-size: 16px; }
+.sip-pay-due-row .btn { min-height: 44px; }
+.sip-pay-reports { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.sip-pay-reports > li { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.sip-pay-reports > li.is-temiz { border-color: var(--green); }
+.sip-pay-reports > li.is-elle, .sip-pay-reports > li.is-eksik, .sip-pay-reports > li.is-fazla { border-color: var(--orange); }
+.sip-pay-reports p { margin: 6px 0; overflow-wrap: anywhere; }
+.sip-pay-report-head { display: flex; justify-content: space-between; gap: 8px; }
+.sip-pay-reasons { margin: 6px 0 10px; padding-left: 18px; color: var(--danger); }

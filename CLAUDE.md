@@ -181,7 +181,7 @@ Copy `.env.local.example` to `.env.local` and fill in:
 | `/blog`, `/blog/sayfa/[n]`, `/blog/[slug]` | Blog (24 posts per page). Publishing rule: `lib/blog-cadence.ts` (2 per day); cover sources in `docs/BLOG_GORSELLERI.md`; cron drafts only with `BLOG_AUTO_GENERATE=1` |
 | `/yorum/[token]` | Customer review form (invite link) |
 | `/tasarla/[slug]` | Design editor; adds a designed line to the cart (photos stay in IndexedDB) |
-| `/siparis/[token]` | Order page; WhatsApp message carries only this link. A logged-in admin is redirected to `/admin/siparisler/[token]` (`?musteri=1` shows the customer view) |
+| `/siparis/[token]` | Order page; WhatsApp message carries only this link. Havale / EFT card (`OdemeKart`): IBAN from server env `PAYMENT_IBAN`/`PAYMENT_NAME`/`PAYMENT_BANK` (never in the repo), required receipt checked on the server (`lib/odeme.ts` rules, `lib/odeme-sunucu.ts`; reuse blocked via `odeme_dekontlari`), Telegram notice without sender name, admin confirms in the panel or with the bot button. A logged-in admin is redirected to `/admin/siparisler/[token]` (`?musteri=1` shows the customer view) |
 | `/siparis-takip` | Order lookup by code (`KB` + 11 chars): status, cargo and item summary only — no name, phone, texts or photos (`publicOrder`). Photos and proof approval stay on `/siparis/[token]`; customers cannot delete orders themselves |
 | `/gizlilik` | KVKK notice |
 

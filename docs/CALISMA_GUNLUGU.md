@@ -19,6 +19,43 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Havale / EFT ile ödeme, dekont ön kontrolü (PR #133)
+- Neden: Ödemeler IBAN'a havale / EFT ile alınacak. Sahip, sipariş sonrası ekranda IBAN ile ödeme, zorunlu dekont, dekontun otomatik ön kontrolü ve Telegram bildirimi istedi.
+- Ne:
+  - Sipariş sayfasında (`/siparis/[token]`, sipariş verilince açılan ekran) "Havale / EFT ile ödeme" kartı var. Alıcı, IBAN, banka, tutar ve açıklama (sipariş kodu) gösteriliyor; her birinin "Kopyala" düğmesi var.
+  - Müşteri şimdi ya da önizleme onayından sonra ödeyebiliyor.
+  - "Ödemeyi yaptım" düğmesi: gönderen adı ve dekont (PDF ya da fotoğraf) zorunlu.
+  - Dekont sunucuda okunuyor ve şunlar kontrol ediliyor: alıcı IBAN bizim mi, tutar kalan tutarla tutuyor mu, tarih siparişten sonra mı, açıklamada sipariş kodu var mı, dekont daha önce kullanıldı mı (dosya parmak izi ve işlem/sorgu numarası).
+  - Sahtecilik işaretleri de kontrol ediliyor: düzenleme programı izi, PDF'e sonradan eklenen kayıt, oluşturulduktan sonra değiştirilmesi, okunabilir yazı olmaması, ekran görüntüsü ya da fotoğraf olması. Bunlar kanıt değil, şüphe sinyali; dekontu otomatik onaylatmazlar, elle kontrole düşürürler.
+  - Müşteri mesajları:
+    - Eksik tutar: "X₺ eksik"; kalan tutar gösteriliyor, yeni dekont istenebiliyor.
+    - Fazla tutar: "X₺ fazla, iade için WhatsApp'tan yazın".
+    - IBAN farklı: IBAN uyarısı.
+    - Şüphe ya da fotoğraf: "ekibimiz kontrol edecek". Sahtecilik işaretleri müşteriye söylenmiyor.
+  - Telegram grubuna "KB… ödeme bildirdi, X₺" gidiyor. Kontrol temiz değilse mesaja "ELLE KONTROL" ve nedenleri ekleniyor; açıklamada kod yoksa bu da yazılıyor. Kartta "Ödendi olarak onayla" düğmesi var. Gönderen adı ve dekont gruba gitmiyor.
+  - Panelde sipariş ayrıntısında "Ödeme" kartı var:
+    - ödenecek tutar ve değiştirme;
+    - 45 adetten fazla siparişte tutar girilince müşteri kartı açılıyor;
+    - dekontlar, kontrol sonucu ve nedenler, dekontu açma;
+    - tek tuşla onay ya da onayı geri alma.
+- Nasıl:
+  - Kurallar saf ve testli `lib/odeme.ts` dosyasında. Sunucu tarafı `lib/odeme-sunucu.ts` (`reportPayment`, `confirmPayment`, `setPayDue`).
+  - PDF okuma `lib/odeme-dekont.ts` içinde, `unpdf` (pdf.js) ile, sunucuda; dekont dış servise gönderilmiyor. `next.config.js` içinde `unpdf` paketlenmeden yükleniyor.
+  - Sipariş belgesine `payDue`, `payments`, `paidAt`, `paidBy` alanları eklendi.
+  - Tekrar kullanım kayıtları `odeme_dekontlari` koleksiyonunda tutuluyor (yalnız parmak izi özetleri ve sipariş kimliği).
+  - Dekontlar sipariş fotoğraflarıyla aynı kapalı depoda duruyor ve 30 gün sonra onlarla birlikte siliniyor. Müşteri görünümüne (`customerView`) dekont, gönderen ve işaretler gitmiyor.
+  - Otomatik "Ödendi" kararı yalnız banka hareketiyle eşleşince verilecek; o adım için `confirmPayment(token, 'banka')` hazır.
+  - IBAN, alıcı adı ve banka adı depoda değil, sunucu `.env` dosyasında: `PAYMENT_IBAN`, `PAYMENT_NAME`, `PAYMENT_BANK`. Bunlar yoksa kart görünmüyor.
+  - Gizlilik metnine dekont satırı eklendi.
+- Doğrulama:
+  - `__tests__/lib/odeme.test.ts` 17 test; bot testine ödeme düğmesi eklendi. Tüm jest testleri, lint ve build geçti.
+  - Geliştirme sunucusunda (Telegram kapalı, sahte IBAN, sahte sipariş) şunlar denendi: 360px'te taşma yok, eksik tutar, aynı dekontun tekrar yüklenmesi ve fazla tutar.
+  - Production derlemesinde temiz dekont uçtan uca denendi. Test siparişi, dekont kayıtları ve dosyalar silindi.
+  - Panel kartı yerelde görülmedi (yönetici girişi gerekiyor).
+- Açık / dikkat:
+  - Banka bildirim e-postasının bağlanması sonraki iş. KB kodu ve tutarla eşleşince `confirmPayment(…, 'banka')` çağrılacak.
+  - Tutar okuma, etiketli ("Tutar", "İşlem Tutarı") ve sipariş tutarına eşit sayıyı tercih ediyor. Gerçek banka dekontlarıyla ilk haftalarda gözden geçirilmeli; bankaya özel kalıp gerekebilir.
+
 ## 05.12.2026 — Tasarım paylaşma; ana sayfa şablon şeridi askıya alındı (PR #132)
 - Neden:
   - Sahip, tasarımın bir bağlantıyla paylaşılmasını istedi. Açan kişi tasarımı kendi cihazında kilitli görecek; isterse kilidi açıp üzerinde değişiklik yapabilecek.

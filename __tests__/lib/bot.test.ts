@@ -31,6 +31,9 @@ jest.mock('@/lib/siparis', () => ({
   setShipping: jest.fn(async (_t: string, s: unknown) => { saved.shipping = s; }),
   setOrderAdmin: jest.fn(async (_t: string, p: object) => Object.assign(saved, p)),
 }));
+jest.mock('@/lib/odeme-sunucu', () => ({
+  confirmPayment: jest.fn(async (_t: string, by: string) => { saved.paidAt ??= Date.now(); saved.paidBy ??= by; return saved; }),
+}));
 jest.mock('@/lib/siparis-uretim', () => ({ sendToMachine: jest.fn(async () => { saved.orderId = 'is1'; saved.status = 'siparis'; job = { status: 'yeni' }; return 'is1'; }) }));
 jest.mock('@/lib/orders', () => ({ listOrders: async () => [], setOrderStatus: jest.fn(async (_id: string, status: string) => { job = { status }; }) }));
 jest.mock('@/lib/reviews', () => ({ getReview: jest.fn(), getReviewStats: async () => ({ pending: 0 }), setReviewStatus: jest.fn() }));
@@ -135,6 +138,14 @@ describe('sipariş işlemleri', () => {
     await tap(SERHAT, `t:${TOKEN}:kargoda`);
     expect(setOrderStatus).toHaveBeenCalledWith('is1', 'teslim');
     expect(saved.status).toBe('tamamlandi');
+  });
+
+  it('ödeme düğmesi bir kez onaylar ve onaylayanı yazar', async () => {
+    saved.payments = [{ at: 1, sender: 'x', file: 'f', fileKind: 'pdf', hash: 'h', verdict: 'temiz', check: { iban: 'ok', amount: 100, amountState: 'tam', date: 'ok', code: true, signals: [] } }];
+    await tap(SERHAT, `p:${TOKEN}`);
+    await tap(IHSAN, `p:${TOKEN}`);
+    expect(saved.paidBy).toBe('Serhat');
+    expect(answers()).toEqual(expect.arrayContaining(['Ödeme onaylandı.', 'Ödeme zaten onaylı.']));
   });
 
   it('kargo komutu bilgiyi kaydeder, hatalı yazımı anlatır', async () => {

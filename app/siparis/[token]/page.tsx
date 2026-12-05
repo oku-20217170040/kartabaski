@@ -6,6 +6,7 @@ import { getOrderRequest, getProduction } from '@/lib/siparis';
 import { buildTracking } from '@/lib/siparis-takip';
 import { customerView } from '@/lib/siparis-types';
 import { getAdminSession } from '@/lib/require-admin';
+import { bankAccount } from '@/lib/odeme-sunucu';
 import OrderClient from './OrderClient';
 import './siparis.css';
 
@@ -33,7 +34,7 @@ export default async function SiparisPage({ params, searchParams }: Props) {
     <>
       <Navbar />
       <main id="icerik">
-        <OrderClient order={customerView(order)} tracking={buildTracking(order, await getProduction(order))} />
+        <OrderClient order={customerView(order)} tracking={buildTracking(order, await getProduction(order))} bank={bankAccount()} />
       </main>
       <Footer />
     </>

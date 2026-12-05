@@ -38,6 +38,7 @@ Hepsi isteğe bağlı; eksik olan modül "bağlı değil" gösterip atlanır.
 - Instagram: `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`
 - Facebook: `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_ACCESS_TOKEN`
 - Threads: `THREADS_ACCESS_TOKEN`, `THREADS_USER_ID`
+- Havale / EFT ödemesi: `PAYMENT_IBAN`, `PAYMENT_NAME` (alıcı adı), isteğe bağlı `PAYMENT_BANK`. Yoksa sipariş sayfasında ödeme kartı çıkmaz. Kurallar `lib/odeme.ts`, sunucu `lib/odeme-sunucu.ts`.
 - Telegram kanalı: `TELEGRAM_CHANNEL_ID`
 - Pinterest: `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` (OAuth: `/api/pinterest/connect`)
 - TikTok: `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` (OAuth: `/api/tiktok/connect`)

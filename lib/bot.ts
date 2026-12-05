@@ -18,7 +18,9 @@ import { getAllSocialStatus } from './social-run';
 import { setSocialSettings } from './social-settings';
 import { PLATFORMS } from './social-settings-utils';
 import type { SocialPlatform } from './social-types';
-import { OrderRequest, Proof, normalizeOrderCode } from './siparis-types';
+import { OrderRequest, Proof, normalizeOrderCode, orderNo } from './siparis-types';
+import { confirmPayment } from './odeme-sunucu';
+import { PaymentReport, amountLeft, paymentNotice } from './odeme';
 import { rateLimit } from './rate-limit';
 import { SITE_URL } from './site';
 import { trDayKey, trHour } from './tr-time';
@@ -66,6 +68,20 @@ export const notifyProofReply = (order: OrderRequest, proof: Proof) =>
   quietly('önizleme cevabı', async () => {
     const header = proof.state === 'onaylandi' ? 'Müşteri önizlemeyi onayladı' : 'Müşteri düzeltme istedi';
     await broadcast(await card({ ...order, proof }, header, proof.reply ? `Müşterinin yazdığı: “${proof.reply.slice(0, 600)}”` : undefined));
+  });
+
+/** Müşteri "Ödemeyi yaptım" dedi: kısa bildirim + sipariş kartı (onay düğmesiyle). Ad ve dekont gruba gitmez. */
+export const notifyPayment = (order: OrderRequest, report: PaymentReport) =>
+  quietly('ödeme bildirimi', async () => {
+    const notice = paymentNotice(orderNo(order), report, amountLeft(order));
+    const [head, ...rest] = notice.split('\n');
+    await broadcast(await card(order, head, rest.join('\n') || undefined));
+  });
+
+/** Aynı dekont ikinci kez yüklenmek istendi: sahtecilik olabilir. */
+export const notifyDuplicateReceipt = (order: OrderRequest) =>
+  quietly('tekrar dekont', async () => {
+    await sendTelegramText(`${orderNo(order)} · ELLE KONTROL\nDaha önce kullanılmış bir dekont yüklenmek istendi (kabul edilmedi).`);
   });
 
 export const notifyNewReview = (review: Review) =>
@@ -279,6 +295,15 @@ async function act(action: BotAction, user: User, message: Message): Promise<str
       case 'cargo':
         await say(message.chat.id, `Kargo firmasını ve takip numarasını şöyle yazın:\n/kargo ${order.code} Yurtiçi Kargo 1234567890`);
         return '';
+      case 'pay': {
+        if (order.paidAt) {
+          await refresh();
+          return 'Ödeme zaten onaylı.';
+        }
+        await confirmPayment(action.token, who);
+        await refresh('Ödeme onaylandı', footer('ödemeyi onayladı'));
+        return 'Ödeme onaylandı.';
+      }
       case 'claim': {
         const owner = await claimOrder(action.token, who);
         await refresh();

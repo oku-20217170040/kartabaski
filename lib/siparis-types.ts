@@ -6,6 +6,7 @@ import { TALEP_STATUSES, type TalepStatus } from './talep-status';
 import { SIDE_LABELS } from './design-sides';
 import { POSTAL_RE } from './address';
 import { LayerSchema, LayersSchema, MAX_SUMMARY } from './tasarim/model';
+import { PaymentReportSchema, paymentView } from './odeme';
 
 export const ORDER_FOLDER = 'karta-baski/siparisler';
 export const MAX_LINE_PHOTOS = 8;
@@ -318,16 +319,27 @@ export const OrderRequestSchema = z.object({
   /** Sepette gösterilen kargo ücreti (₺); eski siparişte yok. */
   shippingFee: z.number().optional(),
   closedAt: z.number().optional(),
+  /** Yöneticinin girdiği ödenecek tutar (₺); yoksa ürünler + kargo. */
+  payDue: z.number().optional(),
+  /** Müşterinin havale/EFT bildirimleri (dekont + otomatik kontrol). */
+  payments: z.array(PaymentReportSchema).optional(),
+  paidAt: z.number().optional(),
+  /** Ödemeyi onaylayan (yönetici adı ya da "banka"). */
+  paidBy: z.string().optional(),
 });
 export type OrderRequest = z.infer<typeof OrderRequestSchema>;
 
-export const orderImageIds = (o: Pick<OrderRequest, 'items' | 'proof' | 'proofHistory'>): string[] => [
+export const orderImageIds = (o: Pick<OrderRequest, 'items' | 'proof' | 'proofHistory'> & Partial<Pick<OrderRequest, 'payments'>>): string[] => [
   ...o.items.flatMap((i) => [...lineFiles(i), ...(i.preview ? [i.preview] : [])]),
   ...[...(o.proofHistory ?? []), ...(o.proof ? [o.proof] : [])].flatMap((p) => p.images),
+  ...(o.payments ?? []).filter((p) => p.fileKind === 'image' && p.file).map((p) => p.file),
 ];
 
 /** Satırlara eklenen PDF baskı dosyaları (Cloudinary "raw"). */
-export const orderPdfIds = (o: Pick<OrderRequest, 'items'>): string[] => o.items.flatMap((i) => i.pdfs ?? []);
+export const orderPdfIds = (o: Pick<OrderRequest, 'items'> & Partial<Pick<OrderRequest, 'payments'>>): string[] => [
+  ...o.items.flatMap((i) => i.pdfs ?? []),
+  ...(o.payments ?? []).filter((p) => p.fileKind === 'pdf' && p.file).map((p) => p.file),
+];
 
 /** Sipariş açıkken (iptal/tamamlanmamış) bekleyen önizleme cevaplanabilir. */
 export const canReplyProof = (o: Pick<OrderRequest, 'status' | 'proof'>) =>
@@ -378,10 +390,10 @@ export function shortName(name: string): string {
 export function customerView(o: OrderRequest) {
   const {
     address: _a, neighborhood: _h, street: _s, buildingNo: _b, doorNo: _d, postalCode: _p, directions: _y, recipient: _r, invoice: _i,
-    adminNote: _n, orderId: _o, attention: _t, claimedBy: _c, ...rest
+    adminNote: _n, orderId: _o, attention: _t, claimedBy: _c, payments: _m, paidBy: _w, payDue: _u, ...rest
   } = o;
-  void _a; void _h; void _s; void _b; void _d; void _p; void _y; void _r; void _i; void _n; void _o; void _t; void _c;
-  return { ...rest, name: shortName(o.name), phone: maskPhone(o.phone) };
+  void _a; void _h; void _s; void _b; void _d; void _p; void _y; void _r; void _i; void _n; void _o; void _t; void _c; void _m; void _w; void _u;
+  return { ...rest, name: shortName(o.name), phone: maskPhone(o.phone), payment: paymentView(o) };
 }
 export type CustomerOrder = ReturnType<typeof customerView>;
 

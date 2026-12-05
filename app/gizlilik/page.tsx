@@ -30,6 +30,7 @@ export default function GizlilikPage() {
               <li>Paketi başkası alacaksa onun adı ve telefonu; kurumsal fatura isterseniz firma ünvanı ve vergi bilgileri</li>
               <li>Kupaya basılmasını istediğiniz fotoğraf, logo, çizim ve yazılar</li>
               <li>Siparişle ilgili notlarınız, baskı önizlemesine verdiğiniz cevaplar ve kargo takip bilgisi</li>
+              <li>Havale / EFT ile öderseniz gönderen adı ve yüklediğiniz dekont</li>
             </ul>
             <h2>Ne için kullanıyoruz?</h2>
             <p>
@@ -44,6 +45,10 @@ export default function GizlilikPage() {
               mesajınız WhatsApp’ın koşullarına tabidir; hazır mesajımıza yalnızca sipariş bağlantınız eklenir.
             </p>
             <p>
+              Dekontunuz yalnız ödemeyi kontrol etmek için sunucumuzda okunur (alıcı IBAN, tutar, tarih ve sipariş kodu); Telegram grubuna dekont ve gönderen adı gitmez,
+              yalnız sipariş kodu ve tutar bildirilir.
+            </p>
+            <p>
               Sipariş bağlantınızı bilen kişi sipariş sayfanızı ve fotoğraflarınızı görebilir. Sayfada telefonunuz maskeli
               gösterilir, açık adresiniz gösterilmez. Bağlantıyı yalnızca güvendiğiniz kişilerle paylaşın.
             </p>
@@ -55,7 +60,7 @@ export default function GizlilikPage() {
             <ul>
               <li>Sipariş oluşturulana kadar fotoğraflarınız yalnızca kendi cihazınızda durur.</li>
               <li>Yüklemesi yarım kalan siparişler 1 gün sonra silinir.</li>
-              <li>Tamamlanan ya da iptal edilen siparişlerin fotoğrafları 30 gün sonra silinir.</li>
+              <li>Tamamlanan ya da iptal edilen siparişlerin fotoğrafları ve ödeme dekontları 30 gün sonra silinir.</li>
               <li>Sipariş ve muhasebe bilgileri yasal saklama süreleri boyunca tutulabilir.</li>
             </ul>
             <h2>Haklarınız</h2>
