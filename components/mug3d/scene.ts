@@ -248,13 +248,13 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
      * Verilen zemin rengiyle JPEG yapar. Tek yüzde önden kare görüntü (küçük resimde kulp kesilmesin);
      * iki yüzde ön ve arka yan yana, altlarında adlarıyla.
      */
-    snapshot: (background: string, twoSided = false): Promise<Blob | null> => {
+    snapshot: (background: string, twoSided = false, scale = 1): Promise<Blob | null> => {
       // Ekrandaki alan küçük ya da gizli olsa da görüntü aynı boyda alınır.
       const shown = renderer.getSize(new THREE.Vector2());
       const ratio = renderer.getPixelRatio();
       const aspect = camera.aspect;
       renderer.setPixelRatio(1);
-      renderer.setSize(SHOT_WIDTH, SHOT_HEIGHT, false);
+      renderer.setSize(Math.round(SHOT_WIDTH * scale), Math.round(SHOT_HEIGHT * scale), false);
       camera.aspect = SHOT_WIDTH / SHOT_HEIGHT;
       camera.updateProjectionMatrix();
       const { width, height } = renderer.domElement;

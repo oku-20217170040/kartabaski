@@ -82,6 +82,15 @@
 .prn-preview { display: grid; gap: 4px; justify-items: start; font-size: 13px; color: var(--ink-3); }
 .prn-preview img { display: block; width: min(100%, 460px); max-height: 300px; object-fit: contain; background: var(--paper-2); border-radius: var(--radius); }
 .admin-layout .prn > .btn { justify-self: start; }
+.sip-proof-made { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sip-proof-made li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; min-width: 0; }
+.sip-proof-made span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sip-proof-made .btn { min-height: 44px; flex: none; }
+.prn-proof { display: grid; gap: 8px; justify-items: start; }
+.prn-proof small { color: var(--ink-3); font-size: 13px; }
+.prn-proof img { display: block; width: min(100%, 560px); height: auto; background: var(--paper-2); border-radius: var(--radius); }
+.prn-proof-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prn-proof .btn { min-height: 44px; }
 .prn-3d { display: grid; justify-items: center; min-width: 0; }
 .prn-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .admin-layout .prn-side h3 { margin: 6px 0 0; padding: 12px 0 0; border-top: 3px solid var(--ink); font-size: 17px; font-weight: 800; }

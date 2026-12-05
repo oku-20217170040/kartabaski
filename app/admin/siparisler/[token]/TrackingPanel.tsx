@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PROOF_ADD_EVENT } from '@/lib/onizleme-gorseli';
 import { DEFAULT_CARRIER, isPtt, normalizeTrackingNo } from '@/lib/kargo';
 import Link from 'next/link';
 import { setOrderShippingAction } from '@/lib/actions-siparis';
@@ -28,7 +29,10 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
   const toast = useToast();
   const { confirm, dialog } = useConfirm();
   const [busy, setBusy] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
+  const [picked, setPicked] = useState<File[]>([]);
+  /** Baskı kartlarında "Önizleme görseli oluştur" ile eklenenler. */
+  const [made, setMade] = useState<File[]>([]);
+  const files = [...made, ...picked].slice(0, MAX_PROOF_IMAGES);
   const [message, setMessage] = useState('');
   const [picker, setPicker] = useState(0);
   const [ship, setShip] = useState({
@@ -36,6 +40,16 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
     trackingNo: order.shipping?.trackingNo ?? '',
     url: order.shipping?.url ?? '',
   });
+  useEffect(() => {
+    const add = (e: Event) => {
+      const file = (e as CustomEvent<File>).detail;
+      if (!(file instanceof File)) return;
+      setMade((list) => [...list.filter((f) => f.name !== file.name), file].slice(0, MAX_PROOF_IMAGES));
+      toast.success('Görsel onaya eklendi. "Onaya gönder" ile müşteriye gider.');
+    };
+    window.addEventListener(PROOF_ADD_EVENT, add);
+    return () => window.removeEventListener(PROOF_ADD_EVENT, add);
+  }, [toast]);
   const closed = order.status === 'tamamlandi' || order.status === 'iptal';
   const proof = order.proof;
   const next = production ? nextStatus(production.status) : null;
@@ -56,7 +70,8 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
         proofHistory: [...(order.proofHistory ?? []), ...(proof ? [proof] : [])],
         status: order.status === 'yeni' ? 'incelendi' : order.status,
       }, production);
-      setFiles([]);
+      setPicked([]);
+      setMade([]);
       setMessage('');
       setPicker((n) => n + 1);
     }, 'Önizleme sipariş sayfasına eklendi. Müşteriye haber verin.');
@@ -134,8 +149,18 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
               type="file"
               accept="image/*"
               multiple
-              onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, MAX_PROOF_IMAGES))}
+              onChange={(e) => setPicked(Array.from(e.target.files ?? []).slice(0, MAX_PROOF_IMAGES))}
             />
+            {made.length > 0 && (
+              <ul className="sip-proof-made">
+                {made.map((f) => (
+                  <li key={f.name}>
+                    <span>{f.name}</span>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMade((list) => list.filter((x) => x !== f))}>Çıkar</button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <label className="form-label" htmlFor="sip-proof-note">Müşteriye not (isteğe bağlı)</label>
             <textarea id="sip-proof-note" className="form-textarea" rows={2} maxLength={MAX_PROOF_TEXT} value={message} onChange={(e) => setMessage(e.target.value)} />
             <div className="sip-actions">
