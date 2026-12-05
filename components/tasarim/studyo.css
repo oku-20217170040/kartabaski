@@ -290,3 +290,15 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std.is-locked .std-work { display: flex; flex-direction: column; }
 .std.is-locked .std-board, .std.is-locked .std-sides-add, .std.is-locked .std-sides-remove { display: none; }
 .std.is-locked .std-mug { flex: 1 1 0; }
+
+/* Takvim: ay ve gün seçimi */
+.std-cal-panel { display: grid; gap: 12px; }
+.std-cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.std-cal-nav b { font-size: 17px; font-weight: 850; }
+.std-icon-btn.is-flip svg { transform: scaleX(-1); }
+.std-cal-months { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.std-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.std-cal span { padding: 2px 0; font-size: 12px; font-weight: 700; text-align: center; opacity: 0.6; }
+.std-cal button { min-width: 0; min-height: 44px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+.std-cal button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.std-cal button:disabled { opacity: 0.35; cursor: default; }

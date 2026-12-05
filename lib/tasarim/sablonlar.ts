@@ -16,19 +16,25 @@ import { retroPoster, gunAy } from './sablon/retro';
 import { ekler } from './sablon/ekler';
 import { kis } from './sablon/kis';
 import { tesekkur } from './sablon/tesekkur';
-import { din } from './sablon/din';
+import { din, dinYeni } from './sablon/din';
+import { penguen } from './sablon/penguen';
+import { cizgi } from './sablon/cizgi';
+import { takvim } from './sablon/takvim';
+import { emek } from './sablon/emek';
 import { taraftar } from './sablon/taraftar';
 
 export type { Names, Template };
 
 export const TEMPLATES: Template[] = [
-  ...trend, ...ekran, ...oyun, ...kelime, ...fisEtiket, ...retroPoster, ...grafik, ...gunAy,
-  ...KUTLAMA, ...SEVGI, ...AILE, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...kis, ...tesekkur, ...taraftar, ...din,
+  ...trend, ...penguen, ...ekran, ...oyun, ...kelime, ...fisEtiket, ...retroPoster, ...grafik, ...gunAy, ...takvim,
+  ...KUTLAMA, ...SEVGI, ...AILE, ...cizgi, ...emek, ...KAHVE_MIZAH, ...MESLEK, ...HOBI, ...OZEL, ...SERILER, ...ekler, ...kis, ...tesekkur, ...taraftar,
+  ...dinYeni, ...din,
 ];
 
 /** Gruplar listede bu sırayla görünür; her birinin simgesi bir renkli çizimdir. */
 export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
   { ad: 'Trend ve meme', ikon: 'fire' },
+  { ad: 'Penguen', ikon: 'penguin' },
   { ad: 'Telefon ekranı', ikon: 'mobile-phone' },
   { ad: 'Oyun dünyası', ikon: 'video-game' },
   { ad: 'Kelime oyunu', ikon: 'puzzle-piece' },
@@ -36,6 +42,7 @@ export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
   { ad: 'Retro ve poster', ikon: 'rainbow' },
   { ad: 'Grafik ve gösterge', ikon: 'bar-chart' },
   { ad: 'Günler ve aylar', ikon: 'tear-off-calendar' },
+  { ad: 'Takvim', ikon: 'calendar' },
   { ad: 'Doğum günü', ikon: 'birthday-cake' },
   { ad: 'Fotoğraflı', ikon: 'camera-with-flash' },
   { ad: 'Sevgili ve çift', ikon: 'sparkling-heart' },
@@ -48,6 +55,7 @@ export const TEMPLATE_GROUPS: { ad: string; ikon: string }[] = [
   { ad: 'Aile', ikon: 'house-with-garden' },
   { ad: 'Bebek', ikon: 'baby-bottle' },
   { ad: 'Çocuk', ikon: 'unicorn' },
+  { ad: 'Çizgi dostlar', ikon: 'mouse-face' },
   { ad: 'Öğretmen', ikon: 'red-apple' },
   { ad: 'Meslekler', ikon: 'stethoscope' },
   { ad: 'Şehirler', ikon: 'round-pushpin' },
@@ -160,7 +168,7 @@ export function searchTemplates(query: string): Template[] {
   return index.filter(([, text]) => words.every((w) => text.includes(w))).map(([t]) => t);
 }
 
-const FRESH = new Set([...ekler, ...kis, ...tesekkur, ...taraftar, ...din].map((t) => t.id));
+const FRESH = new Set([...ekler, ...kis, ...tesekkur, ...taraftar, ...dinYeni, ...din, ...emek, ...penguen, ...cizgi, ...takvim].map((t) => t.id));
 
 export const templateById = (id: string) => TEMPLATES.find((t) => t.id === id);
 

@@ -19,6 +19,62 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Penguen, Takvim, Çizgi dostlar şablonları; Dini ve Motivasyon büyüdü; takvim aracı
+- Neden:
+  - Sahip şu şablonları istedi:
+    - Penguen: meme, komik, sevgili.
+    - Çizgi film karakterleri.
+    - Kupaya basılacak, günleri işaretlenebilen takvimler.
+    - İslami içerik: zevc/zevce, İnşirâh ve Duhâ sureleri, Kâbe, Kudüs, Mescid-i Aksa, Ayasofya ve bunların gerçek fotoğrafları.
+    - Motivasyon: "İnsan için ancak çalıştığının karşılığı vardır".
+- Ne:
+  - Yeni gruplar:
+    - **Penguen** (`pgn`, 26 şablon).
+    - **Takvim** (`tkv`, 15 şablon).
+    - **Çizgi dostlar** (`czg`, 14 şablon).
+  - Dini grubuna 29 şablon eklendi (`dn2`):
+    - Zevcem / zevcim.
+    - Rûm 21, Bakara 187, Furkân 74.
+    - İnşirâh ve Duhâ: tam sure (iki sütun), okunuş, Diyanet meali, tek ayetler.
+    - Kutsal mekân çizimleri.
+    - Lale ve geçme yıldız süsleri.
+  - Motivasyon grubuna 9 şablon eklendi (`mtv2`): Necm 39 ve emek atasözleri.
+  - Tasarım ekranında takvim seçilince araç çubuğunda **Takvim** çıkıyor. Bu araçla:
+    - bir ay ya da bütün yıl seçiliyor;
+    - aylar ve yıllar arasında geçiliyor;
+    - günlere dokunarak işaret konuyor (kalp, daire ya da yıldız);
+    - işaretler temizleniyor.
+  - "Hazır tasarımlar"a **Kutsal mekânlar** kategorisinde 6 fotoğraflı şablon eklendi: Kâbe, Mescid-i Haram, Mescid-i Nebevî, Kubbetü's-Sahra, Mescid-i Aksa, Ayasofya. Panelden (`/admin/konfigurator`) yönetiliyor.
+- Nasıl:
+  - **Takvim tek bir boyanabilir şekil (`kt`).** Ay, yıl, işaret ve günler şeklin adında durur. Böylece editör, 3B kupa, sepet ve 2400px baskı dosyası aynı takvimi çizer.
+    - Ad biçimi: `takvim-2027-02-kalp-14` ya da `takvimyil-2027-kalp-0214`.
+    - Ayrıştırma ve ad üretimi: `lib/tasarim/takvim.ts`.
+    - Çizim: `lib/tasarim/sekiller.ts` (`drawCalendar`).
+    - Panel: `components/tasarim/panel/TakvimPaneli.tsx`.
+    - Ad 80 harfi geçmesin diye işaret sınırı var: ayda 20, yılda 11 gün.
+  - Yeni `kt` şekilleri: `kabe`, `kubbetus-sahra`, `mescid-i-aksa`, `ayasofya`, `yesil-kubbe`, `sultanahmet`, `lale`, `yildiz-gecme`, `onlu-yildiz`. Kayıtlı siparişler bunları adıyla çağırır; ad değiştirilmez, şekil silinmez.
+  - Takvim şablonları açıldığı ayı gösterir. Sevgililer Günü, Anneler Günü ve Babalar Günü yaklaşan yılı gösterir.
+  - **Bilinen çizgi film karakterleri kullanılmadı.** Tom ve Jerry gibi karakterlerin adı, görünüşü ve logosu telif ve marka hakkıyla korunur; baskılı satış hukuki risk taşır. Onların yerine sitenin kendi kedi-fare, köpek, ayıcık ve tilki çizimleriyle "Çizgi dostlar" grubu yapıldı.
+  - **Fotoğraflar yalnız CC0 (kamu malı) lisanslı Wikimedia Commons görselleridir.** Lisansları Commons API ile denetlendi. Pinterest ve stok sitelerindeki görseller lisanssız olduğu için alınmadı. Fotoğrafçılar:
+    - Bjelica (Kâbe).
+    - LaachirDeeper (Mescid-i Haram).
+    - Commons kullanıcısı آرمین (Yeşil Kubbe).
+    - Gary Todd (Mescid-i Aksa).
+    - Julian Lupyan (Ayasofya).
+    - Kubbetü's-Sahra fotoğrafı da Commons'tan, CC0.
+  - Fotoğraflar Cloudinary'de `karta-baski/hazir/` klasöründe. Kayıtlar `configurator_designs` koleksiyonunda; türü `sablon`, fotoğraf katmanı `n=-1`.
+  - Arapça sure metni alquran.cloud'un "quran-simple" metninden alındı, mealler Diyanet'ten.
+  - Vitrin: `lib/vitrin-sablon.json` yeni grup sırasına göre yeniden dizildi. Penguen, Takvim, Çizgi dostlar, Dini ve Motivasyon görselleri `tools/vitrin-uret` ile yeniden üretildi.
+- Doğrulama:
+  - Bütün yeni şablonlara düz önizlemede tek tek bakıldı; çakışan yazı ve çizimler düzeltildi.
+  - Takvim aracı 360px telefon genişliğinde denendi: gün işaretleme, ay değiştirme ve yıllığa geçiş çalışıyor, yatay taşma yok.
+  - Fotoğraflı hazır şablon tahtada ve 3B kupada denendi.
+  - jest (939), lint, tsc ve build temiz.
+- Açık / dikkat:
+  - Hazır tasarımlar listesindeki kartlarda fotoğraf görünmüyor, yalnız yazılar görünüyor. Uygulayınca fotoğraf geliyor.
+  - Vitrin görsellerindeki takvimler Aralık 2026'yı gösteriyor; ileride yeniden üretilmeli.
+  - Yıllık takvimdeki rakamlar doğası gereği küçük.
+
 ## 05.12.2026 — Tasarım paylaşma; ana sayfa şablon şeridi askıya alındı (PR #132)
 - Neden:
   - Sahip, tasarımın bir bağlantıyla paylaşılmasını istedi. Açan kişi tasarımı kendi cihazında kilitli görecek; isterse kilidi açıp üzerinde değişiklik yapabilecek.
