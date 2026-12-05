@@ -4,6 +4,8 @@ const { withSentryConfig } = require('@sentry/nextjs');
 const nextConfig = {
   // Yalnızca Docker/VPS derlemesinde (DOCKER_BUILD=1) bağımsız çıktı; Vercel derlemesi değişmez
   ...(process.env.DOCKER_BUILD === '1' ? { output: 'standalone' } : {}),
+  // Dekont okuyucu (pdf.js) paketlenmeden node_modules'tan yüklenir.
+  experimental: { serverComponentsExternalPackages: ['unpdf'] },
   async redirects() {
     return [
       { source: '/konfigurator', destination: '/', permanent: true },

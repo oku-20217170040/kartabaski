@@ -12,10 +12,12 @@ import { CustomerOrder, lineFiles, lineSides, orderImageUrl, orderMessage, order
 import { lineHref } from '@/lib/configurator-lines';
 import { cartImageSrc } from '@/lib/cart-products';
 import { trackEvent } from '@/lib/analytics-client';
+import type { BankAccount } from '@/lib/odeme';
+import OdemeKart from './OdemeKart';
 
 const fmt = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
 
-export default function OrderClient({ order, tracking }: { order: CustomerOrder; tracking: Tracking }) {
+export default function OrderClient({ order, tracking, bank }: { order: CustomerOrder; tracking: Tracking; bank: BankAccount | null }) {
   const router = useRouter();
   const [proof, setProof] = useState(order.proof);
   const waHref = `${WHATSAPP_BASE}?text=${encodeURIComponent(orderMessage(order.token))}`;
@@ -59,6 +61,16 @@ export default function OrderClient({ order, tracking }: { order: CustomerOrder;
       </header>
 
       {order.proof?.state === 'bekliyor' && review}
+      {!tracking.cancelled && (
+        <OdemeKart
+          token={order.token}
+          code={orderNo(order)}
+          payment={order.payment}
+          bank={bank}
+          proofApproved={proof?.state === 'onaylandi'}
+          waHref={waHref}
+        />
+      )}
       <Timeline tracking={tracking} />
       {order.shipping && <Shipment shipping={order.shipping} />}
       {order.proof?.state !== 'bekliyor' && review}

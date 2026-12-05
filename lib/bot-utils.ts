@@ -7,6 +7,7 @@ import { ORDER_STATUS_LABELS, Order, OrderStatus, isDueToday, isLate, lateDays, 
 import { Production, nextStep } from './siparis-takip';
 import { OrderRequest, ShippingSchema, Shipping, normalizeOrderCode, orderNo, orderUrl, trackingMessage } from './siparis-types';
 import { TALEP_LABELS } from './talep-status';
+import { amountDue, amountLeft } from './odeme';
 import type { Review } from './reviews-utils';
 import { DAY_MS, trDayKey, trHour } from './tr-time';
 
@@ -35,13 +36,13 @@ export function parseCommand(text: string): { cmd: string; args: string } | null
 }
 
 export type BotAction =
-  | { kind: 'claim' | 'machine' | 'show' | 'refresh' | 'cargo'; token: string }
+  | { kind: 'claim' | 'machine' | 'show' | 'refresh' | 'cargo' | 'pay'; token: string }
   | { kind: 'advance' | 'deliver'; token: string; from: OrderStatus }
   | { kind: 'review'; id: string; status: 'onayli' | 'gizli' }
   | { kind: 'join'; userId: string }
   | { kind: 'social'; platform: string; on: boolean };
 
-const TOKEN_KINDS = { c: 'claim', m: 'machine', g: 'show', r: 'refresh', k: 'cargo' } as const;
+const TOKEN_KINDS = { c: 'claim', m: 'machine', g: 'show', r: 'refresh', k: 'cargo', p: 'pay' } as const;
 const STEP_KINDS = { a: 'advance', t: 'deliver' } as const;
 
 /** Telegram düğme verisi en çok 64 bayt olabilir: tek harfli tür ve kimlik. */
@@ -52,6 +53,7 @@ export function encodeAction(a: BotAction): string {
     case 'show': return `g:${a.token}`;
     case 'refresh': return `r:${a.token}`;
     case 'cargo': return `k:${a.token}`;
+    case 'pay': return `p:${a.token}`;
     case 'advance': return `a:${a.token}:${a.from}`;
     case 'deliver': return `t:${a.token}:${a.from}`;
     case 'review': return `${a.status === 'onayli' ? 'y' : 'n'}:${a.id}`;
@@ -93,6 +95,17 @@ const waLink = (phone: string, text: string) => `https://wa.me/${waNumber(phone)
 
 export interface CardOptions { site: string; header?: string; footer?: string }
 
+/** Kartta ödeme durumu: onaylandı / bildirildi / bekleniyor. */
+export function paymentLine(order: Pick<OrderRequest, 'total' | 'shippingFee' | 'payDue' | 'payments' | 'paidAt'>): string {
+  if (order.paidAt) return 'Ödeme: onaylandı';
+  const due = amountDue(order);
+  if (order.payments?.length) {
+    const left = amountLeft(order);
+    return `Ödeme: bildirildi, onay bekliyor${left ? ` (kalan ${money(left)})` : ''}`;
+  }
+  return due === null ? 'Ödeme: tutar belirlenmedi' : `Ödeme bekleniyor: ${money(due)}`;
+}
+
 /** Bir siparişin gruptaki kartı: özet, sıradaki iş ve onu yapan düğme. */
 export function orderCard(order: OrderRequest, production: Production | null, { site, header, footer }: CardOptions): Card {
   const step = nextStep(order, production);
@@ -114,6 +127,7 @@ export function orderCard(order: OrderRequest, production: Production | null, { 
       production ? `Üretim aşaması: ${ORDER_STATUS_LABELS[production.status]}` : `Durum: ${TALEP_LABELS[order.status as keyof typeof TALEP_LABELS]?.label ?? order.status}`,
       pending,
       order.note ? 'Müşterinin sipariş notu var (panelde).' : '',
+      paymentLine(order),
       order.shipping ? `Kargo: ${order.shipping.carrier} · ${order.shipping.trackingNo}` : '',
       order.claimedBy ? `İlgilenen: ${order.claimedBy}` : '',
     ],
@@ -127,6 +141,7 @@ export function orderCard(order: OrderRequest, production: Production | null, { 
   const act = (label: string, a: BotAction): Button => ({ text: label, callback_data: encodeAction(a) });
 
   if (open && !order.claimedBy) rows.push([act('Ben ilgileniyorum', { kind: 'claim', token })]);
+  if (open && !order.paidAt && order.payments?.length) rows.push([act('Ödendi olarak onayla', { kind: 'pay', token })]);
   if (step.action === 'machine') rows.push([act('Üretime aktar', { kind: 'machine', token })]);
   if (step.action === 'proof') rows.push([{ text: 'Yeni önizleme gönder', url: panel }]);
   if (step.action === 'remind') rows.push([{ text: 'Müşteriye hatırlat (WhatsApp)', url: waLink(order.phone, `Merhaba, baskı önizlemeniz hazır, onayınızı bekliyoruz: ${orderUrl(token, site)}`) }]);

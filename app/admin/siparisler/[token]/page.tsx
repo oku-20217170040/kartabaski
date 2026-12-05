@@ -17,6 +17,7 @@ import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { IconTrash, IconWhatsApp } from '@/components/admin/icons';
 import TrackingPanel from './TrackingPanel';
+import OdemePanel from './OdemePanel';
 import { Production, nextStep } from '@/lib/siparis-takip';
 import '../siparisler.css';
 
@@ -138,6 +139,8 @@ export default function SiparisDetayPage({ params }: { params: { token: string }
         </div>
         {stepButton('btn btn-primary sip-next-button')}
       </section>
+
+      {order.status !== 'yukleniyor' && <OdemePanel order={order} onChange={setOrder} />}
 
       <div className="sip-tabs" role="tablist" aria-label="Sipariş bölümleri">
         {TABS.map((t) => (

@@ -112,3 +112,19 @@ export function PdfUploadArt({ size = 64 }: { size?: number }) {
     </svg>
   );
 }
+
+export function CopyIcon(props: IconProps) {
+  return <Stroke {...props}><rect x="8.5" y="8.5" width="11" height="11" rx="1.5" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></Stroke>;
+}
+
+/** Banka dekontu: kâğıt, tutar çizgileri ve onay işareti. */
+export function ReceiptArt({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path d="M11 5h26v38l-4.3-3-4.4 3-4.3-3-4.3 3-4.4-3L11 43z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M17 14h14M17 20h9M17 26h14" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="35" cy="34" r="8" fill="var(--brand)" />
+      <path d="M31.4 34.2l2.6 2.5 4.6-5" fill="none" stroke="var(--on-brand)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

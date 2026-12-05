@@ -8,6 +8,7 @@ import {
   getProduction, listOrderRequests, markOrderSeen, setOrderAdmin, setShipping,
 } from './siparis';
 import { sendToMachine } from './siparis-uretim';
+import { confirmPayment, setPayDue, undoPayment } from './odeme-sunucu';
 import { ORDER_TOKEN_RE, OrderRequest, ShippingSchema } from './siparis-types';
 import type { Production } from './siparis-takip';
 import { isTalepStatus } from './talep-status';
@@ -96,4 +97,25 @@ export async function sendOrderToMachineAction(token: string): Promise<string> {
   await requireAdmin();
   assertToken(token);
   return sendToMachine(token);
+}
+
+// ── Havale / EFT ödemesi ─────────────────────────────────────────────────────
+
+/** Ödenecek tutarı girer (45 adetten fazlası ya da değişen fiyat); null: ürünler + kargo. */
+export async function setOrderPayDueAction(token: string, amount: number | null): Promise<void> {
+  await requireAdmin();
+  assertToken(token);
+  await setPayDue(token, amount === null ? null : Number(amount));
+}
+
+export async function confirmOrderPaymentAction(token: string): Promise<OrderRequest> {
+  await requireAdmin();
+  assertToken(token);
+  return confirmPayment(token, 'panel');
+}
+
+export async function undoOrderPaymentAction(token: string): Promise<void> {
+  await requireAdmin();
+  assertToken(token);
+  await undoPayment(token);
 }
