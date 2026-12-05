@@ -9,7 +9,8 @@ import { MugScene, VIEWS, createMugScene } from './scene';
 import { ISnow, ISpin, IZoomIn, IZoomOut, MugGlyph } from '@/components/tasarim/ikonlar';
 
 export interface Mug3DHandle {
-  snapshot: (background: string, twoSided?: boolean) => Promise<Blob | null>;
+  /** `scale`: 1 = 960×720 (sepet), 2 = yönetici önizlemesi. */
+  snapshot: (background: string, twoSided?: boolean, scale?: number) => Promise<Blob | null>;
 }
 
 export interface Mug3DProps extends PrintContent {
@@ -71,7 +72,7 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
     setSpinning(true);
   }, [scene, autoSpin]);
 
-  useImperativeHandle(ref, () => ({ snapshot: (bg, two) => scene?.snapshot(bg, two) ?? Promise.resolve(null) }), [scene]);
+  useImperativeHandle(ref, () => ({ snapshot: (bg, two, scale) => scene?.snapshot(bg, two, scale) ?? Promise.resolve(null) }), [scene]);
 
   useEffect(() => { scene?.setColors(colors); }, [scene, colors]);
   useEffect(() => { scene?.setCold(cold); }, [scene, cold]);

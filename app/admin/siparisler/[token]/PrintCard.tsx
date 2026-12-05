@@ -1,8 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Mug3D from '@/components/mug3d/Mug3DLazy';
+import type { Mug3DHandle } from '@/components/mug3d/Mug3D';
+import { PROOF_BACKGROUND, PROOF_SCALE, addToProof, brandProof, proofFileName } from '@/lib/onizleme-gorseli';
 import { MUG_MODELS, mugModelFor, mugPalette } from '@/lib/mug3d';
 import { lineHref } from '@/lib/configurator-lines';
 import { OrderLine, lineSides, orderImageUrl, orderPdfUrl } from '@/lib/siparis-types';
@@ -28,6 +30,44 @@ export default function PrintCard({ token, code, index, item }: Props) {
   const found = mugModelFor(item.title);
   const model = found ?? MUG_MODELS.luks;
   const colors = useMemo(() => mugPalette(model, item.color), [model, item.color]);
+  const handle = useRef<Mug3DHandle>(null);
+  const [making, setMaking] = useState(false);
+  const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null);
+  const [shotError, setShotError] = useState('');
+  const [added, setAdded] = useState(false);
+  const twoSided = Boolean(item.back);
+  const ready = !front.loading && !(twoSided && back.loading);
+
+  // 3D kupa açılıp baskı çizilince görüntü alınır (isteğe bağlı; elle hazırlanan önizlemenin yerine geçmez).
+  useEffect(() => {
+    if (!making || !ready) return;
+    let alive = true;
+    let tries = 0;
+    const attempt = async () => {
+      if (!alive) return;
+      const raw = await handle.current?.snapshot(PROOF_BACKGROUND, twoSided, PROOF_SCALE);
+      if (!alive) return;
+      if (!raw) {
+        if (++tries < 40) { window.setTimeout(attempt, 250); return; }
+        setShotError('Görsel oluşturulamadı. Sayfayı yenileyip tekrar deneyin.');
+        setMaking(false);
+        return;
+      }
+      const blob = await brandProof(raw).catch(() => raw);
+      if (!alive) return;
+      setShot((old) => { if (old) URL.revokeObjectURL(old.url); return { blob, url: URL.createObjectURL(blob) }; });
+      setAdded(false);
+      setMaking(false);
+    };
+    // Yazı tipi ve görseller kupaya işlensin diye kısa bekleme.
+    const timer = window.setTimeout(attempt, 700);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [making, ready, twoSided]);
+
+  useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.url); }, [shot]);
+
+  const makeProof = () => { setShotError(''); setShow3d(true); setMaking(true); };
+  const fileName = proofFileName(code, index);
 
   return (
     <article className="card sip-card prn" aria-labelledby={`prn-${index}`}>
@@ -78,6 +118,7 @@ export default function PrintCard({ token, code, index, item }: Props) {
               model={found}
               colors={colors}
               label={displayTitle(item.title)}
+              handle={handle}
               {...front.content}
               back={item.back ? back.content : undefined}
               view={view}
@@ -88,6 +129,33 @@ export default function PrintCard({ token, code, index, item }: Props) {
         ) : (
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShow3d(true)}>Kupada 3D göster</button>
         )
+      )}
+
+      {found && (front.hasContent || back.hasContent) && (
+        <div className="prn-proof">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={makeProof} disabled={making}>
+            {making ? 'Oluşturuluyor…' : shot ? 'Önizlemeyi yeniden oluştur' : 'Önizleme görseli oluştur'}
+          </button>
+          {!shot && !making && <small>İsteğe bağlı: müşterinin tasarımını kupada gösteren hazır görsel. Elle hazırladığınız görseli de gönderebilirsiniz.</small>}
+          {shotError && <p className="prn-note" role="alert">{shotError}</p>}
+          {shot && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shot.url} alt="Oluşturulan önizleme görseli" />
+              <div className="prn-proof-actions">
+                <a className="btn btn-secondary btn-sm" href={shot.url} download={fileName}>İndir</a>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={added}
+                  onClick={() => { addToProof(new File([shot.blob], fileName, { type: 'image/jpeg' })); setAdded(true); }}
+                >
+                  {added ? 'Onaya eklendi' : 'Onaya ekle'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       )}
 
       {sides.map((side, i) => (

@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 05.12.2026 — Panelde isteğe bağlı "Önizleme görseli oluştur" (PR #136)
+- Neden: İhsan önizlemeleri ücretsiz Gemini / ChatGPT sohbetinde elle yapıyor, haklar çabuk bitiyor. Kullanıcı bir düğme istedi ama elle yapılan yol aynen kalsın ("opsiyon olarak kalsın").
+- Ne: Yönetici sipariş detayında her baskı kartında "Önizleme görseli oluştur". Müşterinin tasarımı, ürünün 3D kupa modelinde ve seçtiği renkte çizilir; açık zemin, sağ üstte küçük "KAR-TA BASKI". Tek yüz 1920×1920, iki yüz 2880×1440 (Ön / Arka yan yana). "İndir" ve "Onaya ekle"; eklenen görsel Önizleme onayı kartındaki listeye düşer, "Onaya gönder" ile müşteriye gider. Dosya seçici aynı kalır, elle hazırlanan görsel de birlikte gönderilebilir.
+- Nasıl: `scene.snapshot(bg, twoSided, scale)` yeni `scale` (sepet 1, panel 2). `lib/onizleme-gorseli.ts`: marka yazısı (`brandProof`), dosya adı, `sip-onizleme-ekle` olayı (PrintCard → TrackingPanel). TrackingPanel dosyaları `picked` (seçilen) + `made` (oluşturulan) diye tutar. Tamamen tarayıcıda, ücretsiz; dış servis yok.
+- Doğrulama: geçici deneme sayfasında tek ve iki yüzlü görsel üretildi (boyutlar ve marka yazısı doğru), sayfa silindi. Jest 87/958, lint temiz. Panel ekranı yönetici girişi gerektirdiği için görsel olarak bakılmadı.
+- Açık: gerçek fotoğraf mockup'ı (masa, ışık) değil, 3D kupa görüntüsü; daha gerçekçi görsel isterse İhsan Gemini ile elle yapmaya devam eder.
+
 ## 05.12.2026 — Kargo varsayılan PTT; takip bağlantısı ptt.gov.tr (PR #135)
 - Neden: Kargoların hepsi PTT ile gidiyor. Sahip, panelde firmanın varsayılan PTT olmasını ve takip bağlantısının PTT sorgusunu açmasını istedi; KB koduyla sipariş takibinden de aynı bağlantı olmalı.
 - Ne:
