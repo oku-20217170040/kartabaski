@@ -2,13 +2,15 @@
 // Tuvale doğrudan çizilir; dosya indirilmez, her çözünürlükte keskindir ve `wide` ile uzatılabilir.
 // Her çizim, merkezi (0,0) olan w×h kutusuna yapılır. Renk çağıran tarafından atanır.
 
+import { CalSpec, MONTHS, WEEKDAYS, calendarTitle, monthWeeks, parseCalendar } from './takvim';
+
 type Ctx = CanvasRenderingContext2D;
 type Draw = (c: Ctx, w: number, h: number) => void;
 
 const TAU = Math.PI * 2;
 
-function poly(c: Ctx, points: [number, number][]) {
-  c.beginPath();
+function poly(c: Ctx, points: [number, number][], keep = false) {
+  if (!keep) c.beginPath();
   points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.closePath();
 }
@@ -30,12 +32,13 @@ const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, turn = 0) =>
 };
 
 /** Merkezden dışa, dönüşümlü iki yarıçaplı çokgen (yıldız, patlama). */
-function rays(c: Ctx, w: number, h: number, points: number, inner: number) {
+function rays(c: Ctx, w: number, h: number, points: number, inner: number, keep = false) {
+  // `keep`: bileşik şekillerde aynı yola ikinci bir halka eklenir.
   poly(c, Array.from({ length: points * 2 }, (_, i): [number, number] => {
     const a = -Math.PI / 2 + (i * Math.PI) / points;
     const k = i % 2 ? inner : 1;
     return [(Math.cos(a) * w * k) / 2, (Math.sin(a) * h * k) / 2];
-  }));
+  }), keep);
 }
 
 /** Çizgi kalınlığı yüksekliğe bağlıdır: uzatılan çerçevenin kenarları eşit kalır. */
@@ -59,6 +62,45 @@ function seeded(seed: number) {
 }
 
 const CONFETTI = ['#CF3128', '#F2B200', '#1D47C4', '#2E8B3D', '#E0306E', '#F26A1B', '#6A2C91', '#1D9BD8'];
+
+/** Siluetler 0–1 biriminde çizilir: kutunun sol üstü (0,0), sağ altı (1,1). */
+function unit(c: Ctx, w: number, h: number, draw: () => void) {
+  c.save();
+  c.translate(-w / 2, -h / 2);
+  c.scale(w, h);
+  draw();
+  c.restore();
+}
+
+const rect = (c: Ctx, x: number, y: number, w: number, h: number) => { c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); };
+
+/** Kemerli pencere boşluğu (yol içinde ikinci halka). */
+function archHole(c: Ctx, x: number, y: number, w: number, h: number) {
+  const r = w / 2;
+  c.moveTo(x, y + h);
+  c.lineTo(x, y + r);
+  c.ellipse(x + r, y + r, r, r * 0.9, 0, Math.PI, TAU);
+  c.lineTo(x + w, y + h);
+  c.closePath();
+}
+
+/** Kubbe ya da minare tepesindeki alem: ince direk ve hilal. */
+function finial(c: Ctx, x: number, top: number, len: number) {
+  c.beginPath(); rect(c, x - 0.006, top - len, 0.012, len); c.fill();
+  c.beginPath(); c.ellipse(x, top - len * 0.45, 0.014, 0.014, 0, 0, TAU); c.fill();
+  c.beginPath();
+  c.ellipse(x, top - len - 0.02, 0.026, 0.026, 0, 0, TAU);
+  c.ellipse(x + 0.008, top - len - 0.024, 0.017, 0.017, 0, 0, TAU);
+  c.fill('evenodd');
+}
+
+/** Kalem minare: gövde, şerefeler ve külah. */
+function minaret(c: Ctx, x: number, top: number, bottom: number, t: number, ...balconies: number[]) {
+  c.beginPath(); rect(c, x - t / 2, top + 0.06, t, bottom - top - 0.06); c.fill();
+  for (const b of balconies) { c.beginPath(); rect(c, x - t * 0.85, b, t * 1.7, 0.018); c.fill(); }
+  c.beginPath(); poly(c, [[x - t * 0.62, top + 0.07], [x, top - 0.02], [x + t * 0.62, top + 0.07]], true); c.fill();
+  c.beginPath(); rect(c, x - 0.003, top - 0.045, 0.006, 0.03); c.fill();
+}
 
 const SHAPES: Record<string, { ad: string; draw: Draw }> = {
   band: { ad: 'Bant', draw: (c, w, h) => { c.fillRect(-w / 2, -h / 2, w, h); } },
@@ -671,20 +713,221 @@ const SHAPES: Record<string, { ad: string; draw: Draw }> = {
   'screen-lines': {
     ad: 'Çizgili zemin',
     draw: (c, w, h) => { for (let i = 0; i < 6; i += 1) c.fillRect(-w / 2, -h / 2 + (h * i) / 5.5, w, h * 0.018); },
+  },  // Kutsal mekânlar ve İslam süslemesi: tek renk siluetler; pencere ve kemerler boşluk olarak kalır.
+  kabe: {
+    ad: 'Kâbe',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath();
+      rect(c, 0.16, 0.16, 0.68, 0.8);
+      rect(c, 0.16, 0.3, 0.68, 0.07);
+      rect(c, 0.6, 0.52, 0.12, 0.3);
+      c.fill('evenodd');
+      c.beginPath(); rect(c, 0.19, 0.32, 0.62, 0.03); c.fill();
+    }),
+  },
+  'kubbetus-sahra': {
+    ad: 'Kubbetü’s-Sahra',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath();
+      rect(c, 0.04, 0.6, 0.92, 0.36);
+      for (let i = 0; i < 6; i += 1) archHole(c, 0.1 + i * 0.145, 0.7, 0.07, 0.17);
+      c.fill('evenodd');
+      c.beginPath(); rect(c, 0.02, 0.56, 0.96, 0.05); c.fill();
+      c.beginPath();
+      rect(c, 0.29, 0.4, 0.42, 0.17);
+      for (let i = 0; i < 4; i += 1) archHole(c, 0.335 + i * 0.09, 0.44, 0.04, 0.09);
+      c.fill('evenodd');
+      c.beginPath(); c.moveTo(0.26, 0.42); c.bezierCurveTo(0.26, 0.22, 0.4, 0.13, 0.5, 0.12); c.bezierCurveTo(0.6, 0.13, 0.74, 0.22, 0.74, 0.42); c.closePath(); c.fill();
+      finial(c, 0.5, 0.12, 0.1);
+    }),
+  },
+  'mescid-i-aksa': {
+    ad: 'Mescid-i Aksa',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath();
+      rect(c, 0.02, 0.56, 0.96, 0.4);
+      for (let i = 0; i < 7; i += 1) archHole(c, 0.07 + i * 0.13, 0.68, 0.08, 0.24);
+      c.fill('evenodd');
+      c.beginPath(); poly(c, [[0, 0.57], [0.5, 0.5], [1, 0.57]]); c.fill();
+      c.beginPath(); rect(c, 0.5, 0.36, 0.24, 0.17); c.fill();
+      c.beginPath(); c.ellipse(0.62, 0.37, 0.15, 0.17, 0, Math.PI, TAU); c.closePath(); c.fill();
+      finial(c, 0.62, 0.2, 0.09);
+    }),
+  },
+  ayasofya: {
+    ad: 'Ayasofya',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath(); rect(c, 0.12, 0.64, 0.76, 0.32);
+      for (let i = 0; i < 5; i += 1) archHole(c, 0.2 + i * 0.13, 0.74, 0.06, 0.14);
+      c.fill('evenodd');
+      c.beginPath(); rect(c, 0.2, 0.5, 0.6, 0.15); c.fill();
+      for (const x of [0.3, 0.7]) { c.beginPath(); c.ellipse(x, 0.51, 0.13, 0.09, 0, Math.PI, TAU); c.closePath(); c.fill(); }
+      c.beginPath(); rect(c, 0.32, 0.38, 0.36, 0.13);
+      for (let i = 0; i < 7; i += 1) rect(c, 0.345 + i * 0.047, 0.41, 0.02, 0.06);
+      c.fill('evenodd');
+      c.beginPath(); c.ellipse(0.5, 0.39, 0.2, 0.14, 0, Math.PI, TAU); c.closePath(); c.fill();
+      finial(c, 0.5, 0.25, 0.08);
+      for (const [x, t] of [[0.05, 0.034], [0.16, 0.026], [0.84, 0.026], [0.95, 0.034]] as const) minaret(c, x, 0.12, 0.96, t, 0.45);
+    }),
+  },
+  'yesil-kubbe': {
+    ad: 'Yeşil Kubbe',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath(); rect(c, 0.14, 0.72, 0.72, 0.24);
+      for (let i = 0; i < 5; i += 1) archHole(c, 0.2 + i * 0.125, 0.78, 0.07, 0.15);
+      c.fill('evenodd');
+      c.beginPath(); rect(c, 0.34, 0.5, 0.32, 0.23); c.fill();
+      c.beginPath(); c.moveTo(0.31, 0.52); c.bezierCurveTo(0.29, 0.34, 0.44, 0.3, 0.5, 0.17); c.bezierCurveTo(0.56, 0.3, 0.71, 0.34, 0.69, 0.52); c.closePath(); c.fill();
+      finial(c, 0.5, 0.17, 0.09);
+      minaret(c, 0.08, 0.06, 0.96, 0.05, 0.32, 0.55);
+      minaret(c, 0.92, 0.06, 0.96, 0.05, 0.32, 0.55);
+    }),
+  },
+  sultanahmet: {
+    ad: 'Sultanahmet',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath(); rect(c, 0.16, 0.72, 0.68, 0.24);
+      for (let i = 0; i < 6; i += 1) archHole(c, 0.21 + i * 0.1, 0.8, 0.05, 0.12);
+      c.fill('evenodd');
+      for (const x of [0.25, 0.75]) { c.beginPath(); c.ellipse(x, 0.73, 0.08, 0.07, 0, Math.PI, TAU); c.closePath(); c.fill(); }
+      for (const x of [0.36, 0.64]) { c.beginPath(); c.ellipse(x, 0.63, 0.1, 0.09, 0, Math.PI, TAU); c.closePath(); c.fill(); }
+      c.beginPath(); rect(c, 0.29, 0.62, 0.42, 0.11); c.fill();
+      c.beginPath(); rect(c, 0.39, 0.47, 0.22, 0.16); c.fill();
+      c.beginPath(); c.ellipse(0.5, 0.48, 0.15, 0.13, 0, Math.PI, TAU); c.closePath(); c.fill();
+      finial(c, 0.5, 0.35, 0.07);
+      for (const x of [0.12, 0.88]) minaret(c, x, 0.1, 0.96, 0.03, 0.35, 0.55);
+      for (const x of [0.03, 0.97]) minaret(c, x, 0.26, 0.96, 0.026, 0.48);
+    }),
+  },
+  lale: {
+    ad: 'Lale',
+    draw: (c, w, h) => unit(c, w, h, () => {
+      c.beginPath();
+      c.moveTo(0.5, 0.52); c.bezierCurveTo(0.3, 0.5, 0.22, 0.3, 0.27, 0.06); c.bezierCurveTo(0.34, 0.18, 0.42, 0.24, 0.47, 0.3); c.closePath();
+      c.moveTo(0.5, 0.52); c.bezierCurveTo(0.7, 0.5, 0.78, 0.3, 0.73, 0.06); c.bezierCurveTo(0.66, 0.18, 0.58, 0.24, 0.53, 0.3); c.closePath();
+      c.moveTo(0.5, 0.5); c.bezierCurveTo(0.4, 0.4, 0.42, 0.16, 0.5, 0.02); c.bezierCurveTo(0.58, 0.16, 0.6, 0.4, 0.5, 0.5); c.closePath();
+      c.fill();
+      c.beginPath(); c.moveTo(0.485, 0.5); c.quadraticCurveTo(0.47, 0.75, 0.5, 0.98); c.lineTo(0.515, 0.98); c.quadraticCurveTo(0.5, 0.75, 0.515, 0.5); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(0.49, 0.92); c.bezierCurveTo(0.38, 0.86, 0.24, 0.74, 0.2, 0.56); c.bezierCurveTo(0.3, 0.64, 0.42, 0.72, 0.5, 0.86); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(0.51, 0.95); c.bezierCurveTo(0.62, 0.9, 0.76, 0.8, 0.8, 0.62); c.bezierCurveTo(0.7, 0.7, 0.58, 0.78, 0.5, 0.9); c.closePath(); c.fill();
+    }),
+  },
+  'yildiz-gecme': {
+    ad: 'Geçme yıldız',
+    draw: (c, w, h) => {
+      // Sekiz kollu yıldız halkası, ortada dolu daire: Selçuklu ve Osmanlı süslemesi.
+      c.beginPath();
+      rays(c, w, h, 8, 0.765, true);
+      rays(c, w * 0.7, h * 0.7, 8, 0.765, true);
+      c.ellipse(0, 0, w * 0.17, h * 0.17, 0, 0, TAU);
+      c.fill('evenodd');
+    },
+  },
+  'onlu-yildiz': {
+    ad: 'On kollu yıldız',
+    draw: (c, w, h) => {
+      c.beginPath();
+      rays(c, w, h, 10, 0.72, true);
+      rays(c, w * 0.66, h * 0.66, 10, 0.72, true);
+      poly(c, Array.from({ length: 10 }, (_, i): [number, number] => [Math.cos((i * TAU) / 10) * w * 0.2, Math.sin((i * TAU) / 10) * h * 0.2]), true);
+      c.fill('evenodd');
+    },
   },
 };
 
 export const BASIC_SHAPES = Object.keys(SHAPES);
-export const basicShapeName = (name: string) => SHAPES[name]?.ad ?? name;
-export const isBasicShape = (name: string) => name in SHAPES;
+export const basicShapeName = (name: string) => SHAPES[name]?.ad ?? (parseCalendar(name) ? 'Takvim' : name);
+export const isBasicShape = (name: string) => name in SHAPES || parseCalendar(name) !== null;
+
+// ── Takvim ────────────────────────────────────────────────────────────────────
+
+const CAL_FONT = "'Archivo Variable', Archivo, system-ui, sans-serif";
+
+/** Koyu zemine beyaz, açık zemine koyu yazı. */
+function contrast(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.62 ? '#17171A' : '#FFFFFF';
+}
+
+function markAt(c: Ctx, mark: CalSpec['mark'], x: number, y: number, size: number) {
+  c.save();
+  c.translate(x, y);
+  if (mark === 'kalp') { c.translate(0, size * 0.04); SHAPES.heart.draw(c, size * 1.08, size); }
+  else if (mark === 'yildiz') { c.translate(0, size * 0.06); SHAPES.star.draw(c, size * 1.34, size * 1.34); }
+  else { c.beginPath(); c.ellipse(0, 0, size / 2, size / 2, 0, 0, TAU); c.fill(); }
+  c.restore();
+}
+
+function label(c: Ctx, text: string, x: number, y: number, size: number, weight: number) {
+  c.font = `${weight} ${Math.max(1, size)}px ${CAL_FONT}`;
+  c.fillText(text, x, y);
+}
+
+/** Bir ayın ızgarası; (x, y) sol üst köşe. */
+function drawMonth(c: Ctx, color: string, year: number, month: number, marks: Set<number>, mark: CalSpec['mark'], x: number, y: number, w: number, h: number, title?: string) {
+  const weeks = monthWeeks(year, month);
+  const titleH = title ? h * 0.15 : 0;
+  const headH = h * (title ? 0.1 : 0.12);
+  const rows = 6;
+  const rowH = (h - titleH - headH) / rows;
+  const colW = w / 7;
+  if (title) label(c, title, x + w / 2, y + titleH * 0.5, Math.min(titleH * 0.7, (w / title.length) * 1.6), 800);
+  c.globalAlpha = 0.72;
+  WEEKDAYS.forEach((d, i) => label(c, title ? d : d[0], x + colW * (i + 0.5), y + titleH + headH * 0.45, Math.min(headH * 0.55, colW * 0.5), 700));
+  c.globalAlpha = 1;
+  c.fillRect(x + colW * 0.15, y + titleH + headH * 0.86, w - colW * 0.3, Math.max(0.5, h * 0.006));
+  const num = Math.min(rowH * (title ? 0.5 : 0.6), colW * (title ? 0.46 : 0.52));
+  const ink = contrast(color);
+  weeks.forEach((week, r) => week.forEach((day, i) => {
+    if (!day) return;
+    const cx = x + colW * (i + 0.5);
+    const cy = y + titleH + headH + rowH * (r + 0.5);
+    if (marks.has(day)) {
+      markAt(c, mark, cx, cy, Math.min(rowH, colW) * 0.94);
+      c.fillStyle = ink;
+      label(c, String(day), cx, cy + num * 0.04, num, 800);
+      c.fillStyle = color;
+    } else {
+      label(c, String(day), cx, cy, num, i >= 5 ? 700 : 500);
+    }
+  }));
+}
+
+function drawCalendar(c: Ctx, spec: CalSpec, w: number, h: number, color: string) {
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const left = -w / 2;
+  const top = -h / 2;
+  const upper = (t: string) => t.toLocaleUpperCase('tr-TR');
+  if (spec.kind === 'ay') {
+    drawMonth(c, color, spec.year, spec.month, new Set(spec.days), spec.mark, left, top, w, h, upper(calendarTitle(spec)));
+    return;
+  }
+  const titleH = h * 0.13;
+  label(c, String(spec.year), 0, top + titleH * 0.5, titleH * 0.78, 800);
+  const gap = w * 0.025;
+  const cellW = (w - gap * 3) / 4;
+  const cellH = (h - titleH - gap * 2) / 3;
+  for (let m = 1; m <= 12; m += 1) {
+    const cx = left + ((m - 1) % 4) * (cellW + gap);
+    const cy = top + titleH + Math.floor((m - 1) / 4) * (cellH + gap);
+    const nameH = cellH * 0.17;
+    label(c, upper(MONTHS[m - 1]), cx + cellW / 2, cy + nameH * 0.5, Math.min(nameH * 0.72, cellW / 6), 800);
+    const marks = new Set(spec.days.filter((d) => Math.floor(d / 100) === m).map((d) => d % 100));
+    drawMonth(c, color, spec.year, m, marks, spec.mark, cx, cy + nameH, cellW, cellH - nameH);
+  }
+}
 
 /** Tuvalin dolgu ve çizgi rengiyle şekli çizer. Bilinmeyen ad çizilmez. */
 export function drawBasicShape(ctx: Ctx, name: string, w: number, h: number, color: string) {
   const shape = SHAPES[name];
-  if (!shape) return;
+  const calendar = shape ? null : parseCalendar(name);
+  if (!shape && !calendar) return;
   ctx.save();
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
-  shape.draw(ctx, w, h);
+  if (shape) shape.draw(ctx, w, h);
+  else drawCalendar(ctx, calendar!, w, h, color);
   ctx.restore();
 }

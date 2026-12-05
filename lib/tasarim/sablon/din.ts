@@ -279,3 +279,159 @@ const liste: Item[] = [
 ];
 
 export const din: Template[] = group('Dini', 'din', liste);
+
+// ── Sonradan eklenenler (listede öne alınır) ─────────────────────────────────
+// Sûre metinleri Tanzil "quran-simple" metnidir, mealler Diyanet mealidir.
+
+const BESMELE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+const AYET_NO = '٠١٢٣٤٥٦٧٨٩';
+const no = (n: number) => `﴿${String(n).replace(/\d/g, (d) => AYET_NO[Number(d)])}﴾`;
+
+/**
+ * Bütün sûre iki sütunda: Arapça sağdan okunur, ilk yarı sağ sütunda. Her ayet bir satır, sonunda numarası;
+ * katman başına iki ayet (yazı sınırı 120 harf).
+ */
+function sure(ad: string, ayetler: string[], renk: string, ust = 0.23, alt = 0.95): Layer[] {
+  const half = Math.ceil(ayetler.length / 2);
+  const size = Math.min(0.1, ((alt - ust) / half) * 0.74);
+  const column = (from: number, to: number, x: number): Layer[] => {
+    const out: Layer[] = [];
+    for (let j = from; j < to; j += 2) {
+      const lines = ayetler.slice(j, Math.min(j + 2, to)).map((a, n) => `${a} ${no(j + n + 1)}`);
+      const mid = ust + ((j - from + lines.length / 2) / half) * (alt - ust);
+      out.push(ar(lines.join('\n'), 'amiri', x, mid, size, C.siyah, 0.43));
+    }
+    return out;
+  };
+  return [
+    ...koseler(ALTIN, 0.1),
+    t(ad, 'cinzel', 0.5, 0.055, 0.055, renk, { bold: true, mw: 0.6 }),
+    ar(BESMELE, 'amiri', 0.5, 0.14, 0.075, renk, 0.6),
+    kutu('band', 0.5, (ust + alt) / 2, 0.004, alt - ust - 0.04, ALTIN),
+    ...column(0, half, 0.74),
+    ...column(half, ayetler.length, 0.26),
+  ];
+}
+
+/** Okunuş ya da meal satırları: numaralı, katman başına iki ayet. */
+function satirlar(ad: string, list: string[], renk: string, font: string, kaynakYazi: string): Layer[] {
+  const blocks: string[] = [];
+  for (let j = 0; j < list.length; j += 2) blocks.push(list.slice(j, j + 2).map((a, n) => `${j + n + 1}. ${a}`).join('\n'));
+  const step = 0.72 / blocks.length;
+  return [
+    t(ad, 'cinzel', 0.5, 0.08, 0.075, renk, { bold: true, mw: 0.8 }),
+    ...blocks.map((b, j) => t(b, font, 0.5, 0.2 + step * (j + 0.5), Math.min(0.075, step * 0.36), C.siyah, { mw: 0.9 })),
+    kaynak(kaynakYazi, 0.95, renk),
+  ];
+}
+
+const INSIRAH = [
+  'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ', 'وَوَضَعْنَا عَنْكَ وِزْرَكَ', 'الَّذِي أَنْقَضَ ظَهْرَكَ', 'وَرَفَعْنَا لَكَ ذِكْرَكَ',
+  'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', 'فَإِذَا فَرَغْتَ فَانْصَبْ', 'وَإِلَىٰ رَبِّكَ فَارْغَبْ',
+];
+const INSIRAH_OKUNUS = [
+  'Elem neşrah leke sadrak', 'Ve veda‘nâ anke vizrak', 'Ellezî enkada zahrak', 'Ve refa‘nâ leke zikrak',
+  'Fe inne me‘al usri yüsrâ', 'İnne me‘al usri yüsrâ', 'Fe izâ feragte fensab', 'Ve ilâ rabbike fergab',
+];
+const INSIRAH_MEAL = [
+  'Senin gönlünü açmadık mı?', 'Belini büken yükünü üzerinden almadık mı?', 'Senin şanını yükseltmedik mi?',
+  'Elbette güçlükle beraber bir kolaylık vardır.', 'Gerçekten, güçlükle beraber bir kolaylık vardır.',
+  'Öyleyse bir işi bitirince diğerine giriş;', 've ümit edeceğini yalnız Rabbinden iste.',
+];
+const DUHA = [
+  'وَالضُّحَىٰ', 'وَاللَّيْلِ إِذَا سَجَىٰ', 'مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ', 'وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ',
+  'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ', 'أَلَمْ يَجِدْكَ يَتِيمًا فَآوَىٰ', 'وَوَجَدَكَ ضَالًّا فَهَدَىٰ', 'وَوَجَدَكَ عَائِلًا فَأَغْنَىٰ',
+  'فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ', 'وَأَمَّا السَّائِلَ فَلَا تَنْهَرْ', 'وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ',
+];
+
+/** Siluet solda, yazılar sağda. */
+function mekan(sekil: string, renk: string, arapca: string, ad: string, alt: string, s = 0.84, wide = 1): Layer[] {
+  // Siluet sol yarıda kalır (alan 1,5:1): genişliği en çok alanın %46'sı.
+  const boy = Math.min(s, 0.69 / wide);
+  return [
+    k(sekil, 0.25, 0.52, boy, renk, wide),
+    ar(arapca, 'amiri', 0.73, 0.32, 0.17, renk, 0.46),
+    t(ad, 'cinzel', 0.73, 0.6, 0.085, GECE, { bold: true, mw: 0.46 }),
+    t(alt, 'marcellus', 0.73, 0.8, 0.062, ALTIN, { mw: 0.46 }),
+  ];
+}
+
+const yeni: Item[] = [
+  // Zevc ve zevce
+  { ad: 'Zevcem', etiket: 'zevce eş hanım karı koca evlilik', ornek: ['Zeynep'], make: () => madalyon('زوجتي', 'reem-kufi', KIZIL, 'Zevcem {ad}', 'dünya ve ahiret yoldaşım') },
+  { ad: 'Zevcim', etiket: 'zevc eş bey karı koca evlilik', ornek: ['Yusuf'], make: () => madalyon('زوجي', 'reem-kufi', ZUMRUT, 'Zevcim {ad}', 'dünya ve ahiret yoldaşım') },
+  { ad: 'Zevc ve zevce', etiket: 'zevc zevce eş çift evlilik', ornek: ['Ahmet', 'Ayşe'], make: () => [
+    ...koseler(ALTIN, 0.1),
+    ar('زَوْج', 'amiri', 0.27, 0.36, 0.3, GECE, 0.36), ar('زَوْجَة', 'amiri', 0.73, 0.36, 0.3, KIZIL, 0.36),
+    k('heart', 0.5, 0.4, 0.12, ALTIN),
+    t('{ad}', 'great-vibes', 0.27, 0.7, 0.15, GECE, { mw: 0.38 }), t('{es}', 'great-vibes', 0.73, 0.7, 0.15, KIZIL, { mw: 0.38 }),
+    t('ZEVC & ZEVCE', 'cinzel', 0.5, 0.9, 0.065, C.gri, { bold: true }),
+  ] },
+  { ad: 'Huzur bulasınız diye', etiket: 'eş evlilik ayet rum', make: () => soz('Kendileriyle huzura kavuşacağınız eşler yaratıp aranızda muhabbet ve rahmet var etmesi O’nun ayetlerindendir.', 'Rûm, 21', KIZIL, 'two-hearts', 28) },
+  { ad: 'Birbirinizin örtüsü', etiket: 'eş evlilik ayet bakara', make: () => soz('Onlar sizin örtünüz, siz de onların örtülerisiniz.', 'Bakara, 187', ZUMRUT, 'dove', 24) },
+  { ad: 'Gözümüzün aydınlığı', etiket: 'eş çocuk dua furkan', make: () => hat('رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ', 'amiri', ZUMRUT, 'Rabbenâ heb lenâ min ezvâcinâ', 'Rabbimiz! Bize eşlerimizden ve çocuklarımızdan gözümüzün aydınlığı olacak insanlar ihsan et.', 'Furkân, 74') },
+  { ad: 'Ailesine hayırlı olan', etiket: 'hadis aile eş', make: () => soz('Sizin en hayırlınız, ailesine karşı en hayırlı olanınızdır.', 'Hadis · Tirmizî', KIZIL, 'house-with-garden', 24) },
+  { ad: 'Salih eş', etiket: 'hadis eş hanım', make: () => soz('Dünya bir metadır; dünya metaının en hayırlısı salih kadındır.', 'Hadis · Müslim', ZUMRUT, 'rose', 24) },
+  { ad: 'Ahirette de eşim ol', etiket: 'eş dua sevgi evlilik', ornek: ['Ayşe', 'Mehmet'], make: () => [
+    e('two-hearts', 0.5, 0.18, 0.2),
+    t('Dünyada da ahirette de', 'marcellus', 0.5, 0.4, 0.085, GECE, { mw: 0.86 }), t('eşim ol', 'great-vibes', 0.5, 0.6, 0.22, KIZIL, { mw: 0.86 }),
+    t('{ad} & {es}', 'cinzel', 0.5, 0.86, 0.075, ALTIN, { bold: true, mw: 0.8 }),
+  ] },
+
+  // İnşirâh ve Duhâ
+  { ad: 'İnşirâh Sûresi', etiket: 'inşirah sure elem neşrah kolaylık', make: () => sure('İNŞİRÂH SÛRESİ', INSIRAH, ZUMRUT) },
+  { ad: 'İnşirâh okunuşu', etiket: 'inşirah sure okunuş elem neşrah', make: () => satirlar('İNŞİRÂH SÛRESİ', INSIRAH_OKUNUS, ZUMRUT, 'marcellus', 'Okunuşu') },
+  { ad: 'İnşirâh meali', etiket: 'inşirah sure meal kolaylık', make: () => satirlar('İNŞİRÂH SÛRESİ', INSIRAH_MEAL, GECE, 'cormorant-garamond', 'Meali · Diyanet') },
+  { ad: 'Gönlünü açmadık mı', etiket: 'inşirah elem neşrah', make: () => hat('أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ', 'amiri', FIRUZE, 'Elem neşrah leke sadrak', 'Senin gönlünü açmadık mı?', 'İnşirâh, 1') },
+  { ad: 'Yalnız Rabbine yönel', etiket: 'inşirah iş çalışma ümit', make: () => hat('فَإِذَا فَرَغْتَ فَانْصَبْ وَإِلَىٰ رَبِّكَ فَارْغَبْ', 'amiri', GECE, 'Fe izâ feragte fensab, ve ilâ rabbike fergab', 'Bir işi bitirince diğerine giriş ve ümit edeceğini yalnız Rabbinden iste.', 'İnşirâh, 7–8') },
+  { ad: 'Duhâ Sûresi', etiket: 'duha sure kuşluk', make: () => sure('DUHÂ SÛRESİ', DUHA, ALTIN) },
+  { ad: 'Hoşnut olacaksın', etiket: 'duha ayet teselli umut', make: () => hat('وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ', 'amiri', ALTIN, 'Ve le sevfe yu‘tîke rabbüke fe terdâ', 'Rabbin şüphesiz sana verecek ve sen de hoşnut olacaksın.', 'Duhâ, 5', ZUMRUT) },
+  { ad: 'Ahiret daha hayırlı', etiket: 'duha ahiret', make: () => hat('وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ', 'amiri', GECE, 'Ve lel âhiratü hayrun leke mine’l-ûlâ', 'Doğrusu ahiret senin için dünyadan daha hayırlıdır.', 'Duhâ, 4') },
+  { ad: 'Nimeti anlat', etiket: 'duha şükür nimet', make: () => hat('وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ', 'amiri', ZUMRUT, 'Ve emmâ bi ni‘meti rabbike fe haddis', 'Rabbinin nimetini anlat.', 'Duhâ, 11') },
+
+  // Kutsal mekânlar (sitenin çizimleri; gerçek fotoğraflılar "Hazır tasarımlar"da)
+  { ad: 'Kudüs', etiket: 'kudüs kubbetüs sahra mescidi aksa filistin', make: () => mekan('kubbetus-sahra', ALTIN, 'القدس', 'KUDÜS', 'Kubbetü’s-Sahra', 0.86, 1.05) },
+  { ad: 'Mescid-i Aksa', etiket: 'mescidi aksa kudüs ilk kıble', make: () => [
+    k('mescid-i-aksa', 0.5, 0.36, 0.62, GECE, 1.5),
+    ar('الْمَسْجِد الْأَقْصَى', 'amiri', 0.5, 0.77, 0.13, GECE, 0.7),
+    t('Mescid-i Aksa · İlk kıblemiz', 'marcellus', 0.5, 0.93, 0.065, ALTIN, { mw: 0.8 }),
+  ] },
+  { ad: 'Ayasofya', etiket: 'ayasofya istanbul cami fetih 1453', make: () => mekan('ayasofya', GECE, 'آيا صوفيا', 'AYASOFYA', 'Câmi-i Şerîfi · 1453', 0.84, 1.15) },
+  { ad: 'Medine', etiket: 'medine yeşil kubbe mescidi nebevi peygamber', make: () => mekan('yesil-kubbe', ZUMRUT, 'المدينة المنورة', 'MEDİNE-İ MÜNEVVERE', 'Sallallâhu aleyhi ve sellem', 0.86, 1.05) },
+  { ad: 'Mekke', etiket: 'mekke kabe hac umre', make: () => [
+    k('band', 0.25, 0.404, 0.049, ALTIN, 9.7), k('band', 0.324, 0.638, 0.21, ALTIN, 0.4),
+    ...mekan('kabe', C.siyah, 'مكة المكرمة', 'MEKKE-İ MÜKERREME', 'Lebbeyk Allâhümme lebbeyk', 0.7),
+  ] },
+  { ad: 'İstanbul camileri', etiket: 'sultanahmet istanbul cami minare', make: () => [
+    k('sultanahmet', 0.5, 0.4, 0.72, GECE, 1.5),
+    t('İstanbul', 'great-vibes', 0.5, 0.86, 0.17, GECE, { mw: 0.8 }),
+  ] },
+  { ad: 'Üç mübarek mescit', etiket: 'kabe medine kudüs mescit hadis', make: () => [
+    k('kabe', 0.18, 0.42, 0.44, C.siyah), k('yesil-kubbe', 0.5, 0.42, 0.5, ZUMRUT), k('kubbetus-sahra', 0.82, 0.42, 0.5, ALTIN),
+    t('MEKKE', 'cinzel', 0.18, 0.76, 0.065, GECE, { bold: true }), t('MEDİNE', 'cinzel', 0.5, 0.76, 0.065, GECE, { bold: true }),
+    t('KUDÜS', 'cinzel', 0.82, 0.76, 0.065, GECE, { bold: true }),
+    kaynak('Mescid-i Haram · Mescid-i Nebevî · Mescid-i Aksa', 0.92, ALTIN),
+  ] },
+
+  // İslam süslemesi
+  { ad: 'Lale ile Allah', etiket: 'lale osmanlı ebced', make: () => [
+    k('lale', 0.2, 0.5, 0.86, KIZIL),
+    ar('لاله', 'amiri', 0.52, 0.36, 0.22, KIZIL, 0.26), ar('الله', 'amiri', 0.8, 0.36, 0.22, GECE, 0.26),
+    t('Lâle ile Allah aynı harflerle yazılır', 'marcellus', 0.66, 0.7, 0.065, GECE, { mw: 0.56 }),
+  ] },
+  { ad: 'Lale desenli isim', etiket: 'lale desen isim', ornek: ['Ayşe'], make: () => [
+    desen('kt', 'lale', KIZIL, 0.22, 0.22), kutu('rounded', 0.5, 0.5, 0.62, 0.42, C.beyaz),
+    t('{ad}', 'great-vibes', 0.5, 0.5, 0.24, KIZIL, { mw: 0.56 }),
+  ] },
+  { ad: 'Geçme yıldız', etiket: 'selçuklu yıldız desen besmele', make: () => [
+    desen('kt', 'yildiz-gecme', FIRUZE, 0.16, 0.22), kutu('rounded', 0.5, 0.5, 0.8, 0.52, C.beyaz),
+    kutu('frame', 0.5, 0.5, 0.76, 0.46, FIRUZE),
+    ar('بسم الله', 'reem-kufi', 0.5, 0.44, 0.2, FIRUZE, 0.6), t('Bismillâh', 'marcellus', 0.5, 0.64, 0.08, GECE),
+  ] },
+  { ad: 'On kollu yıldız', etiket: 'girih yıldız madalyon barekallah', make: () => [
+    kutu('onlu-yildiz', 0.5, 0.45, 0.58, 0.87, ALTIN), kutu('circle', 0.5, 0.45, 0.34, 0.51, GECE),
+    ar('بارك الله', 'reem-kufi', 0.5, 0.45, 0.13, C.beyaz, 0.26), t('Bârekallah', 'cinzel', 0.5, 0.94, 0.075, GECE, { bold: true }),
+  ] },
+];
+
+export const dinYeni: Template[] = group('Dini', 'dn2', yeni);

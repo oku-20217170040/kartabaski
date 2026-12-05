@@ -17,6 +17,7 @@ import RenkSecici from '../RenkSecici';
 import { IAlignH, IAlignV, IBehind, IBold, ICenter, IFront, IItalic, IMinus, IPlus } from '../ikonlar';
 import type { Tool } from '../turler';
 import SusPaneli from './SusPaneli';
+import TakvimPaneli from './TakvimPaneli';
 import YaziTipiPaneli from './YaziTipiPaneli';
 
 interface Props {
@@ -247,6 +248,9 @@ export default function AracPaneli({ tool, layer, geometry, sheet, sources, back
         {!layer.text?.trim() && <SusPaneli onPick={(set, name) => onChange({ set, name })} />}
       </>
     );
+  }
+  if (tool === 'takvim' && layer.kind === 'shape') {
+    return <TakvimPaneli name={layer.name} onChange={(name, wide) => onChange(wide ? { name, wide } : { name }, 'calendar')} />;
   }
   if (tool === 'degistir' && layer.kind === 'shape') {
     return <SusPaneli onPick={(set, name) => onChange({ set, name })} />;
