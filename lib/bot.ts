@@ -293,7 +293,7 @@ async function act(action: BotAction, user: User, message: Message): Promise<str
         await refresh();
         return 'Güncellendi.';
       case 'cargo':
-        await say(message.chat.id, `Kargo firmasını ve takip numarasını şöyle yazın:\n/kargo ${order.code} Yurtiçi Kargo 1234567890`);
+        await say(message.chat.id, `PTT takip numarasını şöyle yazın:\n/kargo ${order.code} KP12345678901\n(PTT dışı firma: /kargo ${order.code} Yurtiçi Kargo 1234567890)`);
         return '';
       case 'pay': {
         if (order.paidAt) {

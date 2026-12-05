@@ -88,3 +88,15 @@ describe('sepette PDF', () => {
     expect(saved.design?.photos).toEqual(['f2']);
   });
 });
+
+describe('PTT kargo takibi', () => {
+  const { trackingUrl, normalizeTrackingNo, DEFAULT_CARRIER, PTT_TRACK_URL } = jest.requireActual('@/lib/kargo');
+  it('PTT varsayılan; bağlantı yoksa ptt.gov.tr, yazılmışsa o', () => {
+    expect(DEFAULT_CARRIER).toBe('PTT Kargo');
+    expect(trackingUrl({ carrier: 'PTT Kargo' })).toBe(PTT_TRACK_URL);
+    expect(trackingUrl({ carrier: 'ptt' })).toBe(PTT_TRACK_URL);
+    expect(trackingUrl({ carrier: 'Aras', url: 'https://x.com/1' })).toBe('https://x.com/1');
+    expect(trackingUrl({ carrier: 'Aras' })).toBeUndefined();
+    expect(normalizeTrackingNo(' kp 0686 8194141 ')).toBe('KP06868194141');
+  });
+});

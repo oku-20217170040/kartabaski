@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { DEFAULT_CARRIER, isPtt, normalizeTrackingNo } from '@/lib/kargo';
 import Link from 'next/link';
 import { setOrderShippingAction } from '@/lib/actions-siparis';
 import { ORDER_STATUS_LABELS, nextStatus } from '@/lib/orders-utils';
@@ -31,7 +32,7 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
   const [message, setMessage] = useState('');
   const [picker, setPicker] = useState(0);
   const [ship, setShip] = useState({
-    carrier: order.shipping?.carrier ?? '',
+    carrier: order.shipping?.carrier ?? DEFAULT_CARRIER,
     trackingNo: order.shipping?.trackingNo ?? '',
     url: order.shipping?.url ?? '',
   });
@@ -61,7 +62,7 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
     }, 'Önizleme sipariş sayfasına eklendi. Müşteriye haber verin.');
 
   const saveShipping = () => {
-    const data = { carrier: ship.carrier, trackingNo: ship.trackingNo, url: ship.url.trim() || undefined };
+    const data = { carrier: ship.carrier, trackingNo: normalizeTrackingNo(ship.trackingNo), url: ship.url.trim() || undefined };
     const parsed = ShippingSchema.safeParse(data);
     if (!parsed.success) { toast.error(parsed.error.issues[0]?.message || 'Kargo bilgisi eksik'); return; }
     run(async () => {
@@ -73,7 +74,7 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
   const removeShipping = () =>
     run(async () => {
       await setOrderShippingAction(order.token, null);
-      setShip({ carrier: '', trackingNo: '', url: '' });
+      setShip({ carrier: DEFAULT_CARRIER, trackingNo: '', url: '' });
       onChange({ ...order, shipping: undefined }, production);
     }, 'Kargo bilgisi kaldırıldı.');
 
@@ -153,12 +154,12 @@ export default function TrackingPanel({ order, production, onChange }: Props) {
         <label className="form-label" htmlFor="sip-takip">Takip numarası</label>
         <input id="sip-takip" className="form-input" value={ship.trackingNo} maxLength={60} onChange={(e) => setShip({ ...ship, trackingNo: e.target.value })} />
         <label className="form-label" htmlFor="sip-url">Takip bağlantısı (isteğe bağlı)</label>
-        <input id="sip-url" className="form-input" type="url" placeholder="https://" value={ship.url} maxLength={300} onChange={(e) => setShip({ ...ship, url: e.target.value })} />
+        <input id="sip-url" className="form-input" type="url" placeholder={isPtt(ship.carrier) ? 'PTT için boş bırakın (ptt.gov.tr açılır)' : 'https://'} value={ship.url} maxLength={300} onChange={(e) => setShip({ ...ship, url: e.target.value })} />
         <div className="sip-actions">
           <button type="button" className="btn btn-primary btn-sm" onClick={saveShipping} disabled={busy}>Kargo bilgisini kaydet</button>
           {order.shipping && (
             <>
-              <a className="btn btn-secondary btn-sm" href={notifyLink(order, 'siparişiniz kargoda. Takip bilgisi:')} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-secondary btn-sm" href={notifyLink(order, `siparişiniz kargoda. ${order.shipping.carrier} takip no: ${order.shipping.trackingNo}. Takip bilgisi:`)} target="_blank" rel="noopener noreferrer">
                 <IconWhatsApp size={16} /> Müşteriye haber ver
               </a>
               <button type="button" className="btn btn-secondary btn-sm" onClick={removeShipping} disabled={busy}>Kaldır</button>

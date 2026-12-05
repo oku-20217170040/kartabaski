@@ -57,7 +57,8 @@ describe('komut ve düğme verisi', () => {
       .toEqual({ code: 'KB7H3QMW2PXZ9', shipping: { carrier: 'Yurtiçi Kargo', trackingNo: '123456', url: 'https://takip.ornek.com/123456' } });
     expect(parseCargo('KB7H3QMW2PXZ9 Aras 98765')).toMatchObject({ shipping: { carrier: 'Aras', trackingNo: '98765' } });
     expect(parseCargo('yanlis Aras 98765')).toContain('Sipariş kodu geçersiz');
-    expect(parseCargo('KB7H3QMW2PXZ9 98765')).toContain('Kargo firmasını yazın');
+    expect(parseCargo('KB7H3QMW2PXZ9 kp06868194141')).toMatchObject({ shipping: { carrier: 'PTT Kargo', trackingNo: 'KP06868194141' } });
+    expect(parseCargo('KB7H3QMW2PXZ9')).toContain('Takip numarasını yazın');
     expect(parseCargo('KB7H3QMW2PXZ9 Aras 98765 http://acik.com')).toContain('https');
   });
 });
