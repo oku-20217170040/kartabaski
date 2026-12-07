@@ -14,9 +14,12 @@ export const MAX_TIERS = 6;
 
 /** Ürüne özel kademe girilmemişse geçerli olan indirim. */
 export const DEFAULT_TIERS: DiscountTier[] = [
-  { min: 5, kind: 'yuzde', value: 25 },
-  { min: 20, kind: 'yuzde', value: 35 },
-  { min: 45, kind: 'yuzde', value: 50 },
+  { min: 5, kind: 'yuzde', value: 10 },
+  { min: 10, kind: 'yuzde', value: 18 },
+  { min: 15, kind: 'yuzde', value: 25 },
+  { min: 20, kind: 'yuzde', value: 30 },
+  { min: 30, kind: 'yuzde', value: 37 },
+  { min: 45, kind: 'yuzde', value: 45 },
 ];
 
 /**
