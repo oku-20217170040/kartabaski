@@ -11,7 +11,7 @@ import StilKarosu from '@/components/StilKarosu';
 import { ArrowRightIcon } from '@/components/icons';
 import PhotoControls from '@/components/PhotoControls';
 import { CartIcon } from '@/components/cart/CartLink';
-import { VITRIN_MUGS } from '@/lib/vitrin';
+import { HERO_MUGS, TURN_CENTER, TURN_FRAMES, turnMaskSrc, turnSrc } from '@/lib/vitrin';
 import { useCart } from '@/lib/cart-context';
 import { saveFile } from '@/lib/cart-files';
 import { productToCartItem } from '@/lib/cart-products';
@@ -41,6 +41,8 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
   const preview = useRef<MugPreviewHandle>(null);
   const [text, setText] = useState('');
   const [colorIndex, setColorIndex] = useState(0);
+  const [frame, setFrame] = useState(TURN_CENTER);
+  const [turned, setTurned] = useState(false);
   const [style, setStyle] = useState<HeroStyle>('duz');
   const [fontsReady, setFontsReady] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -79,10 +81,25 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
   // Diğer renkler tıklanınca beklemesin.
   useEffect(() => {
     const timer = setTimeout(() => {
-      VITRIN_MUGS.slice(1).forEach((m) => { new window.Image().src = `/vitrin/${m.file}.webp`; });
+      HERO_MUGS.slice(1).forEach((m) => { new window.Image().src = `/vitrin/${m.file}.webp`; });
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
+
+  // Seçili rengin çevirme kareleri; veri tasarrufunda yalnız çevirmeye başlayınca iner.
+  const saveData = typeof navigator !== 'undefined' && Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+  useEffect(() => {
+    if (saveData && !turned) return;
+    const timer = setTimeout(() => {
+      const m = HERO_MUGS[colorIndex];
+      for (let i = 0; i < TURN_FRAMES; i += 1) {
+        new window.Image().src = turnSrc(m, i);
+        const mask = turnMaskSrc(m, i);
+        if (mask) new window.Image().src = mask;
+      }
+    }, turned ? 0 : 2000);
+    return () => clearTimeout(timer);
+  }, [colorIndex, turned, saveData]);
 
   const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
@@ -96,7 +113,7 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
     } else setError('Bu dosya açılamadı. JPG veya PNG bir fotoğraf deneyin.');
   };
 
-  const mug = VITRIN_MUGS[colorIndex];
+  const mug = HERO_MUGS[colorIndex];
   const printed = text || (file ? '' : SAMPLE);
   const personalised = Boolean(text.trim() || file);
   // Fotoğrafla birlikte yalnız iki düz stil: süslü düzenler tasarım ekranında kurulur.
@@ -200,7 +217,11 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
             onPlacementChange={print.setPlacement}
             layers={layers}
             assets={layers ? assets : undefined}
+            // Fotoğraf yerleştirilirken fincan karşıdan durur.
+            frame={file ? TURN_CENTER : frame}
+            onTurn={(next) => { setTurned(true); setFrame(next); }}
           />
+          {!file && !turned && <p className="vitrin-cevir" aria-hidden="true">↔ Sürükleyip çevirin</p>}
           {!file && mugProduct && (
             <p className="vitrin-caption">
               <Link href={`/urun/${mugProduct.slug}`}>{mugProduct.title}, {mugProduct.price}</Link>
@@ -255,7 +276,7 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
           <div className="vitrin-colors">
             <p id="vitrin-renk">Kulp rengi: <b>{mug.color}</b></p>
             <div role="radiogroup" aria-labelledby="vitrin-renk" className="vitrin-swatches">
-              {VITRIN_MUGS.map((m, i) => (
+              {HERO_MUGS.map((m, i) => (
                 <button
                   key={m.file}
                   type="button"

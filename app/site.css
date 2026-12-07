@@ -237,6 +237,11 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .mug { position: relative; width: min(100%, 560px); isolation: isolate; }
 .mug::after { content: ''; position: absolute; left: -2%; right: 20%; bottom: -3.5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .42), rgba(0, 0, 0, 0)); z-index: -1; }
 .mug img { width: 100%; height: auto; }
+/* Çizilmiş fincanın gölgesi karesinin içinde. */
+.mug.is-3d::after { display: none; }
+.mug-turn { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; }
+.mug-turn:active { cursor: grabbing; }
+.vitrin-cevir { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 12.5px; font-weight: 600; opacity: .75; white-space: nowrap; pointer-events: none; }
 .mug canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
 .mug-swap { animation: mug-in .45s var(--ease); }
 @keyframes mug-in { from { opacity: 0; transform: translateX(28px); } }
@@ -697,4 +702,5 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 /* Kargo günü */
 .kargo-tarihi { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 6px 10px; border: 2px solid currentColor; border-radius: var(--radius); font-size: 13.5px; font-weight: 600; line-height: 1.3; }
 .kargo-tarihi svg { flex: none; }
+.vitrin-kargo { margin-top: 14px; }
 .kargo-tarihi b { font-weight: 800; }
