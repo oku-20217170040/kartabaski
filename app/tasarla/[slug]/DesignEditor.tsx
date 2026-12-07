@@ -863,7 +863,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
                   <b>{formatPriceRange(unit * qty, 0)}</b>
                 </p>
                 {next && <TesvikKutusu nudge={next} qty={qty + others} onAdd={(need) => setQty(clampQty(qty + need))} />}
-                {next && <p className="kademe-not">Her kupaya ayrı isim yazabilirsiniz, indirim yine geçerli.</p>}
+                {next && <p className="kademe-not">Her kupaya ayrı tasarım yapabilirsiniz, indirim yine geçerli.</p>}
                 {others > 0 && <p className="kademe-not">Sepetinizdeki {others} adet de indirime sayıldı.</p>}
               </div>
             )}
