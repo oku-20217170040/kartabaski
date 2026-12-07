@@ -26,6 +26,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Doğrulama: 18 model fotoğrafıyla yan yana karşılaştırıldı; renk, ön / arka baskı, kupa üstünde sürükleme ve sihirli kupanın soğuk hali denendi. Yerelde 360×640 ve 1280×800 tasarım ekranı, sepete ekleme penceresindeki görsel; konsol temiz. Jest ve lint temiz; tür kontrolünde yalnız test dosyaları hata verir (jest tip paketi kurulu değil).
 - Açık: Yönetici panelindeki 3D aynı bileşeni kullanır, giriş gerektirdiği için ekranda denenmedi; gerçek telefonda akıcılık denenmeli. `studyo.ts` vitrin sahnesindeki ışığın kopyasıdır, ileride birleştirilebilir.
 
+## 07.12.2026 — Yerleştirme penceresi telefonda kolaylaştı, vitrin fincanı sürekli dönüyor
+- Neden: Büyütülen fotoğrafın çerçevesi alttaki düğmeleri örtüp tıklanmaz yapıyordu; sahip fincanın sürekli dönmesini istedi.
+- Ne: Çerçeve tahta alanında kalır. Seçili öğe için − / + / Döndür / Ortala / Sil düğmeleri, "Tamam" üstte, telefonun geri tuşu pencereyi kapatır. Fincan yalnız tutulurken, yazı yazılırken ve pencere açıkken durur; parmak kalkınca ~1 saniyede yeniden döner.
+- Nasıl: `components/VitrinPanel.tsx`, `app/site.css` (`.vp-*`), `vitrin-scene.ts` (`IDLE_MS`).
+- Doğrulama: Tür kontrolü, Jest; yerelde 390×760: büyük fotoğrafta bütün düğmeler tıklanıyor, geri tuşu ve Tamam.
+- Açık: Gerçek telefonda denenmeli. Bütün kupaların Blender modelleri ayrı bir işte yapılıyor.
+
 ## 07.12.2026 — Vitrinde ön / arka yerleştirme penceresi ve çevirme takılması
 - Neden: Sahip, fotoğraf eklenince tasarımcıdaki gibi bir yerleştirme alanı istedi (ön ve arka yüz); fincanı elle çevirirken takılma ve donma sürüyordu.
 - Ne: "Fotoğraf ekleyin" geçici bir pencere açar: düz baskı alanı, canlı fincan, ön / arka sekmesi, fotoğraf ve yazı ekleme, arka plan silme. "Tamam" sonrası vitrinde "Tasarımı düzenle" ve × kalır. Sepet ve "Tasarıma devam et" iki yüzü de taşır.

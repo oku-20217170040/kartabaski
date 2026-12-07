@@ -46,7 +46,7 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
     let alive = true;
     let made: VitrinScene | null = null;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    createVitrinScene(host, { handleColor: firstColor.current, bleed: BLEED, spinSpeed: calm ? 0.2 : 0.36 })
+    createVitrinScene(host, { handleColor: firstColor.current, bleed: BLEED, spinSpeed: calm ? 0.28 : 0.45 })
       .then((s) => {
         if (!alive) { s.dispose(); return; }
         made = s;
@@ -168,6 +168,7 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
+      onLostPointerCapture={(e) => { if (pointers.current.has(e.pointerId)) onPointerEnd(e); }}
       onPointerLeave={() => { engaged.current = false; }}
       onDoubleClick={() => scene?.face(side)}
       onKeyDown={onKeyDown}
