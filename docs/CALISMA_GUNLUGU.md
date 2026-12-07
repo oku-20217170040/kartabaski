@@ -25,6 +25,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Nasıl: Kulplar ürün fotoğraflarından yeniden ölçüldü (`lib/mug3d.ts`), Blender'da modellenip `public/mug3d/*.glb` olarak verildi (`tools/kupa-model/`); gövdeler `components/mug3d/profiller.ts` çizgilerinden tarayıcıda döndürülür. Baskı alanları bilerek değiştirilmedi ve testle sabitlendi.
 - Doğrulama: 18 model fotoğrafıyla yan yana karşılaştırıldı; renk, ön / arka baskı, kupa üstünde sürükleme ve sihirli kupanın soğuk hali denendi. Yerelde 360×640 ve 1280×800 tasarım ekranı, sepete ekleme penceresindeki görsel; konsol temiz. Jest ve lint temiz; tür kontrolünde yalnız test dosyaları hata verir (jest tip paketi kurulu değil).
 - Açık: Yönetici panelindeki 3D aynı bileşeni kullanır, giriş gerektirdiği için ekranda denenmedi; gerçek telefonda akıcılık denenmeli. `studyo.ts` vitrin sahnesindeki ışığın kopyasıdır, ileride birleştirilebilir.
+- Yayın: PR #146 canlıda. Canlıda model dosyaları 200 döndü, Karizma tasarım ekranı 360×640'ta açıldı, konsol temiz. Geri dönüş: imaj etiketi `onceki-20261207-3dmodel`.
 
 ## 07.12.2026 — Yerleştirme penceresi telefonda kolaylaştı, vitrin fincanı sürekli dönüyor
 - Neden: Büyütülen fotoğrafın çerçevesi alttaki düğmeleri örtüp tıklanmaz yapıyordu; sahip fincanın sürekli dönmesini istedi.
