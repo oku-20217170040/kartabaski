@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Tüm kupaların 3D modelleri Blender ile yenilendi
+- Neden: Sahip, tasarım ekranında ve yönetici panelinde bütün ürünlerin vitrindeki Latte Fincanı kalitesinde, fotoğrafıyla birebir görünmesini istedi.
+- Ne: 18 modelin gövdesi, ağzı, ayağı, içi, bandı, tabağı ve kulbu yenilendi (Karizma'da gerçek golf çukurları, Emaye'de sarma ağız). Işık ve sır vitrinle aynı.
+- Nasıl: Kulplar ürün fotoğraflarından yeniden ölçüldü (`lib/mug3d.ts`), Blender'da modellenip `public/mug3d/*.glb` olarak verildi (`tools/kupa-model/`); gövdeler `components/mug3d/profiller.ts` çizgilerinden tarayıcıda döndürülür. Baskı alanları bilerek değiştirilmedi ve testle sabitlendi.
+- Doğrulama: 18 model fotoğrafıyla yan yana karşılaştırıldı; renk, ön / arka baskı, kupa üstünde sürükleme ve sihirli kupanın soğuk hali denendi. Yerelde 360×640 ve 1280×800 tasarım ekranı, sepete ekleme penceresindeki görsel; konsol temiz. Jest ve lint temiz; tür kontrolünde yalnız test dosyaları hata verir (jest tip paketi kurulu değil).
+- Açık: Yönetici panelindeki 3D aynı bileşeni kullanır, giriş gerektirdiği için ekranda denenmedi; gerçek telefonda akıcılık denenmeli. `studyo.ts` vitrin sahnesindeki ışığın kopyasıdır, ileride birleştirilebilir.
+
 ## 07.12.2026 — Yerleştirme penceresi telefonda kolaylaştı, vitrin fincanı sürekli dönüyor
 - Neden: Büyütülen fotoğrafın çerçevesi alttaki düğmeleri örtüp tıklanmaz yapıyordu; sahip fincanın sürekli dönmesini istedi.
 - Ne: Çerçeve tahta alanında kalır. Seçili öğe için − / + / Döndür / Ortala / Sil düğmeleri, "Tamam" üstte, telefonun geri tuşu pencereyi kapatır. Fincan yalnız tutulurken, yazı yazılırken ve pencere açıkken durur; parmak kalkınca ~1 saniyede yeniden döner.

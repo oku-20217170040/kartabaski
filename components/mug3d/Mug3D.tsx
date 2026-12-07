@@ -62,7 +62,10 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
       return;
     }
     setScene(made);
-    return () => { made.dispose(); setScene(null); };
+    // Kulp modeli indirilemezse düz önizlemeye dönülür.
+    let alive = true;
+    made.ready.catch(() => { if (alive) unsupported.current?.(); });
+    return () => { alive = false; made.dispose(); setScene(null); };
   }, [model]);
 
   // "Döndür" düğmesine kendiliğinden basılmış gibi.

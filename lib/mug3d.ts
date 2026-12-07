@@ -24,8 +24,6 @@ export interface Tube {
   to?: number;
   /** Uçlar yuvarlatılır (gövdeye değmeyen parçalar). */
   caps?: boolean;
-  /** Parça hiç boyanmaz, gövde renginde kalır (kulbun oturduğu pabuç). */
-  plain?: boolean;
 }
 
 export interface MugModel {
@@ -33,16 +31,11 @@ export interface MugModel {
   finish: Finish;
   radius: number;
   height: number;
-  /** Taban: ayak yarıçapı, ayak yüksekliği ve gövdenin düzleştiği yükseklik. */
+  /** Taban: gövdenin düzleştiği yükseklik (`rise`) baskı alanının alt sınırıdır; çizim components/mug3d/profiller.ts. */
   base: { radius: number; foot: number; rise: number };
   tubes: Tube[];
   /** Baskı alanı: ön yüzü saran açı (radyan), yükseklik ve merkezin tabandan yüksekliği. */
   print: { angle: number; height: number; centerY: number };
-  /**
-   * Dış çizgi (tabandan gövdeye, x: eksenden uzaklık, y: yükseklik). Verilirse taban köşesi yerine bu kullanılır;
-   * son nokta gövde yarıçapında olmalı. Basamaklı gövdeler için.
-   */
-  profile?: [number, number][];
   /** Renkli alt bandın yüksekliği (`band`). */
   band?: number;
   /** Alt bant çukurlu (golf topu gibi) dokulu. */
@@ -79,6 +72,35 @@ function measure(left: number, right: number, top: number, bottom: number) {
   };
 }
 
+/**
+ * Kulbun orta çizgisi, ürünün temiz stüdyo fotoğrafından (tools/kupa-model): gövdenin sol / sağ kenarı, ağız ve
+ * taban elipslerinin merkez yüksekliği (piksel). Yükseklikler modelin kendi boyuna oranlanır; böylece fotoğrafın
+ * bakış açısı gövde ölçüsünü ve baskı alanını değiştirmez.
+ */
+function trace(left: number, right: number, top: number, bottom: number, height: number) {
+  const d = right - left;
+  const center = (left + right) / 2;
+  const at = (x: number, y: number): [number, number] => [Math.abs(x - center) / d, ((bottom - y) / (bottom - top)) * height];
+  return {
+    r: (px: number) => px / d,
+    /** Gövdeye değen uçlar duvarın içine sokulur. */
+    path: (points: [number, number][]) => points.map(([x, y], i): [number, number] => {
+      const [u, v] = at(x, y);
+      return [i === 0 || i === points.length - 1 ? Math.min(u, RADIUS - 0.025) : u, v];
+    }),
+    /** Ucu açıkta kalan parça (T tutamak). */
+    free: (points: [number, number][]) => points.map(([x, y]) => at(x, y)),
+    /** Tam halka kulp: `lap` piksel yarıçaplı daire, merkezi fotoğraftaki yerinde. */
+    ring: (cx: number, cy: number, lap: number): [number, number][] => {
+      const [u, v] = at(cx, cy);
+      return Array.from({ length: 25 }, (_, i) => {
+        const a = ((-180 + i * 15) * Math.PI) / 180;
+        return [u + (lap / d) * Math.cos(a), v - (lap / d) * Math.sin(a)];
+      });
+    },
+  };
+}
+
 /** Baskı alanı: alttan `low`, ağızdan `high` kadar boşluk bırakır. */
 const area = (height: number, low = 0.115, high = 0.1) => ({ angle: 2.1, height: height - low - high, centerY: low + (height - low - high) / 2 });
 
@@ -106,12 +128,12 @@ function model(id: MugModelId, finish: Finish, m: ReturnType<typeof measure>, tu
  */
 function luksModel(): MugModel {
   const m = measure(318, 952, 392, 892);
-  return model('luks', 'handle', m, [{
-    path: m.path([
-      [330, 474], [293, 474], [251, 474], [221, 472], [205, 457], [188, 473], [181, 506], [171, 562], [160, 631], [146, 700], [138, 748], [140, 780], [160, 796], [193, 802], [243, 802], [293, 802], [330, 802],
-    ], 'none'),
-    radius: m.r(33), depth: 1.3, from: 0.1, to: 0.1,
-  }], {
+  const k = trace(70, 598, 102, 600, m.height);
+  const path = k.path([
+    [585, 148], [640, 146], [690, 143], [722, 143], [737, 153], [735, 176], [737, 215], [749, 265], [762, 320], [773, 375],
+    [780, 420], [776, 455], [760, 478], [730, 492], [690, 500], [645, 505], [585, 510],
+  ]);
+  return model('luks', 'handle', m, [{ path, radius: k.r(21), depth: 1.45, from: 0.09, to: 0.12 }], {
     base: { radius: 0.44, foot: 0.01, rise: 0.05 },
     cream: true,
     colors: {
@@ -129,11 +151,11 @@ const luks = luksModel();
  */
 function kahve(): MugModel {
   const m = measure(636, 1710, 1236, 2022);
-  const path = m.path([
-    [1700, 1512], [1790, 1510], [1872, 1510], [1912, 1520], [1926, 1556], [1926, 1700], [1926, 1862],
-    [1914, 1896], [1874, 1906], [1790, 1906], [1700, 1904],
+  const k = trace(32, 662, 76, 530, m.height);
+  const path = k.path([
+    [645, 198], [700, 198], [758, 198], [786, 203], [797, 226], [797, 300], [794, 385], [786, 408], [758, 418], [700, 418], [645, 418],
   ]);
-  return model('kahve', 'handle', m, [{ path, radius: m.r(35), depth: 1.05, from: 0.06, to: 0.06 }], {
+  return model('kahve', 'handle', m, [{ path, radius: k.r(22), depth: 1.15, from: 0.13, to: 0.13 }], {
     base: { radius: 0.45, foot: 0.01, rise: 0.06 }, cream: true, colors: CREAMWARE,
   });
 }
@@ -148,8 +170,12 @@ function latte(): MugModel {
 
 function pro(): MugModel {
   const m = measure(28, 486, 38, 565);
-  const path = m.path([[478, 137], [520, 112], [575, 106], [622, 122], [647, 165], [652, 240], [652, 330], [642, 392], [612, 430], [572, 444], [532, 434], [478, 400]]);
-  return model('pro', 'band', m, [{ path, radius: m.r(16), depth: 1.25 }], {
+  const k = trace(45, 580, 70, 672, m.height);
+  const path = k.path([
+    [575, 215], [615, 185], [660, 170], [702, 172], [740, 190], [765, 228], [773, 290], [773, 360], [772, 430], [766, 485],
+    [746, 528], [712, 552], [670, 556], [630, 546], [600, 528], [575, 515],
+  ]);
+  return model('pro', 'band', m, [{ path, radius: k.r(20), depth: 1.15 }], {
     cream: true,
     colors: { ...CREAMWARE, 'koyu yeşil': '#17302E', 'yeşil': '#54A04A', 'sarı': '#F0CD02', turuncu: '#E85A14' },
     base: { radius: 0.32, foot: 0.045, rise: 0.3 },
@@ -160,8 +186,9 @@ function pro(): MugModel {
 
 function seramik(): MugModel {
   const m = measure(210, 450, 42, 278);
-  const path = m.path([[446, 117], [476, 109], [502, 119], [518, 139], [521, 160], [514, 183], [496, 200], [471, 208], [446, 204]]);
-  return model('seramik', 'plain', m, [{ path, radius: m.r(11), depth: 1.15 }], {
+  const k = trace(40, 678, 72, 662, m.height);
+  const path = k.path([[660, 225], [700, 220], [750, 228], [795, 252], [823, 288], [832, 335], [822, 385], [792, 425], [748, 450], [700, 458], [660, 458]]);
+  return model('seramik', 'plain', m, [{ path, radius: k.r(25), depth: 1.1 }], {
     base: { radius: 0.4, foot: 0.06, rise: 0.17 }, print: area(m.height, 0.19),
   });
 }
@@ -169,21 +196,30 @@ function seramik(): MugModel {
 /** Büyük Beyaz Kupa ile Sihirli Kupa aynı kalıpta, kulpları C biçiminde. */
 function buyuk(): MugModel {
   const m = measure(25, 450, 45, 545);
-  const path = m.path([[443, 158], [482, 148], [532, 160], [575, 196], [603, 250], [613, 320], [598, 390], [562, 440], [510, 464], [472, 461], [443, 445]]);
-  return model('buyuk', 'plain', m, [{ path, radius: m.r(17), depth: 1.35 }], { print: area(m.height, 0.12, 0.12) });
+  const k = trace(46, 615, 72, 745, m.height);
+  const path = k.path([
+    [600, 188], [640, 168], [690, 160], [735, 168], [778, 195], [810, 238], [827, 295], [832, 362], [827, 428], [808, 490],
+    [772, 540], [722, 575], [672, 582], [634, 570], [600, 548],
+  ]);
+  return model('buyuk', 'plain', m, [{ path, radius: k.r(23), depth: 1.25 }], { print: area(m.height, 0.12, 0.12) });
 }
 
 function sihirli(): MugModel {
   const m = measure(28, 442, 57, 498);
-  const path = m.path([[436, 128], [468, 116], [520, 120], [568, 145], [603, 190], [616, 262], [603, 325], [574, 374], [524, 409], [470, 424], [436, 420]]);
-  return model('sihirli', 'magic', m, [{ path, radius: m.r(19), depth: 1.15 }], { print: area(m.height, 0.12, 0.12) });
+  const k = trace(55, 562, 75, 632, m.height);
+  const path = k.path([
+    [548, 190], [585, 170], [630, 163], [680, 169], [722, 190], [756, 228], [774, 280], [778, 345], [768, 418], [744, 475],
+    [703, 515], [655, 533], [612, 530], [575, 505], [548, 478],
+  ]);
+  return model('sihirli', 'magic', m, [{ path, radius: k.r(21), depth: 1.15 }], { print: area(m.height, 0.12, 0.12) });
 }
 
 function tabakli(): MugModel {
   // Fotoğrafta kulp solda; ölçüler eksene göre aynalanır.
   const m = measure(150, 453, 59, 370);
-  const path = m.path([[153, 124], [112, 114], [78, 110], [60, 116], [54, 134], [60, 162], [80, 204], [100, 236], [118, 256], [153, 276]]);
-  return model('tabakli', 'saucer', m, [{ path, radius: m.r(12), depth: 1.35 }], {
+  const k = trace(188, 583, 78, 495, m.height);
+  const path = k.path([[200, 175], [165, 154], [128, 142], [98, 140], [78, 149], [68, 170], [68, 205], [76, 245], [92, 285], [116, 320], [146, 346], [175, 362], [200, 380]]);
+  return model('tabakli', 'saucer', m, [{ path, radius: k.r(13), depth: 1.5 }], {
     saucer: { radius: 1.0, height: 0.17, seat: 0.08 },
     colors: { siyah: '#0C0C0D', lacivert: '#10143C', turuncu: '#D2451C' },
   });
@@ -191,16 +227,18 @@ function tabakli(): MugModel {
 
 function porselen(): MugModel {
   const m = measure(25, 488, 60, 520);
-  const path = m.path([[481, 160], [528, 146], [585, 151], [629, 180], [647, 230], [634, 288], [595, 338], [542, 380], [481, 418]]);
-  return model('porselen', 'accent', m, [{ path, radius: m.r(23), depth: 1.15, from: 0.09, to: 0.09 }], {
+  const k = trace(35, 628, 78, 677, m.height);
+  const path = k.path([[612, 205], [660, 190], [718, 188], [774, 204], [818, 240], [842, 290], [843, 338], [825, 390], [790, 434], [742, 474], [690, 506], [648, 525], [612, 538]]);
+  return model('porselen', 'accent', m, [{ path, radius: k.r(29), depth: 1.05, from: 0.08, to: 0.09 }], {
     colors: { ...PORCELAIN, turuncu: '#E24010' }, base: { radius: 0.43, foot: 0.004, rise: 0.09 }, print: area(m.height, 0.13),
   });
 }
 
 function motto(): MugModel {
   const m = measure(60, 490, 78, 405);
-  const path = m.path([[487, 178], [526, 151], [575, 147], [622, 170], [651, 213], [653, 258], [632, 298], [590, 324], [538, 325], [487, 300]]);
-  return model('motto', 'accent', m, [{ path, radius: m.r(19), depth: 1.15 }], {
+  const k = trace(78, 635, 98, 520, m.height);
+  const path = k.path([[618, 196], [660, 192], [702, 188], [748, 194], [792, 214], [826, 247], [841, 292], [838, 336], [819, 375], [784, 405], [740, 418], [694, 413], [652, 396], [618, 378]]);
+  return model('motto', 'accent', m, [{ path, radius: k.r(26), depth: 1.1 }], {
     colors: { ...PORCELAIN, 'kırmızı': '#EC2216', mavi: '#2B93DC' }, base: { radius: 0.44, foot: 0.004, rise: 0.07 }, print: area(m.height, 0.12),
   });
 }
@@ -211,11 +249,12 @@ function motto(): MugModel {
  */
 function afilli(): MugModel {
   const m = measure(151, 567, 205, 603);
-  const path = m.path([
-    [566, 262], [600, 256], [635, 254], [655, 258], [666, 272], [674, 300], [684, 340], [693, 380],
-    [696, 404], [688, 422], [665, 432], [630, 444], [598, 455], [566, 466],
+  const k = trace(150, 650, 50, 540, m.height);
+  const path = k.path([
+    [635, 138], [665, 123], [700, 118], [730, 125], [755, 150], [775, 196], [793, 250], [807, 308], [808, 345], [795, 378],
+    [768, 402], [722, 427], [678, 450], [635, 474],
   ]);
-  return model('afilli', 'accent', m, [{ path, radius: m.r(19), depth: 1.3, to: 0.05 }], { print: area(m.height, 0.12) });
+  return model('afilli', 'accent', m, [{ path, radius: k.r(19), depth: 1.4 }], { print: area(m.height, 0.12) });
 }
 
 /**
@@ -225,19 +264,11 @@ function afilli(): MugModel {
  */
 function elegance(): MugModel {
   const m = measure(299, 805, 387, 825);
-  const ring = (deg: number): [number, number] => {
-    const a = (deg * Math.PI) / 180;
-    return [884 + 98 * Math.cos(a), 554 + 98 * Math.sin(a)];
-  };
-  // Halka gövdeye boyunsuz oturur: sol yayı gövdenin içinde kalır (uçlar ±170°, eksenden ~0.465).
-  const path = m.path([-170, -145, -120, -90, -60, -30, 0, 30, 60, 90, 120, 145, 170].map(ring), 'none');
+  // Halka gövdeye boyunsuz oturur: sol yayı gövde duvarının içinde kalır.
+  const k = trace(37, 628, 60, 578, m.height);
   const step = m.r(825 - 688);
-  return model('elegance', 'plain', m, [{ path, radius: m.r(27), depth: 1.3 }], {
+  return model('elegance', 'plain', m, [{ path: k.ring(709, 262, 116), radius: k.r(29), depth: 1.2 }], {
     base: { radius: 0.3, foot: 0.008, rise: step },
-    profile: [
-      [0.3, 0.008], [0.31, 0.02], [0.322, 0.05], [0.358, 0.09], [0.39, 0.13], [0.41, 0.18], [0.418, 0.22],
-      [0.42, step - 0.035], [0.43, step - 0.02], [0.462, step - 0.008], [0.488, step - 0.003], [0.497, step + 0.004], [0.5, step + 0.02],
-    ],
     print: area(m.height, step + 0.04, 0.08),
   });
 }
@@ -248,13 +279,10 @@ function elegance(): MugModel {
  */
 function bella(): MugModel {
   const m = measure(227, 847, 335, 1040);
-  const path = m.path([
-    [847, 438], [900, 432], [960, 440], [1020, 465], [1060, 505], [1080, 550], [1088, 610],
-    [1084, 670], [1070, 720], [1045, 765], [1005, 800], [955, 818], [900, 818], [847, 815],
-  ]);
-  return model('bella', 'plain', m, [{ path, radius: m.r(32), depth: 1.05 }], {
+  const k = trace(37, 572, 80, 672, m.height);
+  const path = k.path([[558, 170], [610, 169], [670, 176], [724, 196], [764, 230], [785, 280], [788, 340], [776, 400], [746, 450], [702, 494], [652, 520], [602, 529], [558, 530]]);
+  return model('bella', 'plain', m, [{ path, radius: k.r(24), depth: 1.15 }], {
     base: { radius: 0.31, foot: 0.006, rise: 0.2 },
-    profile: [[0.31, 0.006], [0.33, 0.016], [0.382, 0.048], [0.429, 0.081], [0.465, 0.129], [0.485, 0.177], [0.496, 0.226], [0.5, 0.26]],
     print: area(m.height, 0.22, 0.1),
   });
 }
@@ -268,9 +296,10 @@ const SET_COLORS: Record<string, string> = { siyah: '#141416', 'kırmızı': '#E
  */
 function takim(): MugModel {
   const m = measure(353, 767, 190, 620);
+  const k = trace(235, 653, 82, 512, m.height);
   return model('takim', 'set', m, [
-    { path: m.path([[767, 390], [830, 390], [900, 390]], 'start'), radius: m.r(34), depth: 1, from: 0.3 },
-    { path: m.path([[910, 242], [910, 390], [910, 560]], 'none'), radius: m.r(33), depth: 1, caps: true },
+    { path: [...k.path([[640, 278], [720, 278]]).slice(0, 1), ...k.free([[725, 278], [800, 278]])], radius: k.r(34), depth: 1, from: 0.25 },
+    { path: k.free([[805, 130], [805, 278], [805, 417]]), radius: k.r(33), depth: 1, caps: true },
   ], { saucer: { radius: 0.99, height: 0.12, seat: 0.055 }, colors: SET_COLORS });
 }
 
@@ -282,13 +311,9 @@ function takim(): MugModel {
 function set(): MugModel {
   // Yandan çekilmiş ürün fotoğrafı (1043 px genişlik): gövde 462–805 px, ağız 440, taban 790.
   const m = measure(462, 805, 440, 790);
-  const path = m.path([
-    [815, 492], [860, 486], [900, 488], [925, 500], [935, 520], [932, 550], [920, 590],
-    [900, 630], [875, 668], [848, 695], [815, 708],
-  ]);
-  // Kulbun oturduğu beyaz pabuçlar: gövde renginde kısa çıkıntılar.
-  const lug = (y: number): Tube => ({ path: m.path([[808, y - 16], [808, y], [808, y + 16]], 'none'), radius: m.r(13), depth: 1.7, plain: true, caps: true });
-  return model('set', 'set', m, [{ path, radius: m.r(16), depth: 1.25 }, lug(496), lug(706)], {
+  const k = trace(240, 667, 95, 522, m.height);
+  const path = k.path([[652, 192], [698, 166], [745, 149], [790, 148], [823, 163], [842, 196], [840, 236], [822, 286], [791, 336], [752, 384], [710, 421], [652, 456]]);
+  return model('set', 'set', m, [{ path, radius: k.r(19), depth: 1.15, from: 0.08, to: 0.09 }], {
     saucer: { radius: 0.97, height: 0.12, seat: 0.055 }, colors: SET_COLORS, print: area(m.height, 0.12, 0.1),
   });
 }
@@ -300,13 +325,9 @@ function set(): MugModel {
  */
 function halka(): MugModel {
   const m = measure(226, 845, 672, 1255);
-  const ring: [number, number][] = [];
-  for (let deg = -180; deg <= 180; deg += 20) {
-    const a = (deg * Math.PI) / 180;
-    ring.push([1083 + 224 * Math.cos(a), 966 + 224 * Math.sin(a)]);
-  }
-  // Renk tepeden (-85°) dibe (90°) dış yarıda; yol -180°'den başlar.
-  return model('halka', 'set', m, [{ path: m.path(ring, 'none'), radius: m.r(40), depth: 1, from: 95 / 360, to: 90 / 360 }], {
+  const k = trace(15, 483, 49, 497, m.height);
+  // Renk tepeden (-90°) dibe (90°) dış yarıda; yol -180°'den başlar.
+  return model('halka', 'set', m, [{ path: k.ring(655, 264, 167), radius: k.r(33), depth: 1, from: 0.25, to: 0.25 }], {
     base: { radius: 0.4, foot: 0.004, rise: 0.09 }, print: area(m.height, 0.11, 0.08),
   });
 }
@@ -317,13 +338,13 @@ function halka(): MugModel {
  */
 function karizma(): MugModel {
   const m = measure(490, 1330, 318, 1270);
-  const path = m.path([[455, 421], [400, 421], [330, 425], [265, 445], [215, 490], [180, 560], [163, 640], [170, 720], [195, 772], [240, 800], [300, 812], [455, 815]]);
-  return model('karizma', 'accent', m, [{ path, radius: m.r(41), depth: 1 }], {
+  const k = trace(291, 853, 98, 710, m.height);
+  const path = k.path([[305, 172], [250, 171], [200, 171], [150, 179], [106, 201], [77, 240], [68, 300], [74, 360], [96, 410], [136, 448], [185, 468], [240, 475], [305, 478]]);
+  return model('karizma', 'accent', m, [{ path, radius: k.r(28), depth: 1.05, from: 0.08, to: 0.08 }], {
     dimples: true,
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
     base: { radius: 0.3, foot: 0.006, rise: 0.33 },
-    profile: [[0.3, 0.006], [0.335, 0.02], [0.372, 0.06], [0.39, 0.107], [0.4, 0.155], [0.41, 0.2], [0.421, 0.248], [0.433, 0.295], [0.44, 0.325], [0.5, 0.345]],
     band: 0.33,
     print: area(m.height, 0.37, 0.08),
   });
@@ -334,21 +355,15 @@ function karizma(): MugModel {
  * Ölçü 900 px ürün fotoğrafından: gövde 100→1000 px (rim üstü 100 px), taban 900 px.
  */
 function emaye(): MugModel {
-  // Düz duvarlı silindir: alt kenarı yuvarlak, ağza kadar dik iner (ekran görüntüsü işaretleri). Kulp D biçiminde.
+  // Düz duvarlı silindir: alt kenarı yuvarlak, ağzı dışa kıvrık. Kulp D biçiminde.
   const m = measure(100, 1000, 100, 901);
-  const path = m.path([[1000, 253], [1100, 253], [1170, 275], [1205, 330], [1211, 430], [1200, 560], [1170, 670], [1100, 721], [1000, 721]]);
-  // Alt köşe: taban yarıçapından (0.4) gövde duvarına (0.5) yuvarlak geçiş.
-  const foot: [number, number][] = Array.from({ length: 9 }, (_, i) => {
-    const a = (i / 8) * (Math.PI / 2);
-    return [0.4 + 0.1 * Math.sin(a), 0.006 + 0.114 * (1 - Math.cos(a))];
-  });
-  const wallTop = m.height - 0.021;
-  return model('emaye', 'set', m, [{ path, radius: m.r(36), depth: 1 }], {
+  const k = trace(93, 635, 112, 632, m.height);
+  const path = k.path([[622, 228], [670, 226], [720, 226], [765, 235], [800, 259], [820, 295], [826, 345], [820, 395], [800, 440], [764, 475], [715, 500], [665, 511], [622, 516]]);
+  return model('emaye', 'set', m, [{ path, radius: k.r(21), depth: 1.15, from: 0.1, to: 0.1 }], {
     ring: true,
     colors: { siyah: '#141414' },
     defaultColor: 'siyah',
     base: { radius: 0.4, foot: 0.006, rise: 0.1 },
-    profile: [...foot, [0.5, wallTop]],
   });
 }
 
@@ -418,7 +433,6 @@ export function fitToSize(m: MugModel, size: RealSize | undefined): MugModel {
     height,
     base,
     band,
-    profile: m.profile && y(m.profile),
     tubes: m.tubes.map((t) => ({ ...t, path: y(t.path) })),
     print: { angle, height: printHeight, centerY },
     size,
@@ -465,6 +479,9 @@ export function mugModelFor(title: string): MugModel | null {
   const found = NAMES.find(([start]) => name.startsWith(start));
   return found ? MUG_MODELS[found[1]] : null;
 }
+
+/** Kulbun Blender modeli (tools/kupa-model); Latte'ninki ana sayfa vitriniyle ortaktır. */
+export const handleFile = (m: MugModel) => (m.id === 'latte' ? '/vitrin/latte/latte-kulp.glb' : `/mug3d/${m.id}.glb`);
 
 /** Baskı şablonunun piksel boyutu: yay uzunluğu / yükseklik oranını korur. */
 export function printSize(m: MugModel, width = 1200) {

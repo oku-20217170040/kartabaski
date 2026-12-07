@@ -1,12 +1,13 @@
 /** three.js sahnesi: kupa geometrisi, ışık, döndürme ve ekran görüntüsü. */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { MugColors, MugModel } from '@/lib/mug3d';
-import { MAGIC_COLD, printSize } from '@/lib/mug3d';
-import { bounds, buildBody, buildHandle, buildSaucer, paintHandle } from './geometry';
+import { MAGIC_COLD, handleFile, printSize } from '@/lib/mug3d';
+import { bounds, buildBody, buildSaucer } from './geometry';
+import { GLAZE, lightStudio, shadowTexture } from './studyo';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 
-const FOV = 26;
+const FOV = 18;
 const MIN_ZOOM = 0.75;
 const MAX_ZOOM = 1.6;
 const MIN_TILT = -0.05;
@@ -24,77 +25,21 @@ export const VIEWS = {
   handle: { turn: -Math.PI / 2, tilt: 0.27 },
 } satisfies Record<string, View>;
 
-function shadowTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  const g = ctx.createRadialGradient(128, 128, 20, 128, 128, 128);
-  g.addColorStop(0, 'rgba(0,0,0,0.5)');
-  g.addColorStop(0.55, 'rgba(0,0,0,0.22)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(canvas);
-}
-
-/** Golf topu gibi çukurlar: kabartma haritası (gri zemin, koyu merkez, açık kenar), iki sıra kaydırmalı. */
-function dimpleTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const cols = 24;
-  const rows = 5;
-  const cw = canvas.width / cols;
-  const ch = canvas.height / rows;
-  const radius = Math.min(cw, ch) * 0.62;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const x = (c + (r % 2) * 0.5) * cw;
-      const y = (r + 0.5) * ch;
-      for (const dx of [-canvas.width, 0, canvas.width]) {
-        const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, radius);
-        g.addColorStop(0, '#2a2a2a');
-        g.addColorStop(0.7, '#9a9a9a');
-        g.addColorStop(1, '#808080');
-        ctx.fillStyle = g;
-        ctx.fillRect(x + dx - radius, y - radius, radius * 2, radius * 2);
-      }
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  return texture;
-}
-
 export function createMugScene(host: HTMLElement, model: MugModel) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.NeutralToneMapping;
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = environment;
-  scene.environmentIntensity = 0.75;
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
-  key.position.set(-2.2, 3.2, 2.4);
-  scene.add(key);
+  const unlight = lightStudio(renderer, scene);
 
-  const glaze = { roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 };
-  const outer = new THREE.MeshPhysicalMaterial(glaze);
-  const inner = new THREE.MeshPhysicalMaterial({ ...glaze, side: THREE.DoubleSide });
-  const bandMaterial = new THREE.MeshPhysicalMaterial(glaze);
-  if (model.dimples) {
-    bandMaterial.bumpMap = dimpleTexture();
-    bandMaterial.bumpScale = 3;
-  }
-  const handleMaterial = new THREE.MeshPhysicalMaterial({ ...glaze, vertexColors: true });
+  const outer = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
+  const inner = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
+  // Golf dokulu bant mat sırdır.
+  const bandMaterial = new THREE.MeshPhysicalMaterial({ ...GLAZE, ...(model.dimples && { roughness: 0.42, clearcoat: 0.2, specularIntensity: 0.55 }), side: THREE.DoubleSide });
+  const gripMaterial = new THREE.MeshPhysicalMaterial(GLAZE);
   // Yatay duran tabak tavan ışığını çok yansıtır; koyu renk gri görünmesin diye parlaklığı kısılır.
-  const saucerMaterial = new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.1, specularIntensity: 0.3, side: THREE.DoubleSide });
+  const saucerMaterial = new THREE.MeshPhysicalMaterial({ roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, specularIntensity: 0.45, side: THREE.DoubleSide });
 
   // `mug` döner; tabaklı fincanda kupa tabağın yuvasına oturur.
   const mug = new THREE.Group();
@@ -102,8 +47,6 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   cup.position.y = model.saucer?.seat ?? 0;
   mug.add(cup);
   cup.add(buildBody(model, outer, inner, bandMaterial));
-  const handle = buildHandle(model);
-  handle.forEach((part) => cup.add(new THREE.Mesh(part.geometry, handleMaterial)));
   if (model.saucer) mug.add(buildSaucer(model, saucerMaterial));
   const size3d = bounds(model);
 
@@ -119,7 +62,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const mesh = new THREE.Mesh(
       new THREE.CylinderGeometry(model.radius + 0.0012, model.radius + 0.0012, height, 128, 1, true, middle - angle / 2, angle),
-      new THREE.MeshPhysicalMaterial({ ...glaze, map: texture, transparent: true, depthWrite: false }),
+      new THREE.MeshPhysicalMaterial({ ...GLAZE, map: texture, transparent: true, depthWrite: false }),
     );
     mesh.position.y = centerY;
     cup.add(mesh);
@@ -128,9 +71,10 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   const prints: Record<SideId, ReturnType<typeof buildPrint>> = { front: buildPrint(Math.PI), back: buildPrint(0) };
   prints.back.mesh.visible = false;
 
+  const footprint = Math.max(1.5, size3d.left * 2.2);
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(Math.max(1.6, size3d.left * 2.25), Math.max(1.6, size3d.left * 2.25)),
-    new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.62 }),
+    new THREE.PlaneGeometry(footprint, footprint),
+    new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.6 }),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = -0.004;
@@ -147,10 +91,11 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   let heatGoal = 1;
   let hot = new THREE.Color();
   const cold = new THREE.Color(MAGIC_COLD);
+  let grip = new THREE.Color();
   const applyHeat = (value: number) => {
     if (model.finish !== 'magic') return;
     outer.color.copy(cold).lerp(hot, value);
-    handleMaterial.color.copy(cold).lerp(new THREE.Color(1, 1, 1), value);
+    gripMaterial.color.copy(cold).lerp(grip, value);
     SIDES.forEach((id) => { (prints[id].mesh.material as THREE.MeshPhysicalMaterial).opacity = value; });
   };
   let frame = 0;
@@ -198,7 +143,20 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   observer.observe(host);
   resize();
 
+  // Kulp Blender modelinden gelir: `boyun` gövde, `tutamak` kulp, `alt` bant rengindedir.
+  const parts: Record<string, THREE.Material> = { boyun: outer, tutamak: gripMaterial, alt: bandMaterial };
+  const ready = new GLTFLoader().loadAsync(handleFile(model)).then((gltf) => {
+    const meshes: THREE.Mesh[] = [];
+    gltf.scene.traverse((o) => { if (o instanceof THREE.Mesh) meshes.push(o); });
+    if (disposed) { meshes.forEach((o) => o.geometry.dispose()); return; }
+    meshes.forEach((o) => { o.material = parts[o.name.split('_')[0]] ?? outer; });
+    cup.add(gltf.scene);
+    request();
+  });
+
   return {
+    /** Kulp yüklenince çözülür. */
+    ready,
     sheets: { front: prints.front.sheet, back: prints.back.sheet },
     canvas: renderer.domElement,
     printChanged: (side: SideId) => { prints[side].texture.needsUpdate = true; request(); },
@@ -221,7 +179,8 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
       inner.color.set(c.inner);
       bandMaterial.color.set(c.band);
       saucerMaterial.color.set(c.saucer);
-      handle.forEach((part) => paintHandle(part, model, c));
+      gripMaterial.color.set(c.handle);
+      grip = new THREE.Color(c.handle);
       hot = new THREE.Color(c.body);
       applyHeat(heat);
       request();
@@ -248,7 +207,9 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
      * Verilen zemin rengiyle JPEG yapar. Tek yüzde önden kare görüntü (küçük resimde kulp kesilmesin);
      * iki yüzde ön ve arka yan yana, altlarında adlarıyla.
      */
-    snapshot: (background: string, twoSided = false, scale = 1): Promise<Blob | null> => {
+    snapshot: async (background: string, twoSided = false, scale = 1): Promise<Blob | null> => {
+      await ready.catch(() => {});
+      if (disposed) return null;
       // Ekrandaki alan küçük ya da gizli olsa da görüntü aynı boyda alınır.
       const shown = renderer.getSize(new THREE.Vector2());
       const ratio = renderer.getPixelRatio();
@@ -268,7 +229,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
       };
       const out = document.createElement('canvas');
       const ctx = out.getContext('2d');
-      if (!ctx) { restore(); return Promise.resolve(null); }
+      if (!ctx) { restore(); return null; }
       out.width = twoSided ? height * 2 : Math.max(width, height);
       out.height = twoSided ? height : out.width;
       ctx.fillStyle = background;
@@ -313,8 +274,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
         m.map?.dispose();
         m.dispose();
       });
-      environment.dispose();
-      pmrem.dispose();
+      unlight();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
