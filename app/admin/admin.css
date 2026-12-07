@@ -418,3 +418,20 @@
 .adm-profit-rows li { display: grid; justify-items: center; padding: 6px 2px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 12px; text-align: center; }
 .adm-profit-rows b { font-size: 16px; }
 .adm-profit-rows li.is-loss { border-color: var(--danger); color: var(--danger); font-weight: 700; }
+
+/* Ana sayfa hero seçimi */
+.admin-layout .adm-hero-secim { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+.admin-layout .adm-hero-secim button { display: grid; gap: 6px; align-content: start; padding: 14px; text-align: left; background: #fff; color: inherit; border: 2px solid #deded9; border-radius: 4px; cursor: pointer; }
+.admin-layout .adm-hero-secim button[aria-checked="true"] { border-color: #121214; box-shadow: 0 0 0 2px #121214; }
+.admin-layout .adm-hero-secim svg { width: 100%; height: auto; padding: 8px; border-radius: 3px; background: #efefec; color: #121214; }
+.admin-layout .adm-hero-secim small { font-size: 13px; line-height: 1.4; opacity: .75; }
+.admin-layout .adm-hero-secim em { justify-self: start; padding: 3px 8px; border-radius: 3px; background: #ffc51b; color: #121214; font-size: 12px; font-style: normal; font-weight: 800; }
+.admin-layout .adm-hero-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.admin-layout .adm-hero-bar h2 { margin: 0 auto 0 0; }
+.admin-layout .adm-hero-bar .btn { min-height: 44px; }
+.admin-layout .adm-hero-onizleme iframe { display: block; width: min(390px, 100%); height: 720px; margin: 0 auto; border: 2px solid #121214; border-radius: 4px; background: #fff; }
+@media (max-width: 560px) {
+  .admin-layout .adm-hero-secim { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .admin-layout .adm-hero-secim button { padding: 8px; }
+  .admin-layout .adm-hero-secim small { display: none; }
+}

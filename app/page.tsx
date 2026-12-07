@@ -3,8 +3,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { getProductsServer } from '@/lib/products-server';
-import { displayTitle, formatPriceRange } from '@/lib/format';
-import { byFeaturedThenNewest, getActive, getPriceMin, getPriceMax, getSlug, getTitle } from '@/lib/product-utils';
+import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
 import ProductCard from '@/components/ProductCard';
 import type { Product } from '@/types';
 import { jsonLdString } from '@/lib/site';
@@ -12,10 +11,10 @@ import Navbar from '@/components/Navbar';
 import SablonSeridi from '@/components/sablon/SablonSeridi';
 import { DEFAULT_CUP, showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
-import HeroSection from '@/components/HeroSection';
+import Hero from '@/components/hero/Hero';
+import { getHero } from '@/lib/hero-ayar';
+import { loadHeroData } from '@/lib/hero-veri';
 import PrintWall from '@/components/PrintWall';
-import { HERO_PRODUCT_SLUG } from '@/lib/vitrin';
-import { kisMevsimi } from '@/lib/kis-satiri';
 import ProductsClient from './ProductsClient';
 import { WhatsAppIcon, MailIcon, ChevronDownIcon } from '@/components/icons';
 import { PHONE, PHONE_DISPLAY, WHATSAPP_BASE, DEFAULT_WA_TEXT } from '@/lib/constants';
@@ -60,28 +59,14 @@ function GridFallback({ products }: { products: Product[] }) {
 const SHOW_TEMPLATE_STRIP = false;
 
 export default async function HomePage() {
-  const products = await getProducts();
+  const [products, heroId, heroData] = await Promise.all([getProducts(), getHero(), loadHeroData()]);
   const active = products.filter(getActive);
-
-  const prices = active.map((p) => getPriceMin(p) || getPriceMax(p)).filter((n) => n > 0);
-  const lowestPrice = prices.length ? Math.min(...prices) : null;
-
-  const mug = active.find((p) => getSlug(p) === HERO_PRODUCT_SLUG);
-  const mugProduct = mug
-    ? {
-        slug: getSlug(mug),
-        title: displayTitle(getTitle(mug)),
-        price: formatPriceRange(getPriceMin(mug), getPriceMax(mug)),
-        // Firestore tarih nesneleri istemciye düz veri olarak geçsin.
-        product: JSON.parse(JSON.stringify(mug)),
-      }
-    : null;
 
   return (
     <>
       <Navbar />
       <main id="icerik">
-        <HeroSection season={kisMevsimi(Date.now())} lowestPrice={lowestPrice} mugProduct={mugProduct} />
+        <Hero id={heroId} {...heroData} />
         <PrintWall />
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
