@@ -1,5 +1,5 @@
 import { toLines } from '@/components/MugPreview';
-import { PRINT_SAMPLES, VITRIN_MUGS, sampleHref, vitrinOrderText } from '@/lib/vitrin';
+import { HERO_MUGS, PRINT_SAMPLES, TURN_FRAMES, VITRIN_MUGS, sampleHref, turnMaskSrc, turnSrc, vitrinOrderText } from '@/lib/vitrin';
 import { existsSync } from 'fs';
 import path from 'path';
 
@@ -25,6 +25,18 @@ describe('vitrin görselleri', () => {
   it('her kupa ve örnek için dosya public/vitrin altında bulunur', () => {
     for (const { file } of [...VITRIN_MUGS, ...PRINT_SAMPLES]) {
       expect(existsSync(path.join(process.cwd(), 'public', 'vitrin', `${file}.webp`))).toBe(true);
+    }
+  });
+});
+
+describe('ana sayfa fincanı', () => {
+  it('her rengin her çevirme karesi ve maskesi vardır', () => {
+    for (const mug of HERO_MUGS) {
+      for (let frame = 0; frame < TURN_FRAMES; frame += 1) {
+        for (const src of [turnSrc(mug, frame), turnMaskSrc(mug, frame) as string]) {
+          expect(existsSync(path.join(process.cwd(), 'public', src))).toBe(true);
+        }
+      }
     }
   });
 });

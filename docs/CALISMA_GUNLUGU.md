@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Ana sayfada 3D Latte Fincanı
+- Neden: Sahip, vitrindeki Lüks Kupa yerine gerçeğinden farksız bir 3D Latte Fincanı istedi.
+- Ne: Fincan ürün fotoğrafından ölçülüp Blender'da modellendi, Cycles ile 8 kulp rengi × 13 açı çizildi (`public/vitrin/latte`, ~4 MB; bir açılışta yalnız seçili renk iner). Ziyaretçi sürükleyerek çevirir, yazı birlikte döner. Kulp kaybolmasın diye zemin tonları değişti. Kargo günü kutusunun düğmeye yapışması düzeltildi. Lüks Kupa fotoğrafları şablon vitrininde kullanılmaya devam ediyor.
+- Nasıl: `tools/latte-render/model.py` (başsız Blender, bu bilgisayarda işlemciyle ~40 dk) ve `webp.py`. Gerçek zamanlı 3D yerine önceden çizim: görüntü kalitesi için, ana sayfa da hafif kalır.
+- Doğrulama: Jest, tür kontrolü; 1024×768 ve 360×640'ta renk, çevirme, yazı.
+- Açık: Gerçek telefonda parmakla çevirme denenmedi. Çevirme ±48°; fotoğraf eklenince fincan karşıdan durur.
+
 ## 07.12.2026 — Sepet sadeleşti, kargo günü bilgisi
 - Neden: Sahip, çok tasarımlı sepetin aşağı doğru uzamasını istemedi; ayrıca müşteriyi hemen almaya ikna eden bir hava istedi.
 - Ne: Aynı kupanın tasarımları tek kartta (küçük resim şeridi, seçilenin adedi ve işlemleri altta). Telefonda altta sabit toplam + "Siparişi tamamla". Ana sayfa, ürün, tasarım bitiş penceresi ve sepette "Bugün onaylarsanız <gün> kargoda"; hediye gününe 30 günden az kaldıysa gün sayısı.

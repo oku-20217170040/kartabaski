@@ -14,7 +14,7 @@ import { DEFAULT_CUP, showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import HeroSection from '@/components/HeroSection';
 import PrintWall from '@/components/PrintWall';
-import { VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
+import { HERO_PRODUCT_SLUG } from '@/lib/vitrin';
 import { kisMevsimi } from '@/lib/kis-satiri';
 import ProductsClient from './ProductsClient';
 import { WhatsAppIcon, MailIcon, ChevronDownIcon } from '@/components/icons';
@@ -66,7 +66,7 @@ export default async function HomePage() {
   const prices = active.map((p) => getPriceMin(p) || getPriceMax(p)).filter((n) => n > 0);
   const lowestPrice = prices.length ? Math.min(...prices) : null;
 
-  const mug = active.find((p) => getSlug(p) === VITRIN_PRODUCT_SLUG);
+  const mug = active.find((p) => getSlug(p) === HERO_PRODUCT_SLUG);
   const mugProduct = mug
     ? {
         slug: getSlug(mug),
