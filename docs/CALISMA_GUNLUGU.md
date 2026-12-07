@@ -23,7 +23,7 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 - Neden: Sahip, müşteriyi daha çok almaya ikna eden gerçek teşvikler ve panelden yönetim istedi; basamak oranları ekip onayında olduğu için şimdilik aynı.
 - Ne: Sepete ekleme ekranında ve sepette "N adet daha yalnız X₺" (kargo farkı dahil; toplam düşüyorsa "az ödeyin"), ilerleme çubuğu, "N adet yap" düğmesi, "her kupaya ayrı isim" cümlesi. Panelde `/admin/indirim`: standart basamaklar, ters fiyat uyarısı, ürün maliyeti ve basamak başına kâr / zarar.
 - Nasıl: `nudge()` ve `inversions()` (`lib/indirim.ts`). Standart basamaklar `settings/indirim`, maliyetler `settings/maliyet` (herkese kapalı koleksiyon). Sunucu ürünü istemciye vermeden standardı `discountTiers` olarak doldurur. Sabit metinlerden adet ve yüzde çıkarıldı.
-- Doğrulama: Jest 968, tür kontrolü, lint; telefon genişliğinde sepet, ürün sayfası ve (sahte veriyle) panel sayfası. Panel girişle denenmedi, kaydetme canlıda denenmedi.
+- Doğrulama: Jest 968, tür kontrolü, lint; telefon genişliğinde sepet, ürün sayfası ve (sahte veriyle) panel sayfası. Panel girişle denenmedi, kaydetme canlıda denenmedi. Canlı sepette aynı kupadan iki ayrı tasarım (3 + 2 adet) birlikte sayıldı, ikisi de %25 indirimli göründü (sipariş oluşturulmadı).
 - Açık: Tavan kuralı yapılmadı. Mevcut oranlarla bazı adetlerde ipucu "daha çok alın, az ödeyin" der; yeni basamaklar onaylanınca panelden girilecek.
 
 ## 07.12.2026 — İndirim basamakları ve teşvik paketi (görüşme, kod yok)
