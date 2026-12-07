@@ -3,28 +3,33 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import { PrintContent, whenFontReady } from '@/lib/mug-print';
 import { DEFAULT_PLACEMENT } from '@/lib/photo-layout';
+import type { SideId } from '@/lib/design-sides';
 import { VitrinScene, createVitrinScene } from './vitrin-scene';
 
 /** Tuval dokunma kutusundan her yana bu oranda taşar. */
 const BLEED = 0.18;
 
 export interface HeroMugHandle {
-  snapshot: (background: string) => Promise<Blob | null>;
+  snapshot: (background: string, twoSided?: boolean) => Promise<Blob | null>;
 }
 
 interface Props extends PrintContent {
   handleColor: string;
   label: string;
-  /** Yazı alanı doluyken dönüş bekler. */
+  /** Arka yüz baskısı (iki yüzlüde). */
+  back?: PrintContent;
+  /** Karşıya getirilecek yüz. */
+  side?: SideId;
+  /** Yazı alanı doluyken ve yerleştirme panelinde kendiliğinden dönmez. */
   hold: boolean;
   /** `next/dynamic` ref geçirmediği için ayrı prop. */
-  handle: MutableRefObject<HeroMugHandle | null>;
-  onReady: () => void;
-  onTouch: () => void;
+  handle?: MutableRefObject<HeroMugHandle | null>;
+  onReady?: () => void;
+  onTouch?: () => void;
 }
 
 /** Vitrindeki çevrilebilen fincan. Üç boyut açılamazsa hiçbir şey çizmez, alttaki görsel kalır. */
-export default function HeroMug3D({ handleColor, label, hold, handle, onReady, onTouch, text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets }: Props) {
+export default function HeroMug3D({ handleColor, label, hold, handle, onReady, onTouch, back, side = 'front', text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<VitrinScene | null>(null);
@@ -52,6 +57,7 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
   }, []);
 
   useEffect(() => {
+    if (!handle) return;
     handle.current = scene ? { snapshot: scene.snapshot } : null;
     return () => { handle.current = null; };
   }, [scene, handle]);
@@ -59,23 +65,30 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
   useEffect(() => {
     if (!scene) return;
     let cancelled = false;
+    let frame = 0;
+    // Sürüklerken gelen art arda değişiklikler kare başına tek çizime iner.
     const paint = () => {
       if (cancelled) return;
-      scene.paint({ text, font, photo, placement, layers, assets });
-      ready.current();
+      frame = requestAnimationFrame(() => {
+        scene.paint({ text, font, photo, placement, layers, assets }, back);
+        ready.current?.();
+      });
     };
     if (layers) paint(); else whenFontReady(font, text, paint);
-    return () => { cancelled = true; };
-  }, [scene, text, font, photo, placement, layers, assets]);
+    return () => { cancelled = true; cancelAnimationFrame(frame); };
+  }, [scene, text, font, photo, placement, layers, assets, back]);
 
   useEffect(() => { scene?.setHandle(handleColor); }, [scene, handleColor]);
 
-  // Yazı, fotoğraf ya da renk değişince baskılı yüz karşıya gelir (ilk açılış hariç).
+  // Yazı, renk ya da yüz değişince baskılı yüz karşıya gelir (ilk açılış hariç).
   const seen = useRef<string | null>(null);
-  const change = `${handleColor}|${text}|${font}|${photo?.src ?? ''}|${layers?.length ?? 0}`;
+  const change = `${side}|${handleColor}|${text}|${font}|${layers?.length ?? 0}|${back?.layers?.length ?? 0}`;
+  const faced = useRef(side);
+  faced.current = side;
   useEffect(() => {
     if (!scene) return;
-    if (seen.current !== null && seen.current !== change) scene.face();
+    // Panel arka yüzle açılırsa ilk karede de o yüz görünür.
+    if (seen.current !== change && (seen.current !== null || faced.current === 'back')) scene.face(faced.current);
     seen.current = change;
   }, [scene, change]);
 
@@ -101,7 +114,7 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
     velocity.current = 0;
     engaged.current = true;
     scene.hold();
-    onTouch();
+    onTouch?.();
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -156,7 +169,7 @@ export default function HeroMug3D({ handleColor, label, hold, handle, onReady, o
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       onPointerLeave={() => { engaged.current = false; }}
-      onDoubleClick={() => scene?.face()}
+      onDoubleClick={() => scene?.face(side)}
       onKeyDown={onKeyDown}
     >
       <div ref={stage} className="hero3d-canvas" style={{ inset: `-${BLEED * 100}%` }} />
