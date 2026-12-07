@@ -5,6 +5,7 @@ import type { MugColors, MugModel } from '@/lib/mug3d';
 import { MAGIC_COLD, handleFile, printSize } from '@/lib/mug3d';
 import { bounds, buildBody, buildSaucer } from './geometry';
 import { GLAZE, lightStudio, shadowTexture } from './studyo';
+import { wallRadius } from './profiller';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 
 const FOV = 18;
@@ -31,7 +32,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const unlight = lightStudio(renderer, scene);
+  const unlight = lightStudio(renderer, scene, model.studio);
 
   const outer = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
   const inner = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
@@ -53,6 +54,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
   // Baskı: gövdenin hemen üstünde, ön ve arka yüzü saran ince silindir parçaları.
   const size = printSize(model);
   const { angle, height, centerY } = model.print;
+  const wall = (y: number) => (model.taper ? wallRadius(model, y) : model.radius) + 0.0012;
   const buildPrint = (middle: number) => {
     const sheet = document.createElement('canvas');
     sheet.width = size.width;
@@ -61,7 +63,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(model.radius + 0.0012, model.radius + 0.0012, height, 128, 1, true, middle - angle / 2, angle),
+      new THREE.CylinderGeometry(wall(centerY + height / 2), wall(centerY - height / 2), height, 128, 1, true, middle - angle / 2, angle),
       new THREE.MeshPhysicalMaterial({ ...GLAZE, map: texture, transparent: true, depthWrite: false }),
     );
     mesh.position.y = centerY;

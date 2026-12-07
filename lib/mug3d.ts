@@ -24,9 +24,17 @@ export interface Tube {
   to?: number;
   /** Uçlar yuvarlatılır (gövdeye değmeyen parçalar). */
   caps?: boolean;
+  /** Genişliği değişen kulp: orta çizgiden dış kenara vektörler (`path` ile aynı sayıda); `radius` yalnız derinliktir. */
+  half?: [number, number][];
+  /** Eksenden bu uzaklığın içi gövde renginde kalır (`from` / `to` yerine). */
+  cut?: number;
 }
 
 export interface MugModel {
+  /** Beyaz porselen fotoğrafındaki yumuşak ışık; verilmezse vitrin stüdyosu. */
+  studio?: 'porcelain';
+  /** Aşağı doğru daralan gövde: baskı yüzeyi duvarı izler. */
+  taper?: boolean;
   id: MugModelId;
   finish: Finish;
   radius: number;
@@ -88,6 +96,14 @@ function trace(left: number, right: number, top: number, bottom: number, height:
       const [u, v] = at(x, y);
       return [i === 0 || i === points.length - 1 ? Math.min(u, RADIUS - 0.025) : u, v];
     }),
+    /** Fotoğraftaki dış ve iç kenar çiftlerinden orta çizgi ve yarı genişlik. */
+    outline: (pairs: [[number, number], [number, number]][]) => {
+      const edges = pairs.map(([o, i]) => [at(...o), at(...i)]);
+      return {
+        path: edges.map(([o, i]): [number, number] => [(o[0] + i[0]) / 2, (o[1] + i[1]) / 2]),
+        half: edges.map(([o, i]): [number, number] => [(o[0] - i[0]) / 2, (o[1] - i[1]) / 2]),
+      };
+    },
     /** Ucu açıkta kalan parça (T tutamak). */
     free: (points: [number, number][]) => points.map(([x, y]) => at(x, y)),
     /** Tam halka kulp: `lap` piksel yarıçaplı daire, merkezi fotoğraftaki yerinde. */
@@ -215,13 +231,21 @@ function sihirli(): MugModel {
 }
 
 function tabakli(): MugModel {
-  // Fotoğrafta kulp solda; ölçüler eksene göre aynalanır.
   const m = measure(150, 453, 59, 370);
-  const k = trace(188, 583, 78, 495, m.height);
-  const path = k.path([[200, 175], [165, 154], [128, 142], [98, 140], [78, 149], [68, 170], [68, 205], [76, 245], [92, 285], [116, 320], [146, 346], [175, 362], [200, 380]]);
-  return model('tabakli', 'saucer', m, [{ path, radius: k.r(13), depth: 1.5 }], {
+  // Kulp fotoğrafta solda: üstte dışa uzanıp sivri bir köşe yapar, yay çizerek alta döner. Kenar çizgileri
+  // 1024×1024 ürün fotoğrafından (siyah tabaklı).
+  const k = trace(275, 636, 303, 646, m.height);
+  const handle = k.outline([
+    [[285, 354], [285, 395]], [[270, 355], [270, 390]], [[249, 357], [248, 382]], [[225, 355], [224, 380]],
+    [[200, 354], [202, 378]], [[178, 354], [189, 381]], [[163, 364], [185, 387]], [[156.8, 384.9], [179.5, 400.4]],
+    [[153.4, 407.8], [176.6, 416.2]], [[154.1, 432.6], [177.7, 434.8]], [[159.3, 457.5], [182.6, 454.6]], [[168.6, 481.1], [190.8, 473.8]],
+    [[181.5, 503.6], [202.1, 491.2]], [[197.5, 525.6], [215.6, 506.2]], [[216.2, 546.3], [230.3, 518.5]], [[236.4, 563.6], [245.3, 527.4]],
+    [[255.3, 576.4], [259.9, 531.8]], [[272, 586], [274, 532]], [[285, 592], [285, 528]],
+  ]);
+  return model('tabakli', 'saucer', m, [{ ...handle, radius: k.r(12), depth: 1.35 }], {
     saucer: { radius: 1.0, height: 0.17, seat: 0.08 },
     colors: { siyah: '#0C0C0D', lacivert: '#10143C', turuncu: '#D2451C' },
+    studio: 'porcelain',
   });
 }
 
@@ -258,32 +282,42 @@ function afilli(): MugModel {
 }
 
 /**
- * Elegance: üst üste konabilen fincan. Üstte düz silindir; alt üçte birde dışa taşan bir basamak,
- * altında tabana doğru daralan koni. Kulp gövdenin üst yarısında tam bir halka.
- * Ölçüler 1220×1125 ürün fotoğrafından (gefnu17zlwqgilufcvea).
+ * Elegance: üst üste konabilen fincan. Üstte aşağı doğru hafif daralan gövde, yuvarlak omuz ve basamak,
+ * altında tabana inen koni. Kulp halka biçiminde, gövdeye kalın boyunlarla kaynar. Kulp ve gövde çizgisi
+ * 1024×1024 ürün fotoğrafından; gövde boyu ve basamak yüksekliği (baskı alanı ona bağlı) ilk ölçümden.
  */
 function elegance(): MugModel {
   const m = measure(299, 805, 387, 825);
-  // Halka gövdeye boyunsuz oturur: sol yayı gövde duvarının içinde kalır.
-  const k = trace(37, 628, 60, 578, m.height);
+  const k = trace(203, 705, 332, 778, m.height);
+  const path = k.path([
+    [690, 418], [720, 414], [750, 408], [776, 405], [806, 408], [836, 421], [860, 443], [876, 471], [882, 505],
+    [877, 538], [862, 565], [838, 586], [808, 599], [778, 603], [748, 600], [720, 595], [690, 590],
+  ]);
   const step = m.r(825 - 688);
-  return model('elegance', 'plain', m, [{ path: k.ring(709, 262, 116), radius: k.r(29), depth: 1.2 }], {
+  return model('elegance', 'plain', m, [{ path, radius: k.r(25), depth: 1.15 }], {
     base: { radius: 0.3, foot: 0.008, rise: step },
     print: area(m.height, step + 0.04, 0.08),
+    studio: 'porcelain',
+    taper: true,
   });
 }
 
 /**
- * Bella: uzun düz gövdeli porselen kupa; taban yuvarlanarak daralır. Kulp iri ve kalın, D biçiminde,
- * ağzın hemen altından tabana yakın yere iner. Ölçüler 1220×1403 ürün fotoğrafından (bkc1qjgud0pwds0jgedh).
+ * Bella: üst üste konabilen uzun porselen kupa; düz silindir, altta ince bir basamak ve yuvarlanan taban.
+ * Kulp C biçiminde, ağzın altından tabandaki basamağın üstüne iner. Gövde boyu eski ürün fotoğrafından
+ * (baskı alanı ona bağlı); kulp ve taban işletmenin gönderdiği 1254×1254 referans fotoğraftan.
  */
 function bella(): MugModel {
   const m = measure(227, 847, 335, 1040);
-  const k = trace(37, 572, 80, 672, m.height);
-  const path = k.path([[558, 170], [610, 169], [670, 176], [724, 196], [764, 230], [785, 280], [788, 340], [776, 400], [746, 450], [702, 494], [652, 520], [602, 529], [558, 530]]);
-  return model('bella', 'plain', m, [{ path, radius: k.r(24), depth: 1.15 }], {
+  const k = trace(234, 872, 309, 1000, m.height);
+  const path = k.path([
+    [875, 419], [915, 418], [950, 421], [995, 429], [1032, 445], [1065, 472], [1092, 508], [1110, 550], [1119, 595],
+    [1119, 637], [1112, 680], [1097, 722], [1072, 765], [1037, 797], [995, 817], [950, 826], [910, 828], [875, 824],
+  ]);
+  return model('bella', 'plain', m, [{ path, radius: k.r(31), depth: 1.12 }], {
     base: { radius: 0.31, foot: 0.006, rise: 0.2 },
     print: area(m.height, 0.22, 0.1),
+    studio: 'porcelain',
   });
 }
 
@@ -304,17 +338,29 @@ function takim(): MugModel {
 }
 
 /**
- * Fincan seti: çapı kadar yüksek düz fincan; kulp üstte yataya yakın çıkar, dışta kıvrılıp aşağı ve içe iner
- * (kulak biçimi). Tabak ince ve sığ. Kulp ve tabak renkli.
- * Ölçüler 1176×1043 ürün fotoğrafından (fjs64jqf7zyboa39neuq); gövde 354–786 px, yükseklik bakış açısı düzeltilerek.
+ * Fincan seti: çapı kadar yüksek düz fincan; tabak ince ve sığ. Kulp ve tabak renkli. Kulp kulak biçimindedir:
+ * üstte geniş bir kamayla gövdeye iner (iç kenarda sivri dil), dışta kıvrılıp incelerek alta döner; iki ucu
+ * gövde rengindeki kabarık yastıklara oturur. Kenar çizgileri 1100×899 ürün fotoğrafından (kırmızı set).
  */
 function set(): MugModel {
   // Yandan çekilmiş ürün fotoğrafı (1043 px genişlik): gövde 462–805 px, ağız 440, taban 790.
   const m = measure(462, 805, 440, 790);
-  const k = trace(240, 667, 95, 522, m.height);
-  const path = k.path([[652, 192], [698, 166], [745, 149], [790, 148], [823, 163], [842, 196], [840, 236], [822, 286], [791, 336], [752, 384], [710, 421], [652, 456]]);
-  return model('set', 'set', m, [{ path, radius: k.r(19), depth: 1.15, from: 0.08, to: 0.09 }], {
-    saucer: { radius: 0.97, height: 0.12, seat: 0.055 }, colors: SET_COLORS, print: area(m.height, 0.12, 0.1),
+  const k = trace(332, 732, 212, 625, m.height);
+  const handle = k.outline([
+    [[725, 287], [725, 386]], [[752, 282], [753, 391]], [[770, 277], [766, 372]], [[785, 272], [773, 346]],
+    [[800, 269], [786, 325]], [[818, 266], [806, 313]], [[840.2, 267.6], [827.1, 312.6]], [[862.7, 273.1], [846.2, 315.9]],
+    [[883.9, 284.6], [861.5, 324]], [[900.3, 301.8], [871.4, 336.1]], [[909.2, 323.8], [875.6, 350.4]], [[911.3, 349.5], [874.3, 365.9]],
+    [[907.9, 376.6], [867.7, 382.5]], [[899.3, 402.8], [856.4, 400.8]], [[885.2, 429], [841.1, 420.8]], [[866.2, 456.9], [822.6, 441.6]],
+    [[842.9, 485.4], [803.1, 461]], [[816.5, 511.9], [784.2, 477.4]], [[789.1, 535.1], [766.4, 491.2]], [[762, 556], [749, 504]],
+    [[725, 573], [725, 515]],
+  ]);
+  const pad = (points: [number, number][]) => ({ path: k.free(points), radius: k.r(19), depth: 1.25, caps: true });
+  return model('set', 'set', m, [
+    { ...handle, radius: k.r(18), depth: 1.15, cut: k.free([[758, 300]])[0][0] },
+    pad([[736, 301], [736, 338], [736, 376]]),
+    pad([[736, 515], [736, 534], [736, 553]]),
+  ], {
+    saucer: { radius: 0.97, height: 0.12, seat: 0.055 }, colors: SET_COLORS, print: area(m.height, 0.12, 0.1), studio: 'porcelain',
   });
 }
 
@@ -433,7 +479,7 @@ export function fitToSize(m: MugModel, size: RealSize | undefined): MugModel {
     height,
     base,
     band,
-    tubes: m.tubes.map((t) => ({ ...t, path: y(t.path) })),
+    tubes: m.tubes.map((t) => ({ ...t, path: y(t.path), ...(t.half && { half: y(t.half) }) })),
     print: { angle, height: printHeight, centerY },
     size,
   };

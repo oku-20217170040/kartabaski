@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Kesit üssü: 2 elips, büyüdükçe köşeli (yassı şerit kulplar).
 SECTION = {'luks': 3.0, 'kahve': 3.6, 'afilli': 3.0, 'pro': 2.4}
 # Gövdeye bağlanırken kalınlaşma oranı (kaynak boynu).
-FLARE = {'tabakli': 0.7, 'pro': 0.45, 'halka': 0.2, 'elegance': 0.14, 'kahve': 0.42, 'luks': 0.55, 'motto': 0.18,
+FLARE = {'tabakli': 0.7, 'pro': 0.45, 'halka': 0.2, 'elegance': 0.5, 'kahve': 0.42, 'luks': 0.55, 'motto': 0.18,
          'takim': 0.25, 'karizma': 0.4, 'emaye': 0.4}
 TRIANGLES = 9000
 AROUND = 48
@@ -63,7 +63,7 @@ def lengths(curve):
     return [v / out[-1] for v in out]
 
 
-def sweep(bm, curve, radius, depth, power, flare, caps):
+def sweep(bm, curve, radius, depth, power, flare, caps, axes=None):
     """Orta çizgi (x: eksenden uzaklık, y: yükseklik) boyunca süper elips kesitli, uçları kapalı boru."""
     t = lengths(curve)
     frames = []
@@ -90,8 +90,11 @@ def sweep(bm, curve, radius, depth, power, flare, caps):
         return math.copysign(abs(v) ** (2 / power), v)
 
     loops = []
-    for p, tangent, a, b in frames:
-        normal = Vector((-tangent.y, tangent.x))
+    for index, (p, tangent, a, b) in enumerate(frames):
+        # Kenarları çizilmiş kulpta kesitin düzlemdeki ekseni dış kenara bakar ve genişliği oradan gelir.
+        normal = axes[index].normalized() if axes else Vector((-tangent.y, tangent.x))
+        if axes:
+            a = axes[index].length
         ring = []
         for i in range(AROUND):
             angle = 2 * math.pi * i / AROUND
@@ -111,8 +114,16 @@ def welded(name, tubes, model_id):
     bm = bmesh.new()
     for tube in tubes:
         joined = not tube.get('caps')
-        sweep(bm, spline(tube['path']), tube['radius'], tube['depth'], SECTION.get(model_id, 2.0),
-              FLARE.get(model_id, 0.55) if joined else 0, tube.get('caps', False))
+        curve, axes = spline(tube['path']), None
+        if tube.get('half'):
+            pairs = list(zip(tube['path'], tube['half']))
+            outer = spline([(x + u, y + v) for (x, y), (u, v) in pairs])
+            inner = spline([(x - u, y - v) for (x, y), (u, v) in pairs])
+            curve = [(o + i) / 2 for o, i in zip(outer, inner)]
+            axes = [(o - i) / 2 for o, i in zip(outer, inner)]
+            joined = False
+        sweep(bm, curve, tube['radius'], tube['depth'], SECTION.get(model_id, 2.0),
+              FLARE.get(model_id, 0.55) if joined else 0, tube.get('caps', False), axes)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -200,7 +211,13 @@ def build(model_id, model):
             tangent = (curve[min(i + 1, len(curve) - 1)] - curve[max(i - 1, 0)]).normalized()
             bounds.append((curve[i], tangent * sign))
 
+    cut = main.get('cut')
+    if cut:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(cut, 0, 0), plane_no=(1, 0, 0))
+
     def neck(center):
+        if cut:
+            return center.x < cut
         p = Vector((center.x, center.z))
         # Kesim yerinin yakınında düzlemin hangi yanında olduğuna bakılır (sınır pürüzsüz kalır).
         for point, outward in bounds:
