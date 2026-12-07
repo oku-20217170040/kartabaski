@@ -14,6 +14,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** Her model referans fotoğrafla yan yana bakıldı; ön / arka baskı ve baskıya dokunma denendi; Jest ve lint.
 
+**Yayın:** PR #148, canlıda (geri dönüş imajı `kartabaski-kartabaski:onceki-20261207-4model`). Canlıda dört model dosyası aynı; Tabaklı, Set ve Elegance tasarım ekranı telefon boyutunda bakıldı, konsol temiz.
+
 **Açık kalanlar:** Gövde oranları gerçek ürün ölçüsüne göredir (fotoğrafa göre biraz uzun görünebilir). Gerçek telefonda akıcılık denenmedi.
 
 ## Kural
