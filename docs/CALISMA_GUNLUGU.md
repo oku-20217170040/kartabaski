@@ -7,6 +7,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - Ne: Dört seçenek: Kaydırmalı raf (yeni varsayılan), Gerçek boy sırası, Tek isim bütün kupalar, Klasik Latte fincanı (eski ekran, dosyasına dokunulmadı). Tabaklı fincan öne gelince yerine oturur; sihirli kupa basılı tutunca ısınır. Panelde "Ana Sayfa Hero" sayfası: önizle, "Yayına al".
 - Nasıl: Seçim `settings/hero`, sayfa `/admin/vitrin`, ekranlar `components/hero/`, önizleme `/hero-onizleme/[id]`. Tek ekran dışı WebGL çizici bütün kupaları 2D tuvallere boyar; üç boyut yüklenene dek ölçüden çizilen silüet durur. Kupa kurma kodu tasarım ekranıyla ortak `components/mug3d/kupa.ts` dosyasına alındı.
 - Doğrulama: Jest (1021), lint; yerelde 360×640 ve geniş ekranda dört seçenek, sepete ekleme, tasarım ekranına devir, sihirli kupada soğuk hal ve sepet görseli. Panel sayfası sahte kayıt işlemli geçici kopyayla görüldü; girişli gerçek kayıt denenmedi. Gerçek telefonda denenmedi.
+- Yayın: PR #152 canlıda (geri dönüş imajı `kartabaski-kartabaski:onceki-20261207-hero`). Canlı denetimde sayfa sıfır genişlikte açılınca rafın ortası boş kaldı; raf artık genişlik değişince yeniden ortalanıyor.
 - Açık / dikkat: Yeni ekranlarda süslü yazı stilleri ve arka yüz yok (klasik ekranda var). Ürün eklenirse ve 3D modeli varsa ekranlarda kendiliğinden görünür.
 
 ## 07.12.2026 — Şablonlar sayfası: kupa görselleri yerine renkli raflar
