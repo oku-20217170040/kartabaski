@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 07.12.2026 — Ana sayfa için yeni açılış ekranları ve panelden seçim
+- Neden: Sahip, hazır 3D kupa modellerinin açılış ekranında kullanılmasını, eski ekranın silinmemesini ve hangisinin görüneceğini panelden seçebilmeyi istedi.
+- Ne: Dört seçenek: Kaydırmalı raf (yeni varsayılan), Gerçek boy sırası, Tek isim bütün kupalar, Klasik Latte fincanı (eski ekran, dosyasına dokunulmadı). Tabaklı fincan öne gelince yerine oturur; sihirli kupa basılı tutunca ısınır. Panelde "Ana Sayfa Hero" sayfası: önizle, "Yayına al".
+- Nasıl: Seçim `settings/hero`, sayfa `/admin/vitrin`, ekranlar `components/hero/`, önizleme `/hero-onizleme/[id]`. Tek ekran dışı WebGL çizici bütün kupaları 2D tuvallere boyar; üç boyut yüklenene dek ölçüden çizilen silüet durur. Kupa kurma kodu tasarım ekranıyla ortak `components/mug3d/kupa.ts` dosyasına alındı.
+- Doğrulama: Jest (1021), lint; yerelde 360×640 ve geniş ekranda dört seçenek, sepete ekleme, tasarım ekranına devir, sihirli kupada soğuk hal ve sepet görseli. Panel sayfası sahte kayıt işlemli geçici kopyayla görüldü; girişli gerçek kayıt denenmedi. Gerçek telefonda denenmedi.
+- Açık / dikkat: Yeni ekranlarda süslü yazı stilleri ve arka yüz yok (klasik ekranda var). Ürün eklenirse ve 3D modeli varsa ekranlarda kendiliğinden görünür.
+
 ## 07.12.2026 — Şablonlar sayfası: kupa görselleri yerine renkli raflar
 - Neden: Sahip, şablonlar sayfasında bardak görselleri olmadan daha düzenli ve yaratıcı bir gezinme istedi.
 - Ne: `/sablonlar` artık altı renkli raftan oluşuyor (Kime hediye?, Ne kutluyorsunuz?, Gülümsetsin, Size özel, Merakınıza göre, İş için). Üstte simge çıkartmalı renkli kapılar rafa götürür; her rafta başlıklar simge, ad ve sayıyla karo olarak durur. Başlık sayfasının altındaki 43 siyah düğme yerine aynı rafın başlıkları ve diğer raflar var.
