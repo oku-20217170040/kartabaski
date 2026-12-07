@@ -1,13 +1,14 @@
 """
 Ana sayfa vitrinindeki Latte Fincanı: Blender'da modellenir ve Cycles ile çizilir.
 
-Ölçüler ürünün stüdyo fotoğrafından alınır (birim: gövde çapı = 1). Her kulp rengi için fincan -48°…+48°
-arasında 8°'lik adımlarla döndürülür; ayrıca her açı için kulbun görünen kısmının maskesi çıkarılır
-(baskı önizlemesi kulbun üstüne taşmasın). Kamera dikeydir (orthographic): baskı yerleşimi hesaplanabilir.
+Ölçüler ürünün stüdyo fotoğrafından alınır (birim: gövde çapı = 1). Her kulp rengi için önden tek görsel
+çizilir: üç boyutlu vitrin açılana kadar görünen kare budur. Kamera dikeydir (orthographic): baskı yerleşimi
+hesaplanabilir.
 
 Kullanım:
   blender -b --factory-startup -P tools/latte-render/model.py -- <cikti-klasoru> [--dene]
   python tools/latte-render/webp.py <cikti-klasoru>
+  blender -b --factory-startup -P tools/latte-render/model.py -- public/vitrin/latte --glb   (3D vitrinin kulbu)
 """
 import json
 import math
@@ -27,7 +28,6 @@ HEIGHT = 0.9375          # 7,5 cm / 8 cm
 ELEVATION = math.radians(6)
 FRAME_W, FRAME_H = 1.40, 1.40 / 1.2
 PIXELS = (1008, 840)
-ANGLES = list(range(-48, 49, 8))
 # Kulbun gövde renginden kulp rengine geçtiği yer (eksenden uzaklık).
 SPLIT = 0.573
 BODY = '#F3EFE2'
@@ -266,6 +266,40 @@ def build():
     return scene, cup, parts, floor, handle_mat
 
 
+def export_glb(path):
+    """T kulbu gerçek zamanlı vitrin için dışa verir: gövde renkli `boyun` ve boyanan `tutamak` (SPLIT'ten ayrılır)."""
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob)
+    source = handle(glaze('sir', BODY))
+    bpy.context.view_layer.update()
+    full = bpy.data.meshes.new_from_object(source.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(source)
+    slim = bpy.data.objects.new('ham', full)
+    bpy.context.scene.collection.objects.link(slim)
+    cut = slim.modifiers.new('sadelestir', 'DECIMATE')
+    cut.ratio = min(1.0, 9000 / max(1, len(full.polygons) * 2))
+    bpy.context.view_layer.update()
+    mesh = bpy.data.meshes.new_from_object(slim.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(slim)
+
+    for name, outer in (('boyun', False), ('tutamak', True)):
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(SPLIT, 0, 0),
+                               plane_no=(1, 0, 0), clear_inner=outer, clear_outer=not outer)
+        part = bpy.data.meshes.new(name)
+        bm.to_mesh(part)
+        bm.free()
+        for poly in part.polygons:
+            poly.use_smooth = True
+        part.materials.clear()
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, part))
+        print('PARCA', name, len(part.vertices), 'kose')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_materials='NONE',
+                              export_texcoords=False, export_normals=True)
+
+
 def geometry(scene):
     """Baskı alanının görüntü içindeki yeri (0–1, üstten)."""
     bpy.context.view_layer.update()
@@ -301,6 +335,9 @@ def render(scene, path):
 
 
 def main():
+    if '--glb' in ARGS:
+        export_glb(os.path.join(OUT, 'latte-kulp.glb'))
+        return
     os.makedirs(OUT, exist_ok=True)
     scene, cup, parts, floor, handle_mat = build()
     info = geometry(scene)
@@ -313,29 +350,23 @@ def main():
         render(scene, os.path.join(OUT, 'dene.png'))
         return
 
-    # Taban: her açıda gövde renginde kulpla tam kare. Renkler: yalnız kulbun çevresi.
-    for index, angle in enumerate(ANGLES):
-        cup.rotation_euler.z = math.radians(angle)
-        mix.inputs[7].default_value = linear(BODY)
-        scene.render.use_border = False
-        render(scene, os.path.join(OUT, f'taban-{index}.png'))
-        scene.render.use_border = True
-        scene.render.use_crop_to_border = False
-        frame_handle(scene, parts[1])
-        for name, color in COLORS.items():
-            mix.inputs[7].default_value = linear(color)
-            render(scene, os.path.join(OUT, f'{name}-{index}.png'))
-        print('ACI', index, flush=True)
+    # Taban: gövde renginde kulpla tam kare. Renkler: yalnız kulbun çevresi.
+    mix.inputs[7].default_value = linear(BODY)
+    render(scene, os.path.join(OUT, 'taban.png'))
+    scene.render.use_border = True
+    scene.render.use_crop_to_border = False
+    frame_handle(scene, parts[1])
+    for name, color in COLORS.items():
+        mix.inputs[7].default_value = linear(color)
+        render(scene, os.path.join(OUT, f'{name}.png'))
     scene.render.use_border = False
 
-    # Maske: yalnız kulbun görünen pikselleri (gövde önündeyse gizler).
+    # Maske: yalnız kulbun görünen pikselleri (webp.py renkli kareden kulbu bununla keser).
     floor.hide_render = True
     parts[0].is_holdout = True
     scene.cycles.samples = 12
     scene.cycles.use_denoising = False
-    for angle in ANGLES:
-        cup.rotation_euler.z = math.radians(angle)
-        render(scene, os.path.join(OUT, f'maske-{ANGLES.index(angle)}.png'))
+    render(scene, os.path.join(OUT, 'maske.png'))
 
 
 main()

@@ -1,7 +1,8 @@
 /**
  * Vitrin kupaları (public/vitrin). Kulp rengi seçilince zemin rengi de değişir.
  * `VITRIN_MUGS`: arka planı temizlenmiş Lüks Kupa fotoğrafları (şablon vitrini bunlarla üretilir).
- * `HERO_MUGS`: ana sayfadaki Latte Fincanı, Blender'da modellenip çizildi (tools/latte-render).
+ * `HERO_MUGS`: ana sayfadaki Latte Fincanı. Görseller Blender'da çizildi (tools/latte-render); sayfada üstlerine
+ * gerçek zamanlı üç boyutlu fincan açılır (components/mug3d/vitrin-scene.ts).
  */
 
 export interface VitrinMug {
@@ -20,8 +21,6 @@ export interface VitrinMug {
   printBottom: number;
   /** Baskı satırlarının ortada ne kadar aşağı sarktığı (yüksekliğe oran). */
   sag: number;
-  /** Verilirse kupa çevrilebilir: `<turn>-<kare>.webp` kareleri ve `maske-<kare>.webp` kulp maskeleri. */
-  turn?: { frames: string; masks: string };
 }
 
 /** Tüm kulp fotoğrafları aynı tuvale yerleştirildiği için ölçüler ortaktır. */
@@ -52,21 +51,12 @@ export const VITRIN_MUGS: readonly VitrinMug[] = [
 /** Şablon vitrinindeki kupanın katalog kaydı. */
 export const VITRIN_PRODUCT_SLUG = 'luks-kupa';
 
-/** Çevirme kareleri: -48°…+48°, 8° arayla (tools/latte-render/model.py ile aynı). */
-export const TURN_FRAMES = 13;
-export const TURN_CENTER = 6;
-export const TURN_STEP = 8;
-
-export const turnSrc = (mug: VitrinMug, frame: number) => (mug.turn ? `${mug.turn.frames}-${frame}.webp` : `/vitrin/${mug.file}.webp`);
-export const turnMaskSrc = (mug: VitrinMug, frame: number) => (mug.turn ? `${mug.turn.masks}-${frame}.webp` : null);
-
 /** Ölçüler tools/latte-render/model.py çıktısındaki olcu.json. */
 const LATTE = { width: 504, height: 420, bodyLeft: 0.0214, bodyRight: 0.7357, printTop: 0.1953, printBottom: 0.7323, sag: 0.0448 };
 
 const latte = (key: string, color: string, handle: string, field: string, onField: string): VitrinMug => ({
   ...LATTE,
-  file: `latte/${key}-${TURN_CENTER}`,
-  turn: { frames: `/vitrin/latte/${key}`, masks: '/vitrin/latte/maske' },
+  file: `latte/${key}`,
   color, handle, field, onField,
 });
 

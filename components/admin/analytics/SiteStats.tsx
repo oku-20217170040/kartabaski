@@ -19,7 +19,7 @@ import { BarList, Delta, GroupBar, HourBars, TrendChart, ValueBars } from './Cha
 const RANGES = [7, 30, 90, 365] as const;
 const rangeLabel = (d: number) => (d === 365 ? '1 yıl' : `${d} gün`);
 const groupFor = (d: number): Grouping => (d <= 30 ? 'day' : d <= 90 ? 'week' : 'month');
-const HERO_LABELS: Record<HeroAction, string> = { yazi: 'Yazı yazan', foto: 'Fotoğraf ekleyen', stil: 'Süslü stil seçen', basla: '“Tasarlamaya başlayın”', devam: '“Tasarıma devam et”', sepet: '“Sepete ekle”' };
+const HERO_LABELS: Record<HeroAction, string> = { yazi: 'Yazı yazan', foto: 'Fotoğraf ekleyen', stil: 'Süslü stil seçen', basla: '“Tasarlamaya başlayın”', devam: '“Tasarıma devam et”', sepet: '“Sepete ekle”', cevir: 'Fincanı çeviren' };
 const WA_SRC: Record<string, string> = { hero: 'Ana sayfa (üst düğme)', float: 'Yüzen WhatsApp düğmesi', urun: 'Ürün sayfası', sepet: 'Sepet' };
 const fmtDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
