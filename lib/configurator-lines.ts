@@ -27,5 +27,6 @@ export function cupToProduct(cup: ConfiguratorCup): Product {
     images: cup.imagePublicId ? [cup.imagePublicId] : [],
     colors,
     deliveryDays: 3,
+    discountTiers: [],
   } as unknown as Product;
 }

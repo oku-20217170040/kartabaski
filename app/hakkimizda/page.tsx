@@ -43,7 +43,7 @@ export default function HakkimizdaPage() {
             <div className="prose">
               <h2 id="ne-yapiyoruz" style={{ marginTop: 0 }}>Ne yapıyoruz?</h2>
               <p>Fotoğraf, logo ya da yazı; neyi kupaya taşımak istiyorsanız onu basıyoruz. Minimum sipariş adedi yok, tek adet de sipariş verebilirsiniz.</p>
-              <p>Kupanızı sitede tasarlayıp sepete ekleyerek sipariş oluşturabilir ya da bize doğrudan WhatsApp’tan yazabilirsiniz. Kesin fiyat ve onay WhatsApp üzerinden ilerler; sitede ödeme alınmaz.</p>
+              <p>Kupanızı sitede tasarlayıp sepete ekleyerek sipariş oluşturabilir ya da bize doğrudan WhatsApp’tan yazabilirsiniz. Kesin fiyat ve onay WhatsApp üzerinden ilerler; ödemeyi sipariş sayfanızdaki bilgilerle havale / EFT olarak yaparsınız.</p>
             </div>
           </div>
         </section>

@@ -176,6 +176,8 @@ export const OrderLineSchema = z.object({
   slug: z.string(),
   title: z.string(),
   unitPrice: z.number().catch(0),
+  /** Adet indirimi uygulandıysa indirimsiz adet fiyatı. */
+  listPrice: z.number().optional().catch(undefined),
   qty: z.number().catch(1),
   color: z.string().optional(),
   note: z.string().optional(),

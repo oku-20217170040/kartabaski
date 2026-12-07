@@ -25,6 +25,8 @@ import { MUG_MODELS, SNAPSHOT_BACKGROUND, mugModelFor, mugPalette, printSize, sw
 import { drawPrint } from '@/lib/mug-print';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { useCart } from '@/lib/cart-context';
+import AdetFiyatlari from '@/components/AdetFiyatlari';
+import { nextStep, tiersFor, unitPriceAt } from '@/lib/indirim';
 import { saveFile } from '@/lib/cart-files';
 import { cartImageSrc, productToCartItem } from '@/lib/cart-products';
 import { MAX_QTY, NOTE_MAX, clampQty } from '@/lib/cart';
@@ -575,7 +577,13 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   const names = options.length ? options : mugColors;
   const swatches = names.map((name) => ({ name, hex: swatchColor(printModel, name) }));
-  const price = `${formatPriceRange(getPriceMin(product), 0)}’den`;
+  const price = `${formatPriceRange(getPriceMin(product), 0)} / adet`;
+  // Adet indirimi sepetteki aynı üründen diğer satırları da sayar.
+  const base = getPriceMin(product);
+  const tiers = tiersFor(product);
+  const others = cart.items.reduce((n, i) => (i.productId === product.id && i.key !== lineKey ? n + i.qty : n), 0);
+  const unit = unitPriceAt(base, qty + others, tiers);
+  const next = base > 0 ? nextStep(base, qty + others, tiers) : null;
 
   /** Açık panel: seçili öğenin aracı ya da menü sekmesi (masaüstünde bir sekme hep açıktır). */
   const shownTool = layer && tool ? tool : null;
@@ -844,6 +852,18 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
                 <button type="button" onClick={() => setQty(clampQty(qty + 1))} disabled={qty >= MAX_QTY} aria-label="Adedi artır">+</button>
               </div>
             </div>
+
+            {base > 0 && (
+              <div className="std-price">
+                <AdetFiyatlari base={base} tiers={tiers} qty={qty + others} onPick={(from) => setQty(clampQty(Math.max(1, from - others)))} />
+                <p className="std-total" role="status">
+                  <span>{qty} × {formatPriceRange(unit, 0)}{unit < base && <s>{formatPriceRange(base, 0)}</s>}</span>
+                  <b>{formatPriceRange(unit * qty, 0)}</b>
+                </p>
+                {next && <p className="kademe-not">{next.need} adet daha alırsanız tanesi {formatPriceRange(next.unit, 0)} olur.</p>}
+                {others > 0 && <p className="kademe-not">Sepetinizdeki {others} adet de indirime sayıldı.</p>}
+              </div>
+            )}
 
             <textarea className="std-input" rows={2} maxLength={NOTE_MAX} value={note} aria-label="Not (isteğe bağlı)" placeholder="Not (isteğe bağlı): teslim tarihi, özel isteğiniz…" onChange={(e) => setNote(e.target.value)} />
 

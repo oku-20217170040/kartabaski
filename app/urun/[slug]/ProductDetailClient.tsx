@@ -10,6 +10,8 @@ import SablonSeridi from '@/components/sablon/SablonSeridi';
 import { showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
+import AdetFiyatlari from '@/components/AdetFiyatlari';
+import { priceRows, tiersFor } from '@/lib/indirim';
 import { CartIcon } from '@/components/cart/CartLink';
 import { CheckIcon, LinkIcon, ShareIcon, TruckIcon, WhatsAppIcon } from '@/components/icons';
 import { cloudinaryUrl, displayTitle, formatPriceRange, whatsappLink, colorSwatch } from '@/lib/format';
@@ -160,6 +162,14 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
               <h1 className="pdp-title">{title}</h1>
               <p className="pdp-price">{priceNode}</p>
               {shortDesc && <p className="pdp-short">{shortDesc}</p>}
+
+              {priceRows(priceMin, tiersFor(product)).length > 0 && (
+                <div className="pdp-block">
+                  <p className="pdp-label">Çok alana <b>adet fiyatı düşer</b></p>
+                  <AdetFiyatlari base={priceMin} tiers={tiersFor(product)} />
+                  <p className="kademe-not">Farklı renk ve tasarımlar birlikte sayılır.</p>
+                </div>
+              )}
 
               {colors.length > 0 && (
                 <div className="pdp-block">

@@ -11,7 +11,7 @@ import { WHATSAPP_BASE } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Kurumsal Kupa Baskı',
-  description: 'Firmanız ve etkinlikleriniz için logolu kupa. 45 adet ve üzerinde adet başı indirimli fiyat, baskı öncesi önizleme, Türkiye geneline toplu gönderim.',
+  description: 'Firmanız ve etkinlikleriniz için logolu kupa. 5 adetten başlayan adet indirimi, baskı öncesi önizleme, Türkiye geneline toplu gönderim.',
   alternates: { canonical: '/kurumsal' },
 };
 
@@ -24,7 +24,7 @@ const QUOTE_TEXT = 'Merhaba, kurumsal kupa siparişi için teklif almak istiyoru
 const QUOTE_HREF = `${WHATSAPP_BASE}?text=${encodeURIComponent(QUOTE_TEXT)}`;
 
 const BENEFITS = [
-  { title: 'Adede göre fiyat', text: '45 adet ve üzeri siparişlerde adet başı fiyat düşer. Adedinizi yazın, size özel teklif hazırlayalım.' },
+  { title: 'Adede göre fiyat', text: '5 adetten itibaren adet fiyatı düşer, 45 adet ve üzerinde en yüksek indirim uygulanır. Her ürünün sayfasında fiyatları görürsünüz.' },
   { title: 'Baskı öncesi önizleme', text: 'Logonuzun kupadaki yerleşimini dijital önizlemeyle gönderiyoruz. Onayınız olmadan baskı yapılmaz.' },
   { title: 'Toplu gönderim', text: 'Onaydan sonra 3 iş günü içinde kargoya veriyoruz. Türkiye’nin her yerine gönderim yapıyoruz.' },
 ];

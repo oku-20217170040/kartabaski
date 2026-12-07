@@ -53,6 +53,12 @@ export const ProductSchema = z.object({
   seoTags:      z.array(z.string()).optional(),
   priceTiers:   z.array(z.object({ label: z.string(), price: z.string() })).optional().catch(undefined),
   priceTiersSource: z.string().optional().catch(undefined),
+  // Adet indirimi (lib/indirim.ts): yok / null = standart, [] = indirim yok.
+  discountTiers: z.array(z.object({
+    min:   z.number().int().min(2),
+    kind:  z.enum(['yuzde', 'tl']),
+    value: z.number().positive(),
+  })).max(6).nullable().optional().catch(undefined),
   productCode:  z.string().optional(), // Sadece admin panelinde görünür
   createdAt:    z.number().default(0),
   updatedAt:    z.number().default(0),

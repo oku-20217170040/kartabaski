@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Product, ProductColor, CATEGORIES, Category } from '@/types';
 import ImageGallery from '@/components/admin/ImageGallery';
 import ColorVariants from '@/components/admin/ColorVariants';
+import IndirimEditor, { discountModeOf } from '@/components/admin/IndirimEditor';
+import { readDrafts, toDrafts } from '@/lib/indirim';
 import { deleteUploaded, toSlug } from '@/components/admin/upload';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
@@ -16,17 +18,17 @@ interface Props {
   submitLabel: string;
 }
 
-type FieldErrors = Partial<Record<'title' | 'slug' | 'priceMin' | 'priceMax' | 'images' | 'deliveryDays', string>>;
+type FieldErrors = Partial<Record<'title' | 'slug' | 'price' | 'discount' | 'images' | 'deliveryDays', string>>;
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
 // Doğrulama sırasına göre ilk hatalı alanın DOM id'si
-const FIELD_ORDER: (keyof FieldErrors)[] = ['title', 'slug', 'priceMin', 'priceMax', 'deliveryDays', 'images'];
+const FIELD_ORDER: (keyof FieldErrors)[] = ['title', 'slug', 'price', 'deliveryDays', 'discount', 'images'];
 const FIELD_IDS: Record<keyof FieldErrors, string> = {
   title: 'pf-title',
   slug: 'pf-slug',
-  priceMin: 'pf-priceMin',
-  priceMax: 'pf-priceMax',
+  price: 'pf-price',
+  discount: 'pf-discount',
   deliveryDays: 'pf-deliveryDays',
   images: 'pf-images',
 };
@@ -39,8 +41,12 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
   const [title, setTitle] = useState(initial?.title || '');
   const [slug, setSlug] = useState(initial?.slug || '');
   const [slugManual, setSlugManual] = useState(false);
-  const [priceMin, setPriceMin] = useState(String(initial?.priceMin || ''));
-  const [priceMax, setPriceMax] = useState(String(initial?.priceMax || ''));
+  // Tek fiyat: priceMin ve priceMax aynı değeri taşır.
+  const [price, setPrice] = useState(String(initial?.priceMin || initial?.priceMax || ''));
+  const [discount, setDiscount] = useState(() => ({
+    mode: discountModeOf(initial?.discountTiers),
+    drafts: toDrafts(initial?.discountTiers ?? []),
+  }));
   const [category, setCategory] = useState<Category>(initial?.category || 'Sihirli Kupa');
   const [active, setActive] = useState(initial?.active ?? true);
   const [deliveryDays, setDeliveryDays] = useState(String(initial?.deliveryDays || '3'));
@@ -66,7 +72,7 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
 
   // ── Kaydedilmemiş değişiklik takibi ────────────────────────────────────────
   const snapshot = JSON.stringify({
-    title, slug, priceMin, priceMax, category, active, deliveryDays,
+    title, slug, price, discount, category, active, deliveryDays,
     description, images, productCode, seoTags, colors,
   });
   const initialSnapshot = useRef<string | null>(null);
@@ -175,13 +181,12 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
     if (!finalSlug) e.slug = 'Slug zorunludur.';
     else if (!SLUG_RE.test(finalSlug)) e.slug = 'Slug yalnızca küçük harf, rakam ve tire içerebilir.';
 
-    const min = Number(priceMin);
-    if (!priceMin.trim() || !Number.isFinite(min) || min <= 0) e.priceMin = 'Min fiyat 0\'dan büyük olmalıdır.';
+    const value = Number(price);
+    if (!price.trim() || !Number.isFinite(value) || value <= 0) e.price = 'Fiyat 0\'dan büyük olmalıdır.';
 
-    if (priceMax.trim()) {
-      const max = Number(priceMax);
-      if (!Number.isFinite(max) || max <= 0) e.priceMax = 'Geçerli bir fiyat girin.';
-      else if (Number.isFinite(min) && max < min) e.priceMax = 'Max fiyat, min fiyattan küçük olamaz.';
+    if (discount.mode === 'ozel') {
+      const { error: tierError } = readDrafts(discount.drafts, value);
+      if (tierError) e.discount = tierError;
     }
 
     const days = Number(deliveryDays);
@@ -220,8 +225,11 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
       await onSubmit({
         title: title.trim(),
         slug: toSlug(slug),
-        priceMin: Number(priceMin),
-        priceMax: Number(priceMax) || 0,
+        priceMin: Number(price),
+        priceMax: Number(price),
+        // undefined alanı siler: standart indirim.
+        discountTiers: discount.mode === 'standart' ? undefined
+          : discount.mode === 'yok' ? [] : readDrafts(discount.drafts, Number(price)).tiers,
         category,
         active,
         shortDesc: initial?.shortDesc || '',
@@ -294,30 +302,18 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
             )}
           </div>
 
-          <div className="adm-field-row">
+          <div className="adm-field-row adm-field-row-2">
             <div className="form-group">
-              <label className="form-label" htmlFor="pf-priceMin">Min Fiyat (TL) *</label>
+              <label className="form-label" htmlFor="pf-price">Tek adet fiyatı (₺) *</label>
               <input
-                {...fieldProps('priceMin')}
-                className={`form-input ${errors.priceMin ? 'has-error' : ''}`}
+                {...fieldProps('price')}
+                className={`form-input ${errors.price ? 'has-error' : ''}`}
                 type="number" inputMode="decimal" min="0" step="any"
-                value={priceMin}
-                onChange={(e) => { setPriceMin(e.target.value); clearError('priceMin'); clearError('priceMax'); }}
-                placeholder="150"
+                value={price}
+                onChange={(e) => { setPrice(e.target.value); clearError('price'); }}
+                placeholder="300"
               />
-              <FieldError k="priceMin" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="pf-priceMax">Max Fiyat (TL)</label>
-              <input
-                {...fieldProps('priceMax')}
-                className={`form-input ${errors.priceMax ? 'has-error' : ''}`}
-                type="number" inputMode="decimal" min="0" step="any"
-                value={priceMax}
-                onChange={(e) => { setPriceMax(e.target.value); clearError('priceMax'); }}
-                placeholder="350"
-              />
-              <FieldError k="priceMax" />
+              <FieldError k="price" />
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="pf-deliveryDays">Teslimat (iş günü)</label>
@@ -352,6 +348,13 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
             />
           </div>
         </div>
+
+        <IndirimEditor
+          mode={discount.mode}
+          drafts={discount.drafts}
+          base={Number(price) || 0}
+          onChange={(mode, drafts) => { setDiscount({ mode, drafts }); clearError('discount'); }}
+        />
 
         <div className="card adm-card-pad" id="pf-images" tabIndex={-1}>
           <h2 className="adm-card-title">Görseller *</h2>

@@ -384,3 +384,21 @@
   .adm-login-panel { align-items: flex-start; padding: 28px 16px 40px; }
 }
 .adm-login .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(27, 26, 23, .04); }
+
+/* ── Adet indirimi düzenleyici ── */
+.adm-seg { display: flex; gap: 0; margin-bottom: 14px; }
+.adm-seg button { flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-left-width: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.adm-seg button:first-child { border-left-width: 1px; border-radius: var(--radius) 0 0 var(--radius); }
+.adm-seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.adm-seg button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.adm-tiers { display: grid; gap: 10px; justify-items: start; margin-bottom: 14px; }
+.adm-tier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: end; width: 100%; }
+.adm-tier label { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--ink-3); }
+.adm-tier .form-input { width: 100%; min-width: 0; }
+.adm-tier .adm-seg { margin: 0; }
+.adm-tier-del { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink-3); font-size: 22px; cursor: pointer; }
+.adm-tier-preview { display: grid; gap: 8px; }
+@media (max-width: 560px) {
+  .adm-tier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .adm-tier-del { justify-self: end; }
+}

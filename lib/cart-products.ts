@@ -19,6 +19,7 @@ export function productToCartItem(p: Product, opts: AddOptions = {}): CartItem {
     slug: getSlug(p),
     title: displayTitle(getTitle(p)),
     unitPrice: getPriceMin(p) || 0,
+    ...(p.discountTiers ? { discountTiers: p.discountTiers } : {}),
     image: colorImg ?? p.images?.[0] ?? null,
     category: getCategory(p),
     qty: clampQty(opts.qty ?? 1),

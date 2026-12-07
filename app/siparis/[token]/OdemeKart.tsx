@@ -105,7 +105,7 @@ export default function OdemeKart({ token, code, payment, bank, proofApproved, w
   const shown = result ?? (last ? { tone: last.tone, text: last.text, whatsapp: last.whatsapp } : null);
 
   return (
-    <section className="ord-pay" aria-labelledby="ord-pay-title">
+    <section className="ord-pay" id="odeme" aria-labelledby="ord-pay-title">
       <div className="ord-pay-head">
         <ReceiptArt />
         <div>
