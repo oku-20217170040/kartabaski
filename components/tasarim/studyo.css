@@ -57,7 +57,7 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 
 /* ── Çalışma alanı ── */
 .std-work { grid-area: work; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--paper-2); }
-.std-sides { display: flex; flex: none; align-self: center; margin-top: 8px; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--paper); }
+.std-sides { display: flex; flex: none; align-self: center; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--paper); }
 .std-sides button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .std-sides button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .std-sides i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; }
@@ -236,6 +236,30 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 0; }
 .std-total s { margin-left: 8px; color: var(--ink-3); }
 .std-total b { font-size: 24px; font-stretch: 68%; }
+.std-line { display: flex; flex: none; justify-content: center; gap: 6px; min-width: 0; margin-top: 8px; padding: 0 6px; }
+.std-set-open { display: flex; flex: none; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.std-set-open:disabled { opacity: .5; }
+/* Dar telefonda üst çubuk taşmasın: düğmeler biraz daralır, yükseklik aynı kalır. */
+@media (max-width: 419px) {
+  .std-top .std-icon-btn { width: 40px; }
+  .std-top .std-buy svg { display: none; }
+  .std-sides .std-sides-add small, .std-set-open svg { display: none; }
+  .std-line { gap: 4px; padding: 0 4px; }
+  .std-sides button:not(.std-sides-add, .std-sides-remove) svg { display: none; }
+  .std-sides button, .std-set-open { gap: 5px; padding: 0 8px; font-size: 13px; }
+}
+.std-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.std-set-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.std-set-list li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border: 2px solid var(--line); border-radius: var(--radius); }
+.std-set-list li.is-on { border-color: var(--ink); }
+.std-set-shot { display: grid; place-items: center; width: 76px; height: 76px; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-sm); background: var(--paper-2); cursor: pointer; }
+.std-set-shot img { width: 100%; height: 100%; object-fit: cover; }
+.std-set-shot img.is-wide { object-fit: contain; }
+.std-set-info { display: grid; justify-items: start; gap: 4px; min-width: 0; font-size: 14px; }
+.std-set-info small { color: var(--ink-3); }
+.std-set-info > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3); }
+.std-set-acts { display: grid; justify-items: end; align-content: space-between; gap: 8px; }
+.std-set-del { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink-3); cursor: pointer; }
 .std-finish-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
 .std-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 650; cursor: pointer; }
 .std-check input { width: 22px; height: 22px; accent-color: var(--ink); }
@@ -284,7 +308,7 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 
 @media (min-width: 1240px) {
   .std-work { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "sides sides" "board mug"; }
-  .std-sides { grid-area: sides; justify-self: center; }
+  .std-line { grid-area: sides; justify-self: center; }
   .std-board { grid-area: board; height: 100%; padding: 36px; }
   .std-mug { grid-area: mug; height: 100%; }
 }

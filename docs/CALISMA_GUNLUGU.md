@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Çoklu adette her kupaya ayrı tasarım
+- Neden: Sahip, çok adetli siparişte her kupaya ayrı tasarım yapılabilen, çoğaltma ve kopyalaması kolay bir akış istedi.
+- Ne: Tasarım ekranında "Çoğalt" / "Tasarımlar (n)" düğmesi: o kupanın bütün tasarımları küçük resimle; her birine adet, çoğalt, sil, boş yeni tasarım, toplam indirimli tutar. Sepette "Kopyala ve değiştir". İndirim notu "ayrı tasarım" diyor. Telefonda üst çubuktaki taşan "Sepete ekle" düzeldi.
+- Nasıl: Her tasarım ayrı sepet satırı (yeni saklama biçimi yok); açık satır kendiliğinden kaydedilir (`persist`, `DesignEditor.tsx`). Kopya dosyaları paylaşır; son satır silinince cihazdan silinir. `components/tasarim/TasarimSeti.tsx`. Satır sınırı 30 → 60, sipariş isteği sınırı 128 KB → 512 KB.
+- Doğrulama: Jest, tür kontrolü, lint; 360px ve 1280px'te çoğaltma, yazı değiştirme, adet, boş tasarım, silme, fotoğraflı kopya, sepetten kopyalama.
+- Açık: Çok satırlı gerçek sipariş (gönderme ve paneldeki sipariş ekranı) denenmedi. Gerçek telefonda dokunma denemesi yapılmadı.
+
 ## 07.12.2026 — Yeni indirim basamakları
 - Neden: Sahip yumuşatılmış, altı basamaklı oranların uygulanmasını istedi.
 - Ne: Standart indirim 5+ %10, 10+ %18, 15+ %25, 20+ %30, 30+ %37, 45+ %45. Bütün ürünlerde geçerli.

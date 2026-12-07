@@ -63,6 +63,11 @@ function parsePdfs(x: unknown): CartPdf[] | undefined {
   return list.length ? list : undefined;
 }
 
+/** Tasarımlı satırın kopyası (adet 1). Dosyalar ortaktır; son kullanan satır silinince cihazdan silinir. */
+export function copyLine(item: CartItem, key: string): CartItem {
+  return { ...item, key, qty: 1 };
+}
+
 export function removeFromCart(items: CartItem[], key: string): CartItem[] {
   return items.filter((i) => i.key !== key);
 }

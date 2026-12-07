@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 /** Sipariş açar (fotoğraflar ardından tek tek yüklenir). */
 export async function POST(req: NextRequest) {
-  const blocked = tooMany(req, 'siparis-yeni', 8, 10 * 60 * 1000) ?? tooLarge(req, 128 * 1024);
+  const blocked = tooMany(req, 'siparis-yeni', 8, 10 * 60 * 1000) ?? tooLarge(req, 512 * 1024);
   if (blocked) return blocked;
   try {
     const input = parseOrderInput(await req.json().catch(() => null));

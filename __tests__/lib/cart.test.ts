@@ -1,5 +1,6 @@
 import {
   MAX_CART_ITEMS,
+  copyLine,
   MAX_QTY,
   addToCart,
   cartCount,
@@ -175,5 +176,15 @@ describe('isTalepStatus', () => {
   it('bilinen durumları tanır', () => {
     expect(isTalepStatus('siparis')).toBe(true);
     expect(isTalepStatus('arandi')).toBe(false);
+  });
+});
+
+describe('copyLine', () => {
+  it('kopya yeni anahtar ve 1 adetle gelir; dosyalar ortak kalır', () => {
+    const source = { ...item('a'), key: 'd:1', qty: 8, design: { photos: ['f1'], preview: 'p1' } };
+    const copy = copyLine(source, 'd:2');
+    expect(copy).toMatchObject({ key: 'd:2', qty: 1, design: source.design });
+    const left = removeFromCart(addToCart(addToCart([], source), copy), 'd:1');
+    expect(designFileIds(left)).toEqual(['f1', 'p1']);
   });
 });

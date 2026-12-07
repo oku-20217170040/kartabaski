@@ -1,5 +1,6 @@
 /** Sepet sınırları (istemci ve sunucu ortak). */
-export const MAX_CART_ITEMS = 30;
+/** Satır sayısı: her kupaya ayrı tasarım yapılabilsin diye 45+ basamağını karşılar. */
+export const MAX_CART_ITEMS = 60;
 export const MAX_QTY = 500;
 /** Satır başına müşterinin ekleyebileceği PDF baskı dosyası. */
 export const MAX_LINE_PDFS = 2;

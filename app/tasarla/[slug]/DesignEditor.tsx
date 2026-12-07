@@ -28,9 +28,11 @@ import { useCart } from '@/lib/cart-context';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
 import { nudge, tiersFor, unitPriceAt } from '@/lib/indirim';
 import TesvikKutusu from '@/components/TesvikKutusu';
-import { saveFile } from '@/lib/cart-files';
+import { newId, saveFile } from '@/lib/cart-files';
 import { cartImageSrc, productToCartItem } from '@/lib/cart-products';
-import { MAX_QTY, NOTE_MAX, clampQty } from '@/lib/cart';
+import { MAX_CART_ITEMS, MAX_QTY, NOTE_MAX, clampQty, copyLine } from '@/lib/cart';
+import TasarimSeti from '@/components/tasarim/TasarimSeti';
+import type { CartItem } from '@/lib/cart-types';
 import { isUsableImage } from '@/lib/siparis-client';
 import { MAX_LINE_PHOTOS } from '@/lib/siparis-types';
 import { VITRIN_MUGS, VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
@@ -162,6 +164,15 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   const grab = useRef<Grab | null>(null);
   const loaded = useRef(false);
   const finished = useRef(false);
+  /** Ekrandaki tasarımın sepet satırı; yoksa henüz kaydedilmemiş yeni tasarım. */
+  const [key, setKey] = useState(lineKey);
+  const [setOpen, setSetOpen] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const [notice, setNotice] = useState('');
+  /** Kayıtlar sırayla yapılır: geç biten eski kayıt yenisini ezmesin. */
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  /** Satırın son kaydedilen hâli: değişmediyse yeniden yazılmaz. */
+  const saved = useRef<{ key: string; sig: string } | null>(null);
 
   const options = Array.from(new Set([...colors, ...(color && !colors.some((c) => same(c, color)) ? [color] : [])]));
   const [flat, setFlat] = useState(false);
@@ -210,6 +221,17 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     setTab((now) => (now === next && !desktop ? null : next));
   };
 
+  /** Sepetteki bir satırı ekrana getirir. */
+  const loadLine = async (line: CartItem) => {
+    const d = line.design;
+    setColor(line.color ?? '');
+    setQty(line.qty);
+    setNote(line.note ?? '');
+    setNeedsDesign(Boolean(d?.needsDesign));
+    setTwoSided(Boolean(d?.back));
+    await store.restore(d ?? { photos: [] }, d?.back);
+  };
+
   // Sepetten "Düzenle" ya da yarım kalan tasarım: biri yüklenir.
   useEffect(() => {
     if (!cart.ready || loaded.current) return;
@@ -224,14 +246,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       }
       if (lineKey) {
         const line = cart.items.find((i) => i.key === lineKey);
-        if (!line) return;
-        const d = line.design;
-        setColor(line.color ?? '');
-        setQty(line.qty);
-        setNote(line.note ?? '');
-        setNeedsDesign(Boolean(d?.needsDesign));
-        setTwoSided(Boolean(d?.back));
-        if (d) await store.restore(d, d.back);
+        if (line) await loadLine(line);
+        else setKey(undefined);
         return;
       }
       const saved = loadSavedDesign(slug);
@@ -268,7 +284,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   // Yarım kalan tasarım cihazda saklanır (sepet satırı düzenlenirken saklanmaz).
   useEffect(() => {
-    if (!hydrated || lineKey || locked || finished.current) return;
+    if (!hydrated || key || locked || finished.current) return;
     const timer = setTimeout(() => {
       if (finished.current) return;
       if (isEmptySide(store.doc.front) && isEmptySide(store.doc.back) && !note.trim()) { clearSavedDesign(slug); return; }
@@ -278,7 +294,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [hydrated, lineKey, locked, slug, store.doc, color, qty, twoSided, needsDesign, note]);
+  }, [hydrated, key, locked, slug, store.doc, color, qty, twoSided, needsDesign, note]);
 
   // Geri al / yinele kısayolları; yazı kutusunda tarayıcınınki çalışır.
   const { undo, redo } = store;
@@ -523,6 +539,173 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     return { photos: ids, ready: s.ready, layers, text: layersText(layers) || undefined, removeBg: wantsCut(layers) || undefined };
   };
 
+  /** Ekrandaki tasarımı sepete yazar: `target` verilirse o satıra, yoksa yeni satıra. */
+  const persist = (target?: string): Promise<CartItem> => {
+    const job = queue.current.then(async () => {
+      const frontSide = await saveSide(store.doc.front);
+      const backSide = twoSided && !isEmptySide(store.doc.back) ? await saveSide(store.doc.back) : undefined;
+      // Düz önizleme tek yüzü gösterdiği için iki yüzlü satırda küçük resim yalnız üç boyutta alınır.
+      const shot = !hasContent ? null : model
+        ? await view3d.current?.snapshot(SNAPSHOT_BACKGROUND, twoSided)
+        : mug && !twoSided ? await preview.current?.snapshot(mug.field) : null;
+      const previewId = shot ? await saveFile(shot) : undefined;
+      const item = productToCartItem(product, {
+        key: target,
+        qty,
+        color: color || undefined,
+        note,
+        design: { ...frontSide, back: backSide, preview: previewId, needsDesign: needsDesign || undefined },
+      });
+      cart.save(item);
+      if (!target) {
+        clearSavedDesign(slug);
+        trackEvent('cart_add', { slug, qty });
+        for (const id of twoSided ? SIDES : (['front'] as SideId[])) {
+          const template = used.current[id];
+          if (template && store.doc[id].layers.length) trackEvent('tpl_cart', { slug: template });
+        }
+      }
+      return item;
+    });
+    queue.current = job.catch(() => {});
+    return job;
+  };
+
+  // Sepetteki satır açıkken değişiklikler kendiliğinden kaydedilir.
+  const signature = JSON.stringify([color, qty, twoSided, needsDesign, note,
+    ...SIDES.map((id) => [store.doc[id].layers, store.doc[id].photos.map((p) => p.uid), store.doc[id].ready?.id])]);
+  const inCart = Boolean(key && cart.items.some((i) => i.key === key));
+  useEffect(() => {
+    if (!key || !inCart || !hydrated || switching || saving || adding || loading || finished.current) return;
+    if (saved.current?.key !== key) { saved.current = { key, sig: signature }; return; }
+    if (saved.current.sig === signature) return;
+    const timer = setTimeout(() => {
+      saved.current = { key, sig: signature };
+      persist(key).catch(() => { saved.current = null; });
+    }, 900);
+    return () => clearTimeout(timer);
+    // İmza değişince en güncel durumla kaydedilir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, inCart, hydrated, switching, saving, adding, loading, signature]);
+
+  /** Adres açık satırı gösterir: sayfa yenilenince aynı tasarım gelir. */
+  const point = (next?: string) => {
+    setKey(next);
+    saved.current = null;
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set('satir', next);
+    else url.searchParams.delete('satir');
+    url.searchParams.delete('sablon');
+    window.history.replaceState(window.history.state, '', url);
+  };
+
+  /** Kaydedilecek bir şey var mı? */
+  const hasWork = hasContent || needsDesign || Boolean(note.trim());
+
+  /** Tasarım değiştirmeden önce ekrandakini saklar. */
+  const keepCurrent = async () => {
+    if (key && inCart) return persist(key);
+    if (!hasWork) return undefined;
+    const item = await persist();
+    point(item.key);
+    return item;
+  };
+
+  /** Tasarımlar arasında geçiş işlemleri: sırasında düğmeler kapalıdır. */
+  const run = async (job: () => Promise<void>) => {
+    setError('');
+    setNotice('');
+    setSwitching(true);
+    try {
+      await job();
+    } catch {
+      setError('Tasarım kaydedilemedi. Tarayıcınız gizli moddaysa fotoğraf saklanamayabilir.');
+    } finally {
+      setSwitching(false);
+    }
+  };
+
+  const show = async (line: CartItem) => {
+    select(null);
+    selectSide('front');
+    setRestored(false);
+    used.current = {};
+    await loadLine(line);
+    point(line.key);
+  };
+
+  const blankDesign = () => {
+    store.reset();
+    setQty(1);
+    setNote('');
+    setNeedsDesign(false);
+    setTwoSided(false);
+    select(null);
+    selectSide('front');
+    used.current = {};
+    point(undefined);
+  };
+
+  const openSet = () => {
+    if (!hasWork && !cart.items.some((i) => i.productId === product.id)) {
+      setFinish(false);
+      setError('Önce bu kupayı tasarlayın, sonra çoğaltabilir ya da yenisini ekleyebilirsiniz.');
+      return;
+    }
+    if (!key && hasWork && cart.items.length >= MAX_CART_ITEMS) { setError('Sepet dolu.'); return; }
+    void run(async () => {
+      await keepCurrent();
+      setFinish(false);
+      setSetOpen(true);
+    });
+  };
+
+  const editDesign = (target: string) => run(async () => {
+    if (target !== key) {
+      await keepCurrent();
+      const line = cart.items.find((i) => i.key === target);
+      if (!line) return;
+      await show(line);
+    }
+    setSetOpen(false);
+  });
+
+  const copyDesign = (source: string) => run(async () => {
+    const kept = await keepCurrent();
+    const line = kept?.key === source ? kept : cart.items.find((i) => i.key === source);
+    if (!line) return;
+    const copy = copyLine(line, `d:${newId()}`);
+    cart.save(copy);
+    await show(copy);
+    setSetOpen(false);
+    setNotice('Kopyası açıldı. Yazıyı, fotoğrafı ya da rengi değiştirin.');
+  });
+
+  const newDesign = () => run(async () => {
+    await keepCurrent();
+    blankDesign();
+    setSetOpen(false);
+    setNotice('Boş tasarım açıldı. Bitince “Sepete ekle”ye dokunun.');
+  });
+
+  const removeDesign = (target: string) => {
+    if (!window.confirm('Bu tasarım sepetten silinsin mi?')) return;
+    void run(async () => {
+      await queue.current;
+      if (target === key) {
+        const rest = cart.items.find((i) => i.productId === product.id && i.key !== target);
+        if (rest) await show(rest);
+        else { blankDesign(); setSetOpen(false); }
+      }
+      cart.remove(target);
+    });
+  };
+
+  const setLineQty = (target: string, value: number) => {
+    if (target === key) setQty(value);
+    cart.setQty(target, value);
+  };
+
   const submit = async () => {
     setError('');
     const blank = twoSided ? SIDES.find((id) => isEmptySide(store.doc[id])) : undefined;
@@ -539,35 +722,11 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       setError(`İki yüz için toplam en fazla ${MAX_LINE_PHOTOS} fotoğraf ekleyebilirsiniz.`);
       return;
     }
+    if (!key && cart.items.length >= MAX_CART_ITEMS) { setError(`Sepette en fazla ${MAX_CART_ITEMS} tasarım olabilir.`); return; }
     setSaving(true);
     try {
-      const frontSide = await saveSide(store.doc.front);
-      const backSide = twoSided ? await saveSide(store.doc.back) : undefined;
-      const wanted = hasContent;
-      // Düz önizleme tek yüzü gösterdiği için iki yüzlü satırda küçük resim yalnız üç boyutta alınır.
-      const shot = !wanted ? null : model
-        ? await view3d.current?.snapshot(SNAPSHOT_BACKGROUND, twoSided)
-        : mug && !twoSided ? await preview.current?.snapshot(mug.field) : null;
-      const previewId = shot ? await saveFile(shot) : undefined;
+      await persist(key);
       finished.current = true;
-      cart.save(productToCartItem(product, {
-        key: lineKey,
-        qty,
-        color: color || undefined,
-        note,
-        design: {
-          ...frontSide,
-          back: backSide,
-          preview: previewId,
-          needsDesign: needsDesign || undefined,
-        },
-      }));
-      if (!lineKey) clearSavedDesign(slug);
-      trackEvent('cart_add', { slug, qty });
-      for (const id of twoSided ? SIDES : (['front'] as SideId[])) {
-        const template = used.current[id];
-        if (template && store.doc[id].layers.length) trackEvent('tpl_cart', { slug: template });
-      }
       router.push('/sepet');
     } catch {
       finished.current = false;
@@ -582,9 +741,10 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   // Adet indirimi sepetteki aynı üründen diğer satırları da sayar.
   const base = getPriceMin(product);
   const tiers = tiersFor(product);
-  const others = cart.items.reduce((n, i) => (i.productId === product.id && i.key !== lineKey ? n + i.qty : n), 0);
+  const productLines = cart.items.filter((i) => i.productId === product.id);
+  const others = productLines.reduce((n, i) => (i.key !== key ? n + i.qty : n), 0);
   const unit = unitPriceAt(base, qty + others, tiers);
-  const cartQty = cart.items.reduce((n, i) => (i.key !== lineKey ? n + i.qty : n), qty);
+  const cartQty = cart.items.reduce((n, i) => (i.key !== key ? n + i.qty : n), qty);
   const next = nudge(base, qty + others, cartQty, tiers);
 
   /** Açık panel: seçili öğenin aracı ya da menü sekmesi (masaüstünde bir sekme hep açıktır). */
@@ -721,11 +881,22 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       )}
 
       <div className="std-work">
+        <div className="std-line">
         <YuzSecici
           two={twoSided} side={editing} filled={(id) => !isEmptySide(store.doc[id])} onSide={selectSide}
           onAdd={() => { setTwoSided(true); selectSide('back'); }}
           onRemove={() => { setTwoSided(false); selectSide('front'); }}
         />
+        {!locked && (
+          <button
+            type="button" className="std-set-open" onClick={openSet} disabled={!hydrated || switching || adding || loading}
+            title="Birden fazla kupa: çoğaltın ya da farklı tasarlayın"
+          >
+            <ICopy size={18} />
+            {productLines.length > (inCart ? 1 : 0) ? `Tasarımlar (${productLines.length + (inCart ? 0 : 1)})` : 'Çoğalt'}
+          </button>
+        )}
+        </div>
 
         <div className={`std-mug${mug ? ' is-field' : ''}`} style={mug ? { ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField } : undefined}>
           {model && colors3d ? (
@@ -811,6 +982,12 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
               <button type="button" className="std-icon-btn" onClick={() => setError('')} aria-label="Bildirimi kapat"><IClose size={18} /></button>
             </p>
           )}
+          {notice && !error && (
+            <p className="std-toast" role="status">
+              {notice}
+              <button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Bildirimi kapat"><IClose size={18} /></button>
+            </p>
+          )}
           {adding && <p className="std-toast" role="status">Fotoğraf ekleniyor…</p>}
           {render.cutting && <p className="std-toast" role="status">Arka plan siliniyor…</p>}
           {render.photoFailed && (
@@ -837,6 +1014,16 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         </Pencere>
       )}
 
+      {setOpen && (
+        <Pencere title="Tasarımlarınız" onClose={() => setSetOpen(false)}>
+          <TasarimSeti
+            lines={productLines} current={key} base={base} tiers={tiers} count={cart.items.length} busy={switching}
+            onQty={setLineQty} onEdit={editDesign} onCopy={copyDesign} onRemove={removeDesign} onBlank={newDesign}
+            onCart={() => { void run(async () => { await queue.current; finished.current = true; router.push('/sepet'); }); }}
+          />
+        </Pencere>
+      )}
+
       {finish && (
         <Pencere title={lineKey ? 'Değişikliği kaydedin' : 'Sepete ekleyin'} onClose={() => setFinish(false)}>
           <form className="std-finish" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
@@ -847,13 +1034,17 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
             )}
 
             <div className="std-finish-row">
-              <span>Adet</span>
+              <span>Bu tasarımdan adet</span>
               <div className="cart-qty" role="group" aria-label="Adet">
                 <button type="button" onClick={() => setQty(clampQty(qty - 1))} disabled={qty <= 1} aria-label="Adedi azalt">−</button>
                 <input type="text" inputMode="numeric" aria-label="Adet" value={qty} onChange={(e) => setQty(clampQty(Number(e.target.value.replace(/\D/g, '').slice(0, 3)) || 1))} />
                 <button type="button" onClick={() => setQty(clampQty(qty + 1))} disabled={qty >= MAX_QTY} aria-label="Adedi artır">+</button>
               </div>
             </div>
+
+            <button type="button" className="std-chip" onClick={openSet} disabled={switching || adding || loading || !hydrated}>
+              <ICopy size={18} /> Farklı tasarımlı kupa da ekle
+            </button>
 
             {base > 0 && (
               <div className="std-price">
@@ -864,7 +1055,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
                 </p>
                 {next && <TesvikKutusu nudge={next} qty={qty + others} onAdd={(need) => setQty(clampQty(qty + need))} />}
                 {next && <p className="kademe-not">Her kupaya ayrı tasarım yapabilirsiniz, indirim yine geçerli.</p>}
-                {others > 0 && <p className="kademe-not">Sepetinizdeki {others} adet de indirime sayıldı.</p>}
+                {others > 0 && <p className="kademe-not">Sepetinizdeki diğer {others} adet de indirime sayıldı.</p>}
               </div>
             )}
 
