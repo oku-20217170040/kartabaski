@@ -7,10 +7,11 @@ import ProductGallery from '@/components/ProductGallery';
 import type { Product } from '@/types';
 import Navbar from '@/components/Navbar';
 import SablonSeridi from '@/components/sablon/SablonSeridi';
-import { PRODUCT_STRIP } from '@/lib/vitrin-sablon';
+import { showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import KargoTarihi from '@/components/KargoTarihi';
+import Ilgi from '@/components/Ilgi';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
 import { priceRows, tiersFor } from '@/lib/indirim';
 import { CartIcon } from '@/components/cart/CartLink';
@@ -204,6 +205,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
               )}
 
               <div className="pdp-actions">
+                <Ilgi slug={productSlug} />
                 <KargoTarihi days={deliveryDays} />
                 <Link href={designHref} className="btn btn-primary btn-block">
                   <CartIcon size={18} /> Tasarla ve sepete ekle
@@ -265,7 +267,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
         <SablonSeridi
           id="urun-sablon" title="Bu kupaya hazır şablonlar" cup={productSlug}
           moreHref={`/sablonlar?kupa=${productSlug}`} moreLabel="Bütün şablonlar"
-          items={PRODUCT_STRIP} flat
+          items={showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'kis', 'tesekkur', 'komik-sozler', 'anneler', 'ogretmen'], 4)}
         />
 
         {similar.length > 0 && (

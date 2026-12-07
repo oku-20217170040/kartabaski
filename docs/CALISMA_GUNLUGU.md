@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Şablonlar tamamen kupasız, hero tek düğme, ürünler görünür, gerçek acele bilgisi
+
+- **Neden:** Site sahibi: bütün şablon sayfalarında bardak kalksın; hero'da "Sepete ekle" olmasın; hero'nun altında ürünler olduğu anlaşılsın; "şu kadar kişi inceliyor" gibi acele ettiren bir hava olsun.
+- **Ne:** 548 şablon görseli kupasız yeniden üretildi. Dört hero'da tek düğme tasarım ekranını açıyor. Hero altına "Aşağıda N kupa" şeridi geldi, ürün listesi hero'nun hemen altına taşındı (baskı örnekleri sonrasına). Sayfa başında kargo günü şeridi; ürün sayfasında o an bakan kişi ve son 7 günün incelenme sayısı.
+- **Nasıl:** `tools/vitrin-uret` vitrin için düz çiziyor (sosyal görseller kupalı kaldı). Sayılar gerçek: açık sayfalar `/api/izleyici`'ye haber veriyor (bellekte), haftalık sayı günlük istatistikten. Uydurma sayı özellikle konmadı: haksız ticari uygulama sayılır ve güveni bozar.
+- **Doğrulama:** Jest, tsc, lint temiz. 360×640'ta hero, düğme ve şerit tek ekranda; 1920×993'te ürün başlığı ilk ekranda; "Tasarıma devam et" yazıyı tasarım ekranına taşıyor; yatay taşma yok.
+- **Açık:** "Şu anda N kişi" iki gerçek ziyaretçiyle canlıda gözlenmedi (testle doğrulandı).
+
 ## 08.12.2026 — Ürün sayfasındaki şablon önerileri kupasız
 
 - **Neden:** Site sahibi, ürün sayfasında kupanın altında çıkan hazır şablon önerilerinin bardağın üzerinde görünmemesini istedi.

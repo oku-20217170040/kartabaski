@@ -34,6 +34,14 @@ export function shipEstimate(now: Date, days: number): { when: string; date: str
   };
 }
 
+/** Bugünün onay saatine kalan dakika; tatilde ya da saat geçtiyse null. Gerçek süredir, her gün 17:00'de biter. */
+export function cutoffLeft(now: Date): number | null {
+  const local = istanbul(now);
+  if (!isWorkday(midnight(local))) return null;
+  const left = APPROVAL_CUTOFF * 60 - (local.getUTCHours() * 60 + local.getUTCMinutes());
+  return left > 0 ? left : null;
+}
+
 /** Ayın n. pazarı (ay 0'dan). */
 const nthSunday = (year: number, month: number, n: number) => {
   const first = new Date(Date.UTC(year, month, 1));

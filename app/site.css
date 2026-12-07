@@ -210,12 +210,8 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .vitrin-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 24px; }
 .vitrin-order { background: var(--on-field); border-color: var(--on-field); color: var(--field); min-height: 60px; padding: 0 28px; font-size: 17px; }
 .vitrin-order:hover { background: var(--sun); border-color: var(--sun); color: var(--ink); }
-.vitrin-devam { background: transparent; border: 2px solid var(--on-field); color: var(--on-field); min-height: 60px; padding: 0 24px; font-size: 17px; }
-.vitrin-devam:hover { background: var(--on-field); color: var(--field); }
-.vitrin-devam:disabled { cursor: progress; opacity: .7; }
+.vitrin-order:disabled { cursor: progress; opacity: .7; }
 .vitrin-alt { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.vitrin-ctas.is-two { column-gap: 14px; }
-.vitrin-ctas.is-two .vitrin-order, .vitrin-ctas.is-two .vitrin-devam { padding: 0 18px; }
 .vitrin-fiyat { display: none; }
 .vitrin-facts { margin-top: 22px; font-size: 14.5px; font-weight: 500; max-width: 34em; }
 
@@ -644,8 +640,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .vitrin-swatch { flex: 1 1 0; min-width: 0; max-width: 46px; }
   .vitrin-swatch i { width: 28px; height: 28px; }
   .vitrin-ctas { margin-top: 12px; gap: 8px; }
-  .vitrin-ctas.is-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vitrin-order, .vitrin-devam { width: 100%; min-height: 52px; padding: 0 6px; font-size: 15.5px; }
+  .vitrin-order { width: 100%; min-height: 52px; padding: 0 6px; font-size: 15.5px; }
   .vitrin-alt { grid-column: 1 / -1; width: 100%; justify-content: space-between; gap: 0 10px; }
   .vitrin-alt .text-link { min-height: 44px; display: inline-flex; align-items: center; }
   .vitrin-fiyat { display: inline-flex; }
@@ -832,7 +827,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 /* Baştaki ve sondaki kupa da ortaya gelebilsin. */
 .hro-kare:first-child { margin-left: calc(50% - var(--kare) / 2); }
 .hro-kare:last-child { margin-right: calc(50% - var(--kare) / 2); }
-.hro-kare { flex: 0 0 var(--kare); height: clamp(220px, 39vh, 440px); scroll-snap-align: center; transform: scale(.62); opacity: .55; transition: transform .3s var(--ease), opacity .3s; cursor: pointer; }
+.hro-kare { flex: 0 0 var(--kare); height: clamp(250px, calc(100svh - 700px), 420px); scroll-snap-align: center; transform: scale(.62); opacity: .55; transition: transform .3s var(--ease), opacity .3s; cursor: pointer; }
 .hro-kare.is-orta { transform: none; opacity: 1; cursor: default; }
 .hro-ok { position: absolute; z-index: 2; top: 50%; right: max(16px, calc(50% - 420px)); width: 48px; height: 48px; margin-top: -24px; display: grid; place-items: center; border: 2px solid var(--on-field); border-radius: var(--radius); background: var(--field); color: var(--on-field); cursor: pointer; }
 .hro-ok.is-geri { right: auto; left: max(16px, calc(50% - 420px)); }
@@ -896,3 +891,19 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .hro-duvar button { border-width: 2px; }
 }
 .hro-renkler .vitrin-swatch { flex: none; }
+
+/* ── Açılış ekranının altı: devamı aşağıda ────────────────────────────── */
+.vitrin-asagi { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 16px; background: var(--ink); color: var(--paper); font-size: 16px; font-weight: 750; text-align: center; }
+.vitrin-asagi svg { flex: none; transform: rotate(90deg); animation: asagi 1.4s var(--ease) infinite; }
+@keyframes asagi { 50% { translate: 0 5px; } }
+@media (prefers-reduced-motion: reduce) { .vitrin-asagi svg { animation: none; } }
+#urunler.catalog-section { padding-top: 36px; }
+@media (max-width: 560px) { .vitrin-asagi { min-height: 44px; font-size: 14px; } #urunler.catalog-section { padding-top: 24px; } }
+
+/* ── Gerçek teslim ve ilgi bilgisi ────────────────────────────────────── */
+.acele { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 12px; min-height: 34px; padding: 5px 12px; background: var(--sun); color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.3; text-align: center; }
+.acele b { font-weight: 850; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .acele { min-height: 30px; font-size: 12.5px; } .acele-uzun { display: none; } }
+.ilgi { display: grid; gap: 4px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; font-weight: 650; }
+.ilgi li { display: flex; align-items: center; gap: 8px; }
+.ilgi li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
