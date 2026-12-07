@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Vitrin fincanı gerçek zamanlı 3D oldu
+- Neden: Sahip, önceden çizilmiş karelerle çevirmeyi kesik ve yarım buldu; fincanın kendiliğinden dönmesini, her yönden bakılıp yakınlaştırılmasını, yazı ve fotoğrafın fincana işlenmiş görünmesini, kesik çizginin ve alttaki fotoğraf kontrollerinin kalkmasını istedi.
+- Ne: Fincan dokunulmadıkça yavaşça döner; parmak ya da fareyle tam tur çevrilir, üstten ve alttan bakılır, iki parmak ya da tekerlekle yakınlaşır (tekerlek fincana tıkladıktan sonra, sayfa kaymasın diye). Yazı yazılırken ve renk seçilirken baskılı yüz karşıya gelir. Fotoğrafta yalnız "Değiştir", "Arka planı sil", × kaldı.
+- Nasıl: `components/mug3d/HeroMug3D.tsx` ve `vitrin-scene.ts` (three.js, tembel yüklenir). Gövde Blender modeliyle aynı profilden, kulp `latte-kulp.glb` (171 KB). Üç boyut açılana kadar aynı kadrajlı sabit görsel durur. 13 açılık kareler ve maskeler silindi; çizim araçları renk başına tek görsel üretir. `PhotoControls` kaldırıldı. Çevirme `hero` olayında `cevir` olarak sayılır.
+- Doğrulama: Tür kontrolü, lint, Jest. Yerelde 1024 genişlik ve 360×640: kendiliğinden dönüş, üstten / alttan bakış, tekerlek yakınlaştırma, fotoğraf, arka plan silme, yazı, renk, sepete ekleme, tasarımcıya aktarma.
+- Açık: Gerçek telefonda parmak hareketleri denenmedi. Vitrinde fotoğraf taşınıp büyütülemez (tasarımcıda yapılır). Baskı yalnız tek yüzde. Cihazda hareket azaltma açıksa dönüş daha yavaş. Sadeleştirilen çizim araçları yeniden çalıştırılmadı.
+
 ## 07.12.2026 — Ana sayfada 3D Latte Fincanı
 - Neden: Sahip, vitrindeki Lüks Kupa yerine gerçeğinden farksız bir 3D Latte Fincanı istedi.
 - Ne: Fincan ürün fotoğrafından ölçülüp Blender'da modellendi, Cycles ile 8 kulp rengi × 13 açı çizildi (`public/vitrin/latte`, ~4 MB; bir açılışta yalnız seçili renk iner). Ziyaretçi sürükleyerek çevirir, yazı birlikte döner. Kulp kaybolmasın diye zemin tonları değişti. Kargo günü kutusunun düğmeye yapışması düzeltildi. Lüks Kupa fotoğrafları şablon vitrininde kullanılmaya devam ediyor.

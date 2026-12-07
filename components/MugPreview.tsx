@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { TURN_CENTER, TURN_FRAMES, TURN_STEP, VitrinMug, turnMaskSrc, turnSrc } from '@/lib/vitrin';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import type { VitrinMug } from '@/lib/vitrin';
 import { Placement, DEFAULT_PLACEMENT } from '@/lib/photo-layout';
 import { PrintFont, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { usePlacementDrag } from '@/lib/use-placement-drag';
@@ -24,10 +24,6 @@ interface Props {
   /** Tasarım ekranının katmanları (verilirse yazı ve fotoğraf yerine). */
   layers?: Layer[];
   assets?: Assets;
-  /** Çevrilebilen kupada gösterilen kare. */
-  frame?: number;
-  /** Verilirse (ve fotoğraf yoksa) kupa yana sürüklenerek çevrilir. */
-  onTurn?: (frame: number) => void;
 }
 
 export interface MugPreviewHandle {
@@ -38,22 +34,6 @@ export interface MugPreviewHandle {
 /** Baskı yüzeyi kupanın ön yüzünde bu açıya kadar (radyan) sarılır. */
 const WRAP_ANGLE = 1.05;
 const CANVAS_SCALE = 2;
-
-const clampFrame = (n: number) => Math.min(TURN_FRAMES - 1, Math.max(0, n));
-
-const masks = new Map<string, HTMLImageElement>();
-
-/** Kulp maskesi; inince `done` çağrılır. */
-function loadMask(src: string, done: () => void): HTMLImageElement {
-  let img = masks.get(src);
-  if (!img) {
-    img = new window.Image();
-    img.src = src;
-    masks.set(src, img);
-  }
-  if (!img.complete) img.addEventListener('load', done, { once: true });
-  return img;
-}
 
 function sheetSize(mug: VitrinMug) {
   const radius = ((mug.bodyRight - mug.bodyLeft) * mug.width * CANVAS_SCALE) / 2;
@@ -66,16 +46,12 @@ function sheetSize(mug: VitrinMug) {
 
 /** Gerçek kupa fotoğrafı; üstüne yazılan yazı ve eklenen fotoğraf silindire sarılarak basılır. */
 const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPreview(
-  { mug, text, font, photo, placement = DEFAULT_PLACEMENT, onPlacementChange, mirrored, layers, assets, frame = TURN_CENTER, onTurn },
+  { mug, text, font, photo, placement = DEFAULT_PLACEMENT, onPlacementChange, mirrored, layers, assets },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const draggable = Boolean(photo && onPlacementChange);
-  const turnable = Boolean(mug.turn && onTurn && !draggable);
-  const shown = mug.turn ? frame : TURN_CENTER;
-  const turnStart = useRef<{ x: number; frame: number } | null>(null);
-  const [maskLoaded, setMaskLoaded] = useState(0);
 
   useImperativeHandle(ref, () => ({
     snapshot: async (background: string) => {
@@ -124,34 +100,21 @@ const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPreview(
       drawPrint(sheet, { text, font, photo, placement, layers, assets });
       /* Fotoğraf hafif yukarıdan çekildiği için yatay çizgiler ortada aşağı sarkar. */
       const sag = mug.sag * H;
-      /* Kupa çevrildiyse baskı da onunla döner; görünmeyen yarıya düşen kısım çizilmez. */
-      const turned = ((shown - TURN_CENTER) * TURN_STEP * Math.PI) / 180;
-      const from = Math.round(radius * Math.sin(Math.max(-1.45, turned - WRAP_ANGLE)));
-      const to = Math.round(radius * Math.sin(Math.min(1.45, turned + WRAP_ANGLE)));
+      const half = Math.round(radius * Math.sin(WRAP_ANGLE));
 
-      for (let dx = from; dx < to; dx += 1) {
+      for (let dx = -half; dx < half; dx += 1) {
         const angle = Math.asin(dx / radius);
         const cos = Math.cos(angle);
         const sourceWidth = 1 / cos;
-        const sourceX = sheetW / 2 + radius * (angle - turned);
+        const sourceX = sheetW / 2 + radius * angle;
         ctx.globalAlpha = 0.72 + 0.28 * cos;
         ctx.drawImage(sheet, sourceX, 0, sourceWidth, sheetH, centerX + dx, top + sag * (cos - 1), 1, sheetH);
       }
-
-      /* Kulp öne geldiğinde baskı onun üstünde görünmesin. */
-      const maskSrc = turnMaskSrc(mug, shown);
-      if (!maskSrc) return;
-      const mask = loadMask(maskSrc, () => { if (!cancelled) setMaskLoaded((n) => n + 1); });
-      if (!mask.complete || !mask.naturalWidth) return;
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.drawImage(mask, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over';
     };
 
     if (layers) paint(); else whenFontReady(font, text, paint);
     return () => { cancelled = true; };
-  }, [mug, text, font, photo, placement, mirrored, layers, assets, shown, maskLoaded]);
+  }, [mug, text, font, photo, placement, mirrored, layers, assets]);
 
   /** Ekran pikselini baskı alanı oranına çevirir. */
   const drag = usePlacementDrag(placement, onPlacementChange, (dx, dy) => {
@@ -168,41 +131,10 @@ const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPreview(
     : `${mug.color} kulplu kupa`;
 
   return (
-    <div className={`mug mug-swap${mirrored ? ' is-mirrored' : ''}${mug.turn ? ' is-3d' : ''}`} key={mug.file}>
+    <div className={`mug mug-swap${mirrored ? ' is-mirrored' : ''}${mug.file.startsWith('latte/') ? ' is-3d' : ''}`} key={mug.file}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={imgRef} src={turnSrc(mug, shown)} alt={label} width={mug.width} height={mug.height} fetchPriority="high" />
+      <img ref={imgRef} src={`/vitrin/${mug.file}.webp`} alt={label} width={mug.width} height={mug.height} fetchPriority="high" />
       <canvas ref={canvasRef} aria-hidden="true" />
-      {turnable && (
-        <div
-          className="mug-turn"
-          role="slider"
-          tabIndex={0}
-          aria-label="Fincanı çevirin"
-          aria-valuemin={-TURN_CENTER * TURN_STEP}
-          aria-valuemax={TURN_CENTER * TURN_STEP}
-          aria-valuenow={(shown - TURN_CENTER) * TURN_STEP}
-          aria-valuetext={`${(shown - TURN_CENTER) * TURN_STEP} derece`}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            turnStart.current = { x: e.clientX, frame: shown };
-          }}
-          onPointerMove={(e) => {
-            const start = turnStart.current;
-            if (!start) return;
-            // Kupanın genişliği kadar sürükleme bütün kareleri gezer.
-            const step = e.currentTarget.clientWidth / (TURN_FRAMES + 3);
-            onTurn?.(clampFrame(start.frame + Math.round((e.clientX - start.x) / step)));
-          }}
-          onPointerUp={() => { turnStart.current = null; }}
-          onPointerCancel={() => { turnStart.current = null; }}
-          onKeyDown={(e) => {
-            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-            if (!step) return;
-            e.preventDefault();
-            onTurn?.(clampFrame(shown + step));
-          }}
-        />
-      )}
       {draggable && (
         <div
           className="mug-drag"
