@@ -11,6 +11,7 @@ import { showcaseMix } from '@/lib/vitrin-sablon';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import KargoTarihi from '@/components/KargoTarihi';
+import Ilgi from '@/components/Ilgi';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
 import { priceRows, tiersFor } from '@/lib/indirim';
 import { CartIcon } from '@/components/cart/CartLink';
@@ -204,6 +205,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
               )}
 
               <div className="pdp-actions">
+                <Ilgi slug={productSlug} />
                 <KargoTarihi days={deliveryDays} />
                 <Link href={designHref} className="btn btn-primary btn-block">
                   <CartIcon size={18} /> Tasarla ve sepete ekle

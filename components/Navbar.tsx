@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { WHATSAPP_BASE, DEFAULT_WA_TEXT, PHONE, PHONE_DISPLAY } from '@/lib/constants';
 import CartLink from '@/components/cart/CartLink';
+import AceleSeridi from '@/components/AceleSeridi';
 import { WhatsAppIcon, MenuIcon, CloseIcon, PhoneIcon, ArrowRightIcon } from '@/components/icons';
 
 const NAV_LINKS = [
@@ -61,6 +62,7 @@ export default function Navbar() {
 
   return (
     <>
+      <AceleSeridi />
       <header className="site-header">
         <div className="wrap">
           <Link href="/" className="brand" aria-label="KAR-TA BASKI ana sayfa">

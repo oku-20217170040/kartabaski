@@ -26,7 +26,7 @@ export default function HepsiHero({ kupalar, start }: { kupalar: HeroKupa[]; sta
             </button>
           ))}
         </div>
-        <KupaKunyesi hero={hero} kupa={kupa} field={field} />
+        <KupaKunyesi hero={hero} kupa={kupa} />
       </div>
       <FotoPaneli hero={hero} kupa={kupa} field={field} onField={onField} />
     </section>

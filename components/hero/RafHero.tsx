@@ -95,7 +95,7 @@ export default function RafHero({ kupalar, start }: { kupalar: HeroKupa[]; start
       </div>
 
       <div className="wrap">
-        <KupaKunyesi hero={hero} kupa={kupa} field={field} />
+        <KupaKunyesi hero={hero} kupa={kupa} />
       </div>
       <FotoPaneli hero={hero} kupa={kupa} field={field} onField={onField} />
     </section>

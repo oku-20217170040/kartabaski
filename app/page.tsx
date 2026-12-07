@@ -67,7 +67,6 @@ export default async function HomePage() {
       <Navbar />
       <main id="icerik">
         <Hero id={heroId} {...heroData} />
-        <PrintWall />
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
           <div className="wrap">
@@ -76,6 +75,8 @@ export default async function HomePage() {
             </Suspense>
           </div>
         </section>
+
+        <PrintWall />
 
         {SHOW_TEMPLATE_STRIP && <SablonSeridi
           id="sablonlar-baslik" title="Hazır şablonla başlayın" cup={DEFAULT_CUP} moreHref="/sablonlar" moreLabel="Bütün şablonlar"

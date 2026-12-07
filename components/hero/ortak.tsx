@@ -1,6 +1,6 @@
 'use client';
 
-// Yeni açılış ekranlarının ortak parçaları: yazı, fotoğraf düzenleme, renk, sepete ekleme ve tasarım ekranına geçiş.
+// Yeni açılış ekranlarının ortak parçaları: yazı, fotoğraf düzenleme, renk ve tasarım ekranına geçiş.
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,10 +8,6 @@ import '@fontsource-variable/shantell-sans';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CloseIcon } from '@/components/icons';
 import Mug3DLazy from '@/components/mug3d/Mug3DLazy';
-import { CartIcon } from '@/components/cart/CartLink';
-import { useCart } from '@/lib/cart-context';
-import { saveFile } from '@/lib/cart-files';
-import { productToCartItem } from '@/lib/cart-products';
 import { isUsableImage } from '@/lib/siparis-client';
 import { savedDesign } from '@/lib/vitrin-kaydet';
 import { HeroDesign, sideContent } from '@/lib/vitrin-tasarim';
@@ -22,7 +18,6 @@ import type { HeroAction } from '@/lib/analytics-types';
 import type { PrintContent, PrintFont } from '@/lib/mug-print';
 import { MUG_MODELS, mugPalette, swatchColor } from '@/lib/mug3d';
 import type { HeroKupa } from '@/lib/hero';
-import { loadStudio } from './KupaTuvali';
 
 /* Yerleştirme penceresi yalnız fotoğraf eklenince iner. */
 const VitrinPanel = dynamic(() => import('@/components/VitrinPanel'), { ssr: false });
@@ -33,7 +28,6 @@ const SAMPLE = 'Önce kahve';
 
 export function useHeroKupa() {
   const router = useRouter();
-  const cart = useCart();
   const [text, setText] = useState('');
   const [font, setFont] = useState<PrintFont>('duz');
   /** Fotoğraflı tasarım (iki yüz); varsa yazı alanının yerine bu basılır. */
@@ -41,7 +35,7 @@ export function useHeroKupa() {
   const [panel, setPanel] = useState<{ incoming: File | null } | null>(null);
   const [typing, setTyping] = useState(false);
   const [colors, setColors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<'sepet' | 'devam' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   /** Veri tasarrufunda üç boyut ancak dokununca iner. */
   const [load, setLoad] = useState(false);
@@ -86,7 +80,7 @@ export function useHeroKupa() {
   };
 
   const toEditor = async (kupa: HeroKupa) => {
-    setBusy('devam');
+    setBusy(true);
     setError('');
     count('devam');
     // Fotoğraf cihaza yazılamazsa (gizli mod) yazı yine taşınır, ekran fotoğrafı yeniden ister.
@@ -102,37 +96,12 @@ export function useHeroKupa() {
     router.push(editorHref(kupa));
   };
 
-  const addToCart = async (kupa: HeroKupa, field: string) => {
-    setBusy('sepet');
-    setError('');
-    try {
-      const sides = design ? await savedDesign(design) : null;
-      const color = colorOf(kupa);
-      const studio = await loadStudio();
-      const shown: PrintContent = design ? sideContent(design.front) : { text: written, font, photo: null };
-      const shot = await studio?.snapshot(kupa.model, color, shown, field).catch(() => null);
-      const kept = shot ? await saveFile(shot) : undefined;
-      cart.save(productToCartItem(kupa.product, {
-        color,
-        design: sides
-          ? { ...sides.front, back: sides.back, preview: kept }
-          : { photos: [], preview: kept, text: written || undefined, font: written ? font : undefined },
-      }));
-      trackEvent('cart_add', { slug: kupa.slug, qty: 1 });
-      count('sepet');
-      router.push('/sepet');
-    } catch {
-      setError('Sepete eklenemedi. Tarayıcınız gizli moddaysa fotoğraf saklanamayabilir.');
-      setBusy(null);
-    }
-  };
-
   return {
     text, setText, font, setFont, design, setDesign, panel, setPanel, typing, setTyping, load, setLoad, busy, error, count, print,
     personalised: Boolean(written || design),
     colorOf,
     setColor: (kupa: HeroKupa, color: string) => setColors((c) => ({ ...c, [kupa.slug]: color })),
-    editorHref, pickPhoto, toEditor, addToCart,
+    editorHref, pickPhoto, toEditor,
   };
 }
 
@@ -204,7 +173,7 @@ export function FotoPaneli({ hero, kupa, field, onField }: { hero: HeroState; ku
 }
 
 /** Seçili kupanın adı, fiyatı, renkleri ve düğmeleri. */
-export function KupaKunyesi({ hero, kupa, field }: { hero: HeroState; kupa: HeroKupa; field: string }) {
+export function KupaKunyesi({ hero, kupa }: { hero: HeroState; kupa: HeroKupa }) {
   const color = hero.colorOf(kupa);
   const size = MUG_MODELS[kupa.model].size;
   return (
@@ -223,16 +192,11 @@ export function KupaKunyesi({ hero, kupa, field }: { hero: HeroState; kupa: Hero
         </div>
       )}
       <p className="vitrin-error" role="alert">{hero.error}</p>
-      <div className={`vitrin-ctas${hero.personalised ? ' is-two' : ''}`}>
+      <div className="vitrin-ctas">
         {hero.personalised ? (
-          <>
-            <button type="button" className="btn vitrin-order" onClick={() => hero.addToCart(kupa, field)} disabled={hero.busy !== null}>
-              <CartIcon size={18} /> {hero.busy === 'sepet' ? 'Ekleniyor…' : 'Sepete ekle'}
-            </button>
-            <button type="button" className="btn vitrin-devam" onClick={() => hero.toEditor(kupa)} disabled={hero.busy !== null}>
-              {hero.busy === 'devam' ? 'Açılıyor…' : 'Tasarıma devam et'}
-            </button>
-          </>
+          <button type="button" className="btn vitrin-order" onClick={() => hero.toEditor(kupa)} disabled={hero.busy}>
+            {hero.busy ? 'Açılıyor…' : 'Tasarıma devam et'}
+          </button>
         ) : (
           <Link className="btn vitrin-order" href={hero.editorHref(kupa)} onClick={() => hero.count('basla')}>Tasarlamaya başlayın</Link>
         )}

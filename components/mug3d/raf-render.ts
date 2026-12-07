@@ -134,24 +134,6 @@ export function createStudio() {
       const source = renderer.domElement;
       ctx.drawImage(source, 0, source.height - canvas.height, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
     },
-    /** Sepet görseli: önden, zemin renginde kare JPEG. */
-    async snapshot(id: MugModelId, color: string | undefined, print: PrintContent, background: string): Promise<Blob | null> {
-      const mug = await this.mug(id, 'thumb');
-      await mug.set(color, print);
-      const out = document.createElement('canvas');
-      out.width = 960;
-      out.height = 960;
-      const shot = document.createElement('canvas');
-      shot.width = 960;
-      shot.height = 720;
-      this.paint(`${id}:thumb`, shot);
-      const ctx = out.getContext('2d');
-      if (!ctx) return null;
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, 960, 960);
-      ctx.drawImage(shot, 0, 120);
-      return new Promise((resolve) => out.toBlob(resolve, 'image/jpeg', 0.9));
-    },
   };
 }
 

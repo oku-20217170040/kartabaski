@@ -7,16 +7,11 @@ import { useRouter } from 'next/navigation';
 import '@fontsource-variable/shantell-sans';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '@/types';
-import MugPreview, { MugPreviewHandle } from '@/components/MugPreview';
+import MugPreview from '@/components/MugPreview';
 import StilKarosu from '@/components/StilKarosu';
 import { CloseIcon } from '@/components/icons';
-import type { HeroMugHandle } from '@/components/mug3d/HeroMug3D';
-import { CartIcon } from '@/components/cart/CartLink';
 import { HERO_MUGS } from '@/lib/vitrin';
 import { mugModelFor } from '@/lib/mug3d';
-import { useCart } from '@/lib/cart-context';
-import { saveFile } from '@/lib/cart-files';
-import { productToCartItem } from '@/lib/cart-products';
 import { isUsableImage } from '@/lib/siparis-client';
 import { HeroDesign, sideContent } from '@/lib/vitrin-tasarim';
 import { savedDesign } from '@/lib/vitrin-kaydet';
@@ -24,7 +19,6 @@ import type { PrintContent } from '@/lib/mug-print';
 import { trackEvent } from '@/lib/analytics-client';
 import { saveHandoff } from '@/lib/tasarim/devir';
 import type { HeroAction } from '@/lib/analytics-types';
-import { layersText } from '@/lib/tasarim/model';
 import { DECORATED, HeroStyle, STYLES, heroAssets, isDecorated, loadStyleFonts, styleLayers } from '@/lib/vitrin-stil';
 
 /* three.js ana sayfayı bekletmesin: önce görsel görünür, üç boyut sonra açılır. */
@@ -46,20 +40,17 @@ interface Props {
 
 export default function HeroSection({ lowestPrice, mugProduct, season }: Props) {
   const router = useRouter();
-  const cart = useCart();
-  const preview = useRef<MugPreviewHandle>(null);
   const [text, setText] = useState('');
   const [colorIndex, setColorIndex] = useState(0);
   const [load3d, setLoad3d] = useState(false);
   const [ready3d, setReady3d] = useState(false);
   const [typing, setTyping] = useState(false);
-  const mug3d = useRef<HeroMugHandle | null>(null);
   const [style, setStyle] = useState<HeroStyle>('duz');
   const [fontsReady, setFontsReady] = useState(false);
   /** Fotoğraflı tasarım (iki yüz); varsa vitrindeki yazı alanı yerine bu basılır. */
   const [design, setDesign] = useState<HeroDesign | null>(null);
   const [panel, setPanel] = useState<{ incoming: File | null } | null>(null);
-  const [busy, setBusy] = useState<'sepet' | 'devam' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const stage = useRef<HTMLDivElement>(null);
   const counted = useRef(new Set<HeroAction>());
@@ -147,7 +138,7 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
   /** Vitrinde yazılan ve eklenen, tasarım ekranına taşınır. */
   const toEditor = async () => {
     if (!mugProduct) return;
-    setBusy('devam');
+    setBusy(true);
     setError('');
     count('devam');
     // Fotoğraf cihaza yazılamazsa (gizli mod) yazı yine taşınır, ekran fotoğrafı yeniden ister.
@@ -164,34 +155,6 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
     router.push(editorHref);
   };
 
-  const addToCart = async () => {
-    if (!mugProduct) return;
-    setBusy('sepet');
-    setError('');
-    try {
-      const sides = design ? await savedDesign(design) : null;
-      const shot = mug3d.current
-        ? await mug3d.current.snapshot(mug.field, Boolean(sides?.back))
-        : await preview.current?.snapshot(mug.field);
-      const styled = decorated ? styleLayers(decorated, text.trim()) : undefined;
-      // Süslü stilde yazı katmanlardan okunur (tasarım ekranıyla aynı).
-      const written = styled ? layersText(styled) : text.trim();
-      const kept = shot ? await saveFile(shot) : undefined;
-      cart.save(productToCartItem(mugProduct.product, {
-        color: mug.color,
-        design: sides
-          ? { ...sides.front, back: sides.back, preview: kept }
-          : { photos: [], preview: kept, layers: styled, text: written || undefined, font: !styled && written ? font : undefined },
-      }));
-      trackEvent('cart_add', { slug: mugProduct.slug, qty: 1 });
-      count('sepet');
-      router.push('/sepet');
-    } catch {
-      setError('Sepete eklenemedi. Tarayıcınız gizli moddaysa fotoğraf saklanamayabilir.');
-      setBusy(null);
-    }
-  };
-
   return (
     <section
       className="vitrin"
@@ -205,10 +168,9 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
 
         <div className="vitrin-stage" ref={stage}>
           <div className={`vitrin-fincan${ready3d ? ' is-3d-ready' : ''}`} onPointerDown={() => setLoad3d(true)}>
-            <MugPreview ref={preview} mug={mug} mirrored {...front} />
+            <MugPreview mug={mug} mirrored {...front} />
             {load3d && (
               <HeroMug3D
-                handle={mug3d}
                 handleColor={mug.handle}
                 label={`${mug.color} kulplu Latte Fincanı`}
                 hold={typing || Boolean(panel)}
@@ -300,16 +262,11 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
 
           <p className="vitrin-error" role="alert">{error}</p>
 
-          <div className={`vitrin-ctas${mugProduct && personalised ? ' is-two' : ''}`}>
+          <div className="vitrin-ctas">
             {mugProduct && personalised ? (
-              <>
-                <button type="button" className="btn vitrin-order" onClick={addToCart} disabled={busy !== null}>
-                  <CartIcon size={18} /> {busy === 'sepet' ? 'Ekleniyor…' : 'Sepete ekle'}
-                </button>
-                <button type="button" className="btn vitrin-devam" onClick={toEditor} disabled={busy !== null}>
-                  {busy === 'devam' ? 'Açılıyor…' : 'Tasarıma devam et'}
-                </button>
-              </>
+              <button type="button" className="btn vitrin-order" onClick={toEditor} disabled={busy}>
+                {busy ? 'Açılıyor…' : 'Tasarıma devam et'}
+              </button>
             ) : (
               <Link className="btn vitrin-order" href={editorHref} onClick={() => count('basla')}>
                 Tasarlamaya başlayın

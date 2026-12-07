@@ -29,7 +29,7 @@ export default function BoyHero({ kupalar }: { kupalar: HeroKupa[] }) {
           <div className="hro-one-form">
             <button type="button" className="vitrin-tool" onClick={() => setChosen(null)}>← Bütün boylar</button>
             <YaziAlani hero={hero} />
-            <KupaKunyesi hero={hero} kupa={kupa} field={field} />
+            <KupaKunyesi hero={hero} kupa={kupa} />
           </div>
         </div>
       ) : (
