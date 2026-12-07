@@ -1,5 +1,6 @@
 'use client';
 
+import KargoTarihi from '@/components/KargoTarihi';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import '@fontsource-variable/shantell-sans';
@@ -295,6 +296,8 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
               <Link className="text-link" href="#urunler">Bütün kupalar</Link>
             </div>
           </div>
+
+          <KargoTarihi className="vitrin-kargo" />
 
           <p className="vitrin-facts">
             Tek adet de basıyoruz, iki yüzüne ayrı fotoğraf da. Basmadan önce nasıl duracağını gönderiyoruz, onayınızdan sonra 3 iş gününde kargoda.

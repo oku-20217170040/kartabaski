@@ -15,7 +15,7 @@ import { formatAddress } from './address';
 import { cartTotal } from './cart';
 import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
-import { getActive, getPriceMin, getSlug, getTitle } from './product-utils';
+import { getDeliveryDays, getActive, getPriceMin, getSlug, getTitle } from './product-utils';
 import { looksLikeImage } from './image-sniff';
 import type { ConfiguratorCup, ConfiguratorDesign, Product } from '@/types';
 import { CUP_ID_PREFIX, cupToProduct, isCupId } from './configurator-lines';
@@ -94,6 +94,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
     active: getActive(p),
     colors: (p.colors ?? []).map((c) => c.name),
     discountTiers: tiersFor(p, standard),
+    deliveryDays: getDeliveryDays(p),
   }))];
 }
 
