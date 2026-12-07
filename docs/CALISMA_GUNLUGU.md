@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 07.12.2026 — Şablonlar sayfası: kupa görselleri yerine renkli raflar
+- Neden: Sahip, şablonlar sayfasında bardak görselleri olmadan daha düzenli ve yaratıcı bir gezinme istedi.
+- Ne: `/sablonlar` artık altı renkli raftan oluşuyor (Kime hediye?, Ne kutluyorsunuz?, Gülümsetsin, Size özel, Merakınıza göre, İş için). Üstte simge çıkartmalı renkli kapılar rafa götürür; her rafta başlıklar simge, ad ve sayıyla karo olarak durur. Başlık sayfasının altındaki 43 siyah düğme yerine aynı rafın başlıkları ve diğer raflar var.
+- Nasıl: Raflar `lib/vitrin-sablon.ts` (`SHELVES`), karolar `components/sablon/BaslikKarolari.tsx`, stiller `.raf-*`. Simgeler tasarım ekranının renkli süs çizimleri (`public/suslar`), yeni görsel üretilmedi. Test, her başlığın tam bir rafta olmasını ve simgesinin bulunmasını denetler.
+- Doğrulama: Jest (1014), lint; yerelde 1440px ve 360px (yatay taşma yok, dokunma hedefleri 44px üstü).
+- Açık / dikkat: Kupa görselleri yalnız şablonlar sayfasından kaldırıldı; ana sayfa ve ürün sayfasındaki şeritler, `/kis` ve başlık sayfalarındaki örnekler aynı. Yeni şablon grubu eklenince `SHELVES` içine de yazılmalı.
+
 ## 07.12.2026 — Bella, Elegance, Fincan Seti ve Tabaklı Fincan 3D modelleri yeniden yapıldı
 
 **Neden:** İşletme sahibi dört modeli ürüne yeterince benzetmedi; özellikle kulpların aynı olmasını, ince olmamasını ve kıvrımlarının belli olmasını, porselen dokusunun fotoğraftaki gibi görünmesini istedi.
