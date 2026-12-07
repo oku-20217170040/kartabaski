@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import BaslikKarolari from '@/components/sablon/BaslikKarolari';
 import SablonVitrini from '@/components/sablon/SablonVitrini';
 import { showcaseCups } from '@/lib/vitrin-kupalar';
-import { DEFAULT_CUP, SHOWCASE, groupDesignHref, showcaseGroup, showcaseImage } from '@/lib/vitrin-sablon';
+import { DEFAULT_CUP, SHELVES, SHOWCASE, groupDesignHref, shelfGroups, shelfOf, showcaseGroup, showcaseImage } from '@/lib/vitrin-sablon';
 
 export const revalidate = 3600;
 
@@ -31,6 +32,7 @@ export default async function SablonGrupPage({ params }: Props) {
   if (!group) notFound();
   const cups = await showcaseCups();
   const rest = group.toplam - group.ornekler.length;
+  const shelf = shelfOf(group.slug) ?? SHELVES[0];
 
   return (
     <>
@@ -60,11 +62,14 @@ export default async function SablonGrupPage({ params }: Props) {
             )}
           </div>
         </section>
-        <nav className="section" aria-label="Diğer başlıklar">
+        <nav className={`section raf-${shelf.renk}`} aria-label="Diğer başlıklar">
           <div className="wrap">
-            <h2 className="h3">Diğer başlıklar</h2>
+            <h2 className="h3">{shelf.ad}</h2>
+            <div className="raf-komsu">
+              <BaslikKarolari groups={shelfGroups(shelf).filter((g) => g.slug !== group.slug)} />
+            </div>
             <div className="sablon-basliklar">
-              {SHOWCASE.filter((g) => g.slug !== group.slug).map((g) => <Link key={g.slug} href={`/sablonlar/${g.slug}`} className="chip">{g.ad}</Link>)}
+              {SHELVES.filter((s) => s.id !== shelf.id).map((s) => <Link key={s.id} href={`/sablonlar#${s.id}`} className={`chip raf-cip raf-${s.renk}`}>{s.ad}</Link>)}
             </div>
           </div>
         </nav>

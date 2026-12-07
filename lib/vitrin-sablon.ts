@@ -17,6 +17,42 @@ export const templateHref = (cup: string, id: string) => `/tasarla/${cup}?sablon
 /** Tasarım ekranı bu başlık açık gelir. */
 export const groupDesignHref = (cup: string, group: string) => `/tasarla/${cup}?grup=${group}`;
 
+/** Başlık simgesi: tasarım ekranının renkli süs çizimi (`tools/sus-hazirla.mjs`). */
+export const groupIcon = (ikon: string) => `/suslar/fl/${ikon}.svg`;
+
+/** Şablonlar sayfasının rafları: her başlık tam bir rafta durur. `renk` site.css'teki `.raf-*` sınıfıdır. */
+export interface Shelf { id: string; ad: string; metin: string; renk: string; sluglar: string[] }
+
+export const SHELVES: Shelf[] = [
+  {
+    id: 'kime', ad: 'Kime hediye?', metin: 'Sevgiliye, anneye, babaya, arkadaşa.', renk: 'red',
+    sluglar: ['sevgili-ve-cift', 'anneler', 'babalar', 'arkadaslik', 'aile', 'ogretmen', 'bebek', 'cocuk'],
+  },
+  {
+    id: 'kutlama', ad: 'Ne kutluyorsunuz?', metin: 'Doğum günü, nişan, mezuniyet ya da bir teşekkür.', renk: 'sun',
+    sluglar: ['dogum-gunu', 'yas-gunu', 'nisan-ve-dugun', 'mezuniyet-ve-okul', 'tebrik-ve-dilek', 'tesekkur', 'ozel-gunler', 'kis'],
+  },
+  {
+    id: 'gulumseten', ad: 'Gülümsetsin', metin: 'Mesajlaşma ekranı, fiş, bulmaca ve şakalar.', renk: 'brand',
+    sluglar: ['trend-ve-meme', 'komik-sozler', 'telefon-ekrani', 'penguen', 'cizgi-dostlar', 'oyun-dunyasi', 'kelime-oyunu', 'fis-ve-etiket', 'grafik-ve-gosterge'],
+  },
+  {
+    id: 'size-ozel', ad: 'Size özel', metin: 'Adınız, fotoğrafınız, tarihiniz, şehriniz.', renk: 'orange',
+    sluglar: ['fotografli', 'isim', 'bas-harf', 'takvim', 'gunler-ve-aylar', 'burclar', 'sehirler'],
+  },
+  {
+    id: 'merak', ad: 'Merakınıza göre', metin: 'Takımınız, hobiniz, evcil dostunuz, kahveniz.', renk: 'pine',
+    sluglar: ['taraftar', 'kahve-ve-cay', 'evcil-dost', 'spor', 'hobiler', 'gezi-ve-doga', 'retro-ve-poster', 'motivasyon', 'dini'],
+  },
+  {
+    id: 'is', ad: 'İş için', metin: 'Meslek kupaları, ofis esprileri, logolu baskı.', renk: 'navy',
+    sluglar: ['meslekler', 'ofis-ve-is', 'kurumsal'],
+  },
+];
+
+export const shelfGroups = (shelf: Shelf): ShowcaseGroup[] => shelf.sluglar.flatMap((s) => showcaseGroup(s) ?? []);
+export const shelfOf = (slug: string) => SHELVES.find((s) => s.sluglar.includes(slug));
+
 /** Verilen başlıklardan sırayla birer örnek alarak karışık bir seçki. */
 export function showcaseMix(slugs: string[], count: number): ShowcaseItem[] {
   const groups = slugs.flatMap((s) => showcaseGroup(s) ?? []);

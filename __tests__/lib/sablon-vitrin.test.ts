@@ -3,7 +3,7 @@ import path from 'path';
 import { buildPatch } from '@/lib/analytics-utils';
 import { rankTemplates } from '@/lib/sablon-sira';
 import { groupSlug, templateById, templatesIn } from '@/lib/tasarim/sablonlar';
-import { SEASON, SHOWCASE, seasonItems, showcaseMix, templateHref } from '@/lib/vitrin-sablon';
+import { SEASON, SHELVES, SHOWCASE, seasonItems, showcaseMix, templateHref } from '@/lib/vitrin-sablon';
 
 describe('şablon vitrini', () => {
   it('her görselin şablonu ve dosyası vardır; başlık adresleri tutar', () => {
@@ -17,6 +17,12 @@ describe('şablon vitrini', () => {
       }),
     ]);
     expect(bad).toEqual([]);
+  });
+
+  it('her başlık tam bir rafta durur ve simgesi vardır', () => {
+    expect(SHELVES.flatMap((s) => s.sluglar).sort()).toEqual(SHOWCASE.map((g) => g.slug).sort());
+    const icons = require('@iconify-json/fluent-emoji-flat/icons.json').icons;
+    expect(SHOWCASE.filter((g) => !icons[g.ikon]).map((g) => g.ikon)).toEqual([]);
   });
 
   it('kış sayfasındaki bütün şablonların görseli vardır', () => {
