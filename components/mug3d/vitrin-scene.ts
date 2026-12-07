@@ -22,7 +22,8 @@ const SPIN = { x: 0, half: 0.86 };
 const CENTER_Y = 0.455;
 const HOME_TILT = (6 * Math.PI) / 180;
 const SPIN_TILT = 0.2;
-const IDLE_MS = 3500;
+/** Parmak kalktıktan sonra dönüşün yeniden başlaması. */
+const IDLE_MS = 1200;
 const TILT = { min: -0.6, max: 1.25 };
 const ZOOM = { min: 0.85, max: 1.7 };
 
@@ -259,7 +260,7 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
     },
     zoomBy: (factor: number) => {
       goal.zoom = THREE.MathUtils.clamp(goal.zoom * factor, ZOOM.min, ZOOM.max);
-      idleAt = performance.now() + IDLE_MS * 1.5;
+      idleAt = performance.now() + IDLE_MS * 2.5;
       wake();
     },
     /** Baskılı yüz karşıya gelir (yazı yazılırken, renk seçilirken). */
