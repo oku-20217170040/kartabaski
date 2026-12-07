@@ -66,6 +66,12 @@ export function showcaseMix(slugs: string[], count: number): ShowcaseItem[] {
   return out;
 }
 
+/** Ürün sayfasındaki seçki kupa görseli değil tasarımın kendisini gösterir (`public/sablonlar/duz`). */
+export const PRODUCT_STRIP = showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'kis', 'tesekkur', 'komik-sozler', 'anneler', 'ogretmen'], 4);
+export const flatImage = (id: string) => `/sablonlar/duz/${id}.webp`;
+/** Düz görselin boyu: ön yüzün baskı alanı ve çevresinde beyaz pay. */
+export const FLAT_SIZE = { w: 560, h: 440 };
+
 export interface SeasonSection { baslik: string; metin: string; ids: string[] }
 
 /** Kış sayfasının bölümleri; şablonlar `Kış` ve `Teşekkür` başlıklarından seçilir. */

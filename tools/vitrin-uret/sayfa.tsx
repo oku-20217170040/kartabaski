@@ -5,7 +5,8 @@
  *   1. Bu dosya `app/vitrin-uret/page.tsx`, `kaydet.ts` ise `app/api/vitrin-uret/route.ts` olarak kopyalanır.
  *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
  *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
- *   4. Sosyal medya görselleri için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
+ *   4. Ürün sayfasının kupasız (düz) görselleri için `await window.__duz()`: `public/sablonlar/duz/`.
+ *   5. Sosyal medya görselleri için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -16,7 +17,9 @@ import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
 import { TEMPLATES, TEMPLATE_GROUPS, Template, photoSlots, previewLayers, templatesIn } from '@/lib/tasarim/sablonlar';
 import { AssetStore } from '@/lib/tasarim/varliklar';
 import { loadFont, plain } from '@/lib/tasarim/yazi-tipleri';
+import { drawPrint } from '@/lib/mug-print';
 import { VITRIN_MUGS } from '@/lib/vitrin';
+import { FLAT_SIZE, PRODUCT_STRIP } from '@/lib/vitrin-sablon';
 
 /** Grup başına görsel sayısı; mevsimlik grupta hepsi alınır. */
 const PER_GROUP = 12;
@@ -47,7 +50,8 @@ export default function Page() {
 
   useEffect(() => {
     let store: AssetStore | null = null;
-    const shoot = async (t: Template, mug: number, square = false) => {
+    /** Yazı tipleri ve süsler inene kadar bekler. */
+    const prepare = async (t: Template) => {
       store ??= new AssetStore(() => {});
       const layers = previewLayers([], t);
       await Promise.all(layers.map((l) => (
@@ -58,7 +62,34 @@ export default function Page() {
         if (layers.map((l) => store!.status(l, sources)).every((x) => x.settled)) break;
         await sleep(25);
       }
-      flushSync(() => setJob({ mug, layers, assets: store!.assets(sources) }));
+      return { layers, assets: store.assets(sources) };
+    };
+
+    /** Kupasız görsel: tasarım, ön yüzün baskı alanı oranında beyaz zemine çizilir. */
+    const flat = async (t: Template) => {
+      const { layers, assets } = await prepare(t);
+      const mug = VITRIN_MUGS[0];
+      // Ön yüzün oranı `MugPreview` ile aynıdır (yarıçap × 2,1 genişlik).
+      const ratio = ((mug.bodyRight - mug.bodyLeft) * mug.width * 1.05) / ((mug.printBottom - mug.printTop) * mug.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = FLAT_SIZE.w;
+      canvas.height = FLAT_SIZE.h;
+      const w = Math.min(FLAT_SIZE.w * 0.92, FLAT_SIZE.h * 0.92 * ratio);
+      const print = document.createElement('canvas');
+      print.width = Math.round(w * 2);
+      print.height = Math.round((w * 2) / ratio);
+      drawPrint(print, { text: '', font: 'duz', photo: null, layers, assets });
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(print, (canvas.width - w) / 2, (canvas.height - w / ratio) / 2, w, w / ratio);
+      return canvas.toDataURL('image/webp', 0.86);
+    };
+
+    const shoot = async (t: Template, mug: number, square = false) => {
+      const { layers, assets } = await prepare(t);
+      flushSync(() => setJob({ mug, layers, assets }));
       // Kupa fotoğrafı yüklenip baskı çizilene kadar beklenir. (`img.decode` arka planda asılı kalabiliyor.)
       let photo: HTMLImageElement | null = null;
       for (let n = 0; n < 400; n += 1) {
@@ -85,6 +116,13 @@ export default function Page() {
     };
 
     Object.assign(window, {
+      __duz: async () => {
+        for (const item of PRODUCT_STRIP) {
+          const t = TEMPLATES.find((x) => x.id === item.id)!;
+          await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ flat: `${t.id}.webp`, data: await flat(t) }) });
+        }
+        return PRODUCT_STRIP.map((i) => i.id);
+      },
       __sosyal: async () => {
         const yeni = ALL_OF.flatMap((g) => templatesIn(g).filter((t) => !photoSlots(t)));
         const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
