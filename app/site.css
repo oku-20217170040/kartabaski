@@ -693,3 +693,8 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .tesvik-yol span { display: block; height: 100%; background: var(--sun); transition: width .2s; }
 .tesvik-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; }
 .tesvik-alt .btn { min-height: 44px; }
+
+/* Kargo günü */
+.kargo-tarihi { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 6px 10px; border: 2px solid currentColor; border-radius: var(--radius); font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.kargo-tarihi svg { flex: none; }
+.kargo-tarihi b { font-weight: 800; }

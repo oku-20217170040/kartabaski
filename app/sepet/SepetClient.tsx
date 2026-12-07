@@ -24,6 +24,9 @@ import { lineHref } from '@/lib/configurator-lines';
 import { SIDE_LABELS, sideSummary } from '@/lib/design-sides';
 import { SHIPPING_NOTE, shippingFee } from '@/lib/kargo';
 import SatirEkleri from '@/components/cart/SatirEkleri';
+import SepetGrubu from '@/components/cart/SepetGrubu';
+import SiparisCubugu from '@/components/cart/SiparisCubugu';
+import KargoTarihi from '@/components/KargoTarihi';
 import '@/components/cart/cart.css';
 import './sepet.css';
 
@@ -86,6 +89,10 @@ export default function SepetClient() {
   const unpriced = available.filter((i) => i.unitPrice <= 0).length;
   const qtyTotal = available.reduce((s, i) => s + i.qty, 0);
   const shipping = shippingFee(qtyTotal);
+  const deliveryDays = Math.max(3, ...info.map((p) => p.deliveryDays ?? 0));
+  const grandTotal = total > 0 ? `≈ ${fmt(total + (shipping ?? 0))}₺${shipping === null ? ' + kargo' : ''}` : 'Fiyat için yazın';
+  /** En son eklenen kupa en üstte; aynı kupanın tasarımları tek kartta toplanır. */
+  const groups = Array.from(new Set([...priced].reverse().map((i) => i.productId))).map((id) => priced.filter((i) => i.productId === id));
 
   const fields = contactErrors(toContact(form));
   const consentError = kvkk ? '' : 'Devam etmek için onaylayın';
@@ -241,8 +248,16 @@ export default function SepetClient() {
     <div className="cart-layout">
       <section aria-label="Sepet ürünleri">
         <ul className="cart-list">
-          {/* En son eklenen en üstte. */}
-          {[...priced].reverse().map((i) => row(i, false))}
+          {groups.map((g) => (g.length === 1 ? row(g[0], false) : (
+            <SepetGrubu
+              key={g[0].productId} items={g} busy={busy} count={items.length} summary={designSummary}
+              onQty={setQty} onRemove={remove} onCopy={duplicate}
+              upsell={(i) => {
+                const next = i.listPrice > 0 ? nudge(i.listPrice, productQty.get(i.productId) ?? i.qty, qtyTotal, tiersFor(i)) : null;
+                return next && !busy && <TesvikKutusu nudge={next} qty={productQty.get(i.productId) ?? i.qty} onAdd={(need) => setQty(i.key, clampQty(i.qty + need))} />;
+              }}
+            />
+          )))}
           {unavailable.map((i) => row({ ...i, listPrice: i.unitPrice }, true))}
         </ul>
         <Link href="/#urunler" className="cart-more">Başka kupa ekleyin</Link>
@@ -257,8 +272,10 @@ export default function SepetClient() {
           </dl>
           <div className="cart-summary-line">
             <span>Toplam</span>
-            <strong>{total > 0 ? `≈ ${fmt(total + (shipping ?? 0))}₺${shipping === null ? ' + kargo' : ''}` : 'Fiyat için yazın'}</strong>
+            <strong>{grandTotal}</strong>
           </div>
+          {available.length > 0 && <KargoTarihi days={deliveryDays} />}
+          <p className="cart-trust">Baskıdan önce ücretsiz dijital önizleme gönderiyoruz.</p>
           <p className="cart-hint">
             {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.
             {unpriced > 0 ? ` ${unpriced} ürün için fiyat sorulacak.` : ''}{' '}
@@ -266,7 +283,7 @@ export default function SepetClient() {
           </p>
         </div>
 
-        <form className="cart-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} noValidate>
+        <form id="siparis-formu" className="cart-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} noValidate>
           <h2 className="h3">İletişim ve teslimat</h2>
 
           {/* Honeypot: botlar doldurur, insanlar görmez */}
@@ -306,6 +323,7 @@ export default function SepetClient() {
           <p className="cart-hint">Fotoğraflarınız ve PDF dosyalarınız bu düğmeye bastığınızda, sıkıştırılmadan orijinal kalitede yüklenir. Sonraki sayfada WhatsApp&apos;a yalnızca sipariş bağlantınız gider.</p>
         </form>
       </aside>
+      {available.length > 0 && !busy && <SiparisCubugu total={grandTotal} saved={saved > 0 ? `${fmt(saved)}₺ kazandınız` : ''} />}
     </div>
   );
 }

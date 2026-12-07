@@ -28,6 +28,7 @@ import { useCart } from '@/lib/cart-context';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
 import { nudge, tiersFor, unitPriceAt } from '@/lib/indirim';
 import TesvikKutusu from '@/components/TesvikKutusu';
+import KargoTarihi from '@/components/KargoTarihi';
 import { newId, saveFile } from '@/lib/cart-files';
 import { cartImageSrc, productToCartItem } from '@/lib/cart-products';
 import { MAX_CART_ITEMS, MAX_QTY, NOTE_MAX, clampQty, copyLine } from '@/lib/cart';
@@ -1072,6 +1073,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
               </p>
             )}
             {error && <p className="std-error" role="alert">{error}</p>}
+            <KargoTarihi days={product.deliveryDays ?? 3} />
             <button type="submit" className="btn btn-primary btn-block std-submit" disabled={saving || adding || loading || !hydrated}>
               <ICart size={20} /> {saving ? 'Ekleniyor…' : loading ? 'Tasarım hazırlanıyor…' : lineKey ? 'Değişikliği kaydet' : 'Sepete ekle'}
             </button>

@@ -62,6 +62,7 @@ export interface CartProductInfo {
   active: boolean;
   colors: string[];
   discountTiers?: DiscountTier[];
+  deliveryDays?: number;
 }
 
 /** Yönetim özetindeki sipariş sayıları. */

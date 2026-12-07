@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Sepet sadeleşti, kargo günü bilgisi
+- Neden: Sahip, çok tasarımlı sepetin aşağı doğru uzamasını istemedi; ayrıca müşteriyi hemen almaya ikna eden bir hava istedi.
+- Ne: Aynı kupanın tasarımları tek kartta (küçük resim şeridi, seçilenin adedi ve işlemleri altta). Telefonda altta sabit toplam + "Siparişi tamamla". Ana sayfa, ürün, tasarım bitiş penceresi ve sepette "Bugün onaylarsanız <gün> kargoda"; hediye gününe 30 günden az kaldıysa gün sayısı.
+- Nasıl: `components/cart/SepetGrubu.tsx`, `SiparisCubugu.tsx`, `lib/kargo-tarihi.ts` (saat 17 sınırı, hafta sonu ve tatiller). Karar: sahte geri sayım, stok ya da "şu an bakan kişi" konmadı (müşteriyi yanıltır).
+- Doğrulama: Jest 973, tür kontrolü; 360px'te sepet, ana sayfa ve ürün sayfası.
+- Açık: Saat 17 sınırı varsayımdır, sahip farklı isterse `APPROVAL_CUTOFF`. 2028 dini bayram günleri eklenmeli.
+
 ## 07.12.2026 — Çoklu adette her kupaya ayrı tasarım
 - Neden: Sahip, çok adetli siparişte her kupaya ayrı tasarım yapılabilen, çoğaltma ve kopyalaması kolay bir akış istedi.
 - Ne: Tasarım ekranında "Çoğalt" / "Tasarımlar (n)" düğmesi: o kupanın bütün tasarımları küçük resimle; her birine adet, çoğalt, sil, boş yeni tasarım, toplam indirimli tutar. Sepette "Kopyala ve değiştir". İndirim notu "ayrı tasarım" diyor. Telefonda üst çubuktaki taşan "Sepete ekle" düzeldi.
