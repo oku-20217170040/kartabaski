@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Ürün sayfasındaki şablon önerileri kupasız
+
+- **Neden:** Site sahibi, ürün sayfasında kupanın altında çıkan hazır şablon önerilerinin bardağın üzerinde görünmemesini istedi.
+- **Ne:** "Bu kupaya hazır şablonlar" kartlarında artık yalnız tasarımın kendisi (beyaz zeminde, ön yüzün baskı alanı oranında) duruyor.
+- **Nasıl:** Seçki `PRODUCT_STRIP` olarak `lib/vitrin-sablon.ts` içine alındı; `SablonSeridi` / `SablonKarti` `flat` ile `public/sablonlar/duz/` görsellerini gösteriyor. Görseller `tools/vitrin-uret/` üreticisine eklenen `window.__duz()` ile çıkıyor; sayfa şablon kataloğunu yüklemiyor.
+- **Doğrulama:** Dört görsel gözle kontrol edildi; ürün sayfasında 360px'te yatay taşma yok, bağlantılar tasarım ekranını şablonla açıyor. Şablon vitrini testleri (eksik düz görsel testi eklendi), tsc ve lint temiz.
+- **Açık:** Ana sayfa şeridi, `/kis` ve `/sablonlar/[grup]` hâlâ kupa üzerinde gösteriyor (istenmedi).
+
 ## 07.12.2026 — Açılış ekranları: renkli başlangıç, kış satırı kalktı, fotoğraf düzenleme
 - Neden: Sahip seçili kupanın beyaz yerine renkli başlamasını, üstteki "Kış kupaları" satırının bütün açılış ekranlarından kalkmasını ve yeni ekranlarda da fotoğrafın düzenlenebilmesini istedi.
 - Ne: Kupalar renkli açılıyor (ortadaki mavi). Kış satırı kaldırıldı; kış yazı stili klasik ekranda duruyor. "Foto" artık düzenleme penceresini açıyor (ön / arka yüz, canlı kupa). Pencere iki tarafta da yenilendi: boyut kaydırıcısı, "Alanı kapla", "Değiştir", "Fonu sil", simgeli düğmeler. Değiştirilmeyen "Yazınız" örneği artık basılmıyor.

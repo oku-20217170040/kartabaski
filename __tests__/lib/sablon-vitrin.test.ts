@@ -3,7 +3,7 @@ import path from 'path';
 import { buildPatch } from '@/lib/analytics-utils';
 import { rankTemplates } from '@/lib/sablon-sira';
 import { groupSlug, templateById, templatesIn } from '@/lib/tasarim/sablonlar';
-import { SEASON, SHELVES, SHOWCASE, seasonItems, showcaseMix, templateHref } from '@/lib/vitrin-sablon';
+import { PRODUCT_STRIP, SEASON, SHELVES, SHOWCASE, seasonItems, showcaseMix, templateHref } from '@/lib/vitrin-sablon';
 
 describe('şablon vitrini', () => {
   it('her görselin şablonu ve dosyası vardır; başlık adresleri tutar', () => {
@@ -27,6 +27,12 @@ describe('şablon vitrini', () => {
 
   it('kış sayfasındaki bütün şablonların görseli vardır', () => {
     for (const section of SEASON) expect(seasonItems(section).map((i) => i.id)).toEqual(section.ids);
+  });
+
+  it('ürün sayfasındaki seçkinin kupasız görseli vardır', () => {
+    expect(PRODUCT_STRIP).toHaveLength(4);
+    const missing = PRODUCT_STRIP.filter((i) => !existsSync(path.join(process.cwd(), 'public/sablonlar/duz', `${i.id}.webp`)));
+    expect(missing.map((i) => i.id)).toEqual([]);
   });
 
   it('karışık seçki başlıklardan sırayla, fotoğrafsız örnek alır', () => {
