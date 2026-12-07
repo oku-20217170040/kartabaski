@@ -5,6 +5,19 @@ import { MUG_MODELS, mugModelFor } from './mug3d';
 import { displayTitle, formatPriceRange } from './format';
 import { getActive, getPriceMax, getPriceMin, getSlug, getTitle } from './product-utils';
 import { tiersFor, type DiscountTier } from './indirim';
+import { HERO_PRODUCT_SLUG } from './vitrin';
+
+/** Açılışta seçili gelen renk renklilerden olsun; komşu kupalar sırayla farklı renk alır. */
+const LIKED = ['mavi', 'kırmızı', 'turuncu', 'yeşil', 'lacivert', 'pembe', 'sarı', 'koyu yeşil'];
+const PLAIN = ['beyaz', 'transparan'];
+
+export function colouredFirst(colors: string[], turn: number): string[] {
+  const names = colors.map((c) => c.toLocaleLowerCase('tr-TR'));
+  const start = ((turn % LIKED.length) + LIKED.length) % LIKED.length;
+  const liked = [...LIKED.slice(start), ...LIKED.slice(0, start)].find((c) => names.includes(c));
+  const at = liked ? names.indexOf(liked) : names.findIndex((c) => !PLAIN.includes(c));
+  return at > 0 ? [colors[at], ...colors.filter((_, i) => i !== at)] : colors;
+}
 
 /** Kaba hacim: gövde çapının karesi × yükseklik (cm). */
 export function mugVolume(id: keyof typeof MUG_MODELS): number {
@@ -14,7 +27,7 @@ export function mugVolume(id: keyof typeof MUG_MODELS): number {
 
 export function heroKupalar(products: Product[], standard: DiscountTier[]): HeroKupa[] {
   const seen = new Set<string>();
-  return products.filter(getActive).flatMap((p): HeroKupa[] => {
+  const list = products.filter(getActive).flatMap((p): HeroKupa[] => {
     const model = mugModelFor(getTitle(p));
     if (!model || seen.has(model.id)) return [];
     seen.add(model.id);
@@ -35,4 +48,7 @@ export function heroKupalar(products: Product[], standard: DiscountTier[]): Hero
       product: JSON.parse(JSON.stringify(slim)) as Product,
     }];
   }).sort((a, b) => mugVolume(a.model) - mugVolume(b.model));
+  // Açılışta ortada duran kupa mavi başlar.
+  const middle = Math.max(0, list.findIndex((k) => k.slug === HERO_PRODUCT_SLUG));
+  return list.map((k, i) => ({ ...k, colors: colouredFirst(k.colors, i - middle) }));
 }

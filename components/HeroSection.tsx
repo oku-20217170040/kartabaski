@@ -9,28 +9,30 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '@/types';
 import MugPreview, { MugPreviewHandle } from '@/components/MugPreview';
 import StilKarosu from '@/components/StilKarosu';
-import { ArrowRightIcon, CloseIcon } from '@/components/icons';
+import { CloseIcon } from '@/components/icons';
 import type { HeroMugHandle } from '@/components/mug3d/HeroMug3D';
 import { CartIcon } from '@/components/cart/CartLink';
 import { HERO_MUGS } from '@/lib/vitrin';
+import { mugModelFor } from '@/lib/mug3d';
 import { useCart } from '@/lib/cart-context';
 import { saveFile } from '@/lib/cart-files';
 import { productToCartItem } from '@/lib/cart-products';
-import { isUsableImage, prepareUpload } from '@/lib/siparis-client';
-import { HeroDesign, HeroSide, compactSide, sideAssets } from '@/lib/vitrin-tasarim';
+import { isUsableImage } from '@/lib/siparis-client';
+import { HeroDesign, sideContent } from '@/lib/vitrin-tasarim';
+import { savedDesign } from '@/lib/vitrin-kaydet';
 import type { PrintContent } from '@/lib/mug-print';
 import { trackEvent } from '@/lib/analytics-client';
 import { saveHandoff } from '@/lib/tasarim/devir';
 import type { HeroAction } from '@/lib/analytics-types';
-import { layersText, wantsCut } from '@/lib/tasarim/model';
+import { layersText } from '@/lib/tasarim/model';
 import { DECORATED, HeroStyle, STYLES, heroAssets, isDecorated, loadStyleFonts, styleLayers } from '@/lib/vitrin-stil';
-import { KIS_NOTU } from '@/lib/kis-satiri';
 
 /* three.js ana sayfayı bekletmesin: önce görsel görünür, üç boyut sonra açılır. */
 const HeroMug3D = dynamic(() => import('@/components/mug3d/HeroMug3D'), { ssr: false });
 /* Yerleştirme penceresi yalnız fotoğraf eklenince iner. */
 const VitrinPanel = dynamic(() => import('@/components/VitrinPanel'), { ssr: false });
 
+const LATTE = mugModelFor('Latte Fincanı')!;
 const MAX_LEN = 40;
 const SAMPLE = 'Önce kahve';
 
@@ -38,7 +40,7 @@ interface Props {
   lowestPrice?: number | null;
   /** Fotoğraftaki kupanın katalog kaydı (varsa). */
   mugProduct?: { slug: string; title: string; price: string; product: Product } | null;
-  /** Kış mevsimi: üstteki satır ve kış stili görünür. */
+  /** Kış mevsimi: kış stili görünür. */
   season?: boolean;
 }
 
@@ -127,12 +129,11 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
   const assets = useMemo(() => heroAssets(), [fontsReady]);
   const styles = DECORATED.filter((d) => d !== 'kis' || season);
 
-  const content = (side: HeroSide): PrintContent => ({ text: '', font: 'duz', photo: null, layers: side.layers, assets: sideAssets(side) });
   const front: PrintContent = useMemo(
-    () => (design ? content(design.front) : { text: printed, font, photo: null, layers, assets: layers ? assets : undefined }),
+    () => (design ? sideContent(design.front) : { text: printed, font, photo: null, layers, assets: layers ? assets : undefined }),
     [design, printed, font, layers, assets],
   );
-  const back = useMemo(() => (design?.back.layers.length ? content(design.back) : undefined), [design]);
+  const back = useMemo(() => (design?.back.layers.length ? sideContent(design.back) : undefined), [design]);
 
   const pickStyle = (next: HeroStyle) => {
     setStyle(next);
@@ -142,18 +143,6 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
   };
 
   const editorHref = mugProduct ? `/tasarla/${mugProduct.slug}?renk=${encodeURIComponent(mug.color)}` : '#urunler';
-
-  /** Yüzün fotoğraflarını cihaza yazar; sepet ve tasarım ekranı aynı biçimi okur. */
-  const savedSide = async (side: HeroSide) => {
-    const kept = compactSide(side);
-    const photos: string[] = [];
-    for (const p of kept.photos) photos.push(await saveFile(await prepareUpload(p.file)));
-    return { photos, layers: kept.layers, text: layersText(kept.layers) || undefined, removeBg: wantsCut(kept.layers) || undefined };
-  };
-  const savedDesign = async (d: HeroDesign) => ({
-    front: await savedSide(d.front),
-    back: d.back.layers.length ? await savedSide(d.back) : undefined,
-  });
 
   /** Vitrinde yazılan ve eklenen, tasarım ekranına taşınır. */
   const toEditor = async () => {
@@ -209,15 +198,6 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
       aria-labelledby="vitrin-baslik"
       style={{ ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField }}
     >
-      {season && (
-        <Link className="vitrin-kis" href="/kis">
-          <span className="wrap">
-            <b>Kış kupaları</b>
-            <span>{KIS_NOTU}</span>
-            <ArrowRightIcon size={18} />
-          </span>
-        </Link>
-      )}
       <div className="wrap vitrin-grid">
         <h1 id="vitrin-baslik" className="vitrin-title">
           <span>Kupanıza</span> <span>ne yazalım?</span>
@@ -353,12 +333,15 @@ export default function HeroSection({ lowestPrice, mugProduct, season }: Props) 
       </div>
       {panel && (
         <VitrinPanel
+          model={LATTE}
+          mug={(front, back, side) => (
+            <HeroMug3D handleColor={mug.handle} label={`${mug.color} kulplu Latte Fincanı önizlemesi`} hold side={side} {...front} back={back} />
+          )}
           initial={design}
           incoming={panel.incoming}
           text={text}
           font={font}
           color={mug.color}
-          handleColor={mug.handle}
           field={mug.field}
           onField={mug.onField}
           onClose={(next) => { setDesign(next); setPanel(null); }}

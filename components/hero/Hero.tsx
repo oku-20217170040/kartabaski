@@ -16,9 +16,9 @@ interface Props {
 export default function Hero({ id, kupalar, season, lowestPrice }: Props) {
   const start = Math.max(0, kupalar.findIndex((k) => k.slug === HERO_PRODUCT_SLUG));
   if (id !== 'latte' && kupalar.length > 1) {
-    if (id === 'raf') return <RafHero kupalar={kupalar} start={start} season={season} />;
-    if (id === 'boy') return <BoyHero kupalar={kupalar} season={season} />;
-    return <HepsiHero kupalar={kupalar} start={start} season={season} />;
+    if (id === 'raf') return <RafHero kupalar={kupalar} start={start} />;
+    if (id === 'boy') return <BoyHero kupalar={kupalar} />;
+    return <HepsiHero kupalar={kupalar} start={start} />;
   }
   const latte = kupalar.find((k) => k.slug === HERO_PRODUCT_SLUG);
   return (

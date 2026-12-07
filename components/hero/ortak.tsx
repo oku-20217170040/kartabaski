@@ -1,24 +1,31 @@
 'use client';
 
-// Yeni açılış ekranlarının ortak parçaları: yazı, fotoğraf, renk, sepete ekleme ve tasarım ekranına geçiş.
+// Yeni açılış ekranlarının ortak parçaları: yazı, fotoğraf düzenleme, renk, sepete ekleme ve tasarım ekranına geçiş.
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import '@fontsource-variable/shantell-sans';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRightIcon, CloseIcon } from '@/components/icons';
+import { CloseIcon } from '@/components/icons';
+import Mug3DLazy from '@/components/mug3d/Mug3DLazy';
 import { CartIcon } from '@/components/cart/CartLink';
 import { useCart } from '@/lib/cart-context';
 import { saveFile } from '@/lib/cart-files';
 import { productToCartItem } from '@/lib/cart-products';
-import { isUsableImage, prepareUpload } from '@/lib/siparis-client';
+import { isUsableImage } from '@/lib/siparis-client';
+import { savedDesign } from '@/lib/vitrin-kaydet';
+import { HeroDesign, sideContent } from '@/lib/vitrin-tasarim';
 import { saveHandoff } from '@/lib/tasarim/devir';
+import { IPencil, IPhoto } from '@/components/tasarim/ikonlar';
 import { trackEvent } from '@/lib/analytics-client';
 import type { HeroAction } from '@/lib/analytics-types';
 import type { PrintContent, PrintFont } from '@/lib/mug-print';
-import { KIS_NOTU } from '@/lib/kis-satiri';
-import { MUG_MODELS, swatchColor } from '@/lib/mug3d';
+import { MUG_MODELS, mugPalette, swatchColor } from '@/lib/mug3d';
 import type { HeroKupa } from '@/lib/hero';
 import { loadStudio } from './KupaTuvali';
+
+/* Yerleştirme penceresi yalnız fotoğraf eklenince iner. */
+const VitrinPanel = dynamic(() => import('@/components/VitrinPanel'), { ssr: false });
 
 const MAX_LEN = 40;
 /** Ziyaretçi yazmadan önce kupalarda görünen örnek. */
@@ -29,7 +36,9 @@ export function useHeroKupa() {
   const cart = useCart();
   const [text, setText] = useState('');
   const [font, setFont] = useState<PrintFont>('duz');
-  const [photo, setPhoto] = useState<{ file: File; image: HTMLImageElement } | null>(null);
+  /** Fotoğraflı tasarım (iki yüz); varsa yazı alanının yerine bu basılır. */
+  const [design, setDesign] = useState<HeroDesign | null>(null);
+  const [panel, setPanel] = useState<{ incoming: File | null } | null>(null);
   const [typing, setTyping] = useState(false);
   const [colors, setColors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<'sepet' | 'devam' | null>(null);
@@ -52,8 +61,8 @@ export function useHeroKupa() {
 
   const written = text.trim();
   const print: PrintContent = useMemo(
-    () => ({ text: text.trim() || (photo ? '' : SAMPLE), font, photo: photo?.image ?? null }),
-    [text, font, photo],
+    () => (design ? sideContent(design.front) : { text: text.trim() || SAMPLE, font, photo: null }),
+    [design, text, font],
   );
   const colorOf = (kupa: HeroKupa): string | undefined => colors[kupa.slug] ?? kupa.colors[0];
   const editorHref = (kupa: HeroKupa) => {
@@ -72,22 +81,22 @@ export function useHeroKupa() {
       setError('Bu dosya açılamadı. JPG veya PNG bir fotoğraf deneyin.');
       return;
     }
-    const image = new window.Image();
-    image.onload = () => { setPhoto({ file, image }); count('foto'); };
-    image.src = URL.createObjectURL(file);
+    setPanel({ incoming: file });
+    count('foto');
   };
 
   const toEditor = async (kupa: HeroKupa) => {
     setBusy('devam');
     setError('');
     count('devam');
-    const kept = photo ? await prepareUpload(photo.file).then(saveFile).catch(() => null) : undefined;
+    // Fotoğraf cihaza yazılamazsa (gizli mod) yazı yine taşınır, ekran fotoğrafı yeniden ister.
+    const sides = design ? await savedDesign(design).catch(() => null) : undefined;
     saveHandoff({
       slug: kupa.slug,
       text: written,
       font,
-      ...(kept ? { photo: kept } : {}),
-      ...(kept === null ? { photoLost: true } : {}),
+      ...(sides ? { sides } : {}),
+      ...(sides === null ? { photoLost: true } : {}),
       at: Date.now(),
     });
     router.push(editorHref(kupa));
@@ -97,13 +106,17 @@ export function useHeroKupa() {
     setBusy('sepet');
     setError('');
     try {
-      const photos = photo ? [await saveFile(await prepareUpload(photo.file))] : [];
+      const sides = design ? await savedDesign(design) : null;
       const color = colorOf(kupa);
       const studio = await loadStudio();
-      const shot = await studio?.snapshot(kupa.model, color, { text: written, font, photo: photo?.image ?? null }, field).catch(() => null);
+      const shown: PrintContent = design ? sideContent(design.front) : { text: written, font, photo: null };
+      const shot = await studio?.snapshot(kupa.model, color, shown, field).catch(() => null);
+      const kept = shot ? await saveFile(shot) : undefined;
       cart.save(productToCartItem(kupa.product, {
         color,
-        design: { photos, preview: shot ? await saveFile(shot) : undefined, text: written || undefined, font: written ? font : undefined },
+        design: sides
+          ? { ...sides.front, back: sides.back, preview: kept }
+          : { photos: [], preview: kept, text: written || undefined, font: written ? font : undefined },
       }));
       trackEvent('cart_add', { slug: kupa.slug, qty: 1 });
       count('sepet');
@@ -115,8 +128,8 @@ export function useHeroKupa() {
   };
 
   return {
-    text, setText, font, setFont, photo, setPhoto, typing, setTyping, load, setLoad, busy, error, count, print,
-    personalised: Boolean(written || photo),
+    text, setText, font, setFont, design, setDesign, panel, setPanel, typing, setTyping, load, setLoad, busy, error, count, print,
+    personalised: Boolean(written || design),
     colorOf,
     setColor: (kupa: HeroKupa, color: string) => setColors((c) => ({ ...c, [kupa.slug]: color })),
     editorHref, pickPhoto, toEditor, addToCart,
@@ -125,20 +138,20 @@ export function useHeroKupa() {
 
 export type HeroState = ReturnType<typeof useHeroKupa>;
 
-export function KisBandi() {
-  return (
-    <Link className="vitrin-kis" href="/kis">
-      <span className="wrap">
-        <b>Kış kupaları</b>
-        <span>{KIS_NOTU}</span>
-        <ArrowRightIcon size={18} />
-      </span>
-    </Link>
-  );
-}
-
-/** Yazı alanı, el yazısı düğmeleri ve fotoğraf. */
+/** Yazı alanı, el yazısı düğmeleri ve fotoğraf. Fotoğraflı tasarımda yerine düzenle / kaldır gelir. */
 export function YaziAlani({ hero }: { hero: HeroState }) {
+  if (hero.design) {
+    return (
+      <div className="hro-yazi is-tasarim">
+        <button type="button" className="vitrin-tool hro-duzenle" onClick={() => hero.setPanel({ incoming: null })}>
+          <IPencil size={20} /> Tasarımı düzenle
+        </button>
+        <div className="hro-araclar">
+          <button type="button" className="vitrin-tool" aria-label="Tasarımı kaldır" title="Tasarımı kaldır" onClick={() => hero.setDesign(null)}><CloseIcon size={18} /></button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="hro-yazi">
       <label className="sr-only" htmlFor="hro-metin">Kupaya yazılacak yazı</label>
@@ -160,16 +173,33 @@ export function YaziAlani({ hero }: { hero: HeroState }) {
       <div className="hro-araclar">
         <button type="button" className="vitrin-stil" aria-label="Düz yazı" title="Düz yazı" aria-pressed={hero.font === 'duz'} onClick={() => hero.setFont('duz')}>Aa</button>
         <button type="button" className="vitrin-stil is-hand" aria-label="El yazısı" title="El yazısı" aria-pressed={hero.font === 'el'} onClick={() => hero.setFont('el')}>Aa</button>
-        {hero.photo ? (
-          <button type="button" className="vitrin-tool" aria-label="Fotoğrafı kaldır" onClick={() => hero.setPhoto(null)}><CloseIcon size={16} /> Foto</button>
-        ) : (
-          <label className="vitrin-tool vitrin-file">
-            <span>+ Foto</span>
-            <input type="file" accept="image/*" className="sr-only" aria-label="Fotoğraf ekleyin" onChange={hero.pickPhoto} />
-          </label>
-        )}
+        <label className="vitrin-tool vitrin-file hro-foto">
+          <IPhoto size={20} /> <span>Foto</span>
+          <input type="file" accept="image/*" className="sr-only" aria-label="Fotoğraf ekleyin" onChange={hero.pickPhoto} />
+        </label>
       </div>
     </div>
+  );
+}
+
+/** Seçili kupanın üstünde fotoğraf yerleştirme penceresi. */
+export function FotoPaneli({ hero, kupa, field, onField }: { hero: HeroState; kupa: HeroKupa; field: string; onField: string }) {
+  if (!hero.panel) return null;
+  const model = MUG_MODELS[kupa.model];
+  const color = hero.colorOf(kupa) ?? model.defaultColor ?? '';
+  return (
+    <VitrinPanel
+      model={model}
+      mug={(front, back, side) => <Mug3DLazy model={model} colors={mugPalette(model, color)} label={`${kupa.title} önizlemesi`} view={side} compact {...front} back={back} />}
+      initial={hero.design}
+      incoming={hero.panel.incoming}
+      text={hero.text}
+      font={hero.font}
+      color={color}
+      field={field}
+      onField={onField}
+      onClose={(next) => { hero.setDesign(next); hero.setPanel(null); hero.setLoad(true); }}
+    />
   );
 }
 

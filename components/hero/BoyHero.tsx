@@ -5,10 +5,10 @@ import { HeroKupa, heroField } from '@/lib/hero';
 import { MUG_MODELS } from '@/lib/mug3d';
 import { silhouette } from '@/lib/siluet';
 import KupaTuvali from './KupaTuvali';
-import { KisBandi, KupaKunyesi, YaziAlani, useHeroKupa } from './ortak';
+import { FotoPaneli, KupaKunyesi, YaziAlani, useHeroKupa } from './ortak';
 
 /** Gerçek boy sırası: bütün kupalar aynı santimetre ölçeğinde; dokunulan öne çıkar. */
-export default function BoyHero({ kupalar, season }: { kupalar: HeroKupa[]; season?: boolean }) {
+export default function BoyHero({ kupalar }: { kupalar: HeroKupa[] }) {
   const hero = useHeroKupa();
   const [chosen, setChosen] = useState<number | null>(null);
   const kupa = chosen === null ? null : kupalar[chosen];
@@ -16,7 +16,6 @@ export default function BoyHero({ kupalar, season }: { kupalar: HeroKupa[]; seas
 
   return (
     <section className="vitrin hro hro-boy" aria-labelledby="vitrin-baslik" style={{ ['--field' as string]: field, ['--on-field' as string]: onField }}>
-      {season && <KisBandi />}
       <div className="wrap hro-boy-ust">
         <h1 id="vitrin-baslik" className="hro-baslik">Hangi boy sizin?</h1>
         {!kupa && <p className="hro-alt-baslik">Kupalar gerçek oranlarıyla yan yana. Birine dokunun.</p>}
@@ -25,7 +24,7 @@ export default function BoyHero({ kupalar, season }: { kupalar: HeroKupa[]; seas
       {kupa ? (
         <div className="wrap hro-one">
           <div className="hro-one-sahne">
-            <KupaTuvali key={kupa.slug} model={kupa.model} color={hero.colorOf(kupa)} print={hero.print} live hold={hero.typing} load={hero.load} />
+            <KupaTuvali key={kupa.slug} model={kupa.model} color={hero.colorOf(kupa)} print={hero.print} live hold={hero.typing || Boolean(hero.panel)} load={hero.load} />
           </div>
           <div className="hro-one-form">
             <button type="button" className="vitrin-tool" onClick={() => setChosen(null)}>← Bütün boylar</button>
@@ -49,6 +48,7 @@ export default function BoyHero({ kupalar, season }: { kupalar: HeroKupa[]; seas
           })}
         </ul>
       )}
+      {kupa && <FotoPaneli hero={hero} kupa={kupa} field={field} onField={onField} />}
     </section>
   );
 }

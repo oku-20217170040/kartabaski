@@ -5,10 +5,10 @@ import { ArrowRightIcon } from '@/components/icons';
 import { HeroKupa, heroField } from '@/lib/hero';
 import KupaTuvali from './KupaTuvali';
 import Siluet from './Siluet';
-import { KisBandi, KupaKunyesi, YaziAlani, useHeroKupa } from './ortak';
+import { FotoPaneli, KupaKunyesi, YaziAlani, useHeroKupa } from './ortak';
 
 /** Kaydırmalı raf: ortadaki kupa döner, kaydırınca sıradaki gelir; yazı ve fotoğraf üstünde kalır. */
-export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[]; start: number; season?: boolean }) {
+export default function RafHero({ kupalar, start }: { kupalar: HeroKupa[]; start: number }) {
   const hero = useHeroKupa();
   const [active, setActive] = useState(start);
   const track = useRef<HTMLDivElement>(null);
@@ -67,7 +67,6 @@ export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[
 
   return (
     <section className="vitrin hro hro-raf" aria-labelledby="vitrin-baslik" style={{ ['--field' as string]: field, ['--on-field' as string]: onField }}>
-      {season && <KisBandi />}
       <div className="wrap hro-raf-ust">
         <h1 id="vitrin-baslik" className="hro-baslik">Kupanızı seçin, adınızı yazın</h1>
         <YaziAlani hero={hero} />
@@ -79,7 +78,7 @@ export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[
           {kupalar.map((k, i) => (
             <div key={k.slug} className={`hro-kare${i === active ? ' is-orta' : ''}`} onClick={() => { if (i !== active) go(i); }}>
               {Math.abs(i - active) <= 2 && (
-                <KupaTuvali model={k.model} color={hero.colorOf(k)} print={hero.print} live={i === active} hold={hero.typing} load={hero.load} />
+                <KupaTuvali model={k.model} color={hero.colorOf(k)} print={hero.print} live={i === active} hold={hero.typing || Boolean(hero.panel)} load={hero.load} />
               )}
             </div>
           ))}
@@ -98,6 +97,7 @@ export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[
       <div className="wrap">
         <KupaKunyesi hero={hero} kupa={kupa} field={field} />
       </div>
+      <FotoPaneli hero={hero} kupa={kupa} field={field} onField={onField} />
     </section>
   );
 }
