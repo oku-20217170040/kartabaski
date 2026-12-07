@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Yeni indirim basamakları
+- Neden: Sahip yumuşatılmış, altı basamaklı oranların uygulanmasını istedi.
+- Ne: Standart indirim 5+ %10, 10+ %18, 15+ %25, 20+ %30, 30+ %37, 45+ %45. Bütün ürünlerde geçerli.
+- Nasıl: `DEFAULT_TIERS` (`lib/indirim.ts`) ve testleri. Canlıda panelden kaydedilmiş ayar ya da ürüne özel basamak yoktu (yalnız okunarak bakıldı), bu yüzden kod varsayılanı yeterli.
+- Doğrulama: Jest 968, tür kontrolü, lint; 360px ürün sayfasında yedi kutu taşmadan sığıyor.
+- Açık: Tavan kuralı yapılmadı; 14→15, 19→20, 27–29→30 ve 40–44→45 adetlerde çok alan hâlâ biraz daha az ödüyor (275₺ üründe en çok 817₺).
+
 ## 07.12.2026 — Teşvik paketi ve panelde "İndirim ve Kâr"
 - Neden: Sahip, müşteriyi daha çok almaya ikna eden gerçek teşvikler ve panelden yönetim istedi; basamak oranları ekip onayında olduğu için şimdilik aynı.
 - Ne: Sepete ekleme ekranında ve sepette "N adet daha yalnız X₺" (kargo farkı dahil; toplam düşüyorsa "az ödeyin"), ilerleme çubuğu, "N adet yap" düğmesi, "her kupaya ayrı isim" cümlesi. Panelde `/admin/indirim`: standart basamaklar, ters fiyat uyarısı, ürün maliyeti ve basamak başına kâr / zarar.

@@ -3,14 +3,16 @@ import {
 } from '@/lib/indirim';
 
 describe('adet indirimi', () => {
-  it('standart kademeler: 5, 20 ve 45 adetten itibaren', () => {
-    const at = (q: number) => unitPriceAt(300, q, DEFAULT_TIERS);
-    expect([1, 4, 5, 19, 20, 44, 45, 500].map(at)).toEqual([300, 300, 225, 225, 195, 195, 150, 150]);
-    expect(priceRows(300, DEFAULT_TIERS).map(rangeLabel)).toEqual(['1–4 adet', '5–19 adet', '20–44 adet', '45+ adet']);
+  it('standart kademeler: sahibin onayladığı Latte örneği (275₺)', () => {
+    expect(priceRows(275, DEFAULT_TIERS).map((r) => [rangeLabel(r), r.percent, r.unit])).toEqual([
+      ['1–4 adet', 0, 275], ['5–9 adet', 10, 248], ['10–14 adet', 18, 226], ['15–19 adet', 25, 206],
+      ['20–29 adet', 30, 193], ['30–44 adet', 37, 173], ['45+ adet', 45, 151],
+    ]);
+    expect([4, 5, 44, 45, 500].map((q) => unitPriceAt(275, q, DEFAULT_TIERS))).toEqual([275, 248, 173, 151, 151]);
   });
 
   it('adet fiyatı tam liraya yuvarlanır', () => {
-    expect(unitPriceAt(285, 5, DEFAULT_TIERS)).toBe(214);
+    expect(unitPriceAt(285, 5, DEFAULT_TIERS)).toBe(257);
   });
 
   it('ürün alanı yoksa standart, boş listeyse indirim yok', () => {
@@ -30,24 +32,24 @@ describe('adet indirimi', () => {
       { productId: 'a', qty: 2, unitPrice: 300 },
       { productId: 'b', qty: 4, unitPrice: 200 },
     ]);
-    expect(out.map((l) => l.unitPrice)).toEqual([225, 225, 200]);
+    expect(out.map((l) => l.unitPrice)).toEqual([270, 270, 200]);
     expect(out.map((l) => l.listPrice)).toEqual([300, 300, 200]);
   });
 
   it('sonraki kademeyi söyler', () => {
-    expect(nextStep(300, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, unit: 225, percent: 25 });
+    expect(nextStep(300, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, unit: 270, percent: 10 });
     expect(nextStep(300, 45, DEFAULT_TIERS)).toBeNull();
   });
 
   it('az farkla fazlasının bedeli kargo farkını da sayar', () => {
-    expect(nudge(300, 3, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, extra: 225, shipExtra: 0 });
-    expect(nudge(300, 4, 9, DEFAULT_TIERS)).toMatchObject({ need: 1, extra: -75, shipExtra: 31 });
+    expect(nudge(300, 3, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, extra: 450, shipExtra: 0 });
+    expect(nudge(300, 14, 9, DEFAULT_TIERS)).toMatchObject({ need: 1, extra: -69, shipExtra: 31 });
     expect(nudge(300, 20, 40, DEFAULT_TIERS)?.shipExtra).toBeNull();
   });
 
   it('az alanın daha çok ödediği aralıkları bulur', () => {
     expect(inversions(275, DEFAULT_TIERS)).toEqual([
-      { from: 4, to: 5, gap: 70 }, { from: 18, to: 20, gap: 334 }, { from: 35, to: 45, gap: 1666 },
+      { from: 14, to: 15, gap: 74 }, { from: 19, to: 20, gap: 54 }, { from: 27, to: 30, gap: 407 }, { from: 40, to: 45, gap: 817 },
     ]);
   });
 
