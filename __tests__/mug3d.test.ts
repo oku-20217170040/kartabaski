@@ -1,4 +1,6 @@
-import { MUG_MODELS, REAL_SIZES, fitToSize, mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { MUG_MODELS, REAL_SIZES, fitToSize, handleFile, mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
 import { printWidthMm } from '@/lib/tasarim/netlik';
 import { contentBounds } from '@/lib/trim';
 
@@ -130,6 +132,47 @@ describe('printSize', () => {
     const model = MUG_MODELS.luks;
     const { width, height } = printSize(model, 1000);
     expect(width / height).toBeCloseTo((model.radius * model.print.angle) / model.print.height, 2);
+  });
+});
+
+describe('kayıtlı tasarımların baskı alanı', () => {
+  // Siparişlerdeki konumlar baskı alanına oranlıdır: bu sayılar değişirse eski tasarımlar kayar.
+  it.each([
+    ['luks', 0.8125, 0.4688, 2.5],
+    ['kahve', 0.5625, 0.3438, 2.5],
+    ['latte', 0.7296, 0.5177, 2.5],
+    ['pro', 0.6875, 0.7875, 2.5],
+    ['seramik', 0.7204, 0.5223, 2.5],
+    ['buyuk', 1.0625, 0.5938, 2.5],
+    ['sihirli', 1.0625, 0.5938, 2.5],
+    ['tabakli', 0.9491, 0.526, 2.4074],
+    ['porselen', 0.8284, 0.5022, 2.4286],
+    ['motto', 0.625, 0.3815, 2.5],
+    ['afilli', 0.8125, 0.4688, 2.5],
+    ['elegance', 0.6126, 0.6101, 2.5714],
+    ['bella', 0.9236, 0.6707, 2.5],
+    ['takim', 0.9834, 0.5442, 2.3636],
+    ['set', 0.9825, 0.5447, 2.3636],
+    ['halka', 0.75, 0.4688, 2.5],
+    ['karizma', 0.75, 0.7208, 2.5],
+    ['emaye', 0.5556, 0.4444, 2.2222],
+  ] as const)('%s', (id, height, centerY, angle) => {
+    const { print } = MUG_MODELS[id];
+    expect(print.height).toBeCloseTo(height, 3);
+    expect(print.centerY).toBeCloseTo(centerY, 3);
+    expect(print.angle).toBeCloseTo(angle, 3);
+  });
+});
+
+describe('Blender kulp dosyaları', () => {
+  it.each(Object.values(MUG_MODELS))('$id: dosya var, parçalar boyanabilir adlarda', (m) => {
+    const glb = readFileSync(join(process.cwd(), 'public', handleFile(m)));
+    expect(glb.length).toBeLessThan(250_000);
+    const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as { nodes: { name: string }[] };
+    const names = json.nodes.map((n) => n.name.split('_')[0]);
+    // Pro Kupa'nın kulbu bant çizgisinde ikiye ayrılır: üstü gövde, altı renkli.
+    expect(names).toContain(m.id === 'pro' ? 'alt' : 'tutamak');
+    names.forEach((name) => expect(['boyun', 'tutamak', 'alt']).toContain(name));
   });
 });
 
