@@ -2,6 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 07.12.2026 — Bella, Elegance, Fincan Seti ve Tabaklı Fincan 3D modelleri yeniden yapıldı
+
+**Neden:** İşletme sahibi dört modeli ürüne yeterince benzetmedi; özellikle kulpların aynı olmasını, ince olmamasını ve kıvrımlarının belli olmasını, porselen dokusunun fotoğraftaki gibi görünmesini istedi.
+
+**Ne / nasıl:**
+- Fincan Seti ve Tabaklı Fincan: sabit kalınlıkta boru yerine kulbun fotoğraftaki dış ve iç kenarı izlendi (`trace().outline()`, `Tube.half`); `model.py` kesit genişliğini bu kenarlardan alıyor. Setin kulbunda gövde renkli iki yastık ve renk sınırı (`cut`) var.
+- Bella: gönderilen referans fotoğraftan kulp ve basamaklı taban. Elegance: daralan gövde, omuz ve basamak, boyunlu halka kulp; baskı yüzeyi daralmayı izliyor (`taper`).
+- Dört modele yumuşak porselen ışığı (`studio: 'porcelain'`). Diğer modellerin ışığı ve biçimi değişmedi.
+- Baskı alanları değişmedi (testle sabit).
+
+**Doğrulama:** Her model referans fotoğrafla yan yana bakıldı; ön / arka baskı ve baskıya dokunma denendi; Jest ve lint.
+
+**Açık kalanlar:** Gövde oranları gerçek ürün ölçüsüne göredir (fotoğrafa göre biraz uzun görünebilir). Gerçek telefonda akıcılık denenmedi.
+
 ## Kural
 
 Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosyaya, **en üste**, bir kayıt ekleyin. Yarım kalan iş de yazılır.

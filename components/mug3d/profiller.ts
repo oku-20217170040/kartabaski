@@ -57,7 +57,6 @@ interface Spec {
 
 const flat = (corner: number, extra: Partial<Spec> = {}): Spec => ({ foot: flatFoot(corner), floor: 0.06, round: Math.max(corner, 0.045), ...extra });
 
-const ELEGANCE_STEP = 0.3038;
 
 const SPECS: Record<Exclude<MugModelId, 'latte'>, Spec> = {
   luks: flat(0.036),
@@ -82,14 +81,17 @@ const SPECS: Record<Exclude<MugModelId, 'latte'>, Spec> = {
   set: flat(0.05),
   halka: flat(0.045),
   elegance: {
-    foot: [[0.001, 0.016], [0.24, 0.016], [0.285, 0.001], ...smooth([[0.305, 0.004], [0.322, 0.04], [0.356, 0.085], [0.39, 0.135], [0.41, 0.19], [0.419, 0.245], [0.421, ELEGANCE_STEP - 0.034]]),
-      ...smooth([[0.43, ELEGANCE_STEP - 0.017], [0.462, ELEGANCE_STEP - 0.007], [0.489, ELEGANCE_STEP], [0.499, ELEGANCE_STEP + 0.014], [0.5, ELEGANCE_STEP + 0.038]], 4)],
+    foot: [[0.001, 0.016], [0.22, 0.016], [0.262, 0.001],
+      // Alttaki koni, basamağın oturduğu pah ve yuvarlak omuz; omuzdan ağza duvar hafifçe açılır.
+      ...smooth([[0.284, 0.003], [0.312, 0.022], [0.34, 0.06], [0.362, 0.093], [0.385, 0.14], [0.401, 0.188], [0.41, 0.238]]),
+      ...smooth([[0.418, 0.249], [0.44, 0.255], [0.461, 0.265], [0.4745, 0.283], [0.4815, 0.31], [0.4833, 0.35]], 4)],
     floor: 0.09, round: 0.1,
-    inside: [[0.36, 0.16], [0.385, 0.25], [0.39, 0.3], [0.464, 0.36]],
+    inside: [[0.34, 0.15], [0.37, 0.24], [0.39, 0.3], [0.445, 0.36]],
   },
   bella: {
-    foot: smooth([[0.001, 0.018], [0.22, 0.018], [0.33, 0.012], [0.356, 0.001], [0.378, 0.006], [0.392, 0.026], [0.396, 0.05],
-      [0.41, 0.056], [0.44, 0.07], [0.468, 0.095], [0.486, 0.132], [0.496, 0.18], [0.5, 0.25]]),
+    foot: [...smooth([[0.001, 0.018], [0.22, 0.018], [0.34, 0.012], [0.37, 0.001], [0.394, 0.002], [0.412, 0.014], [0.431, 0.033], [0.449, 0.058], [0.463, 0.087], [0.47, 0.11]]),
+      // Üst üste koyma basamağı.
+      ...smooth([[0.475, 0.117], [0.486, 0.121], [0.4905, 0.135], [0.4955, 0.17], [0.499, 0.215], [0.5, 0.25]])],
     floor: 0.1, round: 0.14,
   },
   karizma: {
@@ -135,6 +137,15 @@ export function bodyProfile(model: MugModel): BodyProfile {
   const inner: Point[] = [...arc(rimX, rimY, lip, split, 180, 14), ...[...bottom, ...top].reverse()];
   const bead = flare ? arc(rimX + 0.004, rimY + 0.002, lip + 0.006, -200, 160, 28) : undefined;
   return { outer, inner, bead };
+}
+
+/** Dış duvarın verilen yükseklikteki yarıçapı (daralan gövdede baskı yüzeyi bunu izler). */
+export function wallRadius(model: MugModel, y: number): number {
+  const { outer } = bodyProfile(model);
+  const i = outer.findIndex(([, top]) => top >= y);
+  if (i <= 0) return model.radius;
+  const [[x0, y0], [x1, y1]] = [outer[i - 1], outer[i]];
+  return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0 || 1);
 }
 
 /** Tabak çizgisi: alttan dış kenara, oradan ortadaki yuvaya. */

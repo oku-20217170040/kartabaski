@@ -22,12 +22,37 @@ function room(): THREE.Scene {
   return scene;
 }
 
+/**
+ * Beyaz porselen: ürün fotoğrafındaki gibi geniş, yumuşak ışık. Çizgi şerit yoktur; sırın parlaklığını
+ * iki yandaki ince, yumuşak şeritler verir, yanlar hafif gölgelenerek biçimi belli eder.
+ */
+function softRoom(): THREE.Scene {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.BoxGeometry(16, 16, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.42, 0.42, 0.43), side: THREE.BackSide })));
+  const panel = (position: [number, number, number], width: number, height: number, power: number) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power) }));
+    mesh.position.set(...position);
+    mesh.lookAt(0, 0.4, 0);
+    scene.add(mesh);
+  };
+  panel([0.5, 1.4, 6], 7, 5, 0.95);
+  panel([-4.2, 3.8, 3.6], 3, 3.6, 3);
+  panel([5, 1.6, 0.6], 2.6, 5.5, 1.3);
+  panel([0, 7, 0], 7, 7, 1.5);
+  // Dik duvardaki parlama: kamera yukarıdan baktığı için şeritler alçağa iner.
+  panel([-4.6, 0.3, 2.9], 0.55, 4.6, 5);
+  panel([-3.7, 0.3, 3.9], 0.18, 4, 4);
+  panel([4.3, 0.3, 2.2], 0.45, 4.2, 3.6);
+  panel([3, 2.5, -5], 2.5, 2.5, 1.8);
+  return scene;
+}
+
 /** Sahneye stüdyo yansımasını ve ana ışığı ekler; dönen işlev belleği bırakır. */
-export function lightStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+export function lightStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene, kind?: 'porcelain') {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const stage = room();
+  const stage = kind === 'porcelain' ? softRoom() : room();
   const environment = pmrem.fromScene(stage, 0.045).texture;
   scene.environment = environment;
   const key = new THREE.DirectionalLight(0xfff4e4, 1.15);
