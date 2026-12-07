@@ -26,9 +26,19 @@ export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[
     box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: smooth && !calm ? 'smooth' : 'auto' });
   };
 
+  // Açılışta ve genişlik değişince (yan çevirme, sıfır genişlikte açılan sekme) seçili kupa ortada kalsın.
+  const current = useRef(start);
+  current.current = active;
   useEffect(() => {
-    go(start, false);
-    // Yalnız ilk açılışta.
+    let width = 0;
+    const watch = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      if (width) go(current.current, false);
+    });
+    watch.observe(track.current!);
+    return () => watch.disconnect();
+    // `go` yalnız başvuruları okur.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -41,6 +51,7 @@ export default function RafHero({ kupalar, start, season }: { kupalar: HeroKupa[
 
   const onScroll = () => {
     const box = track.current!;
+    if (!box.clientWidth) return;
     const centre = box.scrollLeft + box.clientWidth / 2;
     let best = 0;
     let distance = Infinity;
