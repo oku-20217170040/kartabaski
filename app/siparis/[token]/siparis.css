@@ -101,3 +101,17 @@
   .ord-copy { width: 44px; justify-content: center; padding: 0; }
 }
 .ord-ship-hint { font-size: 15px; color: var(--ink-2); }
+
+/* Ödeme bekleyen yeni sipariş: müşteri işin bitmediğini ilk ekranda görür. */
+.btn-pay { background: var(--brand); border-color: var(--brand); color: var(--paper); }
+.btn-pay:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ord-todo { margin-top: 14px; border: 3px solid var(--ink); border-radius: var(--radius-lg); }
+.ord-head .ord-todo p { margin: 0; font-size: 15px; }
+.ord-head .ord-todo .ord-todo-title { padding: 10px 14px; background: var(--sun); color: var(--ink); font-size: 18px; font-weight: 800; }
+.ord-todo ol { margin: 0; padding: 0 14px; list-style: none; counter-reset: adim; }
+.ord-todo li { display: grid; gap: 10px; padding: 14px 0; counter-increment: adim; }
+.ord-todo li + li { border-top: 1px solid var(--line-strong); }
+.ord-head .ord-todo li b { display: block; font-size: 17px; }
+.ord-head .ord-todo li b::before { content: counter(adim) '. '; }
+.ord-todo .btn { width: 100%; margin: 0; min-height: 52px; justify-content: center; }
+#odeme { scroll-margin-top: 90px; }

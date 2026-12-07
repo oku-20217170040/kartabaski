@@ -1,4 +1,5 @@
 import { MAX_SUMMARY, parseLayers } from './tasarim/model';
+import { parseTiers } from './indirim';
 import type { CartDesign, CartItem, CartPdf, CartProductInfo, DesignSide } from './cart-types';
 import { MAX_CART_ITEMS, MAX_LINE_PDFS, MAX_QTY } from './cart-schemas';
 
@@ -112,6 +113,7 @@ export function reconcileCart(
       ...item,
       title: p.title || item.title,
       unitPrice: p.unitPrice,
+      discountTiers: p.discountTiers,
       image: p.image ?? item.image,
       slug: p.slug || item.slug,
       color,
@@ -191,6 +193,7 @@ export function parseStoredCart(raw: string | null): CartItem[] {
         design,
         ...(parsePdfs(r.pdfs) ? { pdfs: parsePdfs(r.pdfs) } : {}),
         ...(r.enhance === false ? { enhance: false } : {}),
+        ...(parseTiers(r.discountTiers) ? { discountTiers: parseTiers(r.discountTiers) } : {}),
       });
     }
     return out.slice(0, MAX_CART_ITEMS);

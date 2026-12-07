@@ -18,6 +18,6 @@ export const HOME_FAQ = [
   },
   {
     q: 'Toplu siparişte indirim var mı?',
-    a: '45 adet ve üzeri siparişlerde adet başı fiyat düşüyor. Adet ve ürün bilgisini yazın, size özel teklif hazırlayalım.',
+    a: 'Evet. Aynı üründen 5 adet ve üzerinde adet fiyatı düşer, adet arttıkça indirim artar; 45 adet ve üzerinde yarı fiyata kadar iner. Güncel fiyatlar her ürünün sayfasında yazar, indirim sepette kendiliğinden uygulanır.',
   },
 ];

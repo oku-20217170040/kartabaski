@@ -1,6 +1,7 @@
 // Sepet tipleri — istemci ve sunucu ortak kullanır (server-only içermez).
 import type { Placement } from './photo-layout';
 import type { Layer } from './tasarim/model';
+import type { DiscountTier } from './indirim';
 
 export interface ReadyDesign { id: string; name: string; image?: string }
 
@@ -34,6 +35,8 @@ export interface CartItem {
   slug: string;
   title: string;
   unitPrice: number; // priceMin ("X₺'den başlayan"); 0 = fiyat sorunuz
+  /** Ürüne özel adet indirimi; yoksa standart. */
+  discountTiers?: DiscountTier[];
   image: string | null; // Cloudinary public_id (ya da tam URL)
   category: string;
   qty: number; // 1–500
@@ -58,6 +61,7 @@ export interface CartProductInfo {
   category: string;
   active: boolean;
   colors: string[];
+  discountTiers?: DiscountTier[];
 }
 
 /** Yönetim özetindeki sipariş sayıları. */

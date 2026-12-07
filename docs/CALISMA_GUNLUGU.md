@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Adet indirimi, sipariş sayfasında ödeme adımı, sepet sırası
+- Neden: Sahip bütün ürünlerde adede göre indirim istedi (1–4 standart, 5+ %25, 20+ %35, 45+ %50), ürün bazında elle değiştirilebilsin. İhsan: sipariş sayfasında ödeme çok aşağıda kalıyor, müşteri bitti sanıp çıkabilir. Ek istek: sepette son eklenen en üstte.
+- Ne: Ürün sayfasında ve tasarım ekranında adet–fiyat kutuları; sepette indirimli fiyat, indirim toplamı ve "N adet daha ekleyin" ipucu. Panelde ürün formunda "Adet İndirimi" (Standart / Bu ürüne özel / İndirim yok; yüzde ya da TL); Min/Max yerine tek "Tek adet fiyatı". Yeni siparişte ödeme bekliyorsa en üstte "Henüz bitmedi: 2 adım kaldı"; telefonda altta "Ödeme yapın" çubuğu.
+- Nasıl: `lib/indirim.ts` (saf). Ürün alanı `discountTiers`: yok = standart, [] = indirim yok. Aynı ürünün bütün satırları (renk, tasarım) birlikte sayılır. Adet fiyatı tam liraya yuvarlanır. Sunucu siparişte yeniden hesaplar: satır `unitPrice` indirimli, `listPrice` indirimsiz; toplam, ödeme ve muhasebe `unitPrice` kullandığı için değişmedi. Sınırlar: istekte aralıklar uç değerde çakışıyordu, "45 ve üzeri"ne uyularak 5, 20 ve 45 yeni aralığa dahil edildi.
+- Doğrulama: Jest, tür kontrolü, lint; telefon genişliğinde ürün sayfası, tasarım ekranı, sepet, indirim düzenleyici ve sipariş sayfası (son ikisi geçici deneme sayfasında sahte veriyle). Panel girişle ve gerçek siparişle denenmedi.
+- Açık: Blog yazılarının bir kısmı 27 Kasım liste fiyatlarını (set ve 45+ fiyatları dahil) yazıyor; güncellenmedi. Paylaşım panelindeki onaylı fiyat satırları da eski listeden. Set ürünlerinde (2'li, 6'lı) indirim set adedine göre uygulanır; istenmezse üründe "İndirim yok" seçilir.
+
 ## 05.12.2026 — Panelde isteğe bağlı "Önizleme görseli oluştur" (PR #136)
 - Neden: İhsan önizlemeleri ücretsiz Gemini / ChatGPT sohbetinde elle yapıyor, haklar çabuk bitiyor. Kullanıcı bir düğme istedi ama elle yapılan yol aynen kalsın ("opsiyon olarak kalsın").
 - Ne: Yönetici sipariş detayında her baskı kartında "Önizleme görseli oluştur". Müşterinin tasarımı, ürünün 3D kupa modelinde ve seçtiği renkte çizilir; açık zemin, sağ üstte küçük "KAR-TA BASKI". Tek yüz 1920×1920, iki yüz 2880×1440 (Ön / Arka yan yana). "İndir" ve "Onaya ekle"; eklenen görsel Önizleme onayı kartındaki listeye düşer, "Onaya gönder" ile müşteriye gider. Dosya seçici aynı kalır, elle hazırlanan görsel de birlikte gönderilebilir.

@@ -674,3 +674,15 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .sablon-gruplar { grid-template-columns: minmax(0, 1fr); }
 }
 .section.sablon-sayfa { padding-top: 28px; }
+
+/* ── Adet indirimi kutuları (ürün sayfası, tasarım ekranı, panel) ── */
+.kademe { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kademe li { display: grid; min-width: 0; }
+.kademe li > * { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 68px; padding: 8px 2px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; text-align: center; line-height: 1.15; }
+.kademe button { cursor: pointer; }
+.kademe span { font-size: 12px; font-weight: 650; white-space: nowrap; }
+.kademe b { font-size: 24px; font-weight: 800; font-stretch: 68%; font-variant-numeric: tabular-nums; }
+.kademe small { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.kademe li.is-on > * { border-color: var(--ink); background: var(--sun); }
+.kademe li.is-on small { color: var(--ink); }
+.kademe-not { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }

@@ -20,6 +20,7 @@ export interface Product {
   seoTags?: string[]; // Gizli SEO etiketleri — müşteri görmez, JSON-LD'ye gömülür
   priceTiers?: { label: string; price: string }[]; // paylaşımlarda gösterilen onaylı fiyat satırları
   priceTiersSource?: string; // onay anındaki açıklama fiyat satırlarının özeti
+  discountTiers?: import('@/lib/indirim').DiscountTier[] | null; // yok/null: standart adet indirimi, []: indirim yok
   productCode?: string; // Sadece admin panelinde görünür, ürün yönetimi için
   createdAt: number;
   updatedAt: number;

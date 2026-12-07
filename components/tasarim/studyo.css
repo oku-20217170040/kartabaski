@@ -232,6 +232,10 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-finish-shot { display: grid; place-items: center; height: min(240px, 30vh); background: var(--paper-2); }
 .std-finish-shot img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .std-finish-price { font-size: 14px; }
+.std-price { display: grid; gap: 4px; }
+.std-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 0; }
+.std-total s { margin-left: 8px; color: var(--ink-3); }
+.std-total b { font-size: 24px; font-stretch: 68%; }
 .std-finish-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
 .std-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 650; cursor: pointer; }
 .std-check input { width: 22px; height: 22px; accent-color: var(--ink); }

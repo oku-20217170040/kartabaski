@@ -32,6 +32,7 @@ npm run test:coverage # Jest with coverage report
 
 **KAR-TA BASKI** is an online mug printing (kupa baskı) catalog and order site (Next.js 14 App Router + Firebase + Cloudinary).
 There is a cart (`/sepet`) that creates an order, but no online payment: the final price is confirmed over WhatsApp. Prices follow the owner's price list: each product description lists single, set and 45+ tiers, `priceMax` (or `priceMin`) holds the single-unit price, and `configurator_cups.price` must match it. Blog posts quote prices too: update them together.
+Quantity discount (`lib/indirim.ts`, supersedes the set / 45+ tiers of the old list): default 5+ 25%, 20+ 35%, 45+ 50%; product field `discountTiers` overrides (absent = default, `[]` = none). Counted per product across cart lines; the server recalculates (`unitPrice` discounted, `listPrice` original).
 
 ### Data Flow
 

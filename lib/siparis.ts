@@ -13,6 +13,7 @@ import { ProductSchema } from './schemas';
 import { displayTitle } from './format';
 import { formatAddress } from './address';
 import { cartTotal } from './cart';
+import { priceLines } from './indirim';
 import { getActive, getPriceMin, getSlug, getTitle } from './product-utils';
 import { looksLikeImage } from './image-sniff';
 import type { ConfiguratorCup, ConfiguratorDesign, Product } from '@/types';
@@ -90,6 +91,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
     category: p.category,
     active: getActive(p),
     colors: (p.colors ?? []).map((c) => c.name),
+    ...(p.discountTiers ? { discountTiers: p.discountTiers } : {}),
   }))];
 }
 
@@ -129,6 +131,10 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
       back: back ? compact({ ...settleSide(backSide), ready: findReady(backReadyId), files: [] }) : undefined,
     }));
   });
+  // Adet indirimi sunucuda hesaplanır; indirimli satır liste fiyatını da saklar.
+  const priced = priceLines(lines.map((l) => ({
+    ...(l as unknown as OrderLine), discountTiers: products.get(l.productId as string)?.discountTiers,
+  }))).map(({ discountTiers: _tiers, listPrice, ...l }) => (listPrice > l.unitPrice ? { ...l, listPrice } : l));
   const token = randomBytes(16).toString('hex');
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
@@ -137,8 +143,8 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     ...compact(contact),
     address: formatAddress(contact),
     code: makeOrderCode(randomInt),
-    items: lines,
-    total: cartTotal(lines as unknown as OrderLine[]),
+    items: priced,
+    total: cartTotal(priced),
     // 45 adetten fazlasında kargo WhatsApp'ta belirlenir: alan yazılmaz.
     ...((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(input.items.reduce((n, i) => n + i.qty, 0))),
     status: 'yukleniyor', createdAt: now, updatedAt: now, kvkkAt: now,

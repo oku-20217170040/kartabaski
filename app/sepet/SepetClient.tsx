@@ -11,6 +11,7 @@ import { useCart } from '@/lib/cart-context';
 import { loadFile } from '@/lib/cart-files';
 import { cartImageSrc } from '@/lib/cart-products';
 import { cartTotal, clampQty, MAX_QTY, reconcileCart } from '@/lib/cart';
+import { nextStep, priceLines, qtyByProduct, tiersFor } from '@/lib/indirim';
 import type { CartItem, CartProductInfo } from '@/lib/cart-types';
 import { getCartProductInfoAction } from '@/lib/actions-siparis';
 import { submitOrder } from '@/lib/siparis-client';
@@ -96,7 +97,13 @@ export default function SepetClient() {
   }, [ready, idsKey, recheck]);
 
   const { available, unavailable } = useMemo(() => reconcileCart(items, info), [items, info]);
-  const total = cartTotal(available);
+  const priced = priceLines(available);
+  const total = cartTotal(priced);
+  const listTotal = cartTotal(priced.map((i) => ({ unitPrice: i.listPrice, qty: i.qty })));
+  const saved = listTotal - total;
+  const productQty = qtyByProduct(available);
+  /** "Daha ucuz" ipucu her üründe bir kez, listede en üstteki satırında gösterilir. */
+  const hintKeys = new Set(Array.from(new Map(available.map((i) => [i.productId, i.key])).values()));
   const unpriced = available.filter((i) => i.unitPrice <= 0).length;
   const qtyTotal = available.reduce((s, i) => s + i.qty, 0);
   const shipping = shippingFee(qtyTotal);
@@ -178,7 +185,13 @@ export default function SepetClient() {
     );
   }
 
-  const row = (item: CartItem, off: boolean) => (
+  const upsell = (item: CartItem & { listPrice: number }) => {
+    if (!hintKeys.has(item.key) || item.listPrice <= 0) return null;
+    const next = nextStep(item.listPrice, productQty.get(item.productId) ?? item.qty, tiersFor(item));
+    return next && <p className="cart-upsell">Bu üründen {next.need} adet daha ekleyin, tanesi {fmt(next.unit)}₺ olsun.</p>;
+  };
+
+  const row = (item: CartItem & { listPrice: number }, off: boolean) => (
     <li key={item.key} className={`cart-row${off ? ' is-off' : ''}`}>
       <Link href={lineHref(item.slug)} className="cart-thumb" aria-label={item.title}>
         <Thumb item={item} />
@@ -199,7 +212,13 @@ export default function SepetClient() {
             <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>
             <SatirEkleri item={item} busy={busy} />
             <div className="cart-row-price">
-              {item.unitPrice > 0 ? <>{formatPriceRange(item.unitPrice, 0)}<small> &apos;den başlayan / adet</small></> : 'Fiyat için yazın'}
+              {item.unitPrice > 0 ? (
+                <>
+                  {item.listPrice > item.unitPrice && <s>{formatPriceRange(item.listPrice, 0)}</s>}
+                  {formatPriceRange(item.unitPrice, 0)}<small> / adet</small>
+                  {item.listPrice > item.unitPrice && <em>%{Math.round((1 - item.unitPrice / item.listPrice) * 100)} indirim</em>}
+                </>
+              ) : 'Fiyat için yazın'}
             </div>
             <div className="cart-row-controls">
               <div className="cart-qty" role="group" aria-label={`${item.title} adedi`}>
@@ -214,8 +233,9 @@ export default function SepetClient() {
                 />
                 <button type="button" onClick={() => setQty(item.key, item.qty + 1)} disabled={item.qty >= MAX_QTY || busy} aria-label="Adedi artır">+</button>
               </div>
-              {item.unitPrice > 0 && <span className="cart-row-line">≈ {fmt(item.unitPrice * item.qty)}₺</span>}
+              {item.unitPrice > 0 && <span className="cart-row-line">{fmt(item.unitPrice * item.qty)}₺</span>}
             </div>
+            {upsell(item)}
           </>
         )}
       </div>
@@ -229,8 +249,9 @@ export default function SepetClient() {
     <div className="cart-layout">
       <section aria-label="Sepet ürünleri">
         <ul className="cart-list">
-          {available.map((i) => row(i, false))}
-          {unavailable.map((i) => row(i, true))}
+          {/* En son eklenen en üstte. */}
+          {[...priced].reverse().map((i) => row(i, false))}
+          {unavailable.map((i) => row({ ...i, listPrice: i.unitPrice }, true))}
         </ul>
         <Link href="/#urunler" className="cart-more">Başka kupa ekleyin</Link>
       </section>
@@ -238,7 +259,8 @@ export default function SepetClient() {
       <aside className="cart-side" aria-label="Sipariş özeti">
         <div className="cart-summary">
           <dl className="cart-summary-rows">
-            <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `≈ ${fmt(total)}₺` : 'Fiyat için yazın'}</dd></div>
+            <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `${fmt(listTotal)}₺` : 'Fiyat için yazın'}</dd></div>
+            {saved > 0 && <div className="cart-saved"><dt>Adet indirimi</dt><dd>−{fmt(saved)}₺</dd></div>}
             {shipping !== 0 && <div><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : `${fmt(shipping)}₺`}</dd></div>}
           </dl>
           <div className="cart-summary-line">
@@ -247,8 +269,8 @@ export default function SepetClient() {
           </div>
           <p className="cart-hint">
             {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.
-            Fiyatlar &quot;başlayan&quot; birim fiyatlardır{unpriced > 0 ? ` (${unpriced} ürün için fiyat sorulacak)` : ''}.
-            Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödeme bu sitede alınmaz.
+            {unpriced > 0 ? ` ${unpriced} ürün için fiyat sorulacak.` : ''}{' '}
+            Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödemeyi sonraki sayfada havale / EFT ile yaparsınız.
           </p>
         </div>
 

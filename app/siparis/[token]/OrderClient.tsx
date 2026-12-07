@@ -12,7 +12,8 @@ import { CustomerOrder, lineFiles, lineSides, orderImageUrl, orderMessage, order
 import { lineHref } from '@/lib/configurator-lines';
 import { cartImageSrc } from '@/lib/cart-products';
 import { trackEvent } from '@/lib/analytics-client';
-import type { BankAccount } from '@/lib/odeme';
+import { money, type BankAccount } from '@/lib/odeme';
+import OdemeCubugu from './OdemeCubugu';
 import OdemeKart from './OdemeKart';
 
 const fmt = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
@@ -36,25 +37,51 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
     />
   );
 
+  const waButton = (
+    <a
+      className="btn btn-primary ord-wa"
+      href={waHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackEvent('whatsapp', { src: 'siparis' })}
+    >
+      <WhatsAppIcon /> {order.status === 'yeni' ? 'WhatsApp’tan gönderin' : 'WhatsApp’tan yazın'}
+    </a>
+  );
+
+  // Ödeme bekleniyorsa kalan tutar; üstteki adım listesi ve alttaki çubuk bununla görünür.
+  const left = order.payment.left ?? order.payment.due;
+  const payLeft = bank && !tracking.cancelled && !order.payment.paidAt && left !== null && left > 0 ? left : null;
+
   return (
     <div className="wrap ord">
       <header className="ord-head">
         <p className="ord-status" role="status">{headline}</p>
         <h1 className="h2 ord-title">Sipariş {orderNo(order)}</h1>
-        <p>
-          {order.status === 'yeni'
-            ? 'Son adım: aşağıdaki düğmeyle bize WhatsApp’tan haber verin. Mesaja yalnızca bu sayfanın bağlantısı eklenir.'
-            : 'Gelişmeleri bu sayfadan takip edebilirsiniz. Sorunuz olursa WhatsApp’tan yazın.'}
-        </p>
-        <a
-          className="btn btn-primary ord-wa"
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackEvent('whatsapp', { src: 'siparis' })}
-        >
-          <WhatsAppIcon /> {order.status === 'yeni' ? 'WhatsApp’tan gönderin' : 'WhatsApp’tan yazın'}
-        </a>
+        {payLeft !== null && order.status === 'yeni' ? (
+          <div className="ord-todo">
+            <p className="ord-todo-title">Henüz bitmedi: 2 adım kaldı</p>
+            <ol>
+              <li>
+                <p><b>Bize WhatsApp’tan haber verin</b> Mesaja yalnızca bu sayfanın bağlantısı eklenir.</p>
+                {waButton}
+              </li>
+              <li>
+                <p><b>{money(payLeft)} ödemenizi yapın</b> Havale / EFT ile, şimdi ya da tasarımı onayladıktan sonra.</p>
+                <a className="btn btn-pay" href="#odeme">Ödeme yapın</a>
+              </li>
+            </ol>
+          </div>
+        ) : (
+          <>
+            <p>
+              {order.status === 'yeni'
+                ? 'Son adım: aşağıdaki düğmeyle bize WhatsApp’tan haber verin. Mesaja yalnızca bu sayfanın bağlantısı eklenir.'
+                : 'Gelişmeleri bu sayfadan takip edebilirsiniz. Sorunuz olursa WhatsApp’tan yazın.'}
+            </p>
+            {waButton}
+          </>
+        )}
         <p className="ord-code">
           Sipariş kodunuz <b>{orderNo(order)}</b>. Durumu <Link href={`/siparis-takip?kod=${orderNo(order)}`}>sipariş takibi</Link> sayfasından bu kodla da görebilirsiniz.
         </p>
@@ -71,6 +98,7 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
           waHref={waHref}
         />
       )}
+      {payLeft !== null && <OdemeCubugu amount={money(payLeft)} />}
       <Timeline tracking={tracking} />
       {order.shipping && <Shipment shipping={order.shipping} />}
       {order.proof?.state !== 'bekliyor' && review}
@@ -91,7 +119,8 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
                 <h2 className="h3"><Link href={lineHref(item.slug)}>{item.title}</Link></h2>
                 <p>
                   {item.qty} adet{item.color ? ` · ${item.color}` : ''}
-                  {item.unitPrice > 0 ? ` · ${fmt(item.unitPrice)}₺’den başlayan` : ''}
+                  {item.unitPrice > 0 ? ` · tanesi ${fmt(item.unitPrice)}₺` : ''}
+                  {item.listPrice ? <> <s>{fmt(item.listPrice)}₺</s> (adet indirimi)</> : ''}
                 </p>
                 {item.back && <p><b>İki yüze baskı</b></p>}
                 {(item.pdfs?.length ?? 0) > 0 && <p>{item.pdfs.length} PDF baskı dosyası gönderdiniz.</p>}
