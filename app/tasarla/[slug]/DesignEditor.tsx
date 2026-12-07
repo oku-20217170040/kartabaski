@@ -275,6 +275,10 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
       const handed = wanted ? null : takeHandoff(slug);
       if (handed) {
         await store.put('front', handoffSide(handed));
+        if (handed.sides) {
+          if (handed.sides.back) await store.put('back', handed.sides.back);
+          setTwoSided(Boolean(handed.sides.back));
+        }
         if (handed.photoLost) setError('Fotoğraf taşınamadı. “Fotoğraf” bölümünden yeniden ekleyin.');
       } else if (!wanted && saved) setRestored(true);
     };

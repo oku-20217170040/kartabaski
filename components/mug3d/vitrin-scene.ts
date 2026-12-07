@@ -1,19 +1,23 @@
 /**
  * Ana sayfadaki gerçek zamanlı Latte Fincanı: boştayken yavaşça döner, sürüklenince her yöne çevrilir,
  * iki parmakla (ya da tıklandıktan sonra tekerlekle) yakınlaşır. Gövde ölçüleri tools/latte-render/model.py ile
- * aynıdır; T kulp o modelden dışa verilir. Baskı, kulp sağdayken karşıya bakan yüze yapılır.
+ * aynıdır; T kulp o modelden dışa verilir. Ön yüz baskısı kulp soldayken, arka yüz sağdayken karşıya bakar.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PrintContent } from '@/lib/mug-print';
 import { drawPrint } from '@/lib/mug-print';
+import { mugModelFor, printSize } from '@/lib/mug3d';
+import { SIDE_LABELS, SideId } from '@/lib/design-sides';
 
 const HEIGHT = 0.9375;
 const BODY = '#F6F2E5';
-const PRINT = { angle: 2.5, height: 0.67, centerY: 0.55, radius: 0.5012 };
+/** Baskı alanının en/boy oranı tasarım ekranı ve baskı dosyasıyla aynıdır. */
+const SHEET = printSize(mugModelFor('Latte Fincanı')!, 1400);
+const PRINT = { height: 0.67, centerY: 0.55, radius: 0.5012, angle: (0.67 * SHEET.width) / (SHEET.height * 0.5012) };
 const FOV = 14;
 /** Poster (önceden çizilmiş kare) ile aynı kadraj: dönmeye başlayınca eksene ortalanıp biraz uzaklaşır. */
-const POSTER = { x: 0.17, half: 0.7 };
+const POSTER = { x: -0.17, half: 0.7 };
 const SPIN = { x: 0, half: 0.86 };
 const CENTER_Y = 0.455;
 const HOME_TILT = (6 * Math.PI) / 180;
@@ -94,7 +98,7 @@ export interface VitrinSceneOptions {
 
 export async function createVitrinScene(host: HTMLElement, options: VitrinSceneOptions) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.18;
 
@@ -116,20 +120,27 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
   mug.add(new THREE.Mesh(new THREE.LatheGeometry(bodyProfile(), 128), porcelain));
   const gltf = await new GLTFLoader().loadAsync('/vitrin/latte/latte-kulp.glb');
   gltf.scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = o.name === 'tutamak' ? colored : porcelain; });
+  // Modelde kulp sağda; baskıda "ön yüz" kulp soldayken karşıya bakandır.
+  gltf.scene.rotation.y = Math.PI;
   mug.add(gltf.scene);
 
-  const sheet = document.createElement('canvas');
-  sheet.width = 1400;
-  sheet.height = Math.round((1400 * PRINT.height) / (PRINT.radius * PRINT.angle));
-  const texture = new THREE.CanvasTexture(sheet);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const print = new THREE.Mesh(
-    new THREE.CylinderGeometry(PRINT.radius, PRINT.radius, PRINT.height, 128, 1, true, -PRINT.angle / 2, PRINT.angle),
-    new THREE.MeshPhysicalMaterial({ ...glaze, map: texture, transparent: true, depthWrite: false }),
-  );
-  print.position.y = PRINT.centerY;
-  mug.add(print);
+  const face3d = (middle: number) => {
+    const sheet = document.createElement('canvas');
+    sheet.width = SHEET.width;
+    sheet.height = SHEET.height;
+    const texture = new THREE.CanvasTexture(sheet);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(PRINT.radius, PRINT.radius, PRINT.height, 96, 1, true, middle - PRINT.angle / 2, PRINT.angle),
+      new THREE.MeshPhysicalMaterial({ ...glaze, map: texture, transparent: true, depthWrite: false }),
+    );
+    mesh.position.y = PRINT.centerY;
+    mug.add(mesh);
+    return { sheet, texture, mesh };
+  };
+  const prints = { front: face3d(0), back: face3d(Math.PI) };
+  prints.back.mesh.visible = false;
 
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1.5, 1.5),
@@ -171,8 +182,7 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
 
   const draw = () => {
     place(view, boxAspect, options.bleed);
-    renderer.render(scene, camera);
-  };
+    renderer.render(scene, camera);  };
 
   const request = () => { if (!frame && !disposed && visible) frame = requestAnimationFrame(tick); };
 
@@ -207,7 +217,8 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
     if (moving || !paused) request();
   };
 
-  const wake = () => { last = performance.now(); request(); };
+  // Saat yalnız döngü dururken kurulur: her harekette kurulursa kareler arası süre sıfıra iner, fincan takılır.
+  const wake = () => { if (!frame) last = performance.now(); request(); };
   const touched = () => { velocity = 0; spin = 0; idleAt = performance.now() + IDLE_MS; goal.framing = 1; };
 
   const resize = () => {
@@ -225,10 +236,15 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
   wake();
 
   return {
-    paint: (content: PrintContent) => {
-      drawPrint(sheet, content);
-      texture.needsUpdate = true;
-      draw();
+    paint: (front: PrintContent, back?: PrintContent) => {
+      drawPrint(prints.front.sheet, front);
+      prints.front.texture.needsUpdate = true;
+      prints.back.mesh.visible = Boolean(back);
+      if (back) {
+        drawPrint(prints.back.sheet, back);
+        prints.back.texture.needsUpdate = true;
+      }
+      wake();
     },
     setHandle: (color: string) => { colored.color.set(color); draw(); },
     /** Parmak değdi: dönüş durur. */
@@ -247,33 +263,51 @@ export async function createVitrinScene(host: HTMLElement, options: VitrinSceneO
       wake();
     },
     /** Baskılı yüz karşıya gelir (yazı yazılırken, renk seçilirken). */
-    face: (waitMs = IDLE_MS * 2) => {
+    face: (side: SideId = 'front', waitMs = IDLE_MS * 2) => {
       touched();
       const full = Math.PI * 2;
-      goal.turn = Math.round(view.turn / full) * full;
+      const target = side === 'back' ? Math.PI : 0;
+      goal.turn = target + Math.round((view.turn - target) / full) * full;
       goal.tilt = HOME_TILT;
       goal.zoom = 1;
       idleAt = performance.now() + waitMs;
       wake();
     },
     setPaused: (on: boolean) => { paused = on; if (!on) idleAt = performance.now() + IDLE_MS; wake(); },
-    /** Sepet görüntüsü: baskı karşıda, zemin renginde JPEG. */
-    snapshot: (background: string): Promise<Blob | null> => {
+    /** Sepet görüntüsü: zemin renginde JPEG. İki yüzlüde ön ve arka yan yana, altlarında adlarıyla. */
+    snapshot: (background: string, twoSided = false): Promise<Blob | null> => {
       const size = renderer.getSize(new THREE.Vector2());
       const ratio = renderer.getPixelRatio();
       renderer.setPixelRatio(1);
       renderer.setSize(1008, 840, false);
-      // Sepetteki küçük resim kare kırpılır: fincan ve tutamak ortadaki karede kalsın.
-      place({ turn: 0, tilt: HOME_TILT, zoom: 1, framing: 0 }, 1.2, 0.13);
-      renderer.render(scene, camera);
       const out = document.createElement('canvas');
-      out.width = 1008;
+      out.width = twoSided ? 1680 : 1008;
       out.height = 840;
       const ctx = out.getContext('2d');
       if (ctx) {
         ctx.fillStyle = background;
         ctx.fillRect(0, 0, out.width, out.height);
-        ctx.drawImage(canvas, 0, 0);
+        // Sepetteki küçük resim kare kırpılır: fincan ve tutamak ortadaki karede kalsın.
+        const shoot = (side: SideId) => {
+          place({ turn: side === 'back' ? Math.PI : 0, tilt: HOME_TILT, zoom: 1, framing: 0 }, 1.2, 0.13);
+          // Arkada kulp sağdadır: kadraj ona göre kayar.
+          if (side === 'back') camera.position.x -= 2 * POSTER.x;
+          renderer.render(scene, camera);
+        };
+        if (twoSided) {
+          (['front', 'back'] as const).forEach((side, i) => {
+            shoot(side);
+            ctx.drawImage(canvas, 84, 0, 840, 840, i * 840, 0, 840, 840);
+            // Açık zeminde koyu, koyu zeminde beyaz ad.
+            ctx.fillStyle = new THREE.Color(background).getHSL({ h: 0, s: 0, l: 0 }).l > 0.65 ? '#17171A' : '#fff';
+            ctx.font = "700 42px 'Archivo Variable', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.fillText(SIDE_LABELS[side], i * 840 + 420, 800);
+          });
+        } else {
+          shoot('front');
+          ctx.drawImage(canvas, 0, 0);
+        }
       }
       renderer.setPixelRatio(ratio);
       renderer.setSize(size.x, size.y, false);

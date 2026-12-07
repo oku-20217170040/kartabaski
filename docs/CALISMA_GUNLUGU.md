@@ -19,6 +19,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Vitrinde ön / arka yerleştirme penceresi ve çevirme takılması
+- Neden: Sahip, fotoğraf eklenince tasarımcıdaki gibi bir yerleştirme alanı istedi (ön ve arka yüz); fincanı elle çevirirken takılma ve donma sürüyordu.
+- Ne: "Fotoğraf ekleyin" geçici bir pencere açar: düz baskı alanı, canlı fincan, ön / arka sekmesi, fotoğraf ve yazı ekleme, arka plan silme. "Tamam" sonrası vitrinde "Tasarımı düzenle" ve × kalır. Sepet ve "Tasarıma devam et" iki yüzü de taşır.
+- Nasıl: Takılmanın nedeni her parmak hareketinin animasyon saatini sıfırlamasıydı (`vitrin-scene.ts`, `wake`). `components/VitrinPanel.tsx` tasarımcının `Tahta` bileşenini kullanır; `lib/vitrin-tasarim.ts`, `devir.ts` (`sides`). Vitrin artık tasarımcı ve baskıyla aynı: ön yüz kulp soldayken görünen yüz (önceden vitrin tersini gösteriyordu).
+- Doğrulama: Tür kontrolü, lint, Jest. Yerelde 360×640 ve 1280×800: iki yüze fotoğraf, yazı, sürükleme, sepete ekleme, tasarımcıya aktarma; konsol temiz.
+- Açık: Akıcılık ölçülemedi (test panelinde animasyon saniyede ~3 kare); gerçek telefonda ve bilgisayarda elle denenmeli.
+
 ## 07.12.2026 — Vitrin fincanı gerçek zamanlı 3D oldu
 - Neden: Sahip, önceden çizilmiş karelerle çevirmeyi kesik ve yarım buldu; fincanın kendiliğinden dönmesini, her yönden bakılıp yakınlaştırılmasını, yazı ve fotoğrafın fincana işlenmiş görünmesini, kesik çizginin ve alttaki fotoğraf kontrollerinin kalkmasını istedi.
 - Ne: Fincan dokunulmadıkça yavaşça döner; parmak ya da fareyle tam tur çevrilir, üstten ve alttan bakılır, iki parmak ya da tekerlekle yakınlaşır (tekerlek fincana tıkladıktan sonra, sayfa kaymasın diye). Yazı yazılırken ve renk seçilirken baskılı yüz karşıya gelir. Fotoğrafta yalnız "Değiştir", "Arka planı sil", × kaldı.

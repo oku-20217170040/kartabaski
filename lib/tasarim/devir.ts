@@ -3,10 +3,14 @@
 import type { DesignSide } from '../cart-types';
 import { Placement, clampPlacement } from '../photo-layout';
 import { DecoratedStyle, isDecorated, styleLayers } from '../vitrin-stil';
+import { Layer, parseLayers } from './model';
 
 const KEY = 'kartabaski-vitrin-devir';
 export const HANDOFF_TTL_MS = 10 * 60_000;
 const FILE_ID = /^[A-Za-z0-9-]{1,64}$/;
+
+/** Vitrin penceresinde yerleştirilen bir yüz. */
+export interface HandSide { photos: string[]; layers: Layer[] }
 
 export interface Handoff {
   slug: string;
@@ -14,12 +18,21 @@ export interface Handoff {
   font: 'duz' | 'el';
   /** Süslü vitrin stili (yalnız fotoğrafsız). */
   style?: DecoratedStyle;
+  sides?: { front: HandSide; back?: HandSide };
   photo?: string;
   placement?: Placement;
   removeBg?: boolean;
   /** Fotoğraf cihaza yazılamadı: ekran yeniden ister. */
   photoLost?: boolean;
   at: number;
+}
+
+function parseSide(input: unknown): HandSide | undefined {
+  const d = input as { photos?: unknown; layers?: unknown } | undefined;
+  const layers = parseLayers(d?.layers);
+  if (!layers || !Array.isArray(d?.photos)) return undefined;
+  if (!d.photos.every((p): p is string => typeof p === 'string' && FILE_ID.test(p))) return undefined;
+  return { photos: d.photos.slice(0, 8), layers };
 }
 
 /** Bu kupaya ait, yeni ve içi dolu bir aktarım varsa döner. */
@@ -30,14 +43,19 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
     if (d.slug !== slug || typeof d.at !== 'number' || now - d.at > HANDOFF_TTL_MS) return null;
     const text = typeof d.text === 'string' ? d.text.trim().slice(0, 40) : '';
     const photo = typeof d.photo === 'string' && FILE_ID.test(d.photo) ? d.photo : undefined;
-    if (!text && !photo && d.photoLost !== true) return null;
+    const given = d.sides as { front?: unknown; back?: unknown } | undefined;
+    const front = parseSide(given?.front);
+    const back = parseSide(given?.back);
+    const sides = front && (front.layers.length || back?.layers.length) ? { front, ...(back ? { back } : {}) } : undefined;
+    if (!text && !photo && !sides && d.photoLost !== true) return null;
     const p = d.placement as Placement | undefined;
     const placed = p && [p.x, p.y, p.scale, p.rotate].every((n) => Number.isFinite(n));
     return {
       slug,
       text,
       font: d.font === 'el' ? 'el' : 'duz',
-      ...(!photo && text && isDecorated(d.style) ? { style: d.style } : {}),
+      ...(!photo && !sides && text && isDecorated(d.style) ? { style: d.style } : {}),
+      ...(sides ? { sides } : {}),
       ...(photo ? { photo, ...(placed ? { placement: clampPlacement(p) } : {}), ...(d.removeBg === true ? { removeBg: true } : {}) } : {}),
       ...(d.photoLost === true ? { photoLost: true } : {}),
       at: d.at,
@@ -48,7 +66,9 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
 }
 
 /** Tasarım ekranının beklediği yüz kaydı. */
-export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg'> => (h.style
+export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg'> => (h.sides
+  ? h.sides.front
+  : h.style
   ? { photos: [], layers: styleLayers(h.style, h.text) }
   : { photos: h.photo ? [h.photo] : [], text: h.text || undefined, font: h.font, placement: h.placement, removeBg: h.removeBg });
 
