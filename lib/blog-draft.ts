@@ -128,7 +128,7 @@ export function buildLlmPrompt(topic: BlogTopic, products: Product[], extraKeywo
     'Önerilen bölüm başlıkları:',
     outline,
     'Markanın değişmez gerçekleri (bunların dışında somut iddia, fiyat, oran ya da istatistik UYDURMA):',
-    '- Minimum sipariş adedi yok; tek adet de basılır. Aynı üründen 5 adet ve üzerinde adet fiyatı düşer (adet arttıkça indirim artar).',
+    '- Minimum sipariş adedi yok; tek adet de basılır. Aynı üründen adet arttıkça adet fiyatı düşer (oran ve adet sınırı yazma).',
     '- Sipariş sitedeki sepetten ya da WhatsApp üzerinden verilir; ödeme havale / EFT iledir, kartla online ödeme yoktur.',
     '- Tasarım ücretsiz hazırlanır; baskıdan önce dijital önizleme gönderilir, onay olmadan baskı yapılmaz.',
     '- Onaydan sonra yaklaşık 3 iş günü içinde kargoya verilir; Türkiye geneline gönderim yapılır. Kargo ücreti 1–9 adet için 89 TL, 10–20 adet için 120 TL, 21–45 adet için 190 TL.',

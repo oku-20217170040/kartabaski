@@ -49,7 +49,7 @@ export default async function KisPage() {
         <div className="ikili">
           <section className="ikili-blok" aria-labelledby="kis-kurumsal">
             <h2 id="kis-kurumsal" className="h2">Ekibe ve müşterilere<br />teşekkür kupası</h2>
-            <p>5 adetten itibaren adet fiyatı düşer, adet arttıkça indirim artar. Logonuzu ve varsa isim listesini gönderin; önce kupanın üstünde gösterelim, onaylarsanız basalım.</p>
+            <p>Adet arttıkça adet fiyatı düşer. Logonuzu ve varsa isim listesini gönderin; önce kupanın üstünde gösterelim, onaylarsanız basalım.</p>
             <Link href="/kurumsal" className="btn btn-light">Toplu sipariş için teklif isteyin</Link>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-simge.webp" alt="Küçük logo baskılı yeşil kulplu kupa" loading="lazy" />

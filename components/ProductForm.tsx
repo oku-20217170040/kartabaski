@@ -7,7 +7,8 @@ import { Product, ProductColor, CATEGORIES, Category } from '@/types';
 import ImageGallery from '@/components/admin/ImageGallery';
 import ColorVariants from '@/components/admin/ColorVariants';
 import IndirimEditor, { discountModeOf } from '@/components/admin/IndirimEditor';
-import { readDrafts, toDrafts } from '@/lib/indirim';
+import { DEFAULT_TIERS, readDrafts, toDrafts } from '@/lib/indirim';
+import { getStandardTiersAction } from '@/lib/actions-indirim';
 import { deleteUploaded, toSlug } from '@/components/admin/upload';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
@@ -47,6 +48,8 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
     mode: discountModeOf(initial?.discountTiers),
     drafts: toDrafts(initial?.discountTiers ?? []),
   }));
+  const [standard, setStandard] = useState(DEFAULT_TIERS);
+  useEffect(() => { getStandardTiersAction().then(setStandard).catch(() => {}); }, []);
   const [category, setCategory] = useState<Category>(initial?.category || 'Sihirli Kupa');
   const [active, setActive] = useState(initial?.active ?? true);
   const [deliveryDays, setDeliveryDays] = useState(String(initial?.deliveryDays || '3'));
@@ -353,6 +356,7 @@ export default function ProductForm({ initial, onSubmit, submitLabel }: Props) {
           mode={discount.mode}
           drafts={discount.drafts}
           base={Number(price) || 0}
+          standard={standard}
           onChange={(mode, drafts) => { setDiscount({ mode, drafts }); clearError('discount'); }}
         />
 

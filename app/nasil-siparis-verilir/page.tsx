@@ -25,7 +25,7 @@ const FAQ = [
   { q: 'Tasarımım yoksa ne yapmalıyım?', a: 'Fotoğrafınızı, logonuzu ya da yazdırmak istediğiniz metni gönderin. Tasarımı ücretsiz olarak biz hazırlıyoruz.' },
   { q: 'Baskıdan önce sonucu görebilir miyim?', a: 'Evet. Dijital önizleme gönderiyoruz ve siz onaylamadan baskıya geçmiyoruz.' },
   { q: 'Siparişim ne zaman kargoya verilir?', a: 'Tasarım onayından sonra 3 iş günü içinde. Türkiye’nin her yerine gönderim yapıyoruz.' },
-  { q: 'Toplu siparişte indirim var mı?', a: 'Evet. Aynı üründen 5 adet ve üzerinde adet fiyatı düşer, adet arttıkça indirim artar; 45 adet ve üzerinde yarı fiyata kadar iner. Güncel fiyatlar her ürünün sayfasında yazar, indirim sepette kendiliğinden uygulanır.' },
+  { q: 'Toplu siparişte indirim var mı?', a: 'Evet. Aynı üründen aldığınız adet arttıkça adet fiyatı düşer. Güncel fiyatlar her ürünün sayfasında yazar, indirim sepette kendiliğinden uygulanır.' },
 ];
 
 export default function NasilSiparisVerilirPage() {

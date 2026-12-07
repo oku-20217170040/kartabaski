@@ -26,7 +26,8 @@ import { drawPrint } from '@/lib/mug-print';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { useCart } from '@/lib/cart-context';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
-import { nextStep, tiersFor, unitPriceAt } from '@/lib/indirim';
+import { nudge, tiersFor, unitPriceAt } from '@/lib/indirim';
+import TesvikKutusu from '@/components/TesvikKutusu';
 import { saveFile } from '@/lib/cart-files';
 import { cartImageSrc, productToCartItem } from '@/lib/cart-products';
 import { MAX_QTY, NOTE_MAX, clampQty } from '@/lib/cart';
@@ -583,7 +584,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   const tiers = tiersFor(product);
   const others = cart.items.reduce((n, i) => (i.productId === product.id && i.key !== lineKey ? n + i.qty : n), 0);
   const unit = unitPriceAt(base, qty + others, tiers);
-  const next = base > 0 ? nextStep(base, qty + others, tiers) : null;
+  const cartQty = cart.items.reduce((n, i) => (i.key !== lineKey ? n + i.qty : n), qty);
+  const next = nudge(base, qty + others, cartQty, tiers);
 
   /** Açık panel: seçili öğenin aracı ya da menü sekmesi (masaüstünde bir sekme hep açıktır). */
   const shownTool = layer && tool ? tool : null;
@@ -860,7 +862,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
                   <span>{qty} × {formatPriceRange(unit, 0)}{unit < base && <s>{formatPriceRange(base, 0)}</s>}</span>
                   <b>{formatPriceRange(unit * qty, 0)}</b>
                 </p>
-                {next && <p className="kademe-not">{next.need} adet daha alırsanız tanesi {formatPriceRange(next.unit, 0)} olur.</p>}
+                {next && <TesvikKutusu nudge={next} qty={qty + others} onAdd={(need) => setQty(clampQty(qty + need))} />}
+                {next && <p className="kademe-not">Her kupaya ayrı isim yazabilirsiniz, indirim yine geçerli.</p>}
                 {others > 0 && <p className="kademe-not">Sepetinizdeki {others} adet de indirime sayıldı.</p>}
               </div>
             )}

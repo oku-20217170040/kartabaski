@@ -1,4 +1,5 @@
 // Adet indirimi: saf hesap (istemci ve sunucu ortak). Sunucu siparişte fiyatı bununla yeniden hesaplar.
+import { shippingFee } from './kargo';
 
 export type DiscountKind = 'yuzde' | 'tl';
 
@@ -18,9 +19,12 @@ export const DEFAULT_TIERS: DiscountTier[] = [
   { min: 45, kind: 'yuzde', value: 50 },
 ];
 
-/** Ürün alanı: yok / null = standart; boş liste = indirim yok. */
-export function tiersFor(p: { discountTiers?: DiscountTier[] | null }): DiscountTier[] {
-  return p.discountTiers ?? DEFAULT_TIERS;
+/**
+ * Ürün alanı: yok / null = standart; boş liste = indirim yok.
+ * `standard` panelden ayarlanır; sunucu ürünü istemciye vermeden önce bununla doldurur.
+ */
+export function tiersFor(p: { discountTiers?: DiscountTier[] | null }, standard: DiscountTier[] = DEFAULT_TIERS): DiscountTier[] {
+  return p.discountTiers ?? standard;
 }
 
 const sorted = (tiers: DiscountTier[]) => [...tiers].sort((a, b) => a.min - b.min);
@@ -68,6 +72,37 @@ export function nextStep(base: number, qty: number, tiers: DiscountTier[]): (Pri
   const current = unitPriceAt(base, qty, tiers);
   const row = priceRows(base, tiers).find((r) => r.from > qty && r.unit < current);
   return row ? { ...row, need: row.from - qty } : null;
+}
+
+export interface Nudge extends PriceRow {
+  need: number;
+  /** Ürün toplamındaki değişim (eksi: daha az ödenir). */
+  extra: number;
+  /** Kargo değişimi; null: kargo WhatsApp'ta belirlenecek. */
+  shipExtra: number | null;
+}
+
+/** "Az farkla fazlası": bir sonraki basamağa tamamlamanın gerçek bedeli. `cartQty` sepetin toplam adedidir. */
+export function nudge(base: number, productQty: number, cartQty: number, tiers: DiscountTier[]): Nudge | null {
+  const next = base > 0 ? nextStep(base, productQty, tiers) : null;
+  if (!next) return null;
+  const after = shippingFee(cartQty + next.need);
+  return {
+    ...next,
+    extra: next.from * next.unit - productQty * unitPriceAt(base, productQty, tiers),
+    shipExtra: after === null ? null : after - (shippingFee(cartQty) ?? 0),
+  };
+}
+
+/** Az alanın çok alandan fazla ödediği aralıklar (panelde uyarı için). */
+export function inversions(base: number, tiers: DiscountTier[]): { from: number; to: number; gap: number }[] {
+  const rows = priceRows(base, tiers);
+  return rows.slice(1).flatMap((r, i) => {
+    const target = r.from * r.unit;
+    const prev = rows[i];
+    const first = Math.max(prev.from, Math.floor(target / prev.unit) + 1);
+    return first < r.from ? [{ from: first, to: r.from, gap: (r.from - 1) * prev.unit - target }] : [];
+  });
 }
 
 interface Line {

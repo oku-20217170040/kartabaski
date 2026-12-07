@@ -19,6 +19,20 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 07.12.2026 — Teşvik paketi ve panelde "İndirim ve Kâr"
+- Neden: Sahip, müşteriyi daha çok almaya ikna eden gerçek teşvikler ve panelden yönetim istedi; basamak oranları ekip onayında olduğu için şimdilik aynı.
+- Ne: Sepete ekleme ekranında ve sepette "N adet daha yalnız X₺" (kargo farkı dahil; toplam düşüyorsa "az ödeyin"), ilerleme çubuğu, "N adet yap" düğmesi, "her kupaya ayrı isim" cümlesi. Panelde `/admin/indirim`: standart basamaklar, ters fiyat uyarısı, ürün maliyeti ve basamak başına kâr / zarar.
+- Nasıl: `nudge()` ve `inversions()` (`lib/indirim.ts`). Standart basamaklar `settings/indirim`, maliyetler `settings/maliyet` (herkese kapalı koleksiyon). Sunucu ürünü istemciye vermeden standardı `discountTiers` olarak doldurur. Sabit metinlerden adet ve yüzde çıkarıldı.
+- Doğrulama: Jest 968, tür kontrolü, lint; telefon genişliğinde sepet, ürün sayfası ve (sahte veriyle) panel sayfası. Panel girişle denenmedi, kaydetme canlıda denenmedi.
+- Açık: Tavan kuralı yapılmadı. Mevcut oranlarla bazı adetlerde ipucu "daha çok alın, az ödeyin" der; yeni basamaklar onaylanınca panelden girilecek.
+
+## 07.12.2026 — İndirim basamakları ve teşvik paketi (görüşme, kod yok)
+- Neden: Basamak sınırında çok alan daha az ödüyor; sahip ayrıca sitede daha çok almaya teşvik istedi.
+- Ne: Öneri 5+ %10, 10+ %18, 15+ %25, 20+ %30, 30+ %37, 45+ %45 ve tavan kuralı; ekip onayı bekleniyor. Teşvik paketi uygun bulundu: "az farkla fazlası" mesajı, tek dokunuşla tamamlama, ilerleme çubuğu, ayrı isim cümlesi; panelde standart basamak ayarı ve kâr görünümü.
+- Nasıl: Latte fiyatı üzerinden seçenekler karşılaştırıldı.
+- Doğrulama: yalnız hesap.
+- Açık: hiçbiri uygulanmadı. Maliyet bilgisi herkese açık ürün belgesine yazılmamalı.
+
 ## 07.12.2026 — Adet indirimi, sipariş sayfasında ödeme adımı, sepet sırası
 - Neden: Sahip bütün ürünlerde adede göre indirim istedi (1–4 standart, 5+ %25, 20+ %35, 45+ %50), ürün bazında elle değiştirilebilsin. İhsan: sipariş sayfasında ödeme çok aşağıda kalıyor, müşteri bitti sanıp çıkabilir. Ek istek: sepette son eklenen en üstte.
 - Ne: Ürün sayfasında ve tasarım ekranında adet–fiyat kutuları; sepette indirimli fiyat, indirim toplamı ve "N adet daha ekleyin" ipucu. Panelde ürün formunda "Adet İndirimi" (Standart / Bu ürüne özel / İndirim yok; yüzde ya da TL); Min/Max yerine tek "Tek adet fiyatı". Yeni siparişte ödeme bekliyorsa en üstte "Henüz bitmedi: 2 adım kaldı"; telefonda altta "Ödeme yapın" çubuğu.

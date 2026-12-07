@@ -4,6 +4,7 @@ import { listPublishedPosts } from '@/lib/posts';
 import { HOME_FAQ } from '@/lib/faq';
 import { displayTitle, formatPriceRange } from '@/lib/format';
 import { priceRows, rangeLabel, tiersFor } from '@/lib/indirim';
+import { getStandardTiers } from '@/lib/indirim-ayar';
 import { getActive, getDescription, getPriceMax, getPriceMin, getShortDesc, getSlug, getTitle } from '@/lib/product-utils';
 import { plainText } from '@/lib/seo-text';
 import { PHONE, PHONE_DISPLAY, SITE_NAME } from '@/lib/constants';
@@ -17,8 +18,9 @@ export async function GET() {
     getProductsServer().catch(() => []),
     listPublishedPosts(60).catch(() => []),
   ]);
+  const standard = await getStandardTiers();
   const productLines = products.filter(getActive).map((p) => {
-    const rows = priceRows(getPriceMin(p), tiersFor(p));
+    const rows = priceRows(getPriceMin(p), tiersFor(p, standard));
     const tiers = rows.length ? ` Adede göre adet fiyatı: ${rows.map((r) => `${rangeLabel(r)} ${r.unit}₺`).join(', ')}.` : '';
     const price = getPriceMin(p) ? ` Fiyat: ${formatPriceRange(getPriceMin(p), getPriceMax(p))}.${tiers}` : '';
     return `- [${displayTitle(getTitle(p))}](${SITE_URL}/urun/${getSlug(p) || p.id}): ${plainText(getDescription(p) || getShortDesc(p), 900)}${price}`;

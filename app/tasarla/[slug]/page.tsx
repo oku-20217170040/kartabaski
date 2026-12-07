@@ -9,6 +9,8 @@ import { readyTemplates } from '@/lib/hazir-tasarimlar';
 import { popularTemplates } from '@/lib/sablon-populer';
 import { SHARE_TOKEN_RE } from '@/lib/paylasim-turleri';
 import DesignEditor from './DesignEditor';
+import { getStandardTiers } from '@/lib/indirim-ayar';
+import { tiersFor } from '@/lib/indirim';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,14 +40,14 @@ async function findProduct(slug: string): Promise<Product | null> {
 const shortId = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : undefined);
 
 export default async function TasarlaPage({ params, searchParams }: Props) {
-  const [product, designs, popular] = await Promise.all([findProduct(params.slug), readyTemplates(), popularTemplates()]);
+  const [product, designs, popular, standard] = await Promise.all([findProduct(params.slug), readyTemplates(), popularTemplates(), getStandardTiers()]);
   if (!product || !getActive(product)) notFound();
 
   return (
     <main id="icerik">
       <DesignEditor
         // Firestore tarih nesneleri istemciye düz veri olarak geçsin.
-        product={JSON.parse(JSON.stringify(product))}
+        product={JSON.parse(JSON.stringify({ ...product, discountTiers: tiersFor(product, standard) }))}
         initialColor={searchParams.renk}
         lineKey={searchParams.satir}
         designs={designs}

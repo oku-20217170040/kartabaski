@@ -167,7 +167,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
                 <div className="pdp-block">
                   <p className="pdp-label">Çok alana <b>adet fiyatı düşer</b></p>
                   <AdetFiyatlari base={priceMin} tiers={tiersFor(product)} />
-                  <p className="kademe-not">Farklı renk ve tasarımlar birlikte sayılır.</p>
+                  <p className="kademe-not">Her kupaya ayrı isim ya da tasarım yapabilirsiniz, indirim yine geçerli.</p>
                 </div>
               )}
 

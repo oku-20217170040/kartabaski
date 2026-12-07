@@ -18,6 +18,6 @@ export const HOME_FAQ = [
   },
   {
     q: 'Toplu siparişte indirim var mı?',
-    a: 'Evet. Aynı üründen 5 adet ve üzerinde adet fiyatı düşer, adet arttıkça indirim artar; 45 adet ve üzerinde yarı fiyata kadar iner. Güncel fiyatlar her ürünün sayfasında yazar, indirim sepette kendiliğinden uygulanır.',
+    a: 'Evet. Aynı üründen aldığınız adet arttıkça adet fiyatı düşer. Güncel fiyatlar her ürünün sayfasında yazar, indirim sepette kendiliğinden uygulanır.',
   },
 ];
