@@ -1,9 +1,9 @@
-// Şablon vitrini: önceden üretilmiş kupa görselleri (public/sablonlar, `tools/vitrin-uret/`).
+// Şablon vitrini: önceden üretilmiş, kupasız tasarım görselleri (public/sablonlar, `tools/vitrin-uret/`).
 // Bu dosya şablonların kendisini yüklemez; vitrin sayfaları hafif kalır.
 import data from './vitrin-sablon.json';
 import { VITRIN_PRODUCT_SLUG } from './vitrin';
 
-export interface ShowcaseItem { id: string; ad: string; kupa: string; foto: boolean; w: number; h: number }
+export interface ShowcaseItem { id: string; ad: string; foto: boolean; w: number; h: number }
 export interface ShowcaseGroup { ad: string; slug: string; ikon: string; toplam: number; ornekler: ShowcaseItem[] }
 
 export const SHOWCASE = data as ShowcaseGroup[];
@@ -65,12 +65,6 @@ export function showcaseMix(slugs: string[], count: number): ShowcaseItem[] {
   }
   return out;
 }
-
-/** Ürün sayfasındaki seçki kupa görseli değil tasarımın kendisini gösterir (`public/sablonlar/duz`). */
-export const PRODUCT_STRIP = showcaseMix(['trend-ve-meme', 'dogum-gunu', 'sevgili-ve-cift', 'telefon-ekrani', 'kis', 'tesekkur', 'komik-sozler', 'anneler', 'ogretmen'], 4);
-export const flatImage = (id: string) => `/sablonlar/duz/${id}.webp`;
-/** Düz görselin boyu: ön yüzün baskı alanı ve çevresinde beyaz pay. */
-export const FLAT_SIZE = { w: 560, h: 440 };
 
 export interface SeasonSection { baslik: string; metin: string; ids: string[] }
 

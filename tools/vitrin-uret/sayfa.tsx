@@ -5,8 +5,8 @@
  *   1. Bu dosya `app/vitrin-uret/page.tsx`, `kaydet.ts` ise `app/api/vitrin-uret/route.ts` olarak kopyalanır.
  *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
  *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
- *   4. Ürün sayfasının kupasız (düz) görselleri için `await window.__duz()`: `public/sablonlar/duz/`.
- *   5. Sosyal medya görselleri için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
+ *   Vitrin görselleri kupasızdır (yalnız tasarım).
+ *   4. Sosyal medya görselleri (kupa üzerinde) için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -19,12 +19,12 @@ import { AssetStore } from '@/lib/tasarim/varliklar';
 import { loadFont, plain } from '@/lib/tasarim/yazi-tipleri';
 import { drawPrint } from '@/lib/mug-print';
 import { VITRIN_MUGS } from '@/lib/vitrin';
-import { FLAT_SIZE, PRODUCT_STRIP } from '@/lib/vitrin-sablon';
 
 /** Grup başına görsel sayısı; mevsimlik grupta hepsi alınır. */
 const PER_GROUP = 12;
 const ALL_OF = ['Kış', 'Teşekkür'];
-const WIDTH = 560;
+/** Vitrin görselinin boyu: ön yüzün baskı alanı ve çevresinde beyaz pay. */
+const FLAT = { w: 560, h: 440 };
 /** Sosyal medya görseli kare ve büyüktür. */
 const SOCIAL = 1080;
 /** Paylaşım sırasına girecek karışık başlıklar (kış ve teşekkür ayrıca bütünüyle girer). */
@@ -65,16 +65,16 @@ export default function Page() {
       return { layers, assets: store.assets(sources) };
     };
 
-    /** Kupasız görsel: tasarım, ön yüzün baskı alanı oranında beyaz zemine çizilir. */
+    /** Vitrin görseli kupasızdır: tasarım, ön yüzün baskı alanı oranında beyaz zemine çizilir. */
     const flat = async (t: Template) => {
       const { layers, assets } = await prepare(t);
       const mug = VITRIN_MUGS[0];
       // Ön yüzün oranı `MugPreview` ile aynıdır (yarıçap × 2,1 genişlik).
       const ratio = ((mug.bodyRight - mug.bodyLeft) * mug.width * 1.05) / ((mug.printBottom - mug.printTop) * mug.height);
       const canvas = document.createElement('canvas');
-      canvas.width = FLAT_SIZE.w;
-      canvas.height = FLAT_SIZE.h;
-      const w = Math.min(FLAT_SIZE.w * 0.92, FLAT_SIZE.h * 0.92 * ratio);
+      canvas.width = FLAT.w;
+      canvas.height = FLAT.h;
+      const w = Math.min(FLAT.w * 0.92, FLAT.h * 0.92 * ratio);
       const print = document.createElement('canvas');
       print.width = Math.round(w * 2);
       print.height = Math.round((w * 2) / ratio);
@@ -87,7 +87,8 @@ export default function Page() {
       return canvas.toDataURL('image/webp', 0.86);
     };
 
-    const shoot = async (t: Template, mug: number, square = false) => {
+    /** Sosyal medya görseli: tasarım kupa fotoğrafının üstünde, kare. */
+    const shoot = async (t: Template, mug: number) => {
       const { layers, assets } = await prepare(t);
       flushSync(() => setJob({ mug, layers, assets }));
       // Kupa fotoğrafı yüklenip baskı çizilene kadar beklenir. (`img.decode` arka planda asılı kalabiliyor.)
@@ -99,8 +100,8 @@ export default function Page() {
       }
       const print = stage.current!.querySelector('canvas')!;
       const canvas = document.createElement('canvas');
-      canvas.width = square ? SOCIAL : WIDTH;
-      canvas.height = square ? SOCIAL : Math.round((WIDTH * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width * 0.94);
+      canvas.width = SOCIAL;
+      canvas.height = SOCIAL;
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -112,17 +113,10 @@ export default function Page() {
       ctx.drawImage(photo!, x, y, w, h);
       ctx.globalCompositeOperation = 'multiply';
       ctx.drawImage(print, x, y, w, h);
-      return { data: canvas.toDataURL(square ? 'image/jpeg' : 'image/webp', square ? 0.86 : 0.8), width: canvas.width, height: canvas.height };
+      return canvas.toDataURL('image/jpeg', 0.86);
     };
 
     Object.assign(window, {
-      __duz: async () => {
-        for (const item of PRODUCT_STRIP) {
-          const t = TEMPLATES.find((x) => x.id === item.id)!;
-          await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ flat: `${t.id}.webp`, data: await flat(t) }) });
-        }
-        return PRODUCT_STRIP.map((i) => i.id);
-      },
       __sosyal: async () => {
         const yeni = ALL_OF.flatMap((g) => templatesIn(g).filter((t) => !photoSlots(t)));
         const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
@@ -130,8 +124,8 @@ export default function Page() {
         const all = [...yeni, ...diger];
         for (let n = 0; n < all.length; n += 1) {
           const t = all[n];
-          const shot = await shoot(t, n % VITRIN_MUGS.length, true);
-          await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ social: `${t.id}.jpg`, data: shot.data }) });
+          const data = await shoot(t, n % VITRIN_MUGS.length);
+          await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ social: `${t.id}.jpg`, data }) });
           list.push({ id: t.id, ad: t.ad, grup: t.grup, slug: slug(t.grup) });
         }
         await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
@@ -145,10 +139,8 @@ export default function Page() {
           const chosen = pick(group.ad);
           for (let n = 0; n < chosen.length; n += 1) {
             const t = chosen[n];
-            const mug = VITRIN_MUGS[(g + n) % VITRIN_MUGS.length];
-            const shot = await shoot(t, (g + n) % VITRIN_MUGS.length);
-            await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ file: `${t.id}.webp`, data: shot.data }) });
-            items.push({ id: t.id, ad: t.ad, kupa: mug.color, foto: photoSlots(t) > 0, w: shot.width, h: shot.height });
+            await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ file: `${t.id}.webp`, data: await flat(t) }) });
+            items.push({ id: t.id, ad: t.ad, foto: photoSlots(t) > 0, ...FLAT });
             made += 1;
           }
           await fetch('/api/vitrin-uret', {
