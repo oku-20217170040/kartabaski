@@ -100,7 +100,7 @@ export default async function HomePage() {
         <div className="ikili">
           <section className="ikili-blok" aria-labelledby="kurumsal-baslik">
             <h2 id="kurumsal-baslik" className="h2">Şirket logonuzla,<br />toplu sipariş.</h2>
-            <p>5 adetten itibaren adet fiyatı düşer, adet arttıkça indirim artar. Logonuzu gönderin; önce kupanın üstünde gösterelim, onaylarsanız basıp Türkiye’nin her yerine gönderelim.</p>
+            <p>Adet arttıkça adet fiyatı düşer. Logonuzu gönderin; önce kupanın üstünde gösterelim, onaylarsanız basıp Türkiye’nin her yerine gönderelim.</p>
             <Link href="/kurumsal" className="btn btn-light">Teklif isteyin</Link>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/vitrin/b-simge.webp" alt="Küçük logo baskılı yeşil kulplu kupa" loading="lazy" />

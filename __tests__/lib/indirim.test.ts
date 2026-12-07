@@ -1,5 +1,5 @@
 import {
-  DEFAULT_TIERS, nextStep, parseTiers, priceLines, priceRows, rangeLabel, readDrafts, tiersFor, toDrafts, unitPriceAt,
+  DEFAULT_TIERS, inversions, nextStep, nudge, parseTiers, priceLines, priceRows, rangeLabel, readDrafts, tiersFor, toDrafts, unitPriceAt,
 } from '@/lib/indirim';
 
 describe('adet indirimi', () => {
@@ -37,6 +37,18 @@ describe('adet indirimi', () => {
   it('sonraki kademeyi söyler', () => {
     expect(nextStep(300, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, unit: 225, percent: 25 });
     expect(nextStep(300, 45, DEFAULT_TIERS)).toBeNull();
+  });
+
+  it('az farkla fazlasının bedeli kargo farkını da sayar', () => {
+    expect(nudge(300, 3, 3, DEFAULT_TIERS)).toMatchObject({ need: 2, extra: 225, shipExtra: 0 });
+    expect(nudge(300, 4, 9, DEFAULT_TIERS)).toMatchObject({ need: 1, extra: -75, shipExtra: 31 });
+    expect(nudge(300, 20, 40, DEFAULT_TIERS)?.shipExtra).toBeNull();
+  });
+
+  it('az alanın daha çok ödediği aralıkları bulur', () => {
+    expect(inversions(275, DEFAULT_TIERS)).toEqual([
+      { from: 4, to: 5, gap: 70 }, { from: 18, to: 20, gap: 334 }, { from: 35, to: 45, gap: 1666 },
+    ]);
   });
 
   it('bozuk kayıtlı liste standarda döner', () => {

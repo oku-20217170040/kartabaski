@@ -4,6 +4,8 @@ import { unstable_cache } from 'next/cache';
 import { getProductBySlugServer, getSimilarProductsServer, getProductsServer } from '@/lib/products-server';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 import ProductDetailClient from './ProductDetailClient';
+import { getStandardTiers } from '@/lib/indirim-ayar';
+import { tiersFor } from '@/lib/indirim';
 import ProductReviews from '@/components/ProductReviews';
 import RelatedPosts from '@/components/RelatedPosts';
 import { getReviewAggregate } from '@/lib/reviews';
@@ -90,6 +92,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const product = await getProductCached(slug).catch(() => null);
   if (!product || !getActive(product)) notFound();
 
+  const standard = await getStandardTiers();
   const category = getCategory(product);
   const sameCategory = await getSimilarCached(category, product.id).catch(() => []);
   // Kategoriler küçük (1–3 ürün); "Benzer ürünler" boş kalmasın diye diğer aktif ürünlerle tamamla.
@@ -155,7 +158,7 @@ export default async function ProductDetailPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }} />
-      <ProductDetailClient slug={slug} product={product} similar={similar} />
+      <ProductDetailClient slug={slug} product={{ ...product, discountTiers: tiersFor(product, standard) }} similar={similar} />
       <ProductReviews productId={product.id} />
       <RelatedPosts productId={product.id} category={category} />
     </>

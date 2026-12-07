@@ -11,7 +11,8 @@ import { useCart } from '@/lib/cart-context';
 import { loadFile } from '@/lib/cart-files';
 import { cartImageSrc } from '@/lib/cart-products';
 import { cartTotal, clampQty, MAX_QTY, reconcileCart } from '@/lib/cart';
-import { nextStep, priceLines, qtyByProduct, tiersFor } from '@/lib/indirim';
+import { nudge, priceLines, qtyByProduct, tiersFor } from '@/lib/indirim';
+import TesvikKutusu from '@/components/TesvikKutusu';
 import type { CartItem, CartProductInfo } from '@/lib/cart-types';
 import { getCartProductInfoAction } from '@/lib/actions-siparis';
 import { submitOrder } from '@/lib/siparis-client';
@@ -187,8 +188,9 @@ export default function SepetClient() {
 
   const upsell = (item: CartItem & { listPrice: number }) => {
     if (!hintKeys.has(item.key) || item.listPrice <= 0) return null;
-    const next = nextStep(item.listPrice, productQty.get(item.productId) ?? item.qty, tiersFor(item));
-    return next && <p className="cart-upsell">Bu üründen {next.need} adet daha ekleyin, tanesi {fmt(next.unit)}₺ olsun.</p>;
+    const count = productQty.get(item.productId) ?? item.qty;
+    const next = nudge(item.listPrice, count, qtyTotal, tiersFor(item));
+    return next && !busy && <TesvikKutusu nudge={next} qty={count} onAdd={(need) => setQty(item.key, clampQty(item.qty + need))} />;
   };
 
   const row = (item: CartItem & { listPrice: number }, off: boolean) => (

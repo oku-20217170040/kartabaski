@@ -470,7 +470,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { h: '4. Teslimat planı', p: 'Standart siparişlerde onaydan sonra yaklaşık 3 iş günü içinde kargoya veriyoruz. Yüksek adetlerde süre değişebilir; etkinlik tarihinizi baştan söylerseniz planı buna göre yaparız.' },
     ],
     faq: [
-      { q: 'Toplu siparişte indirim var mı?', a: 'Evet. Aynı üründen 5 adet ve üzerinde adet fiyatı düşer; güncel fiyatlar ürün sayfasında yazar.' },
+      { q: 'Toplu siparişte indirim var mı?', a: 'Evet. Aynı üründen aldığınız adet arttıkça fiyat düşer; güncel fiyatlar ürün sayfasında yazar.' },
       { q: 'Etkinlik tarihine yetişir mi?', a: 'Tarihi baştan söylerseniz üretim ve kargoyu buna göre planlarız; mümkün olduğunca erken sipariş vermenizi öneririz.' },
     ],
     tags: ['toplu kupa siparişi', 'düğün hatırası', 'etkinlik kupa', 'kurumsal kupa'],

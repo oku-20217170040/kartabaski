@@ -402,3 +402,19 @@
   .adm-tier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .adm-tier-del { justify-self: end; }
 }
+
+/* ── İndirim ve Kâr ── */
+.adm-indirim-card { max-width: 720px; margin-bottom: 20px; }
+.adm-sample { display: grid; gap: 4px; max-width: 220px; margin-bottom: 14px; font-size: 12px; color: var(--ink-3); }
+.adm-indirim-card .adm-tier-preview { margin-bottom: 14px; }
+.adm-profit, .adm-profit-rows { margin: 0; padding: 0; list-style: none; }
+.adm-profit > li { padding: 14px 0; border-top: 1px solid var(--line); }
+.adm-profit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 600; }
+.adm-profit-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.adm-profit-head small { font-weight: 400; color: var(--ink-3); }
+.adm-profit-head label { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.adm-profit-head .form-input { width: 96px; }
+.adm-profit-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.adm-profit-rows li { display: grid; justify-items: center; padding: 6px 2px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 12px; text-align: center; }
+.adm-profit-rows b { font-size: 16px; }
+.adm-profit-rows li.is-loss { border-color: var(--danger); color: var(--danger); font-weight: 700; }

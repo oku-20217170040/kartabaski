@@ -13,7 +13,8 @@ import { ProductSchema } from './schemas';
 import { displayTitle } from './format';
 import { formatAddress } from './address';
 import { cartTotal } from './cart';
-import { priceLines } from './indirim';
+import { priceLines, tiersFor } from './indirim';
+import { readStandardTiers } from './indirim-ayar';
 import { getActive, getPriceMin, getSlug, getTitle } from './product-utils';
 import { looksLikeImage } from './image-sniff';
 import type { ConfiguratorCup, ConfiguratorDesign, Product } from '@/types';
@@ -82,6 +83,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
   const products = await readProducts(ids);
   const found = new Set(products.map((p) => p.id));
   const gone = Array.from(new Set(ids)).filter((id) => !found.has(id)).map(missingProductInfo);
+  const standard = await readStandardTiers();
   return [...gone, ...products.map((p) => ({
     id: p.id,
     slug: getSlug(p),
@@ -91,7 +93,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
     category: p.category,
     active: getActive(p),
     colors: (p.colors ?? []).map((c) => c.name),
-    ...(p.discountTiers ? { discountTiers: p.discountTiers } : {}),
+    discountTiers: tiersFor(p, standard),
   }))];
 }
 
@@ -132,8 +134,9 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     }));
   });
   // Adet indirimi sunucuda hesaplanır; indirimli satır liste fiyatını da saklar.
+  const standard = await readStandardTiers();
   const priced = priceLines(lines.map((l) => ({
-    ...(l as unknown as OrderLine), discountTiers: products.get(l.productId as string)?.discountTiers,
+    ...(l as unknown as OrderLine), discountTiers: tiersFor(products.get(l.productId as string)!, standard),
   }))).map(({ discountTiers: _tiers, listPrice, ...l }) => (listPrice > l.unitPrice ? { ...l, listPrice } : l));
   const token = randomBytes(16).toString('hex');
   const now = Date.now();

@@ -686,3 +686,10 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .kademe li.is-on > * { border-color: var(--ink); background: var(--sun); }
 .kademe li.is-on small { color: var(--ink); }
 .kademe-not { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
+.tesvik { display: grid; gap: 6px; margin-top: 10px; padding: 12px; border: 2px solid var(--ink); border-radius: var(--radius); }
+.tesvik p { margin: 0; }
+.tesvik-head { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.tesvik-yol { height: 10px; background: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.tesvik-yol span { display: block; height: 100%; background: var(--sun); transition: width .2s; }
+.tesvik-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; }
+.tesvik-alt .btn { min-height: 44px; }
