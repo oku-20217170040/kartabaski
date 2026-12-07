@@ -54,6 +54,14 @@ export function maxSize(layer: Layer, g: Geometry | undefined, sheet: Sheet): nu
   return clamp(layer.s * g.k * room, range.min, range.max);
 }
 
+/** Fotoğrafı baskı alanının tamamını kaplayacak boya getirir (ortada, düz). */
+export function coverPhoto(g: Pick<Geometry, 'w' | 'h'>, sheet: Sheet) {
+  // `s: 1` fotoğrafı enin %66'sına ve boyun tamamına sığdırır (ciz.ts).
+  const width = Math.min(sheet.width * 0.66, sheet.height * (g.w / g.h));
+  const s = Math.max(sheet.width / width, sheet.height / (width * (g.h / g.w)));
+  return { x: 0.5, y: 0.5, r: 0, box: undefined, s: round(clamp(s, SIZE_RANGE.photo.min, SIZE_RANGE.photo.max)) };
+}
+
 /** Ekranda görünen boy (sığdırma uygulanmış). */
 export const shownSize = (layer: Layer, g: Geometry | undefined) => layer.s * (g?.k ?? 1);
 

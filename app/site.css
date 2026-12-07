@@ -190,13 +190,6 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .vitrin-stil.is-hand { font-family: var(--hand); font-weight: 700; }
 .vitrin-stil canvas { width: 100%; height: 100%; }
 .vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--field), 0 0 0 6px var(--on-field); }
-.vitrin-kis { display: block; background: var(--sun); color: var(--ink); font-size: 15px; }
-.vitrin-kis .wrap { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.vitrin-kis b { font-weight: 850; white-space: nowrap; }
-.vitrin-kis .wrap > span { font-weight: 600; }
-.vitrin-kis svg { margin-left: auto; flex-shrink: 0; }
-.vitrin :focus-visible.vitrin-kis { outline-color: var(--ink); outline-offset: -4px; }
-.vitrin-kis ~ .vitrin-grid { min-height: min(calc(100svh - var(--header-h) - 44px), 780px); padding-top: 24px; padding-bottom: 28px; }
 .vitrin-note { margin-top: 10px; font-size: 14px; }
 .vitrin-tool:disabled, .vitrin-order:disabled { cursor: progress; opacity: .7; }
 .vitrin-error { margin-top: 14px; font-size: 14.5px; font-weight: 700; }
@@ -262,16 +255,27 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
 .vp-ipucu { font-size: 14px; font-weight: 600; text-align: center; color: var(--ink-3); }
 .vp-yazi { display: flex; gap: 8px; }
 .vp-yazi input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; font-size: 16px; border: 2px solid var(--ink); border-radius: var(--radius); }
-.vp-yazi button { min-height: 44px; padding: 0 12px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 700; }
+.vp-yazi button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 700; }
 .vp-yazi button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.vp-secili { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.vp-secili button { min-height: 44px; padding: 0 4px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 800; touch-action: manipulation; }
-.vp-secili button[aria-label] { font-size: 22px; }
+.vp-secili { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.vp-secili button, .vp-secili label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.15; font-weight: 750; text-align: center; cursor: pointer; touch-action: manipulation; }
+.vp-secili button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vp-secili label:focus-within, .vp-dugme:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.vp-boy { display: flex; align-items: center; gap: 10px; }
+.vp-boy button { flex: none; width: 44px; height: 44px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 22px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.vp-boy input { flex: 1; min-width: 0; height: 44px; accent-color: var(--ink); }
+.vp-ipucu.is-parmak { font-size: 12.5px; }
+@media (hover: hover) { .vp-ipucu.is-parmak { display: none; } }
+.vp-fincan .m3d { align-self: stretch; justify-self: stretch; min-width: 0; min-height: 220px; }
+/* Yüz sekmeleri ve parmakla çevirme yeter: kupanın görünüm düğmeleri burada yok. */
+.vp-fincan .m3d.is-compact .m3d-stage { width: 100%; }
+.vp-fincan .m3d.is-compact .m3d-buttons { display: none; }
+.vp-yuzler button, .vp-yuzler small { white-space: nowrap; }
 .vp-secili .is-sil { color: var(--danger); }
 .vp-hata { font-size: 14px; font-weight: 700; color: var(--danger); text-align: center; }
 .vp-hata:empty { display: none; }
-.vp-alt { display: flex; flex-wrap: wrap; gap: 8px; }
-.vp-dugme { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 800; cursor: pointer; }
+.vp-alt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vp-dugme { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 800; cursor: pointer; }
 .vp-dugme:disabled { cursor: progress; opacity: .7; }
 .vp-tamam { min-height: 44px; min-width: 108px; padding: 0 18px; justify-content: center; border-color: var(--ink); background: var(--ink); color: var(--paper); }
 @media (max-width: 700px) {
@@ -281,8 +285,12 @@ h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
   .vp-fincan .hero3d { width: auto; height: 100%; max-width: 100%; }
   .vp-fincan { grid-template-rows: minmax(0, 1fr); }
   .vp-tahta { height: auto; min-height: 0; padding: 34px 14px 24px; }
-  .vp-dugme { flex: 1 1 auto; padding: 0 8px; font-size: 14px; }
-  .vp-yuzler button { padding: 0 12px; }
+  .vp-dugme { padding: 0 8px; font-size: 14px; }
+  .vp-fincan .m3d { min-height: 0; }
+  .vp-ipucu { font-size: 13px; }
+  .vp-yuzler button { padding: 0 10px; gap: 6px; font-size: 14px; }
+  .vp-yuzler small { font-size: 10px; padding: 2px 4px; }
+  .vp-tamam { min-width: 0; padding: 0 14px; }
 }
 .mug canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
 .mug-swap { animation: mug-in .45s var(--ease); }
@@ -615,7 +623,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .header-actions .btn-primary { width: 44px; padding: 0; }
 
   /* Vitrin telefonda tek ekrana sığar: kupa, yazı, seçimler ve düğme. */
-  .vitrin-grid, .vitrin-kis ~ .vitrin-grid { min-height: 0; padding-top: 14px; padding-bottom: 24px; }
+  .vitrin-grid { min-height: 0; padding-top: 14px; padding-bottom: 24px; }
   .vitrin-title { font-size: clamp(30px, 9vw, 48px); }
   .vitrin-stage { margin-top: 10px; scroll-margin-top: calc(var(--header-h) + 6px); }
   .mug, .hero3d { width: min(80%, 36svh, 360px); }
@@ -630,8 +638,6 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .vitrin-stiller { gap: 6px; }
   .vitrin-stil { width: 44px; height: 44px; font-size: 18px; }
   .vitrin-stil[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--field), 0 0 0 5px var(--on-field); }
-  .vitrin-kis { font-size: 13.5px; }
-  .vitrin-kis .wrap { gap: 8px; }
   .vitrin-uzun { display: none; }
   .vitrin-colors { margin-top: 10px; }
   .vitrin-swatches { flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 0 -12px; }
@@ -797,6 +803,8 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .hro-yazi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: 14px; }
 .hro-yazi .vitrin-input { margin-top: 0; }
 .hro-araclar { display: flex; gap: 8px; }
+.hro-foto, .hro-duzenle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.hro-duzenle { min-height: 48px; font-size: 16px; }
 .hro-araclar .vitrin-tool { white-space: nowrap; }
 .hro-tuval { position: relative; display: block; width: 100%; height: 100%; }
 .hro-tuval canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -852,6 +860,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .hro-hepsi-grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: 'ust duvar' 'kunye duvar'; align-items: start; gap: 20px 36px; }
 .hro-hepsi-ust { grid-area: ust; }
 .hro-hepsi .hro-yazi { grid-template-columns: minmax(0, 1fr); }
+.hro-hepsi .hro-yazi.is-tasarim { grid-template-columns: minmax(0, 1fr) auto; }
 .hro-hepsi .hro-kunye { grid-area: kunye; width: 100%; margin: 0; }
 .hro-duvar { grid-area: duvar; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .hro-duvar button { aspect-ratio: 1; min-width: 0; padding: 0; border: 3px solid transparent; border-radius: var(--radius-lg); background: none; color: var(--on-field); cursor: pointer; }

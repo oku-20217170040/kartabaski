@@ -1,5 +1,6 @@
 import { DEFAULT_HERO, HERO_VARIANTS, heroField, parseHero } from '@/lib/hero';
-import { heroKupalar, mugVolume } from '@/lib/hero-kupalar';
+import { colouredFirst, heroKupalar, mugVolume } from '@/lib/hero-kupalar';
+import { coverPhoto } from '@/lib/tasarim/hareket';
 import { MUG_MODELS } from '@/lib/mug3d';
 import { silhouette } from '@/lib/siluet';
 import { HERO_MUGS } from '@/lib/vitrin';
@@ -55,5 +56,25 @@ describe('kupa silüeti', () => {
       expect(s.height).toBeGreaterThan(0);
       expect([...s.body, ...s.strokes.map((t) => t.d)].join('')).not.toMatch(/NaN|undefined/);
     }
+  });
+});
+
+describe('açılışta renkli başlar', () => {
+  it('beyaz yerine renkli bir renk öne alınır', () => {
+    expect(colouredFirst(['Beyaz', 'Kırmızı', 'Mavi'], 0)).toEqual(['Mavi', 'Beyaz', 'Kırmızı']);
+    expect(colouredFirst(['Beyaz', 'Kırmızı', 'Mavi'], 1)[0]).toBe('Kırmızı');
+    expect(colouredFirst(['Beyaz', 'Transparan', 'Siyah'], 0)[0]).toBe('Siyah');
+    expect(colouredFirst(['Beyaz'], 3)).toEqual(['Beyaz']);
+    expect(colouredFirst([], -2)).toEqual([]);
+  });
+});
+
+describe('alanı kapla', () => {
+  const sheet = { width: 2000, height: 900 };
+  it.each([[400, 400], [900, 300], [900, 1600]])('%i×%i fotoğraf baskı alanını boş bırakmaz', (w, h) => {
+    const { s } = coverPhoto({ w, h }, sheet);
+    const width = Math.min(sheet.width * 0.66, sheet.height * (w / h)) * s;
+    expect(width).toBeGreaterThanOrEqual(sheet.width - 1);
+    expect(width * (h / w)).toBeGreaterThanOrEqual(sheet.height - 1);
   });
 });

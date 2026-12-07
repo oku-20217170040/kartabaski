@@ -1,26 +1,24 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Tahta from '@/components/tasarim/Tahta';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { PrintContent, PrintFont } from '@/lib/mug-print';
-import { mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
+import { MugModel, mugPalette, printSize } from '@/lib/mug3d';
 import { removeBackground } from '@/lib/remove-background';
 import { isUsableImage } from '@/lib/siparis-client';
 import { layersFromLegacy } from '@/lib/tasarim/donustur';
 import { layerGeometry } from '@/lib/tasarim/ciz';
-import { moveTo, normalizeAngle, resize, shownSize } from '@/lib/tasarim/hareket';
+import { SIZE_RANGE, coverPhoto, maxSize, moveTo, normalizeAngle, resize, shownSize } from '@/lib/tasarim/hareket';
+import { ICenter, IPencil, IPhoto, IRotate, ISize, ISwap, IText, ITrash, IWand } from '@/components/tasarim/ikonlar';
 import { Layer, PhotoLayer, addLayer, photoLayer, removeLayer, textLayer, updateLayer } from '@/lib/tasarim/model';
-import { HeroDesign, HeroSide, MAX_HERO_PHOTOS, compactDesign, emptyDesign, sideAssets } from '@/lib/vitrin-tasarim';
+import { HeroDesign, HeroSide, MAX_HERO_PHOTOS, compactDesign, compactSide, emptyDesign, sideAssets } from '@/lib/vitrin-tasarim';
 import '@/components/tasarim/studyo.css';
 
-const HeroMug3D = dynamic(() => import('@/components/mug3d/HeroMug3D'), { ssr: false });
-
-const MODEL = mugModelFor('Latte Fincanı')!;
-const SHEET = printSize(MODEL);
-
 interface Props {
+  model: MugModel;
+  /** Penceredeki canlı kupa. */
+  mug: (front: PrintContent, back: PrintContent | undefined, side: SideId) => React.ReactNode;
   /** Daha önce yerleştirilmiş tasarım; yoksa `text` ve `incoming` ile başlanır. */
   initial: HeroDesign | null;
   /** Vitrinde yeni seçilen fotoğraf: ön yüze konur. */
@@ -28,11 +26,13 @@ interface Props {
   text: string;
   font: PrintFont;
   color: string;
-  handleColor: string;
   field: string;
   onField: string;
   onClose: (design: HeroDesign | null) => void;
 }
+
+/** Yeni yazının tahtada görünen örneği. */
+const PLACEHOLDER = 'Yazınız';
 
 const openImage = (file: Blob) => new Promise<HTMLImageElement>((resolve, reject) => {
   const img = new window.Image();
@@ -42,8 +42,9 @@ const openImage = (file: Blob) => new Promise<HTMLImageElement>((resolve, reject
   img.src = URL.createObjectURL(file);
 });
 
-/** Vitrinde fotoğraf yerleştirme penceresi: iki yüzün düz baskı alanı ve yanında canlı fincan. */
-export default function VitrinPanel({ initial, incoming, text, font, color, handleColor, field, onField, onClose }: Props) {
+/** Vitrinde fotoğraf yerleştirme penceresi: iki yüzün düz baskı alanı ve yanında canlı kupa. */
+export default function VitrinPanel({ model, mug, initial, incoming, text, font, color, field, onField, onClose }: Props) {
+  const SHEET = useMemo(() => printSize(model), [model]);
   const [design, setDesign] = useState<HeroDesign>(() => {
     if (initial) return initial;
     const start = emptyDesign();
@@ -63,7 +64,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
 
   const addPhoto = async (file: File, id: SideId) => {
     setError('');
-    if (design.front.photos.length + design.back.photos.length >= MAX_HERO_PHOTOS) {
+    if (compactSide(design.front).photos.length + compactSide(design.back).photos.length >= MAX_HERO_PHOTOS) {
       setError(`En fazla ${MAX_HERO_PHOTOS} fotoğraf eklenebilir.`);
       return;
     }
@@ -117,7 +118,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
   const [measure] = useState(() => document.createElement('canvas').getContext('2d'));
   const geometry = useMemo(
     () => (measure ? layerGeometry(measure, current.layers, SHEET, assets) : []),
-    [measure, current.layers, assets],
+    [measure, current.layers, assets, SHEET],
   );
 
   const front: PrintContent = useMemo(() => ({ text: '', font: 'duz', photo: null, layers: design.front.layers, assets: frontAssets }), [design.front.layers, frontAssets]);
@@ -127,7 +128,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
   );
 
   const chosen = current.layers.find((l) => l.id === selected);
-  const photo = (chosen?.kind === 'photo' ? chosen : [...current.layers].reverse().find((l) => l.kind === 'photo')) as PhotoLayer | undefined;
+  const photo = chosen?.kind === 'photo' ? chosen : undefined;
   const written = chosen?.kind === 'text' ? chosen : undefined;
 
   const toggleCut = async () => {
@@ -150,13 +151,30 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
     }
   };
 
+  /** Seçili fotoğrafın yerine yenisi: yeri ve boyu kalır. */
+  const swapPhoto = async (file: File, target: PhotoLayer) => {
+    setError('');
+    try {
+      if (!(await isUsableImage(file))) throw new Error('açılamadı');
+      const image = await openImage(file);
+      change(side, (s) => ({
+        photos: s.photos.map((p, n) => (n === target.n ? { file, image } : p)),
+        layers: updateLayer(s.layers, target.id, { cut: false }),
+      }));
+    } catch {
+      setError('Bu dosya açılamadı. JPG veya PNG bir fotoğraf deneyin.');
+    }
+  };
+
   const addText = () => {
-    const layer = textLayer({ text: 'Yazınız', s: 0.16, y: current.layers.length ? 0.84 : 0.5, mw: 0.8 });
+    const layer = textLayer({ text: PLACEHOLDER, s: 0.16, y: current.layers.length ? 0.84 : 0.5, mw: 0.8 });
     setLayers(side, (l) => addLayer(l, layer));
     setSelected(layer.id);
   };
 
-  const close = () => onClose(compactDesign(design));
+  // Hiç değiştirilmeyen örnek yazı basılmaz.
+  const real = (s: HeroSide): HeroSide => ({ ...s, layers: s.layers.filter((l) => l.kind !== 'text' || l.text.trim() !== PLACEHOLDER) });
+  const close = () => onClose(compactDesign({ front: real(design.front), back: real(design.back) }));
   const latest = useRef(close);
   latest.current = close;
   // Telefonun geri tuşu sayfadan çıkmak yerine pencereyi kapatır.
@@ -205,19 +223,12 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
 
         <div className="vp-govde">
           <div className="vp-fincan">
-            <HeroMug3D
-              handleColor={handleColor}
-              label={`${color} kulplu Latte Fincanı önizlemesi`}
-              hold
-              side={side}
-              {...front}
-              back={back}
-            />
+            {mug(front, back, side)}
           </div>
           <div className="vp-tahta" style={{ ['--ratio' as string]: SHEET.width / SHEET.height }}>
             <Tahta
               sheet={SHEET}
-              background={mugPalette(MODEL, color).body}
+              background={mugPalette(model, color).body}
               layers={current.layers}
               assets={assets}
               geometry={geometry}
@@ -235,33 +246,62 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
             <input
               type="text"
               aria-label="Yazı"
-              value={written.text === 'Yazınız' ? '' : written.text.replace(/\n/g, ' ')}
+              value={written.text === PLACEHOLDER ? '' : written.text.replace(/\n/g, ' ')}
               placeholder="Yazınız"
               maxLength={40}
               onChange={(e) => setLayers(side, (l) => updateLayer(l, written.id, { text: e.target.value }))}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
             />
             <button type="button" aria-pressed={written.font === 'el'} onClick={() => setLayers(side, (l) => updateLayer(l, written.id, { font: written.font === 'el' ? 'duz' : 'el' }))}>
-              El yazısı
+              <IPencil size={18} /> El yazısı
             </button>
           </div>
         )}
+
         {chosen ? (
-          <div className="vp-secili" role="group" aria-label="Seçili öğe">
-            <button type="button" aria-label="Küçült" onClick={() => scale(1 / 1.12)}>−</button>
-            <button type="button" aria-label="Büyüt" onClick={() => scale(1.12)}>+</button>
-            <button type="button" onClick={() => patch({ r: normalizeAngle(chosen.r + 15) })}>Döndür</button>
-            <button type="button" onClick={() => { if (shape) patch(moveTo(chosen, shape, SHEET, SHEET.width / 2, SHEET.height / 2, false).patch); }}>Ortala</button>
-            <button type="button" className="is-sil" onClick={() => remove(chosen.id)}>Sil</button>
-          </div>
+          <>
+            <div className="vp-boy">
+              <button type="button" aria-label="Küçült" onClick={() => scale(1 / 1.12)}>−</button>
+              <input
+                type="range"
+                aria-label="Boyut"
+                min={SIZE_RANGE[chosen.kind].min}
+                max={chosen.kind === 'photo' ? Math.max(3, chosen.s) : maxSize(chosen, shape, SHEET)}
+                step={0.01}
+                value={shownSize(chosen, shape)}
+                onChange={(e) => patch(resize(chosen, shape, SHEET, Number(e.target.value)))}
+              />
+              <button type="button" aria-label="Büyüt" onClick={() => scale(1.12)}>+</button>
+            </div>
+            <div className="vp-secili" role="group" aria-label="Seçili öğe">
+              {chosen.kind === 'photo' && (
+                <>
+                  <button type="button" onClick={() => { if (shape) patch(coverPhoto(shape, SHEET)); }}><ISize size={22} />Alanı kapla</button>
+                  <label>
+                    <ISwap size={22} />Değiştir
+                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) swapPhoto(f, chosen); }} />
+                  </label>
+                  <button type="button" aria-pressed={Boolean(chosen.cut)} disabled={cutting} onClick={toggleCut}>
+                    <IWand size={22} />{cutting ? 'Siliniyor…' : chosen.cut ? 'Fonu geri al' : 'Fonu sil'}
+                  </button>
+                </>
+              )}
+              <button type="button" onClick={() => patch({ r: normalizeAngle(chosen.r + 15) })}><IRotate size={22} />Döndür</button>
+              <button type="button" onClick={() => { if (shape) patch(moveTo(chosen, shape, SHEET, SHEET.width / 2, SHEET.height / 2, false).patch); }}><ICenter size={22} />Ortala</button>
+              <button type="button" className="is-sil" onClick={() => remove(chosen.id)}><ITrash size={22} />Sil</button>
+            </div>
+          </>
         ) : (
-          <p className="vp-ipucu">{current.layers.length ? 'Düzenlemek için fotoğrafa ya da yazıya dokunun.' : `${SIDE_LABELS[side]} boş. Fotoğraf ya da yazı ekleyin.`}</p>
+          <p className="vp-ipucu">
+            {current.layers.length ? 'Düzenlemek için fotoğrafa ya da yazıya dokunun.' : `${SIDE_LABELS[side]} boş. Fotoğraf ya da yazı ekleyin.`}
+          </p>
         )}
+        {chosen?.kind === 'photo' && <p className="vp-ipucu is-parmak">Parmağınızla sürükleyin, iki parmakla büyütün.</p>}
         <p className="vp-hata" role="alert">{error}</p>
 
         <div className="vp-alt">
           <label className="vp-dugme">
-            + Fotoğraf
+            <IPhoto size={22} /> Fotoğraf ekle
             <input
               type="file"
               accept="image/*"
@@ -269,12 +309,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addPhoto(f, side); }}
             />
           </label>
-          <button type="button" className="vp-dugme" onClick={addText}>+ Yazı</button>
-          {photo && (
-            <button type="button" className="vp-dugme" aria-pressed={Boolean(photo.cut)} disabled={cutting} onClick={toggleCut}>
-              {cutting ? 'Siliniyor…' : photo.cut ? 'Arka plan geri' : 'Arka planı sil'}
-            </button>
-          )}
+          <button type="button" className="vp-dugme" onClick={addText}><IText size={22} /> Yazı ekle</button>
         </div>
       </div>
     </div>

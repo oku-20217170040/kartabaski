@@ -2,6 +2,12 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 07.12.2026 — Açılış ekranları: renkli başlangıç, kış satırı kalktı, fotoğraf düzenleme
+- Neden: Sahip seçili kupanın beyaz yerine renkli başlamasını, üstteki "Kış kupaları" satırının bütün açılış ekranlarından kalkmasını ve yeni ekranlarda da fotoğrafın düzenlenebilmesini istedi.
+- Ne: Kupalar renkli açılıyor (ortadaki mavi). Kış satırı kaldırıldı; kış yazı stili klasik ekranda duruyor. "Foto" artık düzenleme penceresini açıyor (ön / arka yüz, canlı kupa). Pencere iki tarafta da yenilendi: boyut kaydırıcısı, "Alanı kapla", "Değiştir", "Fonu sil", simgeli düğmeler. Değiştirilmeyen "Yazınız" örneği artık basılmıyor.
+- Nasıl: `components/VitrinPanel.tsx` kupa modelini ve 3D çizeri dışarıdan alıyor; kaydetme `lib/vitrin-kaydet.ts`, renk sırası `lib/hero-kupalar.ts`, kaplama `coverPhoto` (`lib/tasarim/hareket.ts`).
+- Doğrulama: Jest, lint, tsc; yerelde 360×640 ve 1280×800: fotoğraf ekleme, kaplama, arka yüz, sepete iki yüzlü satır, tasarım ekranına devir, klasik ekrandaki pencere. Gerçek telefonda ve "Fonu sil" bu turda denenmedi.
+
 ## 07.12.2026 — Ana sayfa için yeni açılış ekranları ve panelden seçim
 - Neden: Sahip, hazır 3D kupa modellerinin açılış ekranında kullanılmasını, eski ekranın silinmemesini ve hangisinin görüneceğini panelden seçebilmeyi istedi.
 - Ne: Dört seçenek: Kaydırmalı raf (yeni varsayılan), Gerçek boy sırası, Tek isim bütün kupalar, Klasik Latte fincanı (eski ekran, dosyasına dokunulmadı). Tabaklı fincan öne gelince yerine oturur; sihirli kupa basılı tutunca ısınır. Panelde "Ana Sayfa Hero" sayfası: önizle, "Yayına al".

@@ -1,7 +1,7 @@
 // Ana sayfa vitrininde fotoğraflı tasarım: iki yüzün katmanları ve fotoğrafları (saf kısımlar testli).
 // Ana sayfa paketine girdiği için yazı tipi kataloğu ve kupa modelleri içe aktarılmaz.
 import type { SideId } from './design-sides';
-import { PRINT_FONTS, PrintFont } from './mug-print';
+import { PRINT_FONTS, PrintContent, PrintFont } from './mug-print';
 import type { Assets } from './tasarim/ciz';
 import { Layer, printableLayers } from './tasarim/model';
 
@@ -32,6 +32,9 @@ export const sideAssets = (side: HeroSide): Assets => ({
   },
   shape: () => null,
 });
+
+/** Yüzün kupaya çizilecek hali. */
+export const sideContent = (side: HeroSide): PrintContent => ({ text: '', font: 'duz', photo: null, layers: side.layers, assets: sideAssets(side) });
 
 /** Silinen katmanların fotoğrafları ve boş yazılar atılır; fotoğraf sıraları yeniden numaralanır. */
 export function compactSide(side: HeroSide): HeroSide {
