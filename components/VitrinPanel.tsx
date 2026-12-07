@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Tahta from '@/components/tasarim/Tahta';
-import { CloseIcon } from '@/components/icons';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 import { PrintContent, PrintFont } from '@/lib/mug-print';
 import { mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
@@ -11,6 +10,7 @@ import { removeBackground } from '@/lib/remove-background';
 import { isUsableImage } from '@/lib/siparis-client';
 import { layersFromLegacy } from '@/lib/tasarim/donustur';
 import { layerGeometry } from '@/lib/tasarim/ciz';
+import { moveTo, normalizeAngle, resize, shownSize } from '@/lib/tasarim/hareket';
 import { Layer, PhotoLayer, addLayer, photoLayer, removeLayer, textLayer, updateLayer } from '@/lib/tasarim/model';
 import { HeroDesign, HeroSide, MAX_HERO_PHOTOS, compactDesign, emptyDesign, sideAssets } from '@/lib/vitrin-tasarim';
 import '@/components/tasarim/studyo.css';
@@ -157,6 +157,26 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
   };
 
   const close = () => onClose(compactDesign(design));
+  const latest = useRef(close);
+  latest.current = close;
+  // Telefonun geri tuşu sayfadan çıkmak yerine pencereyi kapatır.
+  const pushed = useRef(false);
+  useEffect(() => {
+    if (!pushed.current) {
+      pushed.current = true;
+      window.history.pushState({ ...window.history.state, vitrinPanel: true }, '');
+    }
+    const back = () => latest.current();
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+  const leave = () => { if (window.history.state?.vitrinPanel) window.history.back(); else close(); };
+
+  // Seçili öğe düğmelerle de büyütülür ve döndürülür: taşan fotoğrafın tutamakları ekran dışında kalabilir.
+  const shape = chosen ? geometry.find((g) => g.id === chosen.id) : undefined;
+  const patch = (next: Partial<Layer>) => { if (chosen) setLayers(side, (l) => updateLayer(l, chosen.id, next)); };
+  const scale = (factor: number) => { if (chosen) patch(resize(chosen, shape, SHEET, shownSize(chosen, shape) * factor)); };
+  const remove = (id: string) => { setLayers(side, (l) => removeLayer(l, id)); setSelected(null); };
   const pickSide = (id: SideId) => { setSide(id); setSelected(null); };
 
   return (
@@ -168,7 +188,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
       aria-label="Fotoğrafı yerleştirin"
       tabIndex={-1}
       style={{ ['--field' as string]: field, ['--on-field' as string]: onField }}
-      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) leave(); }}
     >
       <div className="vp-kutu">
         <div className="vp-bas">
@@ -180,7 +200,7 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
               </button>
             ))}
           </div>
-          <button type="button" className="vp-kapat" aria-label="Kapat" onClick={close}><CloseIcon size={20} /></button>
+          <button type="button" className="btn vp-tamam" onClick={leave} disabled={cutting}>Tamam</button>
         </div>
 
         <div className="vp-govde">
@@ -204,13 +224,13 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
               selected={selected}
               onSelect={setSelected}
               onChange={(id, patch) => setLayers(side, (l) => updateLayer(l, id, patch))}
-              onRemove={(id) => { setLayers(side, (l) => removeLayer(l, id)); setSelected(null); }}
+              onRemove={remove}
               label={`${SIDE_LABELS[side]} baskı alanı`}
             />
           </div>
         </div>
 
-        {written ? (
+        {written && (
           <div className="vp-yazi">
             <input
               type="text"
@@ -225,8 +245,17 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
               El yazısı
             </button>
           </div>
+        )}
+        {chosen ? (
+          <div className="vp-secili" role="group" aria-label="Seçili öğe">
+            <button type="button" aria-label="Küçült" onClick={() => scale(1 / 1.12)}>−</button>
+            <button type="button" aria-label="Büyüt" onClick={() => scale(1.12)}>+</button>
+            <button type="button" onClick={() => patch({ r: normalizeAngle(chosen.r + 15) })}>Döndür</button>
+            <button type="button" onClick={() => { if (shape) patch(moveTo(chosen, shape, SHEET, SHEET.width / 2, SHEET.height / 2, false).patch); }}>Ortala</button>
+            <button type="button" className="is-sil" onClick={() => remove(chosen.id)}>Sil</button>
+          </div>
         ) : (
-          <p className="vp-ipucu">{current.layers.length ? 'Sürükleyip taşıyın, köşesinden büyütüp döndürün.' : `${SIDE_LABELS[side]} boş. Fotoğraf ya da yazı ekleyin.`}</p>
+          <p className="vp-ipucu">{current.layers.length ? 'Düzenlemek için fotoğrafa ya da yazıya dokunun.' : `${SIDE_LABELS[side]} boş. Fotoğraf ya da yazı ekleyin.`}</p>
         )}
         <p className="vp-hata" role="alert">{error}</p>
 
@@ -246,7 +275,6 @@ export default function VitrinPanel({ initial, incoming, text, font, color, hand
               {cutting ? 'Siliniyor…' : photo.cut ? 'Arka plan geri' : 'Arka planı sil'}
             </button>
           )}
-          <button type="button" className="btn vp-tamam" onClick={close} disabled={cutting}>Tamam</button>
         </div>
       </div>
     </div>
