@@ -8,9 +8,9 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { WhatsAppIcon, CloseIcon } from '@/components/icons';
 import { useCart } from '@/lib/cart-context';
-import { loadFile } from '@/lib/cart-files';
-import { cartImageSrc } from '@/lib/cart-products';
-import { cartTotal, clampQty, MAX_QTY, reconcileCart } from '@/lib/cart';
+import { newId } from '@/lib/cart-files';
+import Kucuk from '@/components/cart/Kucuk';
+import { MAX_CART_ITEMS, MAX_QTY, cartTotal, clampQty, copyLine, reconcileCart } from '@/lib/cart';
 import { nudge, priceLines, qtyByProduct, tiersFor } from '@/lib/indirim';
 import TesvikKutusu from '@/components/TesvikKutusu';
 import type { CartItem, CartProductInfo } from '@/lib/cart-types';
@@ -28,28 +28,6 @@ import '@/components/cart/cart.css';
 import './sepet.css';
 
 const fmt = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
-
-/** Satır görseli: cihazdaki kupa önizlemesi ya da ilk fotoğraf; yoksa ürün görseli. */
-function Thumb({ item }: { item: CartItem }) {
-  const fileId = item.design?.preview ?? item.design?.photos[0] ?? item.design?.back?.photos[0];
-  // İki yüzü yan yana gösteren önizleme kırpılmaz.
-  const wide = Boolean(item.design?.back && item.design.preview);
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!fileId) { setUrl(null); return; }
-    let alive = true;
-    let made: string | null = null;
-    loadFile(fileId).then((blob) => {
-      if (!alive || !blob) return;
-      made = URL.createObjectURL(blob);
-      setUrl(made);
-    }).catch(() => {});
-    return () => { alive = false; if (made) URL.revokeObjectURL(made); };
-  }, [fileId]);
-  const src = url ?? cartImageSrc(item.design?.ready?.image ?? item.image);
-  // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" className={wide ? 'is-wide' : undefined} /> : null;
-}
 
 function designSummary(item: CartItem): string[] {
   const d = item.design;
@@ -75,7 +53,7 @@ function designSummary(item: CartItem): string[] {
 
 export default function SepetClient() {
   const router = useRouter();
-  const { items, ready, remove, setQty, clear } = useCart();
+  const { items, ready, save, remove, setQty, clear } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
   const [form, setForm] = useState(EMPTY_CONTACT);
   const [kvkk, setKvkk] = useState(false);
@@ -186,6 +164,15 @@ export default function SepetClient() {
     );
   }
 
+  /** Satırı çoğaltıp kopyayı tasarım ekranında açar. */
+  const duplicate = (key: string) => {
+    const source = items.find((i) => i.key === key);
+    if (!source) return;
+    const copy = copyLine(source, `d:${newId()}`);
+    save(copy);
+    router.push(`/tasarla/${copy.slug}?satir=${encodeURIComponent(copy.key)}`);
+  };
+
   const upsell = (item: CartItem & { listPrice: number }) => {
     if (!hintKeys.has(item.key) || item.listPrice <= 0) return null;
     const count = productQty.get(item.productId) ?? item.qty;
@@ -196,7 +183,7 @@ export default function SepetClient() {
   const row = (item: CartItem & { listPrice: number }, off: boolean) => (
     <li key={item.key} className={`cart-row${off ? ' is-off' : ''}`}>
       <Link href={lineHref(item.slug)} className="cart-thumb" aria-label={item.title}>
-        <Thumb item={item} />
+        <Kucuk item={item} />
       </Link>
       <div className="cart-row-main">
         <Link href={lineHref(item.slug)} className="cart-row-title">{item.title}</Link>
@@ -212,6 +199,9 @@ export default function SepetClient() {
               {item.note && <li>Not: {item.note}</li>}
             </ul>
             <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>
+            {item.design && items.length < MAX_CART_ITEMS && (
+              <button type="button" className="cart-edit cart-copy" disabled={busy} onClick={() => duplicate(item.key)}>Kopyala ve değiştir</button>
+            )}
             <SatirEkleri item={item} busy={busy} />
             <div className="cart-row-price">
               {item.unitPrice > 0 ? (
