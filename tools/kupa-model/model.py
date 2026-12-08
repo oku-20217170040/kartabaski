@@ -4,7 +4,7 @@ Tasarım ekranı ve yönetici panelindeki 3D kupaların kulpları: Blender'da mo
 Orta çizgi, kalınlık ve renk sınırları lib/mug3d.ts'ten okunur (ürün fotoğraflarından ölçülü). Burada kesit biçimi
 ve gövdeye kaynaşan boyun eklenir; parçalar voksel ile tek yüzeye kaynatılıp yumuşatılır. Çıkan dosyada
 `boyun` gövde, `tutamak` kulp, `alt` bant rengine boyanır. Gövde, ağız, ayak ve tabak components/mug3d/profiller.ts
-çizgilerinden tarayıcıda döndürülür. Latte'nin kulbu ana sayfa vitrinininkidir (tools/latte-render).
+çizgilerinden tarayıcıda döndürülür. Termosta kulp yerine `kapak` nesnesi (sürgülü kapak) modellenir. Latte'nin kulbu ana sayfa vitrinininkidir (tools/latte-render).
 
 Kullanım (render yok, ekran kartı gerekmez):
   blender -b --factory-startup -P tools/kupa-model/model.py -- public/mug3d [kimlik ...]
@@ -173,11 +173,110 @@ def emit(name, mesh_bm, keep):
     bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
 
 
+def solid(name, bm):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def turned(name, profile, around=128):
+    """Döner yüzey: (yarıçap, yükseklik) çizgisi eksen çevresinde; çizginin iki ucu eksendedir."""
+    bm = bmesh.new()
+    verts = [bm.verts.new((r, 0, z)) for r, z in profile]
+    edges = [bm.edges.new((a, b)) for a, b in zip(verts, verts[1:])]
+    bmesh.ops.spin(bm, geom=verts + edges, axis=(0, 0, 1), cent=(0, 0, 0), angle=math.tau, steps=around)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    return solid(name, bm)
+
+
+def slab(name, outline, low, high):
+    """Üstten çizilmiş (x, y) kapalı çizginin `low`-`high` arasında kalınlaştırılmışı."""
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new((x, y, low)) for x, y in outline])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])['geom']
+    bmesh.ops.translate(bm, verts=[v for v in top if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, high - low))
+    return solid(name, bm)
+
+
+def rounded(cx, cy, width, depth, radius, steps=8):
+    out = []
+    for sx, sy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for i in range(steps + 1):
+            a = math.radians(start + 90 * i / steps)
+            out.append((cx + sx * (width / 2 - radius) + radius * math.cos(a),
+                        cy + sy * (depth / 2 - radius) + radius * math.sin(a)))
+    return out
+
+
+def boolean(target, tool, operation):
+    mod = target.modifiers.new('islem', 'BOOLEAN')
+    mod.operation = operation
+    mod.solver = 'EXACT'
+    mod.object = tool
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(tool)
+
+
+def lid(model):
+    """
+    Termosun sürgülü kapağı, ürün fotoğraflarından: dışta yuvarlatılmış geniş çember, içinde çukur tabla, ortada
+    arkadan öne uzanan sürgü kanalı, kapakçık ve oval tutamak, önde ağızlık dili. Birim gövde çapı = 1; `top` kapağın
+    üst yüzü. Blender'da -Y derinliği, three.js'te +Z olur: ön yüz (kameraya bakan, three -Z) Blender'da +Y'dir.
+    """
+    top = model['height']
+    base = top - model['lid']
+    shell = turned('kapak', [
+        (0.0, base - 0.02), (0.462, base - 0.02), (0.466, base - 0.004), (0.499, base - 0.002), (0.507, base + 0.005),
+        (0.509, base + 0.02), (0.505, base + 0.026), (0.5005, base + 0.029), (0.505, base + 0.034), (0.504, top - 0.01),
+        (0.497, top - 0.002), (0.486, top), (0.43, top), (0.418, top - 0.003), (0.405, top - 0.012), (0.393, top - 0.032),
+        (0.378, top - 0.038), (0.0, top - 0.038),
+    ])
+    floor = top - 0.038
+    # Ağızlık dili: çemberin önünde dışa ve aşağı taşan yuvarlak uç.
+    tongue = [(-0.12, 0.47)] + [(x, 0.47 + 0.07 * math.cos(x / 0.095 * math.pi / 2) ** 0.8)
+                                for x in [-0.095 + 0.19 * i / 20 for i in range(21)]] + [(0.12, 0.47), (0.08, 0.44), (-0.08, 0.44)]
+    boolean(shell, slab('dil', tongue, base - 0.008, top - 0.012), 'UNION')
+    # Sürgü kanalı: tablada ince bir oluk, içinde tabladan hafif yüksek kapakçık.
+    boolean(shell, slab('kanal', rounded(0, 0.04, 0.31, 0.68, 0.025), floor - 0.016, floor + 0.02), 'DIFFERENCE')
+    boolean(shell, slab('surgu', rounded(0, 0.045, 0.278, 0.645, 0.018), floor - 0.02, floor + 0.007), 'UNION')
+    # Oval tutamak ve önündeki parmak çukuru.
+    boolean(shell, slab('tutamak', rounded(0, 0.2, 0.236, 0.082, 0.04), floor, floor + 0.034), 'UNION')
+    boolean(shell, slab('cukur', rounded(0, 0.2, 0.17, 0.036, 0.0175), floor + 0.018, floor + 0.06), 'DIFFERENCE')
+
+    bevel = shell.modifiers.new('kenar', 'BEVEL')
+    bevel.width = 0.0045
+    bevel.segments = 2
+    bevel.limit_method = 'ANGLE'
+    bevel.angle_limit = math.radians(40)
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for poly in shell.data.polygons:
+        poly.use_smooth = True
+    shell.data.set_sharp_from_angle(angle=math.radians(38))
+
+
+def export(model_id):
+    path = os.path.join(OUT, f'{model_id}.glb')
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_materials='NONE',
+                              export_texcoords=False, export_normals=True)
+    print('MODEL', model_id, [o.name for o in bpy.data.objects], os.path.getsize(path) // 1024, 'KB')
+
+
 def build(model_id, model):
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
     for me in list(bpy.data.meshes):
         bpy.data.meshes.remove(me)
+
+    if model['lid']:
+        lid(model)
+        export(model_id)
+        return
 
     painted = model['tubes']
     bm = bmesh.new()
@@ -233,11 +332,7 @@ def build(model_id, model):
         emit('boyun', bm, neck)
         emit('tutamak', bm, lambda c: not neck(c))
     bm.free()
-
-    path = os.path.join(OUT, f'{model_id}.glb')
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_materials='NONE',
-                              export_texcoords=False, export_normals=True)
-    print('MODEL', model_id, [o.name for o in bpy.data.objects], os.path.getsize(path) // 1024, 'KB')
+    export(model_id)
 
 
 def main():

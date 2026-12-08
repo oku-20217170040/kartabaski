@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { HeroKupa, heroField } from '@/lib/hero';
-import { MUG_MODELS } from '@/lib/mug3d';
+import { MUG_MODELS, realFrameCm } from '@/lib/mug3d';
 import { silhouette } from '@/lib/siluet';
 import KupaTuvali from './KupaTuvali';
 import { FotoPaneli, KupaKunyesi, YaziAlani, useHeroKupa } from './ortak';
@@ -38,7 +38,7 @@ export default function BoyHero({ kupalar }: { kupalar: HeroKupa[] }) {
             const size = MUG_MODELS[k.model].size;
             const width = silhouette(MUG_MODELS[k.model]).width + 1;
             return (
-              <li key={k.slug} style={{ ['--en' as string]: width.toFixed(1) }}>
+              <li key={k.slug} style={{ ['--en' as string]: width.toFixed(1), ['--kadraj' as string]: realFrameCm(MUG_MODELS[k.model]).toFixed(1) }}>
                 <button type="button" onClick={() => { setChosen(i); hero.setLoad(true); hero.count('cevir'); }} aria-label={`${k.title}${size ? `, ${size.height} cm` : ''}, ${k.price}`} title={k.title}>
                   <KupaTuvali model={k.model} color={hero.colorOf(k)} print={hero.print} frame="real" load={hero.load} />
                   <small>{size ? `${size.height.toLocaleString('tr-TR')} cm` : ' '}</small>

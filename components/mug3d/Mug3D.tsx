@@ -221,7 +221,7 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
       <div className="m3d-buttons" role="group" aria-label="Kupa görünümü">
         <button type="button" aria-label="Ön yüz" title="Ön yüz" onClick={() => view('front')}>{compact ? <MugGlyph face="front" size={26} /> : 'Ön'}</button>
         <button type="button" aria-label="Arka yüz" title="Arka yüz" onClick={() => view('back')}>{compact ? <MugGlyph face="back" size={26} /> : 'Arka'}</button>
-        {!compact && <button type="button" onClick={() => view('handle')}>Kulp</button>}
+        {!compact && model.tubes.length > 0 && <button type="button" onClick={() => view('handle')}>Kulp</button>}
         <button type="button" aria-label="Döndür" title="Döndür" aria-pressed={spinning} onClick={() => { scene?.setSpinning(!spinning); setSpinning(!spinning); }}>{compact ? <ISpin size={22} /> : 'Döndür'}</button>
         <button type="button" aria-label="Uzaklaştır" onClick={() => scene?.zoomBy(1 / 1.2)}>{compact ? <IZoomOut size={22} /> : '−'}</button>
         <button type="button" aria-label="Yakınlaştır" onClick={() => scene?.zoomBy(1.2)}>{compact ? <IZoomIn size={22} /> : '+'}</button>

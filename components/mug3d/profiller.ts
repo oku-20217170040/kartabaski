@@ -101,6 +101,20 @@ const SPECS: Record<Exclude<MugModelId, 'latte'>, Spec> = {
     inside: [[0.355, 0.13], [0.405, 0.32], [0.418, 0.345], [0.464, 0.38]],
   },
   emaye: flat(0.115, { flare: 0.044 }),
+  // İnce ayak halkası ve geniş yuvarlak alt köşe; duvar ağza doğru çok hafif açılır.
+  elite: {
+    foot: [...smooth([[0.001, 0.018], [0.2, 0.018], [0.268, 0.012], [0.29, 0.001], [0.306, 0.003], [0.312, 0.018], [0.312, 0.046]]),
+      ...smooth([[0.318, 0.056], [0.355, 0.093], [0.41, 0.153], [0.449, 0.212], [0.469, 0.272], [0.48, 0.33], [0.491, 0.45], [0.497, 0.62], [0.4995, 0.8]])],
+    floor: 0.11, round: 0.2, split: 55,
+    inside: [[0.3, 0.17], [0.4, 0.25], [0.44, 0.34], [0.458, 0.5]],
+  },
+  // Alt yarı silikon kılıf (0,98'de küçük bir dudakla biter), üstü seramik.
+  termos: {
+    foot: [...smooth([[0.001, 0.006], [0.23, 0.006], [0.27, 0], [0.33, 0.008], [0.385, 0.038], [0.425, 0.085], [0.447, 0.145], [0.456, 0.215], [0.459, 0.27]]),
+      [0.481, 0.955], [0.4825, 0.972], [0.481, 0.98], [0.4775, 0.983], [0.4795, 0.99], [0.487, 1.35], [0.497, 1.7]],
+    floor: 0.1, round: 0.12,
+    inside: [[0.36, 0.14], [0.416, 0.3], [0.44, 1.0], [0.457, 1.4]],
+  },
 };
 
 /** Latte Fincanı: ana sayfa vitrinindeki model ile aynı (components/mug3d/vitrin-scene.ts). */
@@ -121,7 +135,8 @@ export interface BodyProfile {
 
 export function bodyProfile(model: MugModel): BodyProfile {
   const spec = model.id === 'latte' ? LATTE : SPECS[model.id];
-  const h = model.height;
+  // Kapaklı termosta gövde kapağın altında biter.
+  const h = model.height - (model.lid ?? 0);
   const lip = WALL / 2;
   const flare = spec.flare ?? 0;
   const rimX = model.radius - lip + flare;
