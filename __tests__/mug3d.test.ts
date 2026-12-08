@@ -25,6 +25,8 @@ describe('mugModelFor', () => {
     ['Halka Kulplu Kupa', 'halka'],
     ['Karizma Kupa', 'karizma'],
     ['EMAYE KUPA', 'emaye'],
+    ['ELİTE KUPA', 'elite'],
+    ['SERAMİK TERMOS TİPİ KUPA', 'termos'],
   ])('%s → %s', (title, id) => {
     expect(mugModelFor(title)?.id).toBe(id);
   });
@@ -156,6 +158,8 @@ describe('kayıtlı tasarımların baskı alanı', () => {
     ['halka', 0.75, 0.4688, 2.5],
     ['karizma', 0.75, 0.7208, 2.5],
     ['emaye', 0.5556, 0.4444, 2.2222],
+    ['elite', 0.75, 0.695, 2.5],
+    ['termos', 0.75, 1.3825, 3.1875],
   ] as const)('%s', (id, height, centerY, angle) => {
     const { print } = MUG_MODELS[id];
     expect(print.height).toBeCloseTo(height, 3);
@@ -171,8 +175,8 @@ describe('Blender kulp dosyaları', () => {
     const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as { nodes: { name: string }[] };
     const names = json.nodes.map((n) => n.name.split('_')[0]);
     // Pro Kupa'nın kulbu bant çizgisinde ikiye ayrılır: üstü gövde, altı renkli.
-    expect(names).toContain(m.id === 'pro' ? 'alt' : 'tutamak');
-    names.forEach((name) => expect(['boyun', 'tutamak', 'alt']).toContain(name));
+    expect(names).toContain(m.id === 'pro' ? 'alt' : m.lid ? 'kapak' : 'tutamak');
+    names.forEach((name) => expect(['boyun', 'tutamak', 'alt', 'kapak']).toContain(name));
   });
 });
 

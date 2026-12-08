@@ -843,7 +843,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .hro-boylar { --cm: clamp(8px, .8vw, 11px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; row-gap: 18px; margin-top: 24px; list-style: none; }
 .hro-boylar li { width: calc(var(--en) * var(--cm)); min-width: 56px; }
 .hro-boylar button { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--on-field); cursor: pointer; }
-.hro-boylar .hro-tuval { height: calc(11.4 * var(--cm)); transition: transform .25s var(--ease); }
+.hro-boylar .hro-tuval { height: calc(var(--kadraj, 11.4) * var(--cm)); transition: transform .25s var(--ease); }
 .hro-boylar small { display: block; padding-top: 6px; border-top: 3px solid var(--on-field); font-size: 13px; font-weight: 700; font-stretch: 72%; }
 .hro-boylar button:hover .hro-tuval { transform: translateY(-6px); }
 .hro-one { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 12px; animation: hro-gel .35s var(--ease); }

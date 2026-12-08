@@ -12,8 +12,14 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
   const outer = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
   const inner = new THREE.MeshPhysicalMaterial({ ...GLAZE, side: THREE.DoubleSide });
   // Golf dokulu bant mat sırdır.
-  const bandMaterial = new THREE.MeshPhysicalMaterial({ ...GLAZE, ...(model.dimples && { roughness: 0.42, clearcoat: 0.2, specularIntensity: 0.55 }), side: THREE.DoubleSide });
+  // Silikon kılıf ve kapağı mattır.
+  const bandMaterial = new THREE.MeshPhysicalMaterial({
+    ...GLAZE, ...(model.dimples && { roughness: 0.42, clearcoat: 0.2, specularIntensity: 0.55 }),
+    ...(model.matte && { roughness: 0.55, clearcoat: 0, specularIntensity: 0.45 }), side: THREE.DoubleSide,
+  });
   const gripMaterial = new THREE.MeshPhysicalMaterial(GLAZE);
+  // Termos kapağı sert plastiktir: kılıftan biraz daha parlak, kenarları ve sürgüsü seçilir.
+  const lidMaterial = new THREE.MeshPhysicalMaterial({ roughness: 0.36, clearcoat: 0.2, clearcoatRoughness: 0.3, specularIntensity: 0.7 });
   // Yatay duran tabak tavan ışığını çok yansıtır; koyu renk gri görünmesin diye parlaklığı kısılır.
   const saucerMaterial = new THREE.MeshPhysicalMaterial({ roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, specularIntensity: 0.45, side: THREE.DoubleSide });
 
@@ -37,8 +43,21 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
     const texture = new THREE.CanvasTexture(sheet);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = anisotropy;
+    // Tam tur saran baskıda (termos) iki yüz yan yana gelir, üst üste binmez.
+    const sweep = Math.min(angle, Math.PI);
+    const geometry = new THREE.CylinderGeometry(model.radius + 0.0012, model.radius + 0.0012, height, 128, model.taper ? 32 : 1, true, middle - sweep / 2, sweep);
+    if (model.taper) {
+      // Her halka gövde duvarının o yükseklikteki yarıçapına oturur.
+      const p = geometry.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i += 1) {
+        const scale = wall(centerY + p.getY(i)) / (model.radius + 0.0012);
+        p.setX(i, p.getX(i) * scale);
+        p.setZ(i, p.getZ(i) * scale);
+      }
+      geometry.computeVertexNormals();
+    }
     const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(wall(centerY + height / 2), wall(centerY - height / 2), height, 128, 1, true, middle - angle / 2, angle),
+      geometry,
       new THREE.MeshPhysicalMaterial({ ...GLAZE, map: texture, transparent: true, depthWrite: false }),
     );
     mesh.position.y = centerY;
@@ -72,6 +91,7 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
     outer.color.set(c.body);
     inner.color.set(c.inner);
     bandMaterial.color.set(c.band);
+    lidMaterial.color.set(c.band);
     saucerMaterial.color.set(c.saucer);
     gripMaterial.color.set(c.handle);
     grip = new THREE.Color(c.handle);
@@ -79,8 +99,8 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
     applyHeat(heat);
   };
   let disposed = false;
-  // Kulp Blender modelinden gelir: `boyun` gövde, `tutamak` kulp, `alt` bant rengindedir.
-  const parts: Record<string, THREE.Material> = { boyun: outer, tutamak: gripMaterial, alt: bandMaterial };
+  // Kulp (termosta kapak) Blender modelinden gelir: `boyun` gövde, `tutamak` kulp, `alt` ve `kapak` bant rengindedir.
+  const parts: Record<string, THREE.Material> = { boyun: outer, tutamak: gripMaterial, alt: bandMaterial, kapak: lidMaterial };
   const ready = new GLTFLoader().loadAsync(handleFile(model)).then((gltf) => {
     const meshes: THREE.Mesh[] = [];
     gltf.scene.traverse((o) => { if (o instanceof THREE.Mesh) meshes.push(o); });

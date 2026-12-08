@@ -3,7 +3,7 @@
  * 2D tuvaline kopyalar. Böylece onlarca kupa tek sayfada durur, kaydırma tarayıcının kendi kaydırmasıdır.
  */
 import * as THREE from 'three';
-import { MUG_MODELS, MugModelId, mugPalette } from '@/lib/mug3d';
+import { MUG_MODELS, MugModelId, mugPalette, realFrameCm } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { buildMug } from './kupa';
 import { lightStudio } from './studyo';
@@ -11,9 +11,6 @@ import { lightStudio } from './studyo';
 const FOV = 18;
 const FRONT = Math.PI;
 const TILT = 0.22;
-/** Gerçek boy kadrajında görünen yükseklik (cm): en uzun kupa ve altında biraz zemin. */
-export const REAL_FRAME_CM = 11.4;
-
 export interface Pose {
   /** Önden sapma (radyan). */
   turn?: number;
@@ -93,7 +90,7 @@ export function createStudio() {
     let distance: number;
     if (pose.frame === 'real') {
       const unit = model.size?.diameter ?? 8;
-      const view = REAL_FRAME_CM / unit;
+      const view = realFrameCm(model) / unit;
       distance = view / 2 / t;
       // Taban tuvalin altından aynı santimetrede durur.
       targetY = view / 2 - 0.9 / unit;

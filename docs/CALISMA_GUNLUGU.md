@@ -73,6 +73,13 @@ Her iş bitiminde (kod, sunucu, dış hizmet ya da yalnız araştırma) bu dosya
 
 ---
 
+## 08.12.2026 — Elite Kupa ve Seramik Termos Tipi Kupa için 3D modeller
+- Neden: Sahip, iki ürünün de diğer kupalar gibi gerçeğine birebir benzeyen modelle tasarım ekranında ve açılış ekranında yer almasını istedi; termosta baskı alanını kılıfın üstündeki beyaz bölüm olarak işaretledi.
+- Ne: Elite (renkli iç ve kulp, 5 renk, 9,5 × 8 cm, baskı 6 × 20 cm) ve Termos (mat silikon kılıf, sürgülü kapak, 15 × 8 cm, baskı 6 × 25,5 cm, bardağı tam sarar). Açılış ekranları, tasarım ekranı ve yönetici paneli bu modelleri kendiliğinden kullanır.
+- Nasıl: Profil ve kulp ürün fotoğraflarından ölçüldü (`lib/mug3d.ts`, `profiller.ts`); Elite kulbu ve termos kapağı Blender'da (`tools/kupa-model/model.py`, `public/mug3d/elite.glb`, `termos.glb`). Daralan gövdede baskı yüzeyi artık duvar çizgisini izler. Gerçek boy sırasında uzun kupa kendi kadrajını alır (`realFrameCm`). Blender MCP bağlanamadığı için Blender komut satırından çalıştırıldı.
+- Doğrulama: Jest (1037), lint; yerelde ürün fotoğrafıyla yan yana karşılaştırma, tasarım ekranında şablon, kaydırmalı raf ve gerçek boy sırası, 360×640 (yatay taşma yok). Gerçek telefonda ve gerçek baskıda denenmedi.
+- Açık / dikkat: Termosta yüz başına 12,75 cm basılır; tek görselde kenarlar yanlara döner. Termos çapı 8 cm ise çevresi 25,1 cm olduğundan iki yüz birleşiminde ölçü baskıda kontrol edilmeli.
+
 ## 07.12.2026 — Tüm kupaların 3D modelleri Blender ile yenilendi
 - Neden: Sahip, tasarım ekranında ve yönetici panelinde bütün ürünlerin vitrindeki Latte Fincanı kalitesinde, fotoğrafıyla birebir görünmesini istedi.
 - Ne: 18 modelin gövdesi, ağzı, ayağı, içi, bandı, tabağı ve kulbu yenilendi (Karizma'da gerçek golf çukurları, Emaye'de sarma ağız). Işık ve sır vitrinle aynı.

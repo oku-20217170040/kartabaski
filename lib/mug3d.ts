@@ -5,13 +5,14 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye' | 'elite' | 'termos';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
- * `saucer` tabak, `set` kulp ve tabak, `plain` renksiz, `magic` sıcakken beyaza dönen siyah.
+ * `saucer` tabak, `set` kulp ve tabak, `plain` renksiz, `magic` sıcakken beyaza dönen siyah,
+ * `sleeve` alttaki silikon kılıf ve kapak.
  */
-export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'set' | 'plain' | 'magic';
+export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'set' | 'plain' | 'magic' | 'sleeve';
 
 /** Kulbun bir parçası: orta çizgi (x: eksenden uzaklık, y: yükseklik) boyunca boru. */
 export interface Tube {
@@ -46,6 +47,10 @@ export interface MugModel {
   print: { angle: number; height: number; centerY: number };
   /** Renkli alt bandın yüksekliği (`band`). */
   band?: number;
+  /** Alt bant mat (silikon kılıf). */
+  matte?: boolean;
+  /** Kapağın yüksekliği: gövde bunun altında biter, `height` kapak dahildir. Kapak Blender dosyasından gelir. */
+  lid?: number;
   /** Alt bant çukurlu (golf topu gibi) dokulu. */
   dimples?: boolean;
   /** Yalnız ağız dudağında renkli halka (iç yüzey gövde rengi kalır). */
@@ -414,6 +419,49 @@ function emaye(): MugModel {
 }
 
 /**
+ * Elite Kupa: düz gövde, geniş yuvarlak alt köşe ve ince ayak; kulp kulak biçimli, üstte kalın boyunla çıkıp
+ * aşağı doğru çapraz iner. İç yüzey ve kulp renkli, kulbun gövdeye kaynayan uçları beyaz. Kenar çizgileri
+ * 750×750 ürün fotoğrafının (siyah) iki kat büyütülmüşünden: gövde 218–1070 px, ağız / taban 284 / 1270 px.
+ */
+function elite(): MugModel {
+  const m = measure(109, 535, 142, 648);
+  const k = trace(218, 1070, 284, 1270, m.height);
+  const handle = k.outline([
+    [[1040, 462], [1040, 650]], [[1070, 462], [1070, 628]], [[1110, 452], [1100, 612]], [[1150, 430], [1130, 575]],
+    [[1190, 415], [1160, 527]], [[1235, 411], [1202, 493]], [[1281, 421], [1247, 483]], [[1327, 443], [1292, 491]],
+    [[1366, 477], [1317, 514]], [[1393, 519], [1329, 548]], [[1406, 565], [1330, 585]], [[1408, 612], [1329, 622]],
+    [[1399, 668], [1319, 664]], [[1381, 725], [1297, 716]], [[1350, 785], [1265, 764]], [[1307, 840], [1229, 808]],
+    [[1255, 893], [1186, 848]], [[1200, 940], [1145, 884]], [[1148, 982], [1103, 915]], [[1100, 1020], [1068, 928]],
+    [[1040, 1060], [1040, 935]],
+  ]);
+  return model('elite', 'accent', m, [{ ...handle, radius: k.r(34), depth: 1.2, from: 0.055, to: 0.045 }], {
+    base: { radius: 0.31, foot: 0.006, rise: 0.32 },
+    colors: { siyah: '#101016', 'kırmızı': '#E30F1E', 'sarı': '#F5C411', 'yeşil': '#79C143' },
+    studio: 'porcelain',
+    taper: true,
+  });
+}
+
+/**
+ * Seramik Termos Tipi Kupa: kulpsuz, uzun beyaz seramik gövde; alt yarısında mat siyah silikon kılıf, üstünde
+ * sürgülü siyah kapak. Ölçü 945×908 ürün fotoğrafından: kapak dahil 15 cm, çap 8 cm, kılıf tabandan 0,98 çap.
+ * Baskı kılıfın üstündeki beyaz yüzeyi tam tur sarar (6 × 25,5 cm).
+ */
+function termos(): MugModel {
+  const m = measure(0, 1000, 0, 1875);
+  return model('termos', 'sleeve', m, [], {
+    base: { radius: 0.27, foot: 0.008, rise: 0.27 },
+    band: 0.98,
+    matte: true,
+    lid: 0.06,
+    colors: { siyah: '#3A3A3D' },
+    defaultColor: 'siyah',
+    studio: 'porcelain',
+    taper: true,
+  });
+}
+
+/**
  * Gerçek ölçüler (cm). Kaynak çoğunlukla tedarikçinin (Teknofinal) ürün açıklamasıdır; tedarikçide karşılığı
  * olmayanlarda kendi katalog açıklamamız. `print` tedarikçinin verdiği baskı ebadıdır (yükseklik × kupayı saran
  * toplam en); yoksa fotoğraftan ölçülen alan korunur. Ölçüler yaklaşıktır, partiden partiye değişebilir.
@@ -445,6 +493,8 @@ export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
   set: { height: 6, diameter: 5.5, print: { width: 13, height: 5.5 }, source: 'Teknofinal Türk Kahvesi Fincan Takımı 6\'lı' },
   halka: { height: 7.5, diameter: 8, print: { width: 20, height: 6 }, source: 'Teknofinal Halka Kulplu Kupa (yükseklik katalogdan)' },
   emaye: { height: 8, diameter: 9, print: { width: 20, height: 5 }, source: 'Teknofinal Siyah Enamel Kupa SKUPA40SI' },
+  elite: { height: 9.5, diameter: 8, print: { width: 20, height: 6 }, source: 'katalog: Elite Kupa açıklaması' },
+  termos: { height: 15, diameter: 8, print: { width: 25.5, height: 6 }, source: 'katalog: Seramik Termos Tipi Kupa açıklaması' },
 };
 
 /** Ağız dudağından baskıya bırakılan en az boşluk (çapa oran). */
@@ -464,7 +514,8 @@ export function fitToSize(m: MugModel, size: RealSize | undefined): MugModel {
   const band = m.band === undefined ? undefined : m.band * k;
   // Kayan nokta payı: alt sınır bant / taban yüksekliğinin hemen üstü.
   const low = (band ?? base.rise) + 1e-6;
-  const high = height - RIM;
+  const lid = m.lid === undefined ? undefined : m.lid * k;
+  const high = height - (lid ?? 0) - (lid === undefined ? RIM : 0.03);
   let angle = m.print.angle;
   let printHeight = m.print.height * k;
   if (size.print) {
@@ -472,13 +523,15 @@ export function fitToSize(m: MugModel, size: RealSize | undefined): MugModel {
     printHeight = size.print.height / size.diameter;
   }
   printHeight = Math.min(printHeight, high - low);
-  const center = size.print ? height / 2 : m.print.centerY * k;
+  // Kapaklı termosta baskı kılıf ile kapak arasındaki beyaz yüzeyde ortalanır.
+  const center = lid !== undefined ? (low + high) / 2 : size.print ? height / 2 : m.print.centerY * k;
   const centerY = Math.min(Math.max(center, low + printHeight / 2), high - printHeight / 2);
   return {
     ...m,
     height,
     base,
     band,
+    lid,
     tubes: m.tubes.map((t) => ({ ...t, path: y(t.path), ...(t.half && { half: y(t.half) }) })),
     print: { angle, height: printHeight, centerY },
     size,
@@ -489,6 +542,7 @@ const MEASURED: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
   elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(), emaye: emaye(),
+  elite: elite(), termos: termos(),
 };
 
 export const MUG_MODELS = Object.fromEntries(
@@ -512,6 +566,8 @@ const NAMES: [string, MugModelId][] = [
   ['halka kulplu kupa', 'halka'],
   ['karizma kupa', 'karizma'],
   ['emaye kupa', 'emaye'],
+  ['elite kupa', 'elite'],
+  ['seramik termos tipi kupa', 'termos'],
   ['buyuk beyaz kupa', 'buyuk'],
   ['latte fincani', 'latte'],
   ['kahve fincani', 'kahve'],
@@ -528,6 +584,9 @@ export function mugModelFor(title: string): MugModel | null {
 
 /** Kulbun Blender modeli (tools/kupa-model); Latte'ninki ana sayfa vitriniyle ortaktır. */
 export const handleFile = (m: MugModel) => (m.id === 'latte' ? '/vitrin/latte/latte-kulp.glb' : `/mug3d/${m.id}.glb`);
+
+/** Gerçek boy kadrajında görünen yükseklik (cm): kupa ve altında biraz zemin; uzun termos kendi boyu kadar yer alır. */
+export const realFrameCm = (m: MugModel) => Math.max(11.4, (m.size?.height ?? 0) + 1.8);
 
 /** Baskı şablonunun piksel boyutu: yay uzunluğu / yükseklik oranını korur. */
 export function printSize(m: MugModel, width = 1200) {
@@ -570,6 +629,7 @@ export function mugPalette(m: MugModel, color?: string): MugColors {
   switch (m.finish) {
     case 'handle': return { ...all(CREAM), handle: hex };
     case 'band': return { ...all(CREAM), band: hex };
+    case 'sleeve': return { ...all(WHITE), band: hex, handle: hex };
     // Alt bantlı aksan (Karizma): iç yüzey, kulp ve alt bant aynı renk; gövde beyaz.
     case 'accent': return { ...all(WHITE), inner: hex, handle: hex, band: m.band ? hex : WHITE.body };
     case 'set': return { ...all(WHITE), handle: hex, saucer: hex, band: m.ring ? hex : WHITE.body };
