@@ -115,8 +115,9 @@ export function createStudio() {
       // Parçalar ayrıkken kadraj hepsini alacak kadar açılır, birleştikçe yaklaşır.
       const low = built.lid ? Math.min(0, lift + parts.sleeve) : 0;
       const high = built.lid ? Math.max(top, top + lift + parts.lid) : top;
-      targetY += (high + low - top) / 2;
-      distance = Math.max(Math.max(halfHeight, (high - low) / 2 + 0.16) / t, (right + 0.08) / (t * camera.aspect));
+      const apart = Math.min(1, high - low - top);
+      targetY += (high + low - top) / 2 + top * 0.05 * apart;
+      distance = Math.max(Math.max(halfHeight, (high - low) / 2 + 0.28) / t, (right + 0.08) / (t * camera.aspect));
     }
     // Kapağın döndüğü görülsün diye birleşirken biraz yukarıdan bakılır.
     const tilt = TILT + (built.lid ? 0.2 * Math.min(1, Math.abs(parts.spin) / 1.5) : 0);
