@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Elite ve termos modellerinin açık Blender'da kontrolü
+
+- **Neden:** Modellemede Blender bağlantısı kurulamamıştı; sahip bağlantıyı kontrol edip devam edilmesini istedi.
+- **Ne:** İki kupa açık Blender'da gerçek ölçüde ayrı bir sahneye kuruldu ve render alındı; site modelleri değişmedi.
+- **Nasıl:** Gövde `bodyProfile` çizgisinden döndürüldü, kulp ve kapak `public/mug3d` dosyalarından alındı. `.blend` ve görsel depoya konmadı. Blender eklentisi eski sürüm (güncelleme: `uvx mcp-for-blender install-addon`).
+- **Doğrulama:** Ölçüler (8 cm çap; 9,5 ve 15 cm boy) ve render, ürün fotoğraflarıyla gözle karşılaştırıldı.
+- **Açık:** Gerçek telefon ve gerçek baskı denemesi.
+
 ## 08.12.2026 — Şablonlar tamamen kupasız, hero tek düğme, ürünler görünür, gerçek acele bilgisi
 
 - **Neden:** Site sahibi: bütün şablon sayfalarında bardak kalksın; hero'da "Sepete ekle" olmasın; hero'nun altında ürünler olduğu anlaşılsın; "şu kadar kişi inceliyor" gibi acele ettiren bir hava olsun.
