@@ -9,6 +9,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Nasıl:** `Mug3D` `compact` iken dokunmada da eğim uyguluyor; `.m3d.is-compact .m3d-stage` için `touch-action: none`.
 - **Doğrulama:** Yerelde 375×812'de dokunma olaylarıyla kupa eğildi, sayfa kaymadı, yatay taşma yok; Jest ve derleme geçti.
 - **Açık:** Gerçek telefonda parmakla denenmedi.
+- **Yayın:** Canlıda (geri dönüş imajı `kartabaski-kartabaski:onceki-20261208-egme`).
 
 ## 08.12.2026 — Elite ve termos modellerinin açık Blender'da kontrolü
 
