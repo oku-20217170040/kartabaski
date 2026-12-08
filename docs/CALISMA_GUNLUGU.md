@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Termos kapağı daha yavaş ve vida gibi oturuyor
+
+- **Neden:** Site sahibi kapağın daha yavaş ve gerçekçi dönerek oturmasını istedi.
+- **Ne:** Kapak önce dönmeden ağza iniyor, sonra yaklaşık 1,8 saniyede 1,75 tur saat yönünde vidalanıyor; indikçe döndüğü kadar gömülüyor. Birleşme toplam 4,4 saniye. Önceki hareket sökme yönündeydi, düzeltildi.
+- **Nasıl:** `lib/termos-birlesme.ts` (sabit diş adımı, yavaş başlayıp yavaş biten dönüş).
+- **Doğrulama:** Sekiz kare gözle bakıldı; Jest (1041) ve derleme geçti.
+- **Yayın:** Canlıda (geri dönüş imajı `kartabaski-kartabaski:onceki-20261208-kapak`). Hareketin akıcılığı gerçek cihazda denenmedi.
+
 ## 08.12.2026 — Açılış ekranında termos parçalarının birleşmesi
 
 - **Neden:** Site sahibi: tabaklı fincandaki oturma gibi, termosa gelince parçalar birleşip kupa oluşsun; kılıf alttan geçsin, kapak döne döne otursun.

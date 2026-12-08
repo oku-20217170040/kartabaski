@@ -2,7 +2,10 @@
  * Açılış ekranında termosun parçalarının birleşmesi: kılıf alttan geçer, kapak dönerek oturur, kupa yerine iner.
  * Uzunluklar model birimindedir (gövde çapı = 1), süre milisaniye.
  */
-export const ASSEMBLY_MS = 2700;
+export const ASSEMBLY_MS = 4400;
+
+/** Kapağın vida yolu: bu kadar dönerken bu kadar iner (diş adımı sabittir). */
+const THREAD = { turn: Math.PI * 3.5, height: 0.11 };
 
 export interface Assembly {
   /** Gövdenin (ve üstündekilerin) yerden yüksekliği. */
@@ -17,14 +20,16 @@ export interface Assembly {
 
 const between = (ms: number, from: number, to: number) => Math.min(1, Math.max(0, (ms - from) / (to - from)));
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const out = (t: number) => 1 - (1 - t) ** 3;
+/** Elle çevirme: yavaş başlar, sona doğru sıkışarak durur. */
+const twist = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 export function assemblyAt(ms: number): Assembly {
+  // Kapak önce dönmeden ağza iner, diş tutunca saat yönünde (üstten bakışta) vidalanır.
+  const screwed = twist(between(ms, 1850, 3700));
   return {
-    lift: 0.5 * (1 - inOut(between(ms, 2100, ASSEMBLY_MS))),
+    lift: 0.5 * (1 - inOut(between(ms, 3800, ASSEMBLY_MS))),
     sleeve: -1.15 * (1 - inOut(between(ms, 350, 1350))),
-    // Kapak ağza yaklaşır, son kısımda döne döne vidalanır.
-    lid: 0.48 * (1 - inOut(between(ms, 900, 1750))) + 0.09 * (1 - between(ms, 1500, 2250)),
-    spin: -Math.PI * 3 * (1 - out(between(ms, 900, 2250))),
+    lid: THREAD.height * (1 - screwed) + 0.46 * (1 - inOut(between(ms, 900, 1850))),
+    spin: THREAD.turn * (1 - screwed),
   };
 }
