@@ -7,6 +7,7 @@ import { MUG_MODELS, MugModelId, mugPalette, realFrameCm } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { buildMug } from './kupa';
 import { lightStudio } from './studyo';
+import { ASSEMBLY_MS, assemblyAt } from '@/lib/termos-birlesme';
 
 const FOV = 18;
 const FRONT = Math.PI;
@@ -18,6 +19,8 @@ export interface Pose {
   heat?: number;
   /** Tabaklı fincanda kupanın tabaktan yüksekliği (inerken). */
   drop?: number;
+  /** Termosta birleşmenin kaçıncı milisaniyesi; yoksa parçalar takılıdır. */
+  assembly?: number;
   /** `fit`: tuvale sığdırılır; `real`: bütün kupalar aynı santimetre ölçeğinde, tabanda hizalı. */
   frame?: 'fit' | 'real';
 }
@@ -78,7 +81,17 @@ export function createStudio() {
 
     const turn = pose.turn ?? 0;
     built.mug.rotation.y = FRONT + turn;
-    built.cup.position.y = (model.saucer?.seat ?? 0) + (pose.drop ?? 0);
+    const parts = assemblyAt(pose.assembly ?? ASSEMBLY_MS);
+    const lift = built.lid ? parts.lift : 0;
+    built.cup.position.y = (model.saucer?.seat ?? 0) + (pose.drop ?? 0) + lift;
+    if (built.sleeve) built.sleeve.position.y = parts.sleeve;
+    if (built.lid) {
+      built.lid.position.y = parts.lid;
+      built.lid.rotation.y = parts.spin;
+    }
+    // Gölge kupa yere indikçe belirir.
+    (built.shadow.material as THREE.MeshBasicMaterial).opacity = 0.6 * Math.max(0, 1 - lift * 2.5);
+    built.shadow.visible = lift < 0.4;
     built.applyHeat(pose.heat ?? 1);
 
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -99,9 +112,16 @@ export function createStudio() {
     } else {
       targetY = top * (model.saucer ? 0.36 : 0.45);
       const halfHeight = Math.max(0.56, top * 0.6 + (model.saucer ? 0.22 : 0.13));
-      distance = Math.max(halfHeight / t, (right + 0.08) / (t * camera.aspect));
+      // Parçalar ayrıkken kadraj hepsini alacak kadar açılır, birleştikçe yaklaşır.
+      const low = built.lid ? Math.min(0, lift + parts.sleeve) : 0;
+      const high = built.lid ? Math.max(top, top + lift + parts.lid) : top;
+      const apart = Math.min(1, high - low - top);
+      targetY += (high + low - top) / 2 + top * 0.05 * apart;
+      distance = Math.max(Math.max(halfHeight, (high - low) / 2 + 0.28) / t, (right + 0.08) / (t * camera.aspect));
     }
-    camera.position.set(targetX, targetY + Math.sin(TILT) * distance, Math.cos(TILT) * distance);
+    // Kapağın döndüğü görülsün diye birleşirken biraz yukarıdan bakılır.
+    const tilt = TILT + (built.lid ? 0.2 * Math.min(1, Math.abs(parts.spin) / 1.5) : 0);
+    camera.position.set(targetX, targetY + Math.sin(tilt) * distance, Math.cos(tilt) * distance);
     camera.lookAt(targetX, targetY, 0);
 
     const scene = room(model.studio);

@@ -2,6 +2,15 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Açılış ekranında termos parçalarının birleşmesi
+
+- **Neden:** Site sahibi: tabaklı fincandaki oturma gibi, termosa gelince parçalar birleşip kupa oluşsun; kılıf alttan geçsin, kapak döne döne otursun.
+- **Ne:** Termos ortaya gelince (ve üstüne dokununca) 2,7 saniyede birleşiyor: kılıf alttan, kapak dönerek, sonra kupa yerine iniyor. Yazı yazılırken takılı durur. Windows/telefon "hareketi azalt" ayarında da oynar.
+- **Nasıl:** Gövde ürün fotoğrafındaki gibi basamaklı seramik + ayrı kılıf (`geometry.ts` `sleeved`), kapağa contalı tıpa (`buildPlug`); zamanlama `lib/termos-birlesme.ts`, kadraj ve bakış açısı `raf-render.ts`, oynatma `KupaTuvali.tsx`. Takılı görünüm değişmedi.
+- **Doğrulama:** Sekiz kare ve ana sayfada 375×812'de gözle bakıldı, yatay taşma yok; tasarım ekranında termos eskisi gibi. Jest ve derleme geçti.
+- **Açık:** Gerçek telefonda akıcılık denenmedi.
+- **Yayın:** Canlıda (geri dönüş imajı `kartabaski-kartabaski:onceki-20261208-birlesme`). Canlıda ayrık karede kapak kırpılmadan göründü; hareketin kendisi canlıda izlenemedi (tarayıcı bölmesi arka plandaydı).
+
 ## 08.12.2026 — Tasarım ekranında telefonda kupayı yukarı aşağı eğme
 
 - **Neden:** Site sahibi: masaüstünde kupanın açısı yukarı aşağı değişiyor, telefonda değişmiyor.
