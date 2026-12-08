@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 08.12.2026 — Tasarım ekranında telefonda kupayı yukarı aşağı eğme
+
+- **Neden:** Site sahibi: masaüstünde kupanın açısı yukarı aşağı değişiyor, telefonda değişmiyor.
+- **Ne:** Tam ekran stüdyoda (ve vitrinin fotoğraf yerleştirme penceresinde) parmakla dikey sürükleme bütün kupaları eğiyor. Yönetici sipariş sayfasında dikey hareket yine sayfayı kaydırıyor.
+- **Nasıl:** `Mug3D` `compact` iken dokunmada da eğim uyguluyor; `.m3d.is-compact .m3d-stage` için `touch-action: none`.
+- **Doğrulama:** Yerelde 375×812'de dokunma olaylarıyla kupa eğildi, sayfa kaymadı, yatay taşma yok; Jest ve derleme geçti.
+- **Açık:** Gerçek telefonda parmakla denenmedi.
+
 ## 08.12.2026 — Elite ve termos modellerinin açık Blender'da kontrolü
 
 - **Neden:** Modellemede Blender bağlantısı kurulamamıştı; sahip bağlantıyı kontrol edip devam edilmesini istedi.
