@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { MugColors, MugModel } from '@/lib/mug3d';
 import { MAGIC_COLD, handleFile, printSize } from '@/lib/mug3d';
-import { bounds, buildBody, buildSaucer } from './geometry';
+import { bounds, buildBody, buildPlug, buildSaucer } from './geometry';
 import { GLAZE, shadowTexture } from './studyo';
 import { wallRadius } from './profiller';
 import { SIDES, SideId } from '@/lib/design-sides';
@@ -28,7 +28,15 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
   const cup = new THREE.Group();
   cup.position.y = model.saucer?.seat ?? 0;
   mug.add(cup);
-  cup.add(buildBody(model, outer, inner, bandMaterial));
+  const body = buildBody(model, outer, inner, bandMaterial);
+  cup.add(body);
+  const sleeve = body.getObjectByName('kilif');
+  // Kapak kendi ekseninde dönüp kalkabilsin diye ayrı gruptadır; altında ağza giren contalı tıpa vardır.
+  const lid = model.lid ? new THREE.Group() : undefined;
+  if (lid) {
+    lid.add(buildPlug(model, lidMaterial));
+    cup.add(lid);
+  }
   if (model.saucer) mug.add(buildSaucer(model, saucerMaterial));
   const size3d = bounds(model);
 
@@ -106,7 +114,7 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
     gltf.scene.traverse((o) => { if (o instanceof THREE.Mesh) meshes.push(o); });
     if (disposed) { meshes.forEach((o) => o.geometry.dispose()); return; }
     meshes.forEach((o) => { o.material = parts[o.name.split('_')[0]] ?? outer; });
-    cup.add(gltf.scene);
+    (lid ?? cup).add(gltf.scene);
   });
 
 
@@ -114,6 +122,8 @@ export function buildMug(model: MugModel, anisotropy: number, sheetWidth?: numbe
     /** Dönen grup; `cup` tabaklı fincanda tabağın üstünde durur. */
     mug,
     cup,
+    sleeve,
+    lid,
     shadow,
     prints,
     size3d,

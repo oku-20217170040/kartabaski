@@ -82,12 +82,30 @@ function dimpled(profile: Point[], band: number) {
   return geometry;
 }
 
+/**
+ * Termosun alt yarısı iki parçadır: seramik gövde kılıfın içinde basamakla daralır, silikon kılıf ona alttan geçer.
+ * Takılı görünüm tek gövdeyle aynıdır; kılıf `kilif` adlı gruptur (açılış ekranında ayrılıp birleşir).
+ */
+function sleeved(group: THREE.Group, low: Point[], band: number, ceramic: THREE.Material, silicone: THREE.Material) {
+  const inset = (gap: number) => low.map(([x, y]): Point => [Math.max(0.001, x - gap), y + gap * Math.max(0, 1 - y / band)]);
+  const [edge] = low[low.length - 1];
+  group.add(new THREE.Mesh(lathe(inset(0.022)), ceramic));
+  group.add(new THREE.Mesh(lathe([[edge - 0.022, band], [edge, band]]), ceramic));
+  const sleeve = new THREE.Group();
+  sleeve.name = 'kilif';
+  sleeve.add(new THREE.Mesh(lathe(low), silicone));
+  sleeve.add(new THREE.Mesh(lathe(inset(0.018).reverse()), silicone));
+  sleeve.add(new THREE.Mesh(lathe([[edge, band - 0.0006], [edge - 0.018, band - 0.0006]]), silicone));
+  group.add(sleeve);
+}
+
 export function buildBody(model: MugModel, outer: THREE.Material, inner: THREE.Material, bottom: THREE.Material) {
   const group = new THREE.Group();
   const profile = bodyProfile(model);
   if (model.band) {
     const [low, high] = splitAt(profile.outer, model.band);
-    group.add(new THREE.Mesh(model.dimples ? dimpled(low, model.band) : lathe(low), bottom));
+    if (model.finish === 'sleeve') sleeved(group, low, model.band, outer, bottom);
+    else group.add(new THREE.Mesh(model.dimples ? dimpled(low, model.band) : lathe(low), bottom));
     group.add(new THREE.Mesh(lathe(high), outer));
   } else {
     group.add(new THREE.Mesh(lathe(profile.outer), outer));
@@ -95,6 +113,21 @@ export function buildBody(model: MugModel, outer: THREE.Material, inner: THREE.M
   group.add(new THREE.Mesh(lathe(profile.inner), inner));
   if (profile.bead) group.add(new THREE.Mesh(lathe(profile.bead), bottom));
   return group;
+}
+
+/** Termos kapağının ağzın içine giren tıpası ve iki silikon contası (yalnız kapak kalkınca görünür). */
+export function buildPlug(model: MugModel, material: THREE.Material) {
+  const top = model.height - (model.lid ?? 0) - 0.015;
+  const plug = new THREE.Group();
+  plug.add(new THREE.Mesh(lathe([[0.001, top - 0.12], [0.39, top - 0.12], [0.405, top - 0.105], [0.405, top]]), material));
+  const silicone = new THREE.MeshPhysicalMaterial({ color: '#d5d8da', roughness: 0.25, transparent: true, opacity: 0.7 });
+  [0.035, 0.08].forEach((down) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.408, 0.014, 10, 96), silicone);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = top - down;
+    plug.add(ring);
+  });
+  return plug;
 }
 
 export function buildSaucer(model: MugModel, material: THREE.Material) {
