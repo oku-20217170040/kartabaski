@@ -169,8 +169,8 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
       if (was) scene.zoomBy(Math.hypot(e.clientX - o.x, e.clientY - o.y) / was);
       return;
     }
-    // Dokunmatikte dikey hareket sayfayı kaydırır; eğim yalnız fareyle.
-    scene.turnBy((e.clientX - before.x) * 0.012, e.pointerType === 'mouse' ? (e.clientY - before.y) * 0.006 : 0);
+    // Tam ekran stüdyoda parmak da eğer; kaydırılan sayfada dikey hareket sayfaya kalır.
+    scene.turnBy((e.clientX - before.x) * 0.012, compact || e.pointerType === 'mouse' ? (e.clientY - before.y) * 0.006 : 0);
   };
   const onPointerEnd = (e: React.PointerEvent) => {
     if (grabbing.current?.pointer === e.pointerId) { grabbing.current = null; onDrop?.(); }
