@@ -73,6 +73,7 @@ const SPECS: Record<Exclude<MugModelId, 'latte'>, Spec> = {
   },
   buyuk: flat(0.026),
   sihirli: flat(0.026),
+  kalp: flat(0.026),
   tabakli: flat(0.036),
   porselen: flat(0.082, { split: 110 }),
   motto: flat(0.064),

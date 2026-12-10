@@ -11,6 +11,7 @@ describe('mugModelFor', () => {
     ['Pro Kupa — Kişiye Özel Baskı', 'pro'],
     ['Seramik Kahve Fincanı - Kişiye Özel Baskı', 'seramik'],
     ['Sihirli Kupa', 'sihirli'],
+    ['Kalp Kulplu Sihirli Kupa', 'kalp'],
     ['TABAKLI KAHVE FİNCANI ', 'tabakli'],
     ['PORSELEN KAHVE FİNCANI ', 'porselen'],
     ['PORSELEN MOTTO FİNCAN', 'motto'],
@@ -160,6 +161,7 @@ describe('kayıtlı tasarımların baskı alanı', () => {
     ['emaye', 0.5556, 0.4444, 2.2222],
     ['elite', 0.75, 0.695, 2.5],
     ['termos', 0.75, 1.3825, 3.1875],
+    ['kalp', 1.0625, 0.5938, 2.5],
   ] as const)('%s', (id, height, centerY, angle) => {
     const { print } = MUG_MODELS[id];
     expect(print.height).toBeCloseTo(height, 3);

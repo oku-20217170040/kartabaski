@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 10.12.2026 — Kalp Kulplu Sihirli Kupa 3D modeli (tasarım ekranı ve açılış ekranları)
+
+- **Neden:** Site sahibi bu ürünün de diğer kupalar gibi fotoğrafıyla birebir 3D modelinin olmasını ve açılış ekranına girmesini istedi.
+- **Ne:** Yeni model `kalp` (Sihirli Kupa gövdesi, yan yatmış kalp kulp; soğukken siyah, ısınınca baskı çıkar). Ürün adı `Kalp Kulplu Sihirli Kupa` ile başlayınca tanınır (`NAMES`); `Sihirli Kupa` modeline düşmez. Açılış ekranları (`heroKupalar`) 3D modeli olan her ürünü kendiliğinden listelediği için raf / boy / hepsi hero'larında ve şeritteki simgede de görünüyor; ayrı kod gerekmedi.
+- **Nasıl:** Kulbun dış ve iç kenarı ürün fotoğrafından (`higbi6chpuokaeuqmgkk`, 1500×1000) 27 çift nokta olarak izlendi (`trace().outline()`, `lib/mug3d.ts` `kalp()`); açık Blender'a MCP ile bağlanıp `tools/kupa-model/model.py` oradan çalıştırıldı, `public/mug3d/kalp.glb` (159 KB, 8.309 üçgen) çıktı. Gövde ölçüsü 9,5 × 8 cm ve baskı 20 × 8,5 cm Sihirli Kupa ile aynı (`REAL_SIZES`); taban `profiller.ts`.
+- **Doğrulama:** Blender'da kulbun yandan izdüşümü fotoğraf üzerine bindirildi, kenarlar örtüşüyor. Jest `mug3d` (ad tanıma, baskı alanı, kulp dosyası) ve tsc geçti. Yerelde açılış ekranında (kupa seçilince) ve `/tasarla/kalp-kulplu-sihirli-kupa` ekranında gözle bakıldı.
+- **Açık:** Yayınlanmadı. Gerçek cihazda denenmedi. Blender eklentisi eski (protokol 15/19) ama kod çalıştırma sorunsuzdu.
+
 ## 08.12.2026 — Termos kapağı daha yavaş ve vida gibi oturuyor
 
 - **Neden:** Site sahibi kapağın daha yavaş ve gerçekçi dönerek oturmasını istedi.
