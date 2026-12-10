@@ -5,7 +5,7 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye' | 'elite' | 'termos';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye' | 'elite' | 'termos' | 'kalp';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
@@ -233,6 +233,26 @@ function sihirli(): MugModel {
     [703, 515], [655, 533], [612, 530], [575, 505], [548, 478],
   ]);
   return model('sihirli', 'magic', m, [{ path, radius: k.r(21), depth: 1.15 }], { print: area(m.height, 0.12, 0.12) });
+}
+
+/**
+ * Kalp Kulplu Sihirli Kupa: Sihirli Kupa'nın gövdesi, kulbu yan yatmış kalp. Kulp üstte iki yuvarlak lobla gövdeden
+ * çıkıp ortada çentik yapar, sağ lobdan sonra çapraz kolla aşağıda gövdeye döner; iki ucu gövdeye geniş kamayla oturur.
+ * Kenar çizgileri (dış / iç) 1500×1000 ürün fotoğrafından (higbi6chpuokaeuqmgkk): gövde 465–938 px, ağız / taban 260 / 838 px.
+ */
+function kalp(): MugModel {
+  const m = measure(465, 938, 260, 838);
+  const k = trace(465, 938, 260, 838, m.height);
+  const handle = k.outline([
+    [[928, 353], [928, 440]], [[942, 352], [942, 440]], [[956, 351], [956, 432]], [[968, 350], [966, 392]],
+    [[985, 349], [981, 383]], [[1002, 348], [1001, 381]], [[1020, 353], [1018, 386]], [[1040, 361], [1034, 400]],
+    [[1060, 366], [1047, 410]], [[1075, 361], [1063, 404]], [[1092, 358], [1086, 396]], [[1110, 357], [1105, 392]],
+    [[1130, 362], [1122, 398]], [[1150, 374], [1136, 417]], [[1166, 395], [1141, 428]], [[1176, 425], [1143, 440]],
+    [[1177, 452], [1139, 455]], [[1167, 478], [1130, 470]], [[1150, 500], [1117, 487]], [[1127, 527], [1100, 502]],
+    [[1087, 563], [1064, 531]], [[1040, 597], [1017, 567]], [[1000, 623], [978, 594]], [[972, 642], [945, 614]],
+    [[970, 656], [935, 650]], [[972, 680], [928, 680]], [[968, 702], [928, 702]],
+  ]);
+  return model('kalp', 'magic', m, [{ ...handle, radius: k.r(17), depth: 1.0 }], { print: area(m.height, 0.12, 0.12) });
 }
 
 function tabakli(): MugModel {
@@ -494,6 +514,7 @@ export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
   halka: { height: 7.5, diameter: 8, print: { width: 20, height: 6 }, source: 'Teknofinal Halka Kulplu Kupa (yükseklik katalogdan)' },
   emaye: { height: 8, diameter: 9, print: { width: 20, height: 5 }, source: 'Teknofinal Siyah Enamel Kupa SKUPA40SI' },
   elite: { height: 9.5, diameter: 8, print: { width: 20, height: 6 }, source: 'katalog: Elite Kupa açıklaması' },
+  kalp: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Siyah Sihirli Parlak Porselen Kupa (Sihirli Kupa ile aynı gövde)' },
   termos: { height: 15, diameter: 8, print: { width: 25.5, height: 6 }, source: 'katalog: Seramik Termos Tipi Kupa açıklaması' },
 };
 
@@ -542,7 +563,7 @@ const MEASURED: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
   elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(), emaye: emaye(),
-  elite: elite(), termos: termos(),
+  elite: elite(), termos: termos(), kalp: kalp(),
 };
 
 export const MUG_MODELS = Object.fromEntries(
@@ -554,6 +575,7 @@ const NAMES: [string, MugModelId][] = [
   ['luks kupa', 'luks'],
   ['pro kupa', 'pro'],
   ['seramik kahve fincani', 'seramik'],
+  ['kalp kulplu sihirli kupa', 'kalp'],
   ['sihirli kupa', 'sihirli'],
   ['tabakli kahve fincani', 'tabakli'],
   ['porselen kahve fincani', 'porselen'],
