@@ -56,6 +56,7 @@ export interface SearchPerformance {
   totals: GscTotals;
   prevTotals: GscTotals; // aynı uzunlukta bir önceki dönem
   daily: GscRow[];       // key = YYYY-MM-DD
+  prevDaily: GscRow[];   // önceki dönemin günleri (grafikte kıyas çizgisi)
   queries: GscRow[];
   pages: GscRow[];
   devices: GscRow[];     // key = MOBILE / DESKTOP / TABLET
@@ -73,21 +74,42 @@ async function query(site: string, body: Record<string, unknown>): Promise<unkno
   return json.rows;
 }
 
-/** Son `days` günün (2 gün gecikmeli) arama performansı: toplam, en çok aranan sorgular ve en çok görünen sayfalar. */
-export async function getSearchPerformance(days = 28): Promise<SearchPerformance> {
+export interface SearchDay { day: string; totals: GscTotals; queries: GscRow[]; pages: GscRow[]; devices: GscRow[] }
+
+/** Tek bir günün arama performansı: o gün hangi kelimeler ve sayfalar. */
+export async function getSearchDay(site: string, day: string): Promise<SearchDay> {
+  const base = { startDate: day, endDate: day, dataState: 'all' };
+  const [totalRows, queryRows, pageRows, deviceRows] = await Promise.all([
+    query(site, base),
+    query(site, { ...base, dimensions: ['query'], rowLimit: 50 }),
+    query(site, { ...base, dimensions: ['page'], rowLimit: 25 }),
+    query(site, { ...base, dimensions: ['device'], rowLimit: 5 }),
+  ]);
+  return { day, totals: toTotals(totalRows), queries: mapRows(queryRows), pages: mapRows(pageRows), devices: mapRows(deviceRows) };
+}
+
+/** Erişilebilen site mülkü; yoksa hata. */
+export async function searchSite(): Promise<string> {
   const sites = ((await call('/sites')).siteEntry as GscSite[] | undefined) ?? [];
   const site = pickSite(sites, new URL(SITE_URL).hostname.replace(/^www\./, ''));
   if (!site) throw new Error(`Search Console'da erişilebilir bir kartabaski.com mülkü yok: ${email()} adresini kullanıcı olarak ekleyin (Ayarlar → Kullanıcılar ve izinler).`);
+  return site;
+}
+
+/** Son `days` günün (2 gün gecikmeli) arama performansı: toplam, en çok aranan sorgular ve en çok görünen sayfalar. */
+export async function getSearchPerformance(days = 28): Promise<SearchPerformance> {
+  const site = await searchSite();
   // dataState 'all': henüz kesinleşmemiş taze veriyi de getirir; dünün değeri gün içinde biraz eksik olabilir
   const range = gscDateRange(days, istanbulParts().day, 1);
   const { startDate, endDate } = range;
   const base = { startDate, endDate, dataState: 'all' };
-  const [totalRows, prevRows, dailyRows, queryRows, pageRows, deviceRows, countryRows] = await Promise.all([
+  const [totalRows, prevRows, prevDailyRows, dailyRows, queryRows, pageRows, deviceRows, countryRows] = await Promise.all([
     query(site, base),
     query(site, { ...gscPrevRange(range), dataState: 'all' }),
+    query(site, { ...gscPrevRange(range), dataState: 'all', dimensions: ['date'], rowLimit: 500 }),
     query(site, { ...base, dimensions: ['date'], rowLimit: 500 }),
-    query(site, { ...base, dimensions: ['query'], rowLimit: 30 }),
-    query(site, { ...base, dimensions: ['page'], rowLimit: 15 }),
+    query(site, { ...base, dimensions: ['query'], rowLimit: 250 }),
+    query(site, { ...base, dimensions: ['page'], rowLimit: 25 }),
     query(site, { ...base, dimensions: ['device'], rowLimit: 5 }),
     query(site, { ...base, dimensions: ['country'], rowLimit: 8 }),
   ]);
@@ -98,6 +120,7 @@ export async function getSearchPerformance(days = 28): Promise<SearchPerformance
     totals: toTotals(totalRows),
     prevTotals: toTotals(prevRows),
     daily: mapRows(dailyRows).sort((a, b) => a.key.localeCompare(b.key)),
+    prevDaily: mapRows(prevDailyRows).sort((a, b) => a.key.localeCompare(b.key)),
     queries: mapRows(queryRows),
     pages: mapRows(pageRows),
     devices: mapRows(deviceRows),

@@ -38,11 +38,15 @@ export interface DailyStats {
   tpl: Counts;     // şablon kimliği → seçilme
   tplc: Counts;    // şablon kimliği → sepete ekleme
   hero: Counts;    // ana sayfa vitrini: HERO_ACTIONS → sayfa açılışı sayısı
+  hrS: Counts;     // saat → başlayan oturum
+  hrWa: Counts;    // saat → WhatsApp tıklaması
+  hrCart: Counts;  // saat → sepete ekleme
+  land: Counts;    // oturumun açıldığı ilk sayfa (› ile ayrılmış yol)
 }
 
 export const COUNT_MAPS = [
   'hr', 'dev', 'br', 'os', 'ref', 'utm', 'country', 'city', 'page',
-  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt', 'tpl', 'tplc', 'hero',
+  'prod', 'prodU', 'prodDur', 'prodDurN', 'cat', 'blog', 'ev', 'wasrc', 'pwa', 'pcart', 'q', 'qz', 'flt', 'tpl', 'tplc', 'hero', 'hrS', 'hrWa', 'hrCart', 'land',
 ] as const;
 
 export const NUM_FIELDS = ['pv', 'uv', 'newV', 'sess', 'multi', 'dur', 'durN'] as const;

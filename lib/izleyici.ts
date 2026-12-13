@@ -15,3 +15,10 @@ export function touchViewer(slug: string, id: string, now = Date.now()): number 
   if (viewers.has(id) || viewers.size < MAX_PER_SLUG) viewers.set(id, now);
   return viewers.size - (viewers.has(id) ? 1 : 0);
 }
+
+/** Kaydetmeden, o ürüne şu an bakan kişi sayısı. */
+export function viewerCount(slug: string, now = Date.now()): number {
+  let n = 0;
+  seen.get(slug)?.forEach((at) => { if (now - at <= PRESENCE_MS) n += 1; });
+  return n;
+}

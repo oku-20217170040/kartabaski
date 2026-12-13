@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 13.12.2026 — İstatistikler: admin cihazı hiç sayılmıyor, grafik ağırlıklı yeni ekran
+
+- **Neden:** Site sahibi: kendi cihazlarımız sayıları yanıltıyor; admin girişi yapılan cihaz bir daha hiç sayılmasın. Ekran okunaklı ve grafik ağırlıklı olsun, tek tek günler ayrıntılı incelenebilsin (site ve Google).
+- **Ne:** Admin girişinde cihaza kalıcı işaret konuyor (sunucu çerezi `karta-haric` + tarayıcı deposu); sayaç, "şu an bakan" sayısı ve Google Analytics bu cihazı saymıyor. "Bu cihazı yeniden say" düğmesi kaldırıldı. Site sekmesi beş görünüm (Genel, Gün ayrıntısı, Ürünler, Ziyaretçiler, İçerik): seçilebilir ölçü kutuları, önceki dönemle kıyaslı çizgi, halka ve çubuk grafikler, huni, takvim, gün × saat ısı haritası. Gün ayrıntısında saat saat grafik ve geçen haftanın aynı günüyle kıyas. Google sekmesinde ölçü seçimi, önceki dönem çizgisi, tek gün seçip o günün kelime ve sayfaları, sıra dağılımı, fırsat kelimeler, aranabilir tablolar.
+- **Nasıl:** `lib/admin-device.ts`; `/api/track` hariç çerezi ya da admin oturumu olan isteği saymıyor ve çerezin ömrünü (400 gün) yeniliyor. Yeni günlük sayaçlar `hrS`, `hrWa`, `hrCart`, `land`. Grafikler kütüphanesiz SVG (`components/admin/analytics/Charts.tsx`); görünümler veriden ayrık (`SiteView`, `GoogleView`). Seri renkleri renk körlüğü denetiminden geçirildi.
+- **Doğrulama:** Jest (1047), tsc, derleme. Ekranlar geçici bir sayfada örnek veriyle 1280 ve 360 px'te gözle bakıldı (yatay taşma yok); gerçek veriyle giriş yapılmış panelde bakılmadı.
+- **Açık:** Geçmiş günlerdeki admin ziyaretleri toplam sayaçlardan ayrılamaz. Admin girişi yapılmamış tarayıcılar (gizli sekme, başka tarayıcı, Instagram içi tarayıcı) sayılır: her birinde bir kez giriş gerekir. Search Console'da kendi Google aramalarımız çıkarılamaz. Yeni saatlik ve ilk sayfa sayaçları yayından sonra birikir.
+
 ## 10.12.2026 — Kalp Kulplu Sihirli Kupa 3D modeli (tasarım ekranı ve açılış ekranları)
 
 - **Neden:** Site sahibi bu ürünün de diğer kupalar gibi fotoğrafıyla birebir 3D modelinin olmasını ve açılış ekranına girmesini istedi.

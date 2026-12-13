@@ -1,6 +1,7 @@
 'use client';
 
 import type { EventName, TrackPayload } from './analytics-types';
+import { HARIC_COOKIE, haricCookie } from './admin-device';
 
 // İstemci tarafı ortak yardımcılar. Tüm depolama erişimleri try/catch'li: gizli mod/kapalı depolama siteyi bozmaz.
 export const VID_KEY = 'karta-vid';      // cihazdaki rastgele ziyaretçi kimliği (kişisel veri değil)
@@ -22,16 +23,23 @@ export const ss = {
 /** Bu cihaz sayılmasın mı? (admin cihazları, "İzleme yapma" tarayıcı ayarı) */
 export function trackingEnabled(): boolean {
   if (typeof window === 'undefined') return false;
-  if (ls.get(NOTRACK_KEY) === '1') return false;
+  if (isNoTrack()) return false;
   if (navigator.doNotTrack === '1') return false;
   return true;
 }
 
-/** Bu cihazı istatistiklerden hariç tut / geri al. Admin girişinde `setNoTrack(true)` çağrılabilir. */
-export function setNoTrack(on: boolean): void {
-  try { if (on) ls.set(NOTRACK_KEY, '1'); else window.localStorage.removeItem(NOTRACK_KEY); } catch { /* yok say */ }
+/** Bu cihazı istatistiklerden kalıcı olarak çıkarır (admin girişi). Geri alma yoktur. */
+export function setNoTrack(on: true): void {
+  if (!on) return;
+  ls.set(NOTRACK_KEY, '1');
+  try {
+    document.cookie = `${HARIC_COOKIE}=1; max-age=${haricCookie.maxAge}; path=/; samesite=lax${haricCookie.secure ? '; secure' : ''}`;
+  } catch { /* çerez kapalı */ }
 }
-export const isNoTrack = () => ls.get(NOTRACK_KEY) === '1';
+export const isNoTrack = () => {
+  if (ls.get(NOTRACK_KEY) === '1') return true;
+  try { return document.cookie.includes(`${HARIC_COOKIE}=1`); } catch { return false; }
+};
 
 const uuid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto

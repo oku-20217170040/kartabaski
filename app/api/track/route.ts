@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { haricCookie, isExcludedDevice } from '@/lib/admin-device';
 import { rateLimit } from '@/lib/rate-limit';
 import { isBot, buildPatch, istanbulParts } from '@/lib/analytics-utils';
 import { writePatch } from '@/lib/analytics-server';
@@ -32,6 +33,13 @@ const Body = z.object({
 const noContent = () => new NextResponse(null, { status: 204 });
 
 export async function POST(req: NextRequest) {
+  // Admin cihazı: sayma, çerezin süresini yenile
+  if (isExcludedDevice(req.cookies)) {
+    const res = noContent();
+    res.cookies.set(haricCookie);
+    return res;
+  }
+
   const ua = req.headers.get('user-agent');
   if (isBot(ua)) return noContent();
 

@@ -2,7 +2,7 @@
 
 import { requireAdmin } from './require-admin';
 import { readDailyStats } from './analytics-server';
-import { getSearchPerformance, searchConsoleConfigured, type SearchPerformance } from './search-console';
+import { getSearchDay, getSearchPerformance, searchConsoleConfigured, searchSite, type SearchDay, type SearchPerformance } from './search-console';
 import { getProductsServer } from './products-server';
 import { getSlug, getTitle } from './product-utils';
 import type { DailyStats } from './analytics-types';
@@ -98,6 +98,17 @@ export async function getSearchPerformanceAction(days = 28): Promise<SearchResul
   }
   try {
     return { ok: true, data: await getSearchPerformance(days) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Search Console okunamadı' };
+  }
+}
+
+/** Seçilen günün Google verisi (kelimeler, sayfalar, cihazlar). */
+export async function getSearchDayAction(day: string): Promise<{ ok: true; data: SearchDay } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !searchConsoleConfigured()) return { ok: false, error: 'Geçersiz istek.' };
+  try {
+    return { ok: true, data: await getSearchDay(await searchSite(), day) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Search Console okunamadı' };
   }

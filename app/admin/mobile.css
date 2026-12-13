@@ -121,15 +121,12 @@
   .admin-layout .fin-ledger-actions { margin-left: auto; }
 
   /* ── İstatistik: tablolar kart olur ── */
-  .admin-layout .st-list { grid-template-columns: minmax(0, 1fr); }
-  .admin-layout .st-table-wrap.st-days { max-height: none; overflow: visible; }
   .admin-layout .st-table thead { display: none; }
   .admin-layout .st-table, .admin-layout .st-table tbody { display: block; }
-  .admin-layout .st-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .admin-layout .st-table tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .admin-layout .st-table td { display: block; padding: 0; border: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }
-  .admin-layout .st-table td:first-child, .admin-layout .st-table td[colspan] { grid-column: 1 / -1; }
+  .admin-layout .st-table td:first-child, .admin-layout .st-table td[colspan] { grid-column: 1 / -1; width: auto; }
   .admin-layout .st-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 500; color: var(--ink-3); }
-  .admin-layout .st-daydetail { display: block !important; }
 }
 
 @media (max-width: 560px) {

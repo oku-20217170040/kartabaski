@@ -220,6 +220,8 @@ export function buildPatch(b: TrackPayload, ctx: PatchContext): Patch {
     if (b.n === 1) {
       const ua = parseUA(ctx.ua);
       num('sess');
+      add('hrS', String(ctx.hour));
+      add('land', pathKey(b.path!.split(/[?#]/)[0].replace(/\/+$/, '').slice(0, 120) || '/'));
       add('dev', ua.device);
       add('os', ua.os);
       add('br', ua.browser);
@@ -248,11 +250,13 @@ export function buildPatch(b: TrackPayload, ctx: PatchContext): Patch {
     switch (b.ev) {
       case 'whatsapp':
         add('ev', 'whatsapp');
+        add('hrWa', String(ctx.hour));
         if (b.src) add('wasrc', sanitizeKey(b.src, 20));
         if (slugOk) add('pwa', slugOk);
         return patch;
       case 'cart_add':
         add('ev', 'cart_add');
+        add('hrCart', String(ctx.hour));
         if (slugOk) add('pcart', slugOk);
         return patch;
       case 'tpl_pick':
