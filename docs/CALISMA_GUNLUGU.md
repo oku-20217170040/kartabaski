@@ -9,6 +9,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Nasıl:** `lib/admin-device.ts`; `/api/track` hariç çerezi ya da admin oturumu olan isteği saymıyor ve çerezin ömrünü (400 gün) yeniliyor. Yeni günlük sayaçlar `hrS`, `hrWa`, `hrCart`, `land`. Grafikler kütüphanesiz SVG (`components/admin/analytics/Charts.tsx`); görünümler veriden ayrık (`SiteView`, `GoogleView`). Seri renkleri renk körlüğü denetiminden geçirildi.
 - **Doğrulama:** Jest (1047), tsc, derleme. Ekranlar geçici bir sayfada örnek veriyle 1280 ve 360 px'te gözle bakıldı (yatay taşma yok); gerçek veriyle giriş yapılmış panelde bakılmadı.
 - **Açık:** Geçmiş günlerdeki admin ziyaretleri toplam sayaçlardan ayrılamaz. Admin girişi yapılmamış tarayıcılar (gizli sekme, başka tarayıcı, Instagram içi tarayıcı) sayılır: her birinde bir kez giriş gerekir. Search Console'da kendi Google aramalarımız çıkarılamaz. Yeni saatlik ve ilk sayfa sayaçları yayından sonra birikir.
+- **Yayın:** Canlıda (PR #164, geri dönüş imajı `kartabaski-kartabaski:onceki-20261213-istatistik`). Derleme sırasında SSH bağlantısı koptu ama imaj derlenip konteyner sağlıklı kalktı; canlıda `/api/track` hariç çerezini tanıyor.
 
 ## 10.12.2026 — Kalp Kulplu Sihirli Kupa 3D modeli (tasarım ekranı ve açılış ekranları)
 
