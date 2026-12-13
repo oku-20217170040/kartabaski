@@ -1,5 +1,5 @@
 import type { Counts, DailyStats } from './analytics-types';
-import { sumDays, topEntries, avgSeconds, bounceRate } from './analytics-stats';
+import { topEntries } from './analytics-stats';
 import { AI_SOURCES, sourceGroup, sourceLabel, type SourceGroup } from './analytics-utils';
 
 // İstatistik sayfası için saf hesaplamalar (testli). Veri: günlük toplam sayaçlar (kişi bazında kayıt yok).
@@ -49,45 +49,6 @@ export function aiBreakdown(ref: Counts, utm: Counts): { name: string; value: nu
 
 const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
-/** Haftanın günlerine göre ortalama ziyaretçi (gün sayısına bölünür; az veri olan gün yanıltmasın). */
-export function weekdayAverages(days: DailyStats[]): { label: string; value: number }[] {
-  const sum = new Array(7).fill(0);
-  const cnt = new Array(7).fill(0);
-  for (const d of days) {
-    const [y, m, dd] = d.day.split('-').map(Number);
-    const i = (new Date(Date.UTC(y, (m || 1) - 1, dd || 1)).getUTCDay() + 6) % 7;
-    sum[i] += d.uv;
-    cnt[i] += 1;
-  }
-  return WEEKDAYS.map((label, i) => ({ label, value: cnt[i] ? sum[i] / cnt[i] : 0 }));
-}
-
-export interface DayRow {
-  day: string;
-  weekday: string;
-  uv: number; newV: number; pv: number; sess: number;
-  avgSec: number; bounce: number;
-  wa: number; cart: number;
-  topSource: string | null;
-}
-
-/** Gün gün özet satırları (yeniden eskiye). */
-export function dayRows(days: DailyStats[]): DayRow[] {
-  return [...days].reverse().map((d) => {
-    const [y, m, dd] = d.day.split('-').map(Number);
-    const wd = (new Date(Date.UTC(y, (m || 1) - 1, dd || 1)).getUTCDay() + 6) % 7;
-    const src = topEntries(mergeByLabel(d.ref, sourceLabel), 1)[0];
-    return {
-      day: d.day,
-      weekday: WEEKDAYS[wd],
-      uv: d.uv, newV: d.newV, pv: d.pv, sess: d.sess,
-      avgSec: avgSeconds(d), bounce: bounceRate(d),
-      wa: d.ev.whatsapp || 0, cart: d.ev.cart_add || 0,
-      topSource: src ? src[0] : null,
-    };
-  });
-}
-
 export interface ProductRow { slug: string; views: number; unique: number; avgSec: number; wa: number; cart: number; rate: number }
 
 /** Ürün tablosu: görüntüleme, tekil görüntüleme, süre, WhatsApp, sepet ve ilgi oranı ((WA+sepet)/görüntüleme). */
@@ -100,23 +61,37 @@ export function productRows(s: DailyStats, n = 15): ProductRow[] {
   });
 }
 
-export { sumDays };
+/** Haftanın günü (0 = Pazartesi). */
+export const weekdayIndex = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return (new Date(Date.UTC(y, (m || 1) - 1, d || 1)).getUTCDay() + 6) % 7;
+};
 
-export interface BlogRow { slug: string; views: number }
-
-/** En çok okunan blog yazıları (sayfa açılışı). */
-export function blogRows(s: DailyStats, n = 10): BlogRow[] {
-  return topEntries(s.blog, n).map(([slug, views]) => ({ slug, views }));
+/** Haftanın günü × saat tablosu: [7][24] sayfa görüntüleme. */
+export function hourMatrix(days: DailyStats[]): number[][] {
+  const out = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+  for (const d of days) {
+    const row = out[weekdayIndex(d.day)];
+    for (let h = 0; h < 24; h++) row[h] += d.hr[String(h)] || 0;
+  }
+  return out;
 }
 
-/** Etkileşim hunisi sayıları: sayfa → ürün → WhatsApp/sepet → sepet gönderimi. */
-export function funnel(s: DailyStats): { label: string; value: number }[] {
-  const prodViews = Object.values(s.prod).reduce((a, b) => a + b, 0);
-  return [
-    { label: 'Sayfa görüntüleme', value: s.pv },
-    { label: 'Ürün görüntüleme', value: prodViews },
-    { label: 'Sepete ekleme', value: s.ev.cart_add || 0 },
-    { label: 'Sepet gönderildi', value: s.ev.cart_send || 0 },
-    { label: 'WhatsApp tıklaması', value: s.ev.whatsapp || 0 },
+/** Saat sayacını 24 elemanlı diziye çevirir. */
+export const hourSeries = (m: Counts) => Array.from({ length: 24 }, (_, h) => m[String(h)] || 0);
+
+/** Arama sırasına göre gösterim/tıklama dağılımı. */
+export function positionBuckets(rows: { position: number; clicks: number; impressions: number }[]) {
+  const buckets = [
+    { label: '1–3. sıra', max: 3.5, count: 0, clicks: 0, impressions: 0 },
+    { label: '4–10. sıra', max: 10.5, count: 0, clicks: 0, impressions: 0 },
+    { label: '11–20. sıra', max: 20.5, count: 0, clicks: 0, impressions: 0 },
+    { label: '21 ve sonrası', max: Infinity, count: 0, clicks: 0, impressions: 0 },
   ];
+  for (const r of rows) {
+    const b = buckets.find((x) => r.position < x.max)!;
+    b.count += 1; b.clicks += r.clicks; b.impressions += r.impressions;
+  }
+  return buckets;
 }
+

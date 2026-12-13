@@ -2,7 +2,8 @@ import { unstable_cache } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { readDailyStats } from '@/lib/analytics-server';
 import { sanitizeKey } from '@/lib/analytics-utils';
-import { touchViewer } from '@/lib/izleyici';
+import { isExcludedDevice } from '@/lib/admin-device';
+import { touchViewer, viewerCount } from '@/lib/izleyici';
 import { rateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest) {
   const slug = typeof body?.slug === 'string' && SLUG.test(body.slug) ? body.slug : null;
   const id = typeof body?.id === 'string' && ID.test(body.id) ? body.id : null;
   if (!slug || !id) return new NextResponse(null, { status: 400 });
-  const now = touchViewer(slug, id);
+  // Admin cihazı "şu an bakan" sayısına eklenmez
+  const now = isExcludedDevice(req.cookies) ? viewerCount(slug) : touchViewer(slug, id);
   const week = await weeklyViews().then((t) => t[sanitizeKey(slug)] ?? 0).catch(() => 0);
   return NextResponse.json({ now, week });
 }

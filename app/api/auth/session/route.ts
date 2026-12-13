@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase-admin';
+import { haricCookie } from '@/lib/admin-device';
 import { isAdminUid, SESSION_COOKIE } from '@/lib/require-admin';
 
 export const runtime = 'nodejs';
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
     const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn: EXPIRES_IN_MS });
     const res = NextResponse.json({ ok: true });
     res.cookies.set(SESSION_COOKIE, sessionCookie, { ...cookieBase, maxAge: EXPIRES_IN_MS / 1000 });
+    res.cookies.set(haricCookie); // bu cihaz artık istatistiklerde sayılmaz
     return res;
   } catch (err) {
     console.error('Session oluşturulamadı:', err);

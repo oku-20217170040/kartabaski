@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { User, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import { setNoTrack } from './analytics-client';
 
 interface AuthContextType {
   user: User | null;
@@ -43,7 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (u) {
         try {
           const snap = await getDoc(doc(db, 'users', u.uid));
-          setIsAdmin(snap.exists() && snap.data()?.role === 'admin');
+          const admin = snap.exists() && snap.data()?.role === 'admin';
+          if (admin) setNoTrack(true);
+          setIsAdmin(admin);
         } catch {
           setIsAdmin(false);
         }

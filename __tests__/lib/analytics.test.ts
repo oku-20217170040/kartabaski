@@ -1,3 +1,4 @@
+import { isExcludedDevice } from '@/lib/admin-device';
 import { buildPatch, classifyPath, classifyReferrer, isBot, istanbulParts, normalizeQuery, parseUA, sanitizeKey, unpathKey } from '@/lib/analytics-utils';
 import { avgSeconds, bounceRate, dayRange, groupSeries, mergeDays, normalizeDay, returningShare, sumDays, topEntries } from '@/lib/analytics-stats';
 
@@ -146,7 +147,7 @@ describe('KAR-TA BASKI olayları', () => {
     expect(pv.blog).toEqual({ 'kupa-bakimi': 1 });
   });
   it('sepet, sepet gönderme, blog okuma ve filtre olayları', () => {
-    expect(p({ ev: 'cart_add', slug: 'abc123' })).toEqual({ ev: { cart_add: 1 }, pcart: { abc123: 1 } });
+    expect(p({ ev: 'cart_add', slug: 'abc123' })).toEqual({ ev: { cart_add: 1 }, hrCart: { '14': 1 }, pcart: { abc123: 1 } });
     expect(p({ ev: 'cart_send' })).toEqual({ ev: { cart_send: 1 } });
     expect(p({ ev: 'blog_read', slug: 'x' })).toEqual({ ev: { blog_read: 1 } });
     expect(p({ ev: 'filter', q: 'Sihirli Kupa' }).flt).toEqual({ 'sihirli kupa': 1 });
@@ -154,5 +155,20 @@ describe('KAR-TA BASKI olayları', () => {
   });
   it('bilinmeyen olay yok sayılır', () => {
     expect(p({ ev: 'baska' })).toEqual({});
+  });
+});
+
+describe('admin cihazı ve saatlik sayaçlar', () => {
+  it('hariç çerezi ya da admin oturumu olan cihaz sayılmaz', () => {
+    const jar = (names: string[]) => ({ get: (n: string) => (names.includes(n) ? { value: '1' } : undefined) });
+    expect(isExcludedDevice(jar(['karta-haric']))).toBe(true);
+    expect(isExcludedDevice(jar(['__session']))).toBe(true);
+    expect(isExcludedDevice(jar([]))).toBe(false);
+  });
+
+  it('oturum saati ve ilk açılan sayfa yazılır', () => {
+    const p = buildPatch({ t: 'pv', vid: 'abcdefgh', path: '/sablonlar', n: 1 }, { ua: 'Mozilla/5.0', ownHost: 'x.com', hour: 14 });
+    expect(p.hrS).toEqual({ '14': 1 });
+    expect(p.land).toEqual({ '›sablonlar': 1 });
   });
 });
