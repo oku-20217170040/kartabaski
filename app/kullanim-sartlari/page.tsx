@@ -42,7 +42,7 @@ export default function KullanimSartlariPage() {
             <h2>Teslimat</h2>
             <p>
               Ürünler iş günü içinde baskıya alınıp kargoya verilir; teslimat süresi genellikle yaklaşık 3 iş günüdür.
-              Kargo ücreti 1–9 adet için 89 TL, 10–20 adet için 120 TL, 21–45 adet için 190 TL’dir ve sepette gösterilir. Kargo süresi bulunduğunuz yere ve kargo firmasına göre değişebilir.
+              Kargo ücreti 1–9 adet için 89 TL, 10–20 adet için 120 TL, 21–45 adet için 190 TL’dir ve sepette gösterilir. Belirli bir tutarın üzerindeki 1–9 adetlik siparişlerde kargo ücretsizdir; güncel tutar sepette yazar. Kargo süresi bulunduğunuz yere ve kargo firmasına göre değişebilir.
             </p>
             <h2>İade ve değişim</h2>
             <p>

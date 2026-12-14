@@ -47,6 +47,7 @@ export interface BankAccount { iban: string; name: string; bank?: string }
 interface Payable {
   total: number;
   shippingFee?: number;
+  freeShipping?: boolean;
   payDue?: number;
   payments?: PaymentReport[];
   paidAt?: number;
@@ -55,7 +56,7 @@ interface Payable {
 /** Ödenecek tutar: yöneticinin girdiği tutar, yoksa ürünler + kargo. 45 adetten fazlasında kargo belli değil: null. */
 export function amountDue(o: Payable): number | null {
   if (o.payDue && o.payDue > 0) return o.payDue;
-  if (o.total > 0 && o.shippingFee) return o.total + o.shippingFee;
+  if (o.total > 0 && (o.shippingFee || o.freeShipping)) return o.total + (o.shippingFee ?? 0);
   return null;
 }
 

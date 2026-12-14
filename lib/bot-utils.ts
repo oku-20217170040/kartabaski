@@ -99,7 +99,7 @@ const waLink = (phone: string, text: string) => `https://wa.me/${waNumber(phone)
 export interface CardOptions { site: string; header?: string; footer?: string }
 
 /** Kartta ödeme durumu: onaylandı / bildirildi / bekleniyor. */
-export function paymentLine(order: Pick<OrderRequest, 'total' | 'shippingFee' | 'payDue' | 'payments' | 'paidAt'>): string {
+export function paymentLine(order: Pick<OrderRequest, 'total' | 'shippingFee' | 'freeShipping' | 'payDue' | 'payments' | 'paidAt'>): string {
   if (order.paidAt) return 'Ödeme: onaylandı';
   const due = amountDue(order);
   if (order.payments?.length) {

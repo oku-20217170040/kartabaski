@@ -23,7 +23,7 @@ import { trackEvent } from '@/lib/analytics-client';
 import { formatPriceRange } from '@/lib/format';
 import { lineHref } from '@/lib/configurator-lines';
 import { SIDE_LABELS, sideSummary } from '@/lib/design-sides';
-import { SHIPPING_NOTE, shippingFee } from '@/lib/kargo';
+import { FREE_SHIPPING_MAX_QTY, SHIPPING_NOTE, freeShippingLeft, shippingFee } from '@/lib/kargo';
 import SatirEkleri from '@/components/cart/SatirEkleri';
 import SepetGrubu from '@/components/cart/SepetGrubu';
 import SiparisCubugu from '@/components/cart/SiparisCubugu';
@@ -55,7 +55,7 @@ function designSummary(item: CartItem): string[] {
   return parts.length || item.pdfs?.length ? parts : ['Tasarım eklenmedi'];
 }
 
-export default function SepetClient() {
+export default function SepetClient({ freeOver }: { freeOver: number }) {
   const router = useRouter();
   const { items, ready, save, remove, setQty } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
@@ -89,7 +89,9 @@ export default function SepetClient() {
   const hintKeys = new Set(Array.from(new Map(available.map((i) => [i.productId, i.key])).values()));
   const unpriced = available.filter((i) => i.unitPrice <= 0).length;
   const qtyTotal = available.reduce((s, i) => s + i.qty, 0);
-  const shipping = shippingFee(qtyTotal);
+  const shipping = shippingFee(qtyTotal, total, freeOver);
+  const freeLeft = freeShippingLeft(qtyTotal, total, freeOver);
+  const free = shipping === 0 && qtyTotal > 0;
   const deliveryDays = Math.max(3, ...info.map((p) => p.deliveryDays ?? 0));
   const grandTotal = total > 0 ? `≈ ${fmt(total + (shipping ?? 0))}₺${shipping === null ? ' + kargo' : ''}` : 'Fiyat için yazın';
   /** En son eklenen kupa en üstte; aynı kupanın tasarımları tek kartta toplanır. */
@@ -187,7 +189,7 @@ export default function SepetClient() {
   const upsell = (item: CartItem & { listPrice: number }) => {
     if (!hintKeys.has(item.key) || item.listPrice <= 0) return null;
     const count = productQty.get(item.productId) ?? item.qty;
-    const next = nudge(item.listPrice, count, qtyTotal, tiersFor(item));
+    const next = nudge(item.listPrice, count, qtyTotal, tiersFor(item), { total, freeOver });
     return next && !busy && <TesvikKutusu nudge={next} qty={count} onAdd={(need) => setQty(item.key, clampQty(item.qty + need))} />;
   };
 
@@ -264,7 +266,7 @@ export default function SepetClient() {
               key={g[0].productId} items={g} busy={busy} count={items.length} summary={designSummary}
               onQty={setQty} onRemove={remove} onCopy={duplicate}
               upsell={(i) => {
-                const next = i.listPrice > 0 ? nudge(i.listPrice, productQty.get(i.productId) ?? i.qty, qtyTotal, tiersFor(i)) : null;
+                const next = i.listPrice > 0 ? nudge(i.listPrice, productQty.get(i.productId) ?? i.qty, qtyTotal, tiersFor(i), { total, freeOver }) : null;
                 return next && !busy && <TesvikKutusu nudge={next} qty={productQty.get(i.productId) ?? i.qty} onAdd={(need) => setQty(i.key, clampQty(i.qty + need))} />;
               }}
             />
@@ -279,16 +281,23 @@ export default function SepetClient() {
           <dl className="cart-summary-rows">
             <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `${fmt(listTotal)}₺` : 'Fiyat için yazın'}</dd></div>
             {saved > 0 && <div className="cart-saved"><dt>Adet indirimi</dt><dd>−{fmt(saved)}₺</dd></div>}
-            {shipping !== 0 && <div><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : `${fmt(shipping)}₺`}</dd></div>}
+            {qtyTotal > 0 && <div className={free ? 'cart-saved' : undefined}><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : free ? 'Ücretsiz' : `${fmt(shipping)}₺`}</dd></div>}
           </dl>
           <div className="cart-summary-line">
             <span>Toplam</span>
             <strong>{grandTotal}</strong>
           </div>
+          {freeLeft !== null && (
+            <div className="cart-free">
+              <p>Ücretsiz kargoya <b>{fmt(freeLeft)}₺</b> kaldı</p>
+              <progress max={freeOver} value={total} aria-label="Ücretsiz kargoya ilerleme" />
+              <Link href="/#urunler">Sepete ürün ekleyin</Link>
+            </div>
+          )}
           {available.length > 0 && <KargoTarihi days={deliveryDays} />}
           <p className="cart-trust">Baskıdan önce ücretsiz dijital önizleme gönderiyoruz.</p>
           <p className="cart-hint">
-            {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.
+            {SHIPPING_NOTE}.{freeOver > 0 ? ` ${fmt(freeOver)}₺ ve üzeri, 1–${FREE_SHIPPING_MAX_QTY} adetlik siparişte kargo ücretsiz.` : ''} İki yüze baskı aynı fiyattır.
             {unpriced > 0 ? ` ${unpriced} ürün için fiyat sorulacak.` : ''}{' '}
             Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödemeyi sonraki sayfada havale / EFT ile yaparsınız.
           </p>

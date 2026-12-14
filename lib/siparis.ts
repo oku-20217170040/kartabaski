@@ -8,13 +8,14 @@ import { getOrder } from './orders';
 import type { Production } from './siparis-takip';
 import { adminDb } from './firebase-admin';
 import { deletePrivate, uploadPrivate, uploadPrivateFile } from './cloudinary-private';
-import { shippingFee } from './kargo';
+import { DEFAULT_FREE_OVER, isFreeShipping, shippingFee } from './kargo';
 import { ProductSchema } from './schemas';
 import { displayTitle } from './format';
 import { formatAddress } from './address';
 import { cartTotal } from './cart';
 import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
+import { readFreeOver } from './kargo-ayar';
 import { readSoldOut } from './stok-sunucu';
 import { colorSoldOut, productSoldOut, type SoldOut } from './stok';
 import { getDeliveryDays, getActive, getPriceMin, getSlug, getTitle } from './product-utils';
@@ -149,6 +150,9 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   const priced = priceLines(lines.map((l) => ({
     ...(l as unknown as OrderLine), discountTiers: tiersFor(products.get(l.productId as string)!, standard),
   }))).map(({ discountTiers: _tiers, listPrice, ...l }) => (listPrice > l.unitPrice ? { ...l, listPrice } : l));
+  const total = cartTotal(priced);
+  const qty = input.items.reduce((n, i) => n + i.qty, 0);
+  const freeShipping = isFreeShipping(qty, total, await readFreeOver().catch(() => DEFAULT_FREE_OVER));
   const token = randomBytes(16).toString('hex');
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
@@ -158,9 +162,9 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     address: formatAddress(contact),
     code: makeOrderCode(randomInt),
     items: priced,
-    total: cartTotal(priced),
+    total,
     // 45 adetten fazlasında kargo WhatsApp'ta belirlenir: alan yazılmaz.
-    ...((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(input.items.reduce((n, i) => n + i.qty, 0))),
+    ...(freeShipping ? { freeShipping: true } : ((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(qty))),
     status: 'yukleniyor', createdAt: now, updatedAt: now, kvkkAt: now,
   });
   return { token };
