@@ -5,6 +5,7 @@ import { requireAdmin } from './require-admin';
 import { getProductsServer } from './products-server';
 import { readCosts, readStandardTiers, writeCosts, writeStandardTiers } from './indirim-ayar';
 import { parseTiers, type DiscountTier } from './indirim';
+import { readFreeOver, writeFreeOver } from './kargo-ayar';
 import { displayTitle } from './format';
 import { getActive, getPriceMin, getTitle } from './product-utils';
 
@@ -46,4 +47,17 @@ export async function saveCostsAction(costs: Record<string, number>): Promise<vo
   await requireAdmin();
   const clean = Object.entries(costs).filter(([id, v]) => /^[A-Za-z0-9_-]{1,60}$/.test(id) && Number.isFinite(v) && v > 0 && v < 100_000);
   await writeCosts(Object.fromEntries(clean));
+}
+
+export async function getFreeOverAction(): Promise<number> {
+  await requireAdmin();
+  return readFreeOver();
+}
+
+export async function saveFreeOverAction(freeOver: number): Promise<{ error?: string }> {
+  await requireAdmin();
+  if (!Number.isInteger(freeOver) || freeOver < 0 || freeOver > 1_000_000) return { error: 'Tutar geçersiz.' };
+  await writeFreeOver(freeOver);
+  revalidateTag('kargo');
+  return {};
 }

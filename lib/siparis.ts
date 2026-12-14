@@ -8,13 +8,16 @@ import { getOrder } from './orders';
 import type { Production } from './siparis-takip';
 import { adminDb } from './firebase-admin';
 import { deletePrivate, uploadPrivate, uploadPrivateFile } from './cloudinary-private';
-import { shippingFee } from './kargo';
+import { DEFAULT_FREE_OVER, isFreeShipping, shippingFee } from './kargo';
 import { ProductSchema } from './schemas';
 import { displayTitle } from './format';
 import { formatAddress } from './address';
 import { cartTotal } from './cart';
 import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
+import { readFreeOver } from './kargo-ayar';
+import { GIFT_ID_PREFIX, giftToProduct, isGiftId } from './hediyelik';
+import { giftsVisible, readGifts } from './hediyelik-sunucu';
 import { readSoldOut } from './stok-sunucu';
 import { colorSoldOut, productSoldOut, type SoldOut } from './stok';
 import { getDeliveryDays, getActive, getPriceMin, getSlug, getTitle } from './product-utils';
@@ -52,17 +55,23 @@ function parse(token: string, data: unknown): OrderRequest | null {
 }
 
 async function readProducts(ids: string[]): Promise<Product[]> {
-  const unique = Array.from(new Set(ids));
-  if (!unique.length) return [];
+  const all = Array.from(new Set(ids));
+  const giftIds = all.filter(isGiftId);
+  const gifts = giftIds.length
+    ? await Promise.all([readGifts(giftIds.map((id) => id.slice(GIFT_ID_PREFIX.length))), giftsVisible()])
+      .then(([list, visible]) => list.map((g) => giftToProduct(g, visible)))
+    : [];
+  const unique = all.filter((id) => !isGiftId(id));
+  if (!unique.length) return gifts;
   const snaps = await adminDb.getAll(...unique.map((id) => (isCupId(id)
     ? adminDb.collection('configurator_cups').doc(id.slice(CUP_ID_PREFIX.length) || '-')
     : adminDb.collection('products').doc(id))));
-  return snaps.flatMap((s, i) => {
+  return [...gifts, ...snaps.flatMap((s, i) => {
     if (!s.exists) return [];
     if (isCupId(unique[i])) return [cupToProduct({ ...(s.data() as ConfiguratorCup), id: s.id })];
     const r = ProductSchema.safeParse({ id: s.id, ...s.data() });
     return r.success ? [r.data as unknown as Product] : [];
-  });
+  })];
 }
 
 /** Seçilen hazır tasarımlar; ad ve görsel istemciden değil Firestore'dan alınır. */
@@ -149,6 +158,11 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   const priced = priceLines(lines.map((l) => ({
     ...(l as unknown as OrderLine), discountTiers: tiersFor(products.get(l.productId as string)!, standard),
   }))).map(({ discountTiers: _tiers, listPrice, ...l }) => (listPrice > l.unitPrice ? { ...l, listPrice } : l));
+  const total = cartTotal(priced);
+  const qty = input.items.reduce((n, i) => n + i.qty, 0);
+  // Ücretsiz kargo yalnız içinde hediyelik olan sepete işler; kupa tutarı da eşiğe sayılır.
+  const freeShipping = input.items.some((i) => isGiftId(i.productId))
+    && isFreeShipping(qty, total, await readFreeOver().catch(() => DEFAULT_FREE_OVER));
   const token = randomBytes(16).toString('hex');
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
@@ -158,9 +172,9 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     address: formatAddress(contact),
     code: makeOrderCode(randomInt),
     items: priced,
-    total: cartTotal(priced),
+    total,
     // 45 adetten fazlasında kargo WhatsApp'ta belirlenir: alan yazılmaz.
-    ...((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(input.items.reduce((n, i) => n + i.qty, 0))),
+    ...(freeShipping ? { freeShipping: true } : ((fee) => (fee ? { shippingFee: fee } : {}))(shippingFee(qty))),
     status: 'yukleniyor', createdAt: now, updatedAt: now, kvkkAt: now,
   });
   return { token };

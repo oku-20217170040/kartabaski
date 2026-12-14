@@ -86,14 +86,18 @@ export interface Nudge extends PriceRow {
 }
 
 /** "Az farkla fazlası": bir sonraki basamağa tamamlamanın gerçek bedeli. `cartQty` sepetin toplam adedidir. */
-export function nudge(base: number, productQty: number, cartQty: number, tiers: DiscountTier[]): Nudge | null {
+export function nudge(
+  base: number, productQty: number, cartQty: number, tiers: DiscountTier[],
+  cart: { total: number; freeOver: number } = { total: 0, freeOver: 0 },
+): Nudge | null {
   const next = base > 0 ? nextStep(base, productQty, tiers) : null;
   if (!next) return null;
-  const after = shippingFee(cartQty + next.need);
+  const extra = next.from * next.unit - productQty * unitPriceAt(base, productQty, tiers);
+  const after = shippingFee(cartQty + next.need, cart.total + extra, cart.freeOver);
   return {
     ...next,
-    extra: next.from * next.unit - productQty * unitPriceAt(base, productQty, tiers),
-    shipExtra: after === null ? null : after - (shippingFee(cartQty) ?? 0),
+    extra,
+    shipExtra: after === null ? null : after - (shippingFee(cartQty, cart.total, cart.freeOver) ?? 0),
   };
 }
 

@@ -160,7 +160,7 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
         {order.total > 0 && (
           <p className="ord-total">
             Tahmini toplam: <b>{fmt(order.total + (order.shippingFee ?? 0))}₺</b>
-            <small>{order.shippingFee ? `Ürünler ${fmt(order.total)}₺ + kargo ${fmt(order.shippingFee)}₺. ` : ''}Kesin fiyat WhatsApp’ta onaylanır.</small>
+            <small>{order.shippingFee ? `Ürünler ${fmt(order.total)}₺ + kargo ${fmt(order.shippingFee)}₺. ` : order.freeShipping ? 'Kargo ücretsiz. ' : ''}Kesin fiyat WhatsApp’ta onaylanır.</small>
           </p>
         )}
         <p>{order.name} · {order.phone}{place ? ` · ${place}` : ''}</p>

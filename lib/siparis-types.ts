@@ -320,6 +320,8 @@ export const OrderRequestSchema = z.object({
   shipping: ShippingSchema.optional(),
   /** Sepette gösterilen kargo ücreti (₺); eski siparişte yok. */
   shippingFee: z.number().optional(),
+  /** Eşiği geçtiği için kargo ücreti alınmadı. */
+  freeShipping: z.boolean().optional(),
   closedAt: z.number().optional(),
   /** Yöneticinin girdiği ödenecek tutar (₺); yoksa ürünler + kargo. */
   payDue: z.number().optional(),

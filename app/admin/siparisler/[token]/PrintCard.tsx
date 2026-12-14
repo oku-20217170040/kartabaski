@@ -7,6 +7,7 @@ import type { Mug3DHandle } from '@/components/mug3d/Mug3D';
 import { PROOF_BACKGROUND, PROOF_SCALE, addToProof, brandProof, proofFileName } from '@/lib/onizleme-gorseli';
 import { MUG_MODELS, mugModelFor, mugPalette } from '@/lib/mug3d';
 import { lineHref } from '@/lib/configurator-lines';
+import { isGiftId } from '@/lib/hediyelik';
 import { OrderLine, lineSides, orderImageUrl, orderPdfUrl } from '@/lib/siparis-types';
 import type { SideId } from '@/lib/design-sides';
 import { displayTitle } from '@/lib/format';
@@ -20,8 +21,20 @@ interface Props {
   item: OrderLine;
 }
 
+/** Hazır hediyelik kalemi: basılacak bir şey yok, pakete konur. */
+export default function PrintCard(props: Props) {
+  const { item } = props;
+  if (!isGiftId(item.productId)) return <MugPrintCard {...props} />;
+  return (
+    <article className="card adm-card-pad">
+      <h2 className="adm-card-title">{item.qty} × {item.title}</h2>
+      <p className="adm-card-sub">Hazır hediyelik: baskı yok, aynı pakete koyun.{item.note ? ` Not: ${item.note}` : ''}</p>
+    </article>
+  );
+}
+
 /** Bir sipariş kaleminin atölyede bakılacak kartı: ne, kaç adet, hangi renk, her yüze ne basılacak. */
-export default function PrintCard({ token, code, index, item }: Props) {
+function MugPrintCard({ token, code, index, item }: Props) {
   const sides = lineSides(item);
   const front = useSideContent(token, sides[0]);
   const back = useSideContent(token, sides[1] ?? null);

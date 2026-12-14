@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import SepetClient from './SepetClient';
+import { getFreeOver } from '@/lib/kargo-ayar';
 
 export const metadata: Metadata = {
   title: 'Sepetim',
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/sepet' },
 };
 
-export default function SepetPage() {
-  return <SepetClient />;
+// Eşik panelden değişir; derlemede okunamayan değer sayfaya gömülmesin.
+export const dynamic = 'force-dynamic';
+
+export default async function SepetPage() {
+  return <SepetClient freeOver={await getFreeOver()} />;
 }

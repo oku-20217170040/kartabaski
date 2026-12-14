@@ -115,3 +115,12 @@ a.cart-edit { margin-right: 18px; }
   .cart-bar small { font-size: 12.5px; font-weight: 700; }
   .cart-bar .btn { flex: none; min-height: 48px; }
 }
+
+/* Ücretsiz kargoya kalan tutar */
+.cart-free { margin: 12px 0; }
+.cart-free p { margin: 0 0 6px; }
+.cart-free progress { display: block; width: 100%; height: 8px; border: 0; appearance: none; background: color-mix(in srgb, currentColor 12%, transparent); }
+.cart-free progress::-webkit-progress-bar { background: color-mix(in srgb, currentColor 12%, transparent); }
+.cart-free progress::-webkit-progress-value { background: var(--brand); }
+.cart-free progress::-moz-progress-bar { background: var(--brand); }
+.cart-free a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }

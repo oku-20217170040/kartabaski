@@ -22,8 +22,9 @@ import AddressFields from '@/components/address/AddressFields';
 import { trackEvent } from '@/lib/analytics-client';
 import { formatPriceRange } from '@/lib/format';
 import { lineHref } from '@/lib/configurator-lines';
+import { isGiftId } from '@/lib/hediyelik';
 import { SIDE_LABELS, sideSummary } from '@/lib/design-sides';
-import { SHIPPING_NOTE, shippingFee } from '@/lib/kargo';
+import { FREE_SHIPPING_MAX_QTY, SHIPPING_NOTE, freeShippingLeft, shippingFee } from '@/lib/kargo';
 import SatirEkleri from '@/components/cart/SatirEkleri';
 import SepetGrubu from '@/components/cart/SepetGrubu';
 import SiparisCubugu from '@/components/cart/SiparisCubugu';
@@ -34,6 +35,7 @@ import './sepet.css';
 const fmt = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
 
 function designSummary(item: CartItem): string[] {
+  if (isGiftId(item.productId)) return ['Hazır ürün'];
   const d = item.design;
   if (!d) return item.pdfs?.length ? [] : ['Tasarım eklenmedi'];
   if (d.back) {
@@ -55,7 +57,7 @@ function designSummary(item: CartItem): string[] {
   return parts.length || item.pdfs?.length ? parts : ['Tasarım eklenmedi'];
 }
 
-export default function SepetClient() {
+export default function SepetClient({ freeOver }: { freeOver: number }) {
   const router = useRouter();
   const { items, ready, save, remove, setQty } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
@@ -89,7 +91,11 @@ export default function SepetClient() {
   const hintKeys = new Set(Array.from(new Map(available.map((i) => [i.productId, i.key])).values()));
   const unpriced = available.filter((i) => i.unitPrice <= 0).length;
   const qtyTotal = available.reduce((s, i) => s + i.qty, 0);
-  const shipping = shippingFee(qtyTotal);
+  // Ücretsiz kargo yalnız sepette hediyelik varsa; o zaman kupalar da eşiğe sayılır.
+  const giftFreeOver = available.some((i) => isGiftId(i.productId)) ? freeOver : 0;
+  const shipping = shippingFee(qtyTotal, total, giftFreeOver);
+  const freeLeft = freeShippingLeft(qtyTotal, total, giftFreeOver);
+  const free = shipping === 0 && qtyTotal > 0;
   const deliveryDays = Math.max(3, ...info.map((p) => p.deliveryDays ?? 0));
   const grandTotal = total > 0 ? `≈ ${fmt(total + (shipping ?? 0))}₺${shipping === null ? ' + kargo' : ''}` : 'Fiyat için yazın';
   /** En son eklenen kupa en üstte; aynı kupanın tasarımları tek kartta toplanır. */
@@ -185,9 +191,9 @@ export default function SepetClient() {
   };
 
   const upsell = (item: CartItem & { listPrice: number }) => {
-    if (!hintKeys.has(item.key) || item.listPrice <= 0) return null;
+    if (isGiftId(item.productId) || !hintKeys.has(item.key) || item.listPrice <= 0) return null;
     const count = productQty.get(item.productId) ?? item.qty;
-    const next = nudge(item.listPrice, count, qtyTotal, tiersFor(item));
+    const next = nudge(item.listPrice, count, qtyTotal, tiersFor(item), { total, freeOver: giftFreeOver });
     return next && !busy && <TesvikKutusu nudge={next} qty={count} onAdd={(need) => setQty(item.key, clampQty(item.qty + need))} />;
   };
 
@@ -208,7 +214,7 @@ export default function SepetClient() {
         {off ? (
           <>
             <div className="cart-row-off">{onSale(item.productId) ? 'Tükendi: satırı çıkarın ya da başka renk seçin' : 'Bu ürün artık satışta değil'}</div>
-            {onSale(item.productId) && <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>}
+            {onSale(item.productId) && !isGiftId(item.productId) && <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>}
           </>
         ) : (
           <>
@@ -216,11 +222,15 @@ export default function SepetClient() {
               {designSummary(item).map((t) => <li key={t}>{t}</li>)}
               {item.note && <li>Not: {item.note}</li>}
             </ul>
-            <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>
-            {item.design && items.length < MAX_CART_ITEMS && (
-              <button type="button" className="cart-edit cart-copy" disabled={busy} onClick={() => duplicate(item.key)}>Kopyala ve değiştir</button>
+            {!isGiftId(item.productId) && (
+              <>
+                <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>
+                {item.design && items.length < MAX_CART_ITEMS && (
+                  <button type="button" className="cart-edit cart-copy" disabled={busy} onClick={() => duplicate(item.key)}>Kopyala ve değiştir</button>
+                )}
+                <SatirEkleri item={item} busy={busy} />
+              </>
             )}
-            <SatirEkleri item={item} busy={busy} />
             <div className="cart-row-price">
               {item.unitPrice > 0 ? (
                 <>
@@ -264,7 +274,7 @@ export default function SepetClient() {
               key={g[0].productId} items={g} busy={busy} count={items.length} summary={designSummary}
               onQty={setQty} onRemove={remove} onCopy={duplicate}
               upsell={(i) => {
-                const next = i.listPrice > 0 ? nudge(i.listPrice, productQty.get(i.productId) ?? i.qty, qtyTotal, tiersFor(i)) : null;
+                const next = i.listPrice > 0 ? nudge(i.listPrice, productQty.get(i.productId) ?? i.qty, qtyTotal, tiersFor(i), { total, freeOver: giftFreeOver }) : null;
                 return next && !busy && <TesvikKutusu nudge={next} qty={productQty.get(i.productId) ?? i.qty} onAdd={(need) => setQty(i.key, clampQty(i.qty + need))} />;
               }}
             />
@@ -277,18 +287,25 @@ export default function SepetClient() {
       <aside className="cart-side" aria-label="Sipariş özeti">
         <div className="cart-summary">
           <dl className="cart-summary-rows">
-            <div><dt>{available.length} tasarım · {qtyTotal} adet</dt><dd>{total > 0 ? `${fmt(listTotal)}₺` : 'Fiyat için yazın'}</dd></div>
+            <div><dt>{available.length} {available.some((i) => isGiftId(i.productId)) ? 'ürün' : 'tasarım'} · {qtyTotal} adet</dt><dd>{total > 0 ? `${fmt(listTotal)}₺` : 'Fiyat için yazın'}</dd></div>
             {saved > 0 && <div className="cart-saved"><dt>Adet indirimi</dt><dd>−{fmt(saved)}₺</dd></div>}
-            {shipping !== 0 && <div><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : `${fmt(shipping)}₺`}</dd></div>}
+            {qtyTotal > 0 && <div className={free ? 'cart-saved' : undefined}><dt>Kargo</dt><dd>{shipping === null ? 'WhatsApp’ta belirlenir' : free ? 'Ücretsiz' : `${fmt(shipping)}₺`}</dd></div>}
           </dl>
           <div className="cart-summary-line">
             <span>Toplam</span>
             <strong>{grandTotal}</strong>
           </div>
+          {freeLeft !== null && (
+            <div className="cart-free">
+              <p>Ücretsiz kargoya <b>{fmt(freeLeft)}₺</b> kaldı</p>
+              <progress max={giftFreeOver} value={total} aria-label="Ücretsiz kargoya ilerleme" />
+              <Link href="/#urunler">Sepete ürün ekleyin</Link>
+            </div>
+          )}
           {available.length > 0 && <KargoTarihi days={deliveryDays} />}
-          <p className="cart-trust">Baskıdan önce ücretsiz dijital önizleme gönderiyoruz.</p>
+          {available.some((i) => !isGiftId(i.productId)) && <p className="cart-trust">Baskıdan önce ücretsiz dijital önizleme gönderiyoruz.</p>}
           <p className="cart-hint">
-            {SHIPPING_NOTE}. İki yüze baskı aynı fiyattır.
+            {SHIPPING_NOTE}.{giftFreeOver > 0 ? ` ${fmt(giftFreeOver)}₺ ve üzeri, 1–${FREE_SHIPPING_MAX_QTY} adetlik siparişte kargo ücretsiz.` : ''} İki yüze baskı aynı fiyattır.
             {unpriced > 0 ? ` ${unpriced} ürün için fiyat sorulacak.` : ''}{' '}
             Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödemeyi sonraki sayfada havale / EFT ile yaparsınız.
           </p>

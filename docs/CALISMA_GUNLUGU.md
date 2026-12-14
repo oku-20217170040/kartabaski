@@ -2,6 +2,36 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik bölümü (kapalı olarak)
+
+**Neden:** Sahibi kupaların yanında baskısız, hazır hediyelik satmak istedi.
+
+**Ne / nasıl:** `/hediyelik` sayfaları, ortak sepet ve sipariş; panelde `/admin/hediyelik` (ürün, fotoğraf, fiyat, alış maliyeti, bölümü açıp kapatma). Ürünler ayrı koleksiyonda (`hediyelikler`), stok mevcut stok sayfasından. 1.500₺ üzeri ücretsiz kargo yalnız içinde hediyelik olan sepete işler, kupa tutarı da sayılır; aşağıdaki "rafta" kayıt bu hâliyle uygulandı. Kupa sepeti değişmedi.
+
+**Doğrulama:** Jest, derleme, bağımsız kod incelemesi; 375 px ekranda geçici örnek ürünlerle liste, ürün sayfası ve sepet. Panel ekranı giriş gerektirdiği için denenmedi; sipariş oluşturulmadı.
+
+**Açık:** Bölüm kapalı. Açmadan önce vergi/adres konusu müşavire sorulacak, ürünler girilip bir deneme siparişiyle kontrol edilecek.
+
+## 15 Aralık 2026: 1.500₺ üzeri ücretsiz kargo (rafta, canlıda DEĞİL)
+
+**Karar:** Sahibi ücretsiz kargonun kupa satışına şimdilik eklenmemesini, ileride kurulacak hediyelik bölümü için kullanılmasını istedi. Dal (`ozellik/ucretsiz-kargo`) birleştirilmeyecek; aşağıdaki kod kupa sepetine göre yazıldı, hediyelik bölümü yapılırken yalnız hediyeliğe göre uyarlanacak.
+
+**Neden:** Sahibi toplu alımı teşvik etmek istedi; eşiği 1.500₺ belirledi.
+
+**Ne / nasıl:** İndirimli ürün toplamı eşiğe ulaşan 1–9 adetlik siparişte kargo alınmaz (10+ adette ücretler aynı; büyük paketin gerçek maliyeti bilinmiyor). Kural `lib/kargo.ts`, ayar `settings/kargo` (`lib/kargo-ayar.ts`), panelde İndirim ve Kâr sayfasından değişir, 0 kapatır. Sepette "Ücretsiz kargoya X₺ kaldı" çubuğu; siparişe `freeShipping` yazılır, sunucu hesaplar. SSS ve kullanım şartlarına tutar yazmayan bir cümle eklendi.
+
+**Doğrulama:** Jest (yeni `ucretsiz-kargo.test.ts`), derleme; 375 px sepette kalan tutar ve "Ücretsiz" görünümü. Sipariş oluşturulmadı, panel ayarı giriş gerektirdiği için ekranda denenmedi.
+
+**Açık:** Sepette ucuz ürün önerisi ("Bunu da ekleyin") yapılmadı.
+
+## 15 Aralık 2026: Hediyelik ürün bölümü için araştırma
+
+**Neden:** Sahibi baskılı ürünlerin yanına hazır hediyelik eklemeyi değerlendiriyor.
+
+**Ne / nasıl:** Tedarik, talep, kargo ve mevzuat araştırması; kâr ve sermaye hesabı. Rapor ve hesap tablosu depo dışında (depo herkese açık). Kod değişikliği yok.
+
+**Açık:** Vergi durumu ve tedarikçi teyidi bekleniyor; karar verilmedi.
+
 ## 14 Aralık 2026: Stok ekranı baştan tasarlandı
 
 **Neden:** Sahibi düz listeyi karışık ve kullanışsız buldu; arama istedi.

@@ -1,4 +1,5 @@
 import { fmtPct, fmtTL } from './finance-format';
+import { GIFT_CATEGORY } from './hediyelik';
 import { DAY_MS, trDayKey, trHour, trWeekday } from './tr-time';
 import {
   ACTIVE_STATUSES, ORDER_STATUS_LABELS, PRE_PRINT_STATUSES, isDueToday, isLate, lateDays, orderTitle, orderTotal, orderUnits,
@@ -93,13 +94,13 @@ export function computeMachine(input: { orders: Order[]; now: number; days?: num
   const need = new Map<string, number>();
   for (const o of open) {
     if (!PRE_PRINT_STATUSES.includes(o.status)) continue;
-    for (const i of o.items) need.set(i.category ?? 'Özel Tasarım', (need.get(i.category ?? 'Özel Tasarım') ?? 0) + i.qty);
+    for (const i of o.items) if (i.category !== GIFT_CATEGORY) need.set(i.category ?? 'Özel Tasarım', (need.get(i.category ?? 'Özel Tasarım') ?? 0) + i.qty);
   }
   const rate = new Map<string, number>();
   const since30 = now - 30 * DAY_MS;
   for (const o of orders) {
     if (o.status === 'iptal' || o.createdAt < since30) continue;
-    for (const i of o.items) rate.set(i.category ?? 'Özel Tasarım', (rate.get(i.category ?? 'Özel Tasarım') ?? 0) + i.qty);
+    for (const i of o.items) if (i.category !== GIFT_CATEGORY) rate.set(i.category ?? 'Özel Tasarım', (rate.get(i.category ?? 'Özel Tasarım') ?? 0) + i.qty);
   }
   const cats = new Set(Array.from(need.keys()).concat(Array.from(rate.keys())));
   const materials: MaterialRow[] = Array.from(cats)

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { getGiftsOpen } from '@/lib/hediyelik-sunucu';
 
 export const metadata: Metadata = {
   title: 'Kullanım şartları',
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/kullanim-sartlari' },
 };
 
-export default function KullanimSartlariPage() {
+export default async function KullanimSartlariPage() {
+  const gifts = await getGiftsOpen();
   return (
     <>
       <Navbar />
@@ -50,6 +52,18 @@ export default function KullanimSartlariPage() {
               da ürünün ayıplı gelmesi durumu dışında iade alınmaz. Hasarlı ya da hatalı ürünü teslim aldığınız tarihten
               itibaren kısa sürede bize fotoğrafla bildirin; ürünü yenileyelim ya da bedelini iade edelim.
             </p>
+            {gifts && (
+              <>
+                <h2>Hazır hediyelik ürünler</h2>
+                <p>
+                  Baskısız, hazır hediyelik ürünlerde teslim tarihinden itibaren 14 gün içinde gerekçe göstermeden
+                  cayabilirsiniz. Cayma bildiriminizi WhatsApp’tan ya da e-postayla yapın; ürünü kullanılmamış olarak geri
+                  gönderin. Ürün bedeli, teslimat ücretiyle birlikte 14 gün içinde iade edilir. Sepetinde hediyelik bulunan,
+                  belirli bir tutarın üzerindeki 1–9 adetlik siparişlerde kargo ücretsizdir; güncel tutar sepette yazar.
+                </p>
+              </>
+            )}
+
             <h2>İletişim</h2>
             <p>
               Sorularınız için WhatsApp üzerinden bize ulaşabilirsiniz. Kişisel verilerinizin işlenmesi hakkında bilgi için
