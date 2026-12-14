@@ -7,7 +7,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Neden:** Pixel, "admin cihazı hiç sayılmaz" kuralının dışında kalmıştı ve gizlilik sayfasında anılmıyordu.
 - **Ne / nasıl:** Pixel kodu `lib/meta-pixel.ts` dosyasına alındı; hariç çerezi, `karta-notrack` işareti ya da `/admin` sayfasında hiç yüklenmiyor. `/gizlilik` sayfasına "Reklam ölçümü (Meta Pixel)" bölümü eklendi. JavaScript kapalıyken çalışan `noscript` görseli değişmedi.
 - **Doğrulama:** Jest 1052 (yeni `meta-pixel.test.ts`), derleme; yerelde çerezle Facebook isteği gitmedi, yeni bölüm göründü.
-- **Açık:** Henüz yayınlanmadı. Onay kutusu yok. Sipariş (`/siparis/[token]`) ve yorum (`/yorum/[token]`) sayfalarında Pixel hâlâ adresi Meta'ya gönderiyor.
+- **Ek:** Sipariş (`/siparis/…`) ve yorum (`/yorum/…`) sayfalarında Pixel yüklenmiyor; bu sayfalardan çıkışta yol gönderilmiyor (`Referrer-Policy: strict-origin`). Sepetten siparişe artık tam sayfa yüklemesiyle geçiliyor (`router.push` Pixel'e adresi bildirirdi). Jest 1055; yerelde sahte sipariş yanıtıyla geçiş denendi, sepet boşaldı.
+- **Açık:** Onay kutusu yok. Tasarım paylaşım bağlantısının (`/tasarla/…?paylasim=`) adresi Pixel'e gidiyor.
 
 ## 14.12.2026 — Blogdaki kırık ürün bağlantısı düzeltildi
 

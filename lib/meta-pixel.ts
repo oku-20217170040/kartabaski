@@ -1,11 +1,13 @@
 import { HARIC_COOKIE } from './admin-device';
 
 /**
- * Meta Pixel'in sayfaya gömülen kodu. Admin cihazında (hariç çerezi ya da tarayıcı deposu) ve yönetim
- * sayfalarında hiç yüklenmez: fbevents.js indirilmez, Meta'ya istek gitmez.
+ * Meta Pixel'in sayfaya gömülen kodu. Admin cihazında (hariç çerezi ya da tarayıcı deposu), yönetim
+ * sayfalarında ve adresi gizli olan sipariş / yorum sayfalarında hiç yüklenmez: fbevents.js indirilmez,
+ * Meta'ya istek gitmez. Bu sayfalara uygulama içinden `router.push` ile gidilmez (Pixel adres değişimini
+ * kendisi izler); tam sayfa yüklemesiyle gidilir.
  */
 export const metaPixelScript = (id: string) => `
-  if(!(/(?:^|; )${HARIC_COOKIE}=1/.test(document.cookie)||/^\\/admin(\\/|$)/.test(location.pathname)||(function(){try{return localStorage.getItem('karta-notrack')==='1'}catch(e){return false}})())){
+  if(!(/(?:^|; )${HARIC_COOKIE}=1/.test(document.cookie)||/^\\/(admin|siparis|yorum)(\\/|$)/.test(location.pathname)||(function(){try{return localStorage.getItem('karta-notrack')==='1'}catch(e){return false}})())){
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};

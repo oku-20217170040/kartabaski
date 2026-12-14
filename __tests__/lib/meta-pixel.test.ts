@@ -24,6 +24,10 @@ describe('Meta Pixel kodu', () => {
     expect(r.events).toEqual(['init 123', 'track PageView']);
   });
 
+  it('sipariş takip sayfası gizli adres taşımaz, yüklenir', () => {
+    expect(run({ path: '/siparis-takip' }).loaded).toHaveLength(1);
+  });
+
   it('tarayıcı deposu kapalıysa ziyaretçi sayılır', () => {
     expect(run({ storageThrows: true }).loaded).toHaveLength(1);
   });
@@ -32,7 +36,9 @@ describe('Meta Pixel kodu', () => {
     ['hariç çerezi', { cookie: 'a=1; karta-haric=1' }],
     ['tarayıcı deposu işareti', { notrack: '1' }],
     ['yönetim sayfası', { path: '/admin/login' }],
-  ])('admin cihazında yüklenmez: %s', (_ad, secenek) => {
+    ['sipariş sayfası', { path: '/siparis/abc123' }],
+    ['yorum sayfası', { path: '/yorum/abc123' }],
+  ])('yüklenmez: %s', (_ad, secenek) => {
     expect(run(secenek)).toEqual({ loaded: [], events: [] });
   });
 });
