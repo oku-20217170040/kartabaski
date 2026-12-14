@@ -17,6 +17,8 @@ export const GiftInputSchema = z.object({
   price: z.number().int('Fiyat tam sayı olmalı').min(1, 'Satış fiyatını yazın').max(100_000),
   images: z.array(z.string().max(200)).max(8),
   active: z.boolean(),
+  /** Yalnız yönetici görür: tedarikçi, bağlantı, alım şartı. Müşteriye giden hiçbir veriye konmaz. */
+  note: z.string().trim().max(1000).default(''),
 });
 export type GiftInput = z.infer<typeof GiftInputSchema>;
 

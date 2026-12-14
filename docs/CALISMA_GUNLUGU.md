@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Rapordaki hediyelikler deneme olarak girildi
+
+**Neden:** Sahibi rapordaki ürünlerin hepsini fiyat, maliyet, adet, tedarik bilgisi ve fotoğrafıyla panelde görmek istedi.
+
+**Ne / nasıl:** 9 ürün `hediyelikler` koleksiyonuna yazıldı (6 satışta işaretli, 3 "alınmasın" denen satışta değil); bölüm kapalı. Alış maliyetleri `settings/maliyet`, stok sayımı planlanan adetler, giderler "DENEME (alınmadı)" notuyla Muhasebe'de. Fotoğraflar tedarikçi sitelerinden Cloudinary'ye yüklendi. Gerçekte hiçbir ürün alınmadı. Üründe yalnız yöneticiye görünen "Tedarik notu" alanı eklendi (müşteriye giden veride yok).
+
+**Doğrulama:** Jest, tür denetimi. Yazma sırasında okuma kotası dolu olduğundan panelde henüz bakılmadı.
+
+**Açık:** Not alanının yayını kota açılınca. Deneme kayıtları gerçek alımdan önce silinmeli (`yukle.js --sil`, sahibinin bilgisayarında). Tedarikçi fotoğrafları için izin alınmalı ya da kendi fotoğraflarımız çekilmeli.
+
 ## 15 Aralık 2026: Firestore kotası doldu (açık)
 
 **Neden:** `/admin/hediyelik` "Bir hata oluştu" verdi.

@@ -2,7 +2,7 @@ import { GiftInputSchema, giftProductId, giftToProduct, isGiftId } from '@/lib/h
 import { lineHref } from '@/lib/configurator-lines';
 import { productSoldOut, TEK } from '@/lib/stok';
 
-const gift = { id: 'abc123', createdAt: 1, title: 'Dönen mumluk', description: '', price: 379, images: ['a'], active: true };
+const gift = { id: 'abc123', createdAt: 1, title: 'Dönen mumluk', description: '', price: 379, images: ['a'], active: true, note: 'tedarikçi' };
 
 describe('hediyelik', () => {
   it('sepet ürünü biçimi: indirimsiz, renksiz, kupalardan ayrı kimlik', () => {
@@ -26,6 +26,10 @@ describe('hediyelik', () => {
 
   it('fiyatsız ürün kaydedilmez', () => {
     expect(GiftInputSchema.safeParse({ ...gift, price: 0 }).success).toBe(false);
+  });
+
+  it('tedarik notu sepet ürününe geçmez', () => {
+    expect(JSON.stringify(giftToProduct(gift, true))).not.toContain('tedarikçi');
   });
 
   it('stok bitince tükenir', () => {

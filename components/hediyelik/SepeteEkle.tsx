@@ -8,7 +8,8 @@ import { productSoldOut } from '@/lib/stok';
 import { lineKey } from '@/lib/cart';
 import { GIFT_CATEGORY, GIFT_SLUG_PREFIX, giftProductId, type Gift } from '@/lib/hediyelik';
 
-export default function SepeteEkle({ gift }: { gift: Gift }) {
+// Yalnız sepete gereken alanlar alınır: istemciye giden veriye tedarik notu girmez.
+export default function SepeteEkle({ gift }: { gift: Pick<Gift, 'id' | 'title' | 'price' | 'images' | 'active'> }) {
   const { save, items } = useCart();
   const [added, setAdded] = useState(false);
   const productId = giftProductId(gift.id);

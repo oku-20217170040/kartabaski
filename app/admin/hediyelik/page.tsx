@@ -8,7 +8,7 @@ import { deleteGiftAction, getGiftPageAction, saveGiftAction, setGiftsOpenAction
 import { giftHref } from '@/lib/hediyelik';
 import { cloudinaryThumb } from '@/lib/format';
 
-const EMPTY = { id: undefined as string | undefined, title: '', description: '', price: '', cost: '', images: [] as string[], active: true };
+const EMPTY = { id: undefined as string | undefined, title: '', description: '', price: '', cost: '', images: [] as string[], active: true, note: '' };
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
 
 export default function HediyelikAdminPage() {
@@ -38,7 +38,7 @@ export default function HediyelikAdminPage() {
 
   const save = () => run(async () => {
     const { error: problem } = await saveGiftAction(
-      { title: form.title, description: form.description, price: Number(form.price), images: form.images, active: form.active },
+      { title: form.title, description: form.description, price: Number(form.price), images: form.images, active: form.active, note: form.note },
       Number(form.cost),
       form.id,
     );
@@ -95,6 +95,10 @@ export default function HediyelikAdminPage() {
           <input className="form-input" inputMode="numeric" value={form.cost} onChange={(e) => setForm({ ...form, cost: digits(e.target.value) })} />
         </label>
         <label className="adm-gift-field">
+          <span>Tedarik notu (yalnız siz görürsünüz)</span>
+          <textarea className="form-input" rows={4} maxLength={1000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+        </label>
+        <label className="adm-gift-field">
           <span>Fotoğraflar (en fazla 8)</span>
           <input type="file" accept="image/*" multiple disabled={busy} onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ''; void addImages(files); }} />
         </label>
@@ -128,10 +132,11 @@ export default function HediyelikAdminPage() {
             <li key={g.id}>
               <Link href={giftHref(g.id)} target="_blank">{g.title}</Link>
               <small>{g.price}₺{g.cost ? ` · alış ${g.cost}₺` : ''}{g.active ? '' : ' · satışta değil'}</small>
+              {g.note && <small className="adm-gift-note">{g.note}</small>}
               <button
                 type="button" className="btn btn-secondary btn-sm" disabled={busy}
                 onClick={() => {
-                  setForm({ id: g.id, title: g.title, description: g.description, price: String(g.price), cost: g.cost ? String(g.cost) : '', images: g.images, active: g.active });
+                  setForm({ id: g.id, title: g.title, description: g.description, price: String(g.price), cost: g.cost ? String(g.cost) : '', images: g.images, active: g.active, note: g.note });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               >

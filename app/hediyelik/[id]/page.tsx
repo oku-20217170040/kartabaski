@@ -57,7 +57,7 @@ export default async function HediyelikUrunPage({ params }: Props) {
               <p className="pdp-price">{formatPriceRange(gift.price, 0)}</p>
               {gift.description && <p className="pdp-short gift-desc">{gift.description}</p>}
               <div className="pdp-actions">
-                <SepeteEkle gift={gift} />
+                <SepeteEkle gift={{ id: gift.id, title: gift.title, price: gift.price, images: gift.images, active: gift.active }} />
               </div>
               <p className="pdp-short">Teslimden itibaren 14 gün içinde cayabilirsiniz. <Link href="/kullanim-sartlari">Koşullar</Link></p>
             </div>
