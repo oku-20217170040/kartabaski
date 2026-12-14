@@ -8,6 +8,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Ne / nasıl:** Pixel kodu `lib/meta-pixel.ts` dosyasına alındı; hariç çerezi, `karta-notrack` işareti ya da `/admin` sayfasında hiç yüklenmiyor. `/gizlilik` sayfasına "Reklam ölçümü (Meta Pixel)" bölümü eklendi. JavaScript kapalıyken çalışan `noscript` görseli değişmedi.
 - **Doğrulama:** Jest 1052 (yeni `meta-pixel.test.ts`), derleme; yerelde çerezle Facebook isteği gitmedi, yeni bölüm göründü.
 - **Ek:** Sipariş (`/siparis/…`) ve yorum (`/yorum/…`) sayfalarında Pixel yüklenmiyor; bu sayfalardan çıkışta yol gönderilmiyor (`Referrer-Policy: strict-origin`). Sepetten siparişe artık tam sayfa yüklemesiyle geçiliyor (`router.push` Pixel'e adresi bildirirdi). Jest 1055; yerelde sahte sipariş yanıtıyla geçiş denendi, sepet boşaldı.
+- **Yayın:** Canlıda (PR #167, geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-pixel`). Canlı sayfa kodu ana sayfa, sepet ve takipte Pixel'i yüklüyor; admin çereziyle, `/admin` ve `/yorum` altında yüklemiyor. Gerçek bir sipariş sayfasıyla denenmedi.
 - **Açık:** Onay kutusu yok. Tasarım paylaşım bağlantısının (`/tasarla/…?paylasim=`) adresi Pixel'e gidiyor.
 
 ## 14.12.2026 — Blogdaki kırık ürün bağlantısı düzeltildi
