@@ -6,8 +6,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 - **Neden:** Site sahibi projeyi buluttan ve telefondan da yürütmek istiyor; yayın yalnız tek bilgisayardan yapılabiliyordu.
 - **Ne / nasıl:** `.github/workflows/yayinla.yml` (yalnız elle, `main`), sunucu betiği `tools/sunucu/yayinla.sh`, tek seferlik kurulum `tools/yayin/anahtar-kur.sh`. Ayrıntı `docs/YAYIN.md`.
-- **Doğrulama:** Betik ve iş akışı sözdizimi kontrol edildi. Uçtan uca henüz çalıştırılmadı.
-- **Açık:** Kurulum komutunu site sahibi çalıştıracak; ilk yayın izlenmeli. Bulut ortamına anahtar (`.env`) girişi konuşulacak.
+- **Doğrulama:** Betik ve iş akışı sözdizimi kontrol edildi. 14.12'de ilk yayın düğmeyle yapıldı (çalıştırma 49338740257, yaklaşık 10 dk, konteyner sağlıklı; geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-164454`); canlı sayfalar 200.
+- **Açık:** Kurulum komutunu site sahibi çalıştırdı. `actions/checkout@v4` Node 20 uyarısı veriyor. Bulut ortamına anahtar (`.env`) girişi konuşulacak.
 
 ## 14.12.2026 — Meta Pixel admin cihazında kapalı; gizlilik metnine Pixel eklendi
 
