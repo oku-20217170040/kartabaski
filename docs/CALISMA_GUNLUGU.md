@@ -7,7 +7,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Neden:** Site sahibinin isteği.
 - **Ne / nasıl:** "Lüks Kupa" → "Süblimasyon Lüks Kupa", "Kahve Fincanı" → "Süblimasyon Kahve Fincan Takımı". Eski adla kayıtlı ürünler ve `?kategori=` bağlantıları `LEGACY_CATEGORIES` ile yeni ada eşleniyor. Ürün başlıkları değişmedi.
 - **Doğrulama:** Jest 1056, derleme; yerelde kategori sayfası ve eski bağlantı 360 px'te bakıldı.
-- **Açık:** Yayınlanmadı. Ürün kayıtlarındaki eski adlar taşınmadı; geçmiş satış kayıtları eski adla kalır.
+- **Açık:** Ürün kayıtlarındaki eski adlar taşınmadı; geçmiş satış kayıtları eski adla kalır.
+- **Yayın:** Canlıda (PR #172, Yayınla düğmesiyle; geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-170709`). Canlı kategori sayfasında yeni adlar görünüyor.
 
 ## 14.12.2026 — GitHub'da "Yayınla" düğmesi
 
