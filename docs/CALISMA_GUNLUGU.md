@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14 Aralık 2026: Boş kupa stok sistemi (sahibinin onayıyla canlıya alınıyor)
+
+**Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.
+
+**Ne:** `/admin/stok` sayfası, Makine’de baskıya geçince otomatik düşme, uyarı sınırı (panel + Telegram), botta `/stok`, `/stokekle`, `/stokazalt`, sitede “Stokta” / “Tükendi”.
+
+**Nasıl:** Kurallar `lib/stok.ts`, Firestore işlemleri `lib/stok-sunucu.ts` (`stok`, `stok_hareket`). Sayım girilmemiş renk takip edilmez ve satışta kalır. Siteye adet değil yalnız tükenen renkler gider. Sipariş açılırken sunucu da denetler. `STOK_DENEME=1` yerel denemede ayrı koleksiyon kullanır ve gider yazmaz.
+
+**Doğrulama:** `npm test` (stok kuralları ve sahte veritabanıyla düşme / geri ekleme), `npm run lint`, `npm run build`. Tarayıcıda 375 px: stok ekranı örnek veriyle, ürün sayfası ve tasarım ekranında “Tükendi” görünümü geçici sahte değerle.
+
+**İnceleme ve düzeltmeler:** Bağımsız kod incelemesi; uyarı yazımının adedi geri alabilmesi, elle açılan işte renk eşleşmesi, sipariş sonrası sepetteki tükenen tasarımın silinmesi, yarım kalan düşme, botta “yeşil” seçimi, düşülmüş işin düzenlenmesi ve gider yazım hatası düzeltildi (Jest 1066, derleme).
+
+**İlk sayım:** Sahibinin listesi `stok` koleksiyonuna girildi (30 renk, 289 adet). Listede olmayan ürün ve renkler 0 (sitede “Tükendi”, listede kalır). Kare kulp ve Latte’ye “Mor” rengi eklendi (fotoğrafsız). Önceden basılmış işler düşülmesin diye işaretlendi.
+
+**Açık:** Telegram bildirimi ve bot komutları gerçek grupta denenmedi. Açık sekmede stok durumu sayfa yenilenince güncellenir. Mor rengin ürün fotoğrafı yok.
+
 ## 14.12.2026 — İki kategorinin adı değişti
 
 - **Neden:** Site sahibinin isteği.

@@ -2,7 +2,7 @@ import 'server-only';
 
 import {
   BotAction, Card, HELP_TEXT, decodeAction, deliverConfirm, orderCard, orderList, parseCargo, parseCommand,
-  pickReminders, reviewCard, sameSecret, setupCode, staleKeys, summaryText,
+  pickReminders, reviewCard, sameSecret, setupCode, staleKeys, stockText, summaryText, type BotStockRow,
 } from './bot-utils';
 import { forgetSent, getBotSettings, getBotState, patchBotState, saveBotSettings } from './bot-store';
 import { sendTelegramText, telegramReady } from './notify';
@@ -14,6 +14,8 @@ import { ORDER_STATUS_LABELS, isActiveStatus, nextStatus } from './orders-utils'
 import { getReview, getReviewStats, setReviewStatus } from './reviews';
 import type { Review } from './reviews-utils';
 import { machineReportText } from './machine-store';
+import { TEK, matchRows, parseStockCommand, rowKey, rowName } from './stok';
+import { changeStock, productNames, readPending, readStock } from './stok-sunucu';
 import { getAllSocialStatus } from './social-run';
 import { setSocialSettings } from './social-settings';
 import { PLATFORMS } from './social-settings-utils';
@@ -182,6 +184,25 @@ async function findByInput(chatId: number, input: string): Promise<OrderRequest 
   return order;
 }
 
+async function stockRows(): Promise<BotStockRow[]> {
+  const [names, stock, pending] = await Promise.all([productNames(), readStock(), readPending()]);
+  return names.flatMap((p) => (p.colors.length ? p.colors : [TEK]).map((color) => ({
+    productId: p.id, title: p.title, color, row: stock[p.id]?.[color], pending: pending[rowKey(p.id, color)] ?? 0,
+  })));
+}
+
+async function stockCommand(kind: 'ekle' | 'azalt', args: string, by: string): Promise<string> {
+  const parsed = parseStockCommand(args);
+  if (!parsed) return `Şöyle yazın: /stok${kind} latte kırmızı 12`;
+  const found = matchRows(await stockRows(), parsed.words);
+  if (!found.length) return 'Bu adla kupa bulunamadı. /stok yazarak adlara bakın.';
+  if (found.length > 1) return `Birden fazla kupa eşleşti, adı biraz daha açın:\n${found.slice(0, 12).map(rowName).join('\n')}`;
+  const [r] = found;
+  if (!r.row && kind === 'azalt') return `${rowName(r)} için henüz sayım girilmemiş.`;
+  const { adet } = await changeStock({ productId: r.productId, color: r.color, kind, qty: parsed.qty, by });
+  return `${rowName(r)}: elde ${adet} adet.`;
+}
+
 async function onMessage(message: Message) {
   const chatId = message.chat.id;
   if (message.migrate_to_chat_id) {
@@ -228,6 +249,11 @@ async function onMessage(message: Message) {
     }
     case 'otomasyon':
       return void (await send(chatId, await automationCard()));
+    case 'stok':
+      return void (await say(chatId, stockText(await stockRows(), command.args)));
+    case 'stokekle':
+    case 'stokazalt':
+      return void (await say(chatId, await stockCommand(command.cmd === 'stokekle' ? 'ekle' : 'azalt', command.args, displayName(user))));
     case 'yoneticiler':
       return void (await say(chatId, `Yöneticiler:\n${Object.values((await getBotSettings()).admins).join('\n')}`));
     default:
@@ -392,7 +418,7 @@ export async function installBot(url: string, secret: string): Promise<{ ok: boo
   await tg('setMyCommands', {
     commands: [
       ['siparisler', 'Açık siparişler'], ['siparis', 'Kodla sipariş kartı'], ['bugun', 'Günün özeti'], ['rapor', 'Son 7 gün'],
-      ['kargo', 'Kargo bilgisi gir'], ['otomasyon', 'Otomasyonlar'], ['yoneticiler', 'Yöneticiler'], ['katil', 'Yönetici olmak iste'], ['yardim', 'Komut listesi'],
+      ['kargo', 'Kargo bilgisi gir'], ['otomasyon', 'Otomasyonlar'], ['stok', 'Kupa stoğu'], ['stokekle', 'Stok ekle'], ['stokazalt', 'Stok azalt'], ['yoneticiler', 'Yöneticiler'], ['katil', 'Yönetici olmak iste'], ['yardim', 'Komut listesi'],
     ].map(([command, description]) => ({ command, description })),
   });
   const settings = await getBotSettings(true);

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTukenen } from '@/components/StokProvider';
+import { colorSoldOut, productSoldOut, stockLabel } from '@/lib/stok';
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -64,7 +66,11 @@ function parseDescription(raw: string): Block[] {
 
 export default function ProductDetailClient({ slug, product, similar }: Props) {
   const colors = useMemo(() => product?.colors ?? [], [product]);
-  const [colorIdx, setColorIdx] = useState<number | null>(colors.length > 0 ? 0 : null);
+  const gone = useTukenen(product?.id);
+  // Açılışta stoktaki ilk renk seçili gelir.
+  const [colorIdx, setColorIdx] = useState<number | null>(
+    colors.length > 0 ? Math.max(0, colors.findIndex((c) => !colorSoldOut(gone, c.name))) : null,
+  );
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   /** Vitrinden gelindiyse açılacak fotoğrafın adı (?gorsel=). */
@@ -107,6 +113,7 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
   const deliveryDays = product.deliveryDays ?? 3;
   const productSlug = getSlug(product) || slug;
   const colorName = colorIdx !== null ? colors[colorIdx]?.name : undefined;
+  const soldOut = colorSoldOut(gone, colorName) || productSoldOut(colors.map((c) => c.name), gone);
   const waHref = whatsappLink(rawTitle, productSlug, colorName);
   const designHref = `/tasarla/${productSlug}${colorName ? `?renk=${encodeURIComponent(colorName)}` : ''}`;
   const categoryHref = `/?kategori=${encodeURIComponent(category)}#urunler`;
@@ -173,23 +180,30 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
                 </div>
               )}
 
+              {colors.length === 0 && (
+                <p className="pdp-label">
+                  <span className={`stok-etiket${soldOut ? ' is-out' : ''}`}>{stockLabel(soldOut)}</span>
+                </p>
+              )}
+
               {colors.length > 0 && (
                 <div className="pdp-block">
                   <p className="pdp-label">
-                    Renk: <b>{colorName}</b>
+                    Renk: <b>{colorName}</b> · <span className={`stok-etiket${soldOut ? ' is-out' : ''}`}>{stockLabel(soldOut)}</span>
                   </p>
                   <div className="color-options">
                     {colors.map((c, i) => {
                       const first = c.images?.[0];
                       const swatch = colorSwatch(c.name);
+                      const out = colorSoldOut(gone, c.name);
                       return (
                         <button
                           key={`${c.name}-${i}`}
                           type="button"
-                          className="color-option"
+                          className={`color-option${out ? ' is-out' : ''}`}
                           aria-pressed={colorIdx === i}
-                          aria-label={c.name}
-                          title={c.name}
+                          aria-label={`${c.name}, ${stockLabel(out)}`}
+                          title={`${c.name}: ${stockLabel(out)}`}
                           onClick={() => selectColor(i)}
                         >
                           {first ? (
@@ -207,9 +221,13 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
               <div className="pdp-actions">
                 <Ilgi slug={productSlug} />
                 <KargoTarihi days={deliveryDays} />
-                <Link href={designHref} className="btn btn-primary btn-block">
-                  <CartIcon size={18} /> Tasarla ve sepete ekle
-                </Link>
+                {soldOut ? (
+                  <button type="button" className="btn btn-primary btn-block" disabled>Tükendi</button>
+                ) : (
+                  <Link href={designHref} className="btn btn-primary btn-block">
+                    <CartIcon size={18} /> Tasarla ve sepete ekle
+                  </Link>
+                )}
                 <a href={waHref} target="_blank" rel="noopener noreferrer" className="pdp-ask">
                   <WhatsAppIcon size={18} /> Sorunuz mu var? WhatsApp’tan yazın
                 </a>
@@ -289,9 +307,13 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
 
       <div className="sticky-buy">
         <span className="price">{priceNode}</span>
-        <Link href={designHref} className="btn btn-primary">
-          <CartIcon size={18} /> Tasarla ve sepete ekle
-        </Link>
+        {soldOut ? (
+          <button type="button" className="btn btn-primary" disabled>Tükendi</button>
+        ) : (
+          <Link href={designHref} className="btn btn-primary">
+            <CartIcon size={18} /> Tasarla ve sepete ekle
+          </Link>
+        )}
       </div>
 
       <Footer />

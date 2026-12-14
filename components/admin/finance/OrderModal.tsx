@@ -36,11 +36,12 @@ export default function OrderModal({ initial, products, onClose, onSubmit }: Pro
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const colorsOf = (r: Row) => products.find((x) => x.id === r.productId)?.colors ?? [];
   const patch = (i: number, p: Partial<Row>) => setRows((r) => r.map((x, k) => (k === i ? { ...x, ...p } : x)));
   const pick = (i: number, id: string) => {
     const p = products.find((x) => x.id === id);
     if (!p) { patch(i, { productId: '' }); return; }
-    patch(i, { productId: id, title: p.title, category: p.category, unitPrice: rows[i].unitPrice || String(p.priceMin) });
+    patch(i, { color: '', productId: id, title: p.title, category: p.category, unitPrice: rows[i].unitPrice || String(p.priceMin) });
   };
 
   const items: OrderItem[] = rows.map((r) => ({
@@ -58,6 +59,7 @@ export default function OrderModal({ initial, products, onClose, onSubmit }: Pro
   const extra = extraCost.trim() === '' ? 0 : Number(extraCost);
 
   const submit = async () => {
+    if (rows.some((r) => colorsOf(r).length > 0 && !r.color.trim())) { setError('Rengi olan ürünlerde renk seçin.'); return; }
     if (!valid || !Number.isFinite(extra) || extra < 0) { setError('Her kalem için ürün adı, adet ve birim fiyatı doldurun.'); return; }
     setSaving(true);
     setError('');
@@ -143,7 +145,15 @@ export default function OrderModal({ initial, products, onClose, onSubmit }: Pro
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor={`mak-col-${i}`}>Renk</label>
-                <input id={`mak-col-${i}`} className="form-input" value={r.color} maxLength={60} onChange={(e) => patch(i, { color: e.target.value })} />
+                {colorsOf(r).length > 0 ? (
+                  // Stoktan doğru renk düşsün diye katalogdaki adlardan seçilir.
+                  <select id={`mak-col-${i}`} className="form-input" value={r.color} onChange={(e) => patch(i, { color: e.target.value })}>
+                    <option value="">Renk seçin</option>
+                    {Array.from(new Set([...colorsOf(r), ...(r.color ? [r.color] : [])])).map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                ) : (
+                  <input id={`mak-col-${i}`} className="form-input" value={r.color} maxLength={60} onChange={(e) => patch(i, { color: e.target.value })} />
+                )}
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor={`mak-n-${i}`}>Kalem notu</label>

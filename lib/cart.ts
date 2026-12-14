@@ -1,3 +1,4 @@
+import { colorSoldOut, productSoldOut } from './stok';
 import { MAX_SUMMARY, parseLayers } from './tasarim/model';
 import { parseTiers } from './indirim';
 import type { CartDesign, CartItem, CartPdf, CartProductInfo, DesignSide } from './cart-types';
@@ -112,6 +113,7 @@ export function reconcileCart(
     const p = map.get(item.productId);
     if (!p) { available.push(item); continue; }
     if (!p.active) { unavailable.push(item); continue; }
+    if (colorSoldOut(p.soldOut, item.color) || productSoldOut(p.colors, p.soldOut)) { unavailable.push(item); continue; }
     // Tasarımlı satırda müşterinin seçtiği renk korunur (vitrin renkleri katalogda olmayabilir).
     const color = item.color && (item.design || p.colors.includes(item.color)) ? item.color : undefined;
     available.push({

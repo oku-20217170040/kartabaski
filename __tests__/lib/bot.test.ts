@@ -38,6 +38,7 @@ jest.mock('@/lib/siparis-uretim', () => ({ sendToMachine: jest.fn(async () => { 
 jest.mock('@/lib/orders', () => ({ listOrders: async () => [], setOrderStatus: jest.fn(async (_id: string, status: string) => { job = { status }; }) }));
 jest.mock('@/lib/reviews', () => ({ getReview: jest.fn(), getReviewStats: async () => ({ pending: 0 }), setReviewStatus: jest.fn() }));
 jest.mock('@/lib/machine-store', () => ({ machineReportText: async () => 'rapor' }));
+jest.mock('@/lib/stok-sunucu', () => ({ productNames: async () => [], readStock: async () => ({}), readPending: async () => ({}), changeStock: jest.fn() }));
 jest.mock('@/lib/social-run', () => ({ getAllSocialStatus: async () => [{ platform: 'instagram', configured: true, enabled: false }] }));
 jest.mock('@/lib/social-settings', () => ({ setSocialSettings: jest.fn() }));
 

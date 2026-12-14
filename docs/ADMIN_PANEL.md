@@ -8,6 +8,7 @@
 | `/admin/istatistik` | Site analitiği + Search Console | `lib/analytics-*`, `app/api/track`, `components/SiteTracker.tsx` |
 | `/admin/muhasebe` | Satış defteri, giderler, tekrarlayan giderler | `lib/finance*`, `lib/expenses.ts`, `lib/recurring.ts` |
 | `/admin/makine` | Üretim hattı: yeni → tasarım → baskı → paketleme → kargoda → teslim | `lib/orders*`, `lib/machine*` |
+| `/admin/stok` | Boş kupa stoğu (ürün + renk): ekle / azalt / sayım, uyarı sınırı, hareketler; Makine’de baskıya geçince otomatik düşer; alış tutarı yazılırsa gider olur; bot: `/stok`, `/stokekle`, `/stokazalt` | `lib/stok.ts`, `lib/stok-sunucu.ts`, `lib/actions-stok.ts` |
 | `/admin/studio` | Ürün Fotoğrafları: ürün eklenince 1+ fotoğraftan stüdyo çekimleri üretir (onaylı veya doğrudan ekleme) | `lib/photo-auto*`, `lib/image-gen/**` (sağlayıcı adaptörleri) |
 | `/admin/sepet-talepleri` | Sepetten WhatsApp'a gelen talepler, "Makineye aktar" | `lib/cart*`, `app/sepet` |
 | `/admin/yorumlar` | Davet bağlantılı müşteri yorumları | `lib/reviews*`, `app/yorum/[token]` |

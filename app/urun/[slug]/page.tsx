@@ -1,3 +1,5 @@
+import { getSoldOut } from '@/lib/stok-sunucu';
+import { productSoldOut } from '@/lib/stok';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
@@ -118,7 +120,8 @@ export default async function ProductDetailPage({ params }: Props) {
   const common = {
     url: productUrl,
     priceCurrency: 'TRY',
-    availability: 'https://schema.org/InStock',
+    availability: productSoldOut((product.colors ?? []).map((c) => c.name), (await getSoldOut())[product.id])
+      ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
     itemCondition: 'https://schema.org/NewCondition',
     seller,
   };

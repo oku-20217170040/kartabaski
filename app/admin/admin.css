@@ -435,3 +435,22 @@
   .admin-layout .adm-hero-secim button { padding: 8px; }
   .admin-layout .adm-hero-secim small { display: none; }
 }
+
+/* Stok */
+.admin-layout .adm-stok-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.admin-layout .adm-stok-filter .btn, .admin-layout .adm-stok-actions .btn, .admin-layout .adm-stok-form .btn { min-height: 44px; }
+.admin-layout .adm-stok-card { margin-bottom: 14px; }
+.admin-layout .adm-stok-card ul { list-style: none; margin: 0; padding: 0; }
+.admin-layout .adm-stok-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.admin-layout .adm-stok-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.admin-layout .adm-stok-durum { font-weight: 700; font-size: 13px; }
+.admin-layout .adm-stok-durum.is-low { color: #9a5b00; }
+.admin-layout .adm-stok-durum.is-out { color: var(--red); }
+.admin-layout .adm-stok-nums { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.admin-layout .adm-stok-actions, .admin-layout .adm-stok-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.admin-layout .adm-stok-limit { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; }
+.admin-layout .adm-stok-limit input { width: 72px; min-height: 44px; font-size: 16px; }
+.admin-layout .adm-stok-form label { display: grid; gap: 4px; font-size: 13px; }
+.admin-layout .adm-stok-form input { width: 170px; min-height: 44px; font-size: 16px; }
+.admin-layout .adm-stok-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.admin-layout .adm-stok-moves small { grid-column: 1 / -1; color: var(--ink-3); }

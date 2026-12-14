@@ -10,6 +10,7 @@ import { TALEP_LABELS } from './talep-status';
 import { amountDue, amountLeft } from './odeme';
 import { DEFAULT_CARRIER, normalizeTrackingNo } from './kargo';
 import type { Review } from './reviews-utils';
+import { isLow, isSoldOut, matchRows, rowName, stockLabel, type NamedRow, type StockRow } from './stok';
 import { DAY_MS, trDayKey, trHour } from './tr-time';
 
 export interface Button { text: string; callback_data?: string; url?: string }
@@ -212,6 +213,22 @@ export interface SummaryInput {
   now: number;
 }
 
+export interface BotStockRow extends NamedRow { row?: StockRow; pending: number }
+
+/** /stok: ad yazılırsa o kupalar, yazılmazsa az kalan ve tükenenler. */
+export function stockText(rows: BotStockRow[], query: string): string {
+  const words = query.split(/\s+/).filter(Boolean);
+  const list = words.length ? matchRows(rows, words) : rows.filter((r) => isSoldOut(r.row, r.pending) || isLow(r.row, r.pending));
+  if (!list.length) return words.length ? 'Bu adla kupa bulunamadı.' : 'Az kalan ya da tükenen kupa yok.';
+  const lines = list.slice(0, 40).map((r) => {
+    if (!r.row) return `${rowName(r)}: sayım girilmemiş`;
+    const waiting = r.pending ? ` (baskı bekleyen ${r.pending})` : '';
+    return `${rowName(r)}: elde ${r.row.adet}${waiting} · ${stockLabel(isSoldOut(r.row, r.pending))}`;
+  });
+  if (list.length > 40) lines.push(`… ve ${list.length - 40} satır daha`);
+  return ['Kupa stoğu', ...lines].join('\n');
+}
+
 /** Sabah özeti ve /bugun. */
 export function summaryText({ orders, jobs, pendingReviews, now }: SummaryInput): string {
   const fresh = orders.filter((o) => o.status === 'yeni');
@@ -273,6 +290,9 @@ export const HELP_TEXT = [
   '/rapor  Son 7 günün üretim raporu',
   '/kargo KOD TakipNo  Kargo bilgisi gir (firma yazılmazsa PTT)',
   '/otomasyon  Sosyal medya otomasyonlarını aç, kapat',
+  '/stok latte  Kupa stoğu (ad yazmazsanız az kalanlar)',
+  '/stokekle latte kırmızı 12  Stok ekle',
+  '/stokazalt latte kırmızı 2  Stok azalt',
   '/yoneticiler  Botu kullanabilenler',
   '/katil  Yönetici olmak için onay iste',
 ].join('\n');

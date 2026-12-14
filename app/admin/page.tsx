@@ -10,6 +10,7 @@ import { getMachineOverviewAction } from '@/lib/actions-machine';
 import { getOverviewStatsAction } from '@/lib/actions-analytics';
 import { getOrderRequestOverviewAction } from '@/lib/actions-siparis';
 import { getReviewStatsAction } from '@/lib/actions-reviews';
+import { getStockAlertCountAction } from '@/lib/actions-stok';
 import { getSocialStatusAction } from '@/lib/actions-social';
 import type { PlatformStatus } from '@/lib/social-types';
 import {
@@ -59,9 +60,11 @@ export default function AdminDashboard() {
   const [cart, setCart] = useState<Cart | null>(null);
   const [reviews, setReviews] = useState<Reviews | null>(null);
   const [social, setSocial] = useState<PlatformStatus[] | null>(null);
+  const [lowStock, setLowStock] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    getStockAlertCountAction().then(setLowStock).catch(() => {});
     // Her modül bağımsız yüklenir: biri hata verse de diğerleri görünür
     Promise.allSettled([
       getProducts(), getFinanceSummaryAction(), getMachineOverviewAction(), getOverviewStatsAction(),
@@ -105,6 +108,7 @@ export default function AdminDashboard() {
     { label: 'Yeni sipariş', href: '/admin/siparisler', count: cart?.newCount ?? null },
     { label: 'Geciken iş', href: '/admin/makine', count: machine?.late ?? null },
     { label: 'Bugün teslim edilecek iş', href: '/admin/makine', count: machine?.dueToday ?? null },
+    { label: 'Az kalan ya da tükenen kupa', href: '/admin/stok', count: lowStock },
     { label: 'Onay bekleyen yorum', href: '/admin/yorumlar', count: reviews?.pending ?? null },
     { label: 'Bağlı olmayan sosyal hesap', href: '/admin/sosyal-medya', count: social ? social.filter((s) => !s.configured).length : null },
   ];

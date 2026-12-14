@@ -11,7 +11,7 @@ import type { SaleRecord, SaleInput } from './finance-types';
 import type { ExpenseRecord } from './expense-types';
 import type { RecurringExpense } from './recurring';
 
-export interface PickerProduct { id: string; title: string; category: string; priceMin: number }
+export interface PickerProduct { id: string; title: string; category: string; priceMin: number; colors?: string[] }
 
 /** Genel Bakış için son 12 ayın özeti. */
 export async function getFinanceSummaryAction(): Promise<FinanceSummary> {

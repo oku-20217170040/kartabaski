@@ -5,6 +5,7 @@ import { getProductsServer } from './products-server';
 import { displayTitle } from './format';
 import { sendTelegramText, telegramReady } from './notify';
 import { deleteOrder, getOrdersOverview, listOrders, saveOrder, setOrderStatus, settleOrder, type OrdersOverview } from './orders';
+import { resyncOrder, stockChanged } from './stok-sunucu';
 import { machineReportText, getMachineSnapshot, runMachineStep } from './machine-store';
 import { OrderInputSchema, OrderStatusSchema } from './finance-schemas';
 import type { Order, OrderStatus } from './orders-utils';
@@ -31,7 +32,7 @@ export async function getMachineDataAction(): Promise<MachineData> {
   const [orders, products, snapshot, telegram] = await Promise.all([listOrders(), getProductsServer(), getMachineSnapshot(), telegramReady()]);
   return {
     orders,
-    products: products.map((p) => ({ id: p.id, title: displayTitle(p.title), category: p.category, priceMin: p.priceMin })),
+    products: products.map((p) => ({ id: p.id, title: displayTitle(p.title), category: p.category, priceMin: p.priceMin, colors: (p.colors ?? []).map((c) => c.name) })),
     snapshot,
     telegram,
     now: Date.now(),
@@ -44,7 +45,10 @@ export async function saveOrderAction(data: OrderForm, id?: string): Promise<str
   await requireAdmin();
   const parsed = OrderInputSchema.safeParse(data);
   if (!parsed.success) throw new Error('İş bilgileri geçersiz.');
-  return saveOrder(parsed.data, id);
+  const saved = await saveOrder(parsed.data, id);
+  if (id) await resyncOrder(id).catch((e) => console.warn('[stok] iş düzenlemesi işlenemedi', id, e));
+  await stockChanged();
+  return saved;
 }
 
 /** Durumu ilerletir/değiştirir; teslimde otomatik muhasebeye işlenir. Güncel işi döner. */
@@ -64,6 +68,7 @@ export async function settleOrderAction(id: string): Promise<number> {
 export async function deleteOrderAction(id: string): Promise<void> {
   await requireAdmin();
   await deleteOrder(id);
+  await stockChanged();
 }
 
 /** Günlük özeti hemen tazeler (zorla). */

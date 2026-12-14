@@ -907,3 +907,13 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .ilgi { display: grid; gap: 4px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; font-weight: 650; }
 .ilgi li { display: flex; align-items: center; gap: 8px; }
 .ilgi li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+
+/* Stok etiketleri: "Stokta" / "Tükendi" */
+.stok-etiket { font-size: 13px; font-weight: 700; font-style: normal; color: var(--ink-2); }
+.stok-etiket.is-out { color: var(--red); }
+.color-option.is-out { position: relative; }
+.color-option.is-out > * { opacity: .35; }
+.color-option.is-out::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 3px; background: var(--red); transform: rotate(-45deg); }
+.std-swatches button.is-out, .std-quick button.is-out { cursor: not-allowed; }
+.std-swatches button.is-out i, .std-quick button.is-out i { opacity: .3; }
+.product-card-tukendi { position: absolute; left: 0; bottom: 0; z-index: 1; padding: 6px 12px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; }

@@ -1,5 +1,6 @@
 'use client';
 
+import { stockLabel } from '@/lib/stok';
 import { countShapes } from '@/lib/tasarim/model';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -56,7 +57,7 @@ function designSummary(item: CartItem): string[] {
 
 export default function SepetClient() {
   const router = useRouter();
-  const { items, ready, save, remove, setQty, clear } = useCart();
+  const { items, ready, save, remove, setQty } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
   const [form, setForm] = useState(EMPTY_CONTACT);
   const [kvkk, setKvkk] = useState(false);
@@ -126,7 +127,8 @@ export default function SepetClient() {
       );
       trackEvent('cart_send', { items: available.length, qty: qtyTotal });
       setLeaving(true);
-      clear();
+      // Yalnız gönderilen satırlar silinir: tükendiği için ayrılan tasarımlar sepette kalır.
+      available.forEach((i) => remove(i.key));
       // Tam sayfa yüklemesi: sipariş adresi Meta Pixel'e gitmesin (lib/meta-pixel.ts).
       // setTimeout: boşaltılan sepet kaydedilmeden sayfadan çıkılmasın.
       setTimeout(() => window.location.assign(`/siparis/${token}?musteri=1`), 0);
@@ -189,6 +191,9 @@ export default function SepetClient() {
     return next && !busy && <TesvikKutusu nudge={next} qty={count} onAdd={(need) => setQty(item.key, clampQty(item.qty + need))} />;
   };
 
+  /** Satıştan kalkmadıysa satır yalnız stok yüzünden ayrılmıştır. */
+  const onSale = (id: string) => Boolean(info.find((p) => p.id === id)?.active);
+
   const row = (item: CartItem & { listPrice: number }, off: boolean) => (
     <li key={item.key} className={`cart-row${off ? ' is-off' : ''}`}>
       <Link href={lineHref(item.slug)} className="cart-thumb" aria-label={item.title}>
@@ -198,9 +203,13 @@ export default function SepetClient() {
         <Link href={lineHref(item.slug)} className="cart-row-title">{item.title}</Link>
         <div className="cart-row-meta">
           {item.category}{item.color ? ` · Renk: ${item.color}` : ''}
+          {(!off || onSale(item.productId)) && <> · <span className={`stok-etiket${off ? ' is-out' : ''}`}>{stockLabel(off)}</span></>}
         </div>
         {off ? (
-          <div className="cart-row-off">Bu ürün artık satışta değil</div>
+          <>
+            <div className="cart-row-off">{onSale(item.productId) ? 'Tükendi: satırı çıkarın ya da başka renk seçin' : 'Bu ürün artık satışta değil'}</div>
+            {onSale(item.productId) && <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>}
+          </>
         ) : (
           <>
             <ul className="cart-design">
