@@ -12,6 +12,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Açık:** Bölüm kapalı. Açmadan önce vergi/adres konusu müşavire sorulacak, ürünler girilip bir deneme siparişiyle kontrol edilecek.
 
+**Yayın:** Canlıda (PR #178, Yayınla düğmesiyle). Canlıda `/hediyelik` 404, menüde bağlantı yok, sepet ve ana sayfa 200.
+
 ## 15 Aralık 2026: 1.500₺ üzeri ücretsiz kargo (rafta, canlıda DEĞİL)
 
 **Karar:** Sahibi ücretsiz kargonun kupa satışına şimdilik eklenmemesini, ileride kurulacak hediyelik bölümü için kullanılmasını istedi. Dal (`ozellik/ucretsiz-kargo`) birleştirilmeyecek; aşağıdaki kod kupa sepetine göre yazıldı, hediyelik bölümü yapılırken yalnız hediyeliğe göre uyarlanacak.
