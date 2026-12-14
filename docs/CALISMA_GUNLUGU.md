@@ -2,7 +2,9 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 15 Aralık 2026: 1.500₺ üzeri ücretsiz kargo
+## 15 Aralık 2026: 1.500₺ üzeri ücretsiz kargo (rafta, canlıda DEĞİL)
+
+**Karar:** Sahibi ücretsiz kargonun kupa satışına şimdilik eklenmemesini, ileride kurulacak hediyelik bölümü için kullanılmasını istedi. Dal (`ozellik/ucretsiz-kargo`) birleştirilmeyecek; aşağıdaki kod kupa sepetine göre yazıldı, hediyelik bölümü yapılırken yalnız hediyeliğe göre uyarlanacak.
 
 **Neden:** Sahibi toplu alımı teşvik etmek istedi; eşiği 1.500₺ belirledi.
 
