@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14.12.2026 — Meta Pixel admin cihazında kapalı; gizlilik metnine Pixel eklendi
+
+- **Neden:** Pixel, "admin cihazı hiç sayılmaz" kuralının dışında kalmıştı ve gizlilik sayfasında anılmıyordu.
+- **Ne / nasıl:** Pixel kodu `lib/meta-pixel.ts` dosyasına alındı; hariç çerezi, `karta-notrack` işareti ya da `/admin` sayfasında hiç yüklenmiyor. `/gizlilik` sayfasına "Reklam ölçümü (Meta Pixel)" bölümü eklendi. JavaScript kapalıyken çalışan `noscript` görseli değişmedi.
+- **Doğrulama:** Jest 1052 (yeni `meta-pixel.test.ts`), derleme; yerelde çerezle Facebook isteği gitmedi, yeni bölüm göründü.
+- **Açık:** Henüz yayınlanmadı. Onay kutusu yok. Sipariş (`/siparis/[token]`) ve yorum (`/yorum/[token]`) sayfalarında Pixel hâlâ adresi Meta'ya gönderiyor.
+
 ## 14.12.2026 — Blogdaki kırık ürün bağlantısı düzeltildi
 
 - **Neden:** Denetimde 9 blog yazısının `/urun/seramik-kahve-fincani---kisiye-ozel-baski` (404) adresine bağlandığı görüldü.
