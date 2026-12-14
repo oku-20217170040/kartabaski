@@ -2,7 +2,7 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 14 Aralık 2026: Boş kupa stok sistemi (yerelde, canlıya alınmadı)
+## 14 Aralık 2026: Boş kupa stok sistemi (sahibinin onayıyla canlıya alınıyor)
 
 **Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.
 
@@ -12,14 +12,26 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** `npm test` (stok kuralları ve sahte veritabanıyla düşme / geri ekleme), `npm run lint`, `npm run build`. Tarayıcıda 375 px: stok ekranı örnek veriyle, ürün sayfası ve tasarım ekranında “Tükendi” görünümü geçici sahte değerle.
 
-**Açık:** Canlıya alınmadı. Giriş yapılmış panelde gerçek kayıtla deneme sahibinde. Telegram bildirimi ve bot komutları gerçek grupta denenmedi. Canlıya almadan önce bağımsız kod incelemesi.
+**İnceleme ve düzeltmeler:** Bağımsız kod incelemesi; uyarı yazımının adedi geri alabilmesi, elle açılan işte renk eşleşmesi, sipariş sonrası sepetteki tükenen tasarımın silinmesi, yarım kalan düşme, botta “yeşil” seçimi, düşülmüş işin düzenlenmesi ve gider yazım hatası düzeltildi (Jest 1066, derleme).
+
+**İlk sayım:** Sahibinin listesi `stok` koleksiyonuna girildi (30 renk, 289 adet). Listede olmayan ürün ve renkler 0 (sitede “Tükendi”, listede kalır). Kare kulp ve Latte’ye “Mor” rengi eklendi (fotoğrafsız). Önceden basılmış işler düşülmesin diye işaretlendi.
+
+**Açık:** Telegram bildirimi ve bot komutları gerçek grupta denenmedi. Açık sekmede stok durumu sayfa yenilenince güncellenir. Mor rengin ürün fotoğrafı yok.
+
+## 14.12.2026 — İki kategorinin adı değişti
+
+- **Neden:** Site sahibinin isteği.
+- **Ne / nasıl:** "Lüks Kupa" → "Süblimasyon Lüks Kupa", "Kahve Fincanı" → "Süblimasyon Kahve Fincan Takımı". Eski adla kayıtlı ürünler ve `?kategori=` bağlantıları `LEGACY_CATEGORIES` ile yeni ada eşleniyor. Ürün başlıkları değişmedi.
+- **Doğrulama:** Jest 1056, derleme; yerelde kategori sayfası ve eski bağlantı 360 px'te bakıldı.
+- **Açık:** Ürün kayıtlarındaki eski adlar taşınmadı; geçmiş satış kayıtları eski adla kalır.
+- **Yayın:** Canlıda (PR #172, Yayınla düğmesiyle; geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-170709`). Canlı kategori sayfasında yeni adlar görünüyor.
 
 ## 14.12.2026 — GitHub'da "Yayınla" düğmesi
 
 - **Neden:** Site sahibi projeyi buluttan ve telefondan da yürütmek istiyor; yayın yalnız tek bilgisayardan yapılabiliyordu.
 - **Ne / nasıl:** `.github/workflows/yayinla.yml` (yalnız elle, `main`), sunucu betiği `tools/sunucu/yayinla.sh`, tek seferlik kurulum `tools/yayin/anahtar-kur.sh`. Ayrıntı `docs/YAYIN.md`.
-- **Doğrulama:** Betik ve iş akışı sözdizimi kontrol edildi. Uçtan uca henüz çalıştırılmadı.
-- **Açık:** Kurulum komutunu site sahibi çalıştıracak; ilk yayın izlenmeli. Bulut ortamına anahtar (`.env`) girişi konuşulacak.
+- **Doğrulama:** Betik ve iş akışı sözdizimi kontrol edildi. 14.12'de ilk yayın düğmeyle yapıldı (çalıştırma 49338740257, yaklaşık 10 dk, konteyner sağlıklı; geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-164454`); canlı sayfalar 200.
+- **Açık:** Kurulum komutunu site sahibi çalıştırdı. `actions/checkout@v4` Node 20 uyarısı veriyor. Bulut ortamına anahtar (`.env`) girişi konuşulacak.
 
 ## 14.12.2026 — Meta Pixel admin cihazında kapalı; gizlilik metnine Pixel eklendi
 

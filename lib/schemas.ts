@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { LEGACY_CATEGORIES } from '@/types';
 
 // ── Kategori ─────────────────────────────────────────────────────────────────
 
 const CategoryEnum = z.enum([
   'Seramik Kahve Fincanı',
-  'Lüks Kupa',
-  'Kahve Fincanı',
+  'Süblimasyon Lüks Kupa',
+  'Süblimasyon Kahve Fincan Takımı',
   'Latte Fincanı',
   'Pro Kupa',
   'Büyük Kupa',
@@ -13,12 +14,6 @@ const CategoryEnum = z.enum([
   'Özel Tasarım',
   'Kurumsal',
 ]);
-
-// Eski (yeniden adlandırılmış) kategori adları → güncel karşılıkları
-const LEGACY_CATEGORIES: Record<string, z.infer<typeof CategoryEnum>> = {
-  'Seramik Nescafe Fincanı': 'Seramik Kahve Fincanı',
-  'Nescafe Fincanı': 'Kahve Fincanı',
-};
 
 export const CategorySchema = z.preprocess((v) => {
   if (typeof v !== 'string') return 'Özel Tasarım';

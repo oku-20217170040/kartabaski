@@ -60,32 +60,32 @@ export const OCCASIONS: OccasionDef[] = [
     id: 'sevgililer-gunu', name: 'Sevgililer Günü', leadDays: 21, dateOf: fixed(2, 14),
     who: 'sevgiliniz ya da eşiniz',
     ideas: ['Birlikte çekilmiş en sevdiğiniz fotoğraf', 'İkinizin tanışma tarihi ve ortak bir söz', 'Sihirli kupada ısınınca ortaya çıkan sürpriz mesaj', 'Eş kupalar: aynı tasarımın iki farklı renk versiyonu'],
-    categories: ['Sihirli Kupa', 'Lüks Kupa', 'Özel Tasarım'],
+    categories: ['Sihirli Kupa', 'Süblimasyon Lüks Kupa', 'Özel Tasarım'],
   },
   {
     id: 'kadinlar-gunu', name: 'Kadınlar Günü', leadDays: 14, dateOf: fixed(3, 8),
     who: 'annenize, arkadaşınıza ya da çalışma arkadaşlarınıza',
     ideas: ['Kişinin adı ve sevdiği bir söz', 'Çiçek ve pastel renklerde sade bir tasarım', 'Ofis için isim baskılı ortak kupa seti', 'Birlikte çekilmiş bir anı fotoğrafı'],
-    categories: ['Lüks Kupa', 'Latte Fincanı', 'Kurumsal'],
+    categories: ['Süblimasyon Lüks Kupa', 'Latte Fincanı', 'Kurumsal'],
     note: 'Çalışanlarınıza toplu hediye düşünüyorsanız kurumsal sipariş seçeneğiyle her kupaya ayrı isim bastırabilirsiniz.',
   },
   {
     id: 'ramazan-bayrami', name: 'Ramazan Bayramı', leadDays: 14, dateOf: bayram('ramazan'),
     who: 'aile büyüklerinize ve sevdiklerinize',
     ideas: ['Bayram mesajı ve kaligrafik yazı', 'Torunlarının fotoğrafıyla büyükanne ve büyükbaba kupası', 'Ailenin soyadıyla bayram hatırası', 'Kahve ve lokum sofrasına uygun şık fincanlar'],
-    categories: ['Seramik Kahve Fincanı', 'Kahve Fincanı', 'Lüks Kupa'],
+    categories: ['Seramik Kahve Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Süblimasyon Lüks Kupa'],
   },
   {
     id: 'kurban-bayrami', name: 'Kurban Bayramı', leadDays: 14, dateOf: bayram('kurban'),
     who: 'bayramda ziyaret edeceğiniz akrabalara',
     ideas: ['Bayram tebriği ve aile adı', 'Aile fotoğrafı baskılı hatıra kupası', 'Misafirlere ikram için isimli kahve fincanı seti', 'Sade ve zarif yazı tasarımı'],
-    categories: ['Seramik Kahve Fincanı', 'Kahve Fincanı', 'Büyük Kupa'],
+    categories: ['Seramik Kahve Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Büyük Kupa'],
   },
   {
     id: 'anneler-gunu', name: 'Anneler Günü', leadDays: 21, dateOf: (y) => nthSunday(y, 5, 2),
     who: 'annenize',
     ideas: ['Çocukların el yazısıyla yazılmış "Annem" mesajı', 'Anne ve çocuklarının birlikte çekildiği fotoğraf', 'Torunların fotoğraflarından oluşan kolaj', 'Annenizin en sevdiği çiçekle isim tasarımı'],
-    categories: ['Lüks Kupa', 'Sihirli Kupa', 'Latte Fincanı'],
+    categories: ['Süblimasyon Lüks Kupa', 'Sihirli Kupa', 'Latte Fincanı'],
   },
   {
     id: 'babalar-gunu', name: 'Babalar Günü', leadDays: 21, dateOf: (y) => nthSunday(y, 6, 3),
@@ -104,14 +104,14 @@ export const OCCASIONS: OccasionDef[] = [
     id: 'ogretmenler-gunu', name: 'Öğretmenler Günü', leadDays: 21, dateOf: fixed(11, 24),
     who: 'öğretmeninize',
     ideas: ['Sınıfın imzalarından oluşan teşekkür kolajı', 'Öğretmenin adı ve ders adıyla zarif bir yazı', 'Öğrencilerin çizimlerinden oluşan tasarım', '"İyi ki öğretmenimsiniz" mesajlı sade kupa'],
-    categories: ['Lüks Kupa', 'Kahve Fincanı', 'Özel Tasarım'],
+    categories: ['Süblimasyon Lüks Kupa', 'Süblimasyon Kahve Fincan Takımı', 'Özel Tasarım'],
     note: 'Sınıf velileri ortak sipariş verirse tek tasarımla öğretmene uygun fiyatlı, anlamlı bir hediye hazırlanır.',
   },
   {
     id: 'dunya-kahve-gunu', name: 'Dünya Kahve Günü', leadDays: 10, dateOf: fixed(10, 1),
     who: 'kahve tutkunu arkadaşlarınıza',
     ideas: ['Favori kahve türünüzün adı ve basit bir ikon', 'Latte sanatına uygun geniş ağızlı fincan', 'Kafe ya da ofis için logolu kahve fincanı', 'İsim baskılı seramik espresso fincanı'],
-    categories: ['Latte Fincanı', 'Kahve Fincanı', 'Seramik Kahve Fincanı'],
+    categories: ['Latte Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Seramik Kahve Fincanı'],
   },
 ];
 
@@ -188,12 +188,12 @@ const CATEGORY_NOTES: Record<Category, { what: string; fits: string; tip: string
     fits: 'misafir ağırlayanlar, kahve sofrası sevenler, kafe ve ofis kullanımı',
     tip: 'Küçük yüzeyde kısa metin ve sade tasarım en iyi sonucu verir; ince detaylar küçülünce okunmaz.',
   },
-  'Lüks Kupa': {
+  'Süblimasyon Lüks Kupa': {
     what: 'Şık formlu, kaliteli seramik kupalar; hediyelik ve özel gün siparişlerinde en çok tercih edilen gruptur.',
     fits: 'hediye almak isteyenler, özel gün siparişleri, markalı hediye kutuları',
     tip: 'Hediye için fotoğraf ve kısa bir cümleyi birlikte kullanmak, kupayı kişisel kılar.',
   },
-  'Kahve Fincanı': {
+  'Süblimasyon Kahve Fincan Takımı': {
     what: 'Günlük kahve kullanımına uygun, orta hacimli fincanlar.',
     fits: 'ofis ve ev kullanımı, kahve tutkunları, takım hediyeleri',
     tip: 'Fincanın kulpunu ve iç rengini tasarımla uyumlu seçmek bütüncül bir görünüm sağlar.',
@@ -318,7 +318,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'Baskı zamanla silinir mi?', a: 'Doğru bakımla baskı yıllarca kalır. Aşındırıcı süngerler ve sert kimyasallar baskıyı zamanla matlaştırabilir.' },
     ],
     tags: ['kupa bakımı', 'baskılı kupa yıkama', 'sublimasyon baskı', 'kupa baskı'],
-    categories: ['Lüks Kupa', 'Büyük Kupa'],
+    categories: ['Süblimasyon Lüks Kupa', 'Büyük Kupa'],
   },
   {
     id: 'sublimasyon-baski-nedir',
@@ -337,7 +337,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'Fotoğraf baskısı için sublimasyon uygun mu?', a: 'Evet. Renk geçişleri ve ayrıntılar sublimasyonla çok canlı çıkar.' },
     ],
     tags: ['sublimasyon baskı', 'kupa baskı teknikleri', 'sublimasyon kupa', 'kupa baskı'],
-    categories: ['Pro Kupa', 'Lüks Kupa'],
+    categories: ['Pro Kupa', 'Süblimasyon Lüks Kupa'],
   },
   {
     id: 'kurumsal-hediye-kupa-rehberi',
@@ -376,7 +376,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'Hediye notu eklenebilir mi?', a: 'Evet, sipariş sırasında hediye notunuzu WhatsApp üzerinden iletebilirsiniz.' },
     ],
     tags: ['hediye fikirleri', 'kişiye özel hediye', 'hediye kupa', 'kupa baskı'],
-    categories: ['Sihirli Kupa', 'Lüks Kupa', 'Özel Tasarım'],
+    categories: ['Sihirli Kupa', 'Süblimasyon Lüks Kupa', 'Özel Tasarım'],
   },
   {
     id: 'dogum-gunu-icin-kisiye-ozel-kupa',
@@ -395,7 +395,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'Birden fazla fotoğraf kullanılabilir mi?', a: 'Evet; kolaj tasarımlarında birden fazla fotoğraf kullanabiliriz, yine de net ve büyük görseller en iyi sonucu verir.' },
     ],
     tags: ['doğum günü hediyesi', 'kişiye özel kupa', 'doğum günü kupası', 'kupa baskı'],
-    categories: ['Sihirli Kupa', 'Lüks Kupa', 'Büyük Kupa'],
+    categories: ['Sihirli Kupa', 'Süblimasyon Lüks Kupa', 'Büyük Kupa'],
   },
   {
     id: 'kupa-baskida-gorsel-hazirlama',
@@ -433,7 +433,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'Baskı alanı fincanlarda daha mı küçük?', a: 'Evet; küçük fincanlarda baskı alanı sınırlıdır, bu yüzden kısa metin ve sade tasarım önerilir.' },
     ],
     tags: ['kupa seçimi', 'latte fincanı', 'kahve fincanı', 'büyük kupa'],
-    categories: ['Latte Fincanı', 'Kahve Fincanı', 'Büyük Kupa'],
+    categories: ['Latte Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Büyük Kupa'],
   },
   {
     id: 'isim-yazili-kupa-tasarim-ipuclari',
@@ -455,7 +455,7 @@ export const EVERGREEN_TOPICS: BlogTopic[] = [
       { q: 'İsmi iki satıra bölebilir miyiz?', a: 'Evet, uzun isim ve unvanlar için iki satırlı yerleşim önerilir.' },
     ],
     tags: ['isim yazılı kupa', 'kupa tasarımı', 'isimli kupa', 'kupa baskı'],
-    categories: ['Özel Tasarım', 'Lüks Kupa'],
+    categories: ['Özel Tasarım', 'Süblimasyon Lüks Kupa'],
   },
   {
     id: 'toplu-kupa-siparisi-nasil-verilir',

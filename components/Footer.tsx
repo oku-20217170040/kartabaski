@@ -7,8 +7,8 @@ const EMAIL = 'info@kartabaski.com';
 const WA_HREF = `${WHATSAPP_BASE}?text=${encodeURIComponent(DEFAULT_WA_TEXT)}`;
 
 const PRODUCT_LINKS = [
-  { label: 'Lüks Kupa', category: 'Lüks Kupa' },
-  { label: 'Kahve Fincanı', category: 'Kahve Fincanı' },
+  { label: 'Süblimasyon Lüks Kupa', category: 'Süblimasyon Lüks Kupa' },
+  { label: 'Süblimasyon Kahve Fincan Takımı', category: 'Süblimasyon Kahve Fincan Takımı' },
   { label: 'Latte Fincanı', category: 'Latte Fincanı' },
   { label: 'Sihirli Kupa', category: 'Sihirli Kupa' },
   { label: 'Büyük Kupa', category: 'Büyük Kupa' },
