@@ -499,8 +499,18 @@
 .admin-layout .adm-gift-images img { width: 96px; height: 96px; object-fit: cover; }
 .admin-layout .adm-gift-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .admin-layout .adm-gift-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-layout .adm-gift-list { list-style: none; padding: 0; }
-.admin-layout .adm-gift-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
-.admin-layout .adm-gift-note { flex-basis: 100%; white-space: pre-line; overflow-wrap: anywhere; }
-.admin-layout .adm-gift-list a { flex: 1 1 160px; overflow-wrap: anywhere; }
-.admin-layout .adm-gift-list .btn, .admin-layout .adm-gift-actions .btn, .admin-layout .adm-gift-images .btn { min-height: 44px; }
+.admin-layout .adm-gift-new { min-height: 44px; margin-bottom: 20px; }
+.admin-layout .adm-gift-cards { list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.admin-layout .adm-gift-card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; }
+.admin-layout .adm-gift-card.is-off { opacity: 0.65; }
+.admin-layout .adm-gift-head { display: flex; gap: 12px; align-items: center; }
+.admin-layout .adm-gift-head img, .admin-layout .adm-gift-noimg { width: 72px; height: 72px; object-fit: cover; flex: none; }
+.admin-layout .adm-gift-head h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.admin-layout .adm-gift-head p { margin: 4px 0 0; }
+.admin-layout .adm-gift-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }
+.admin-layout .adm-gift-numbers dt { font-size: 0.8rem; opacity: 0.7; }
+.admin-layout .adm-gift-numbers dd { margin: 0; font-weight: 700; }
+.admin-layout .adm-gift-supplier { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.admin-layout .adm-gift-note { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 0.85rem; opacity: 0.75; }
+.admin-layout .adm-gift-card .adm-gift-actions { margin-top: auto; }
+.admin-layout .adm-gift-card .btn, .admin-layout .adm-gift-actions .btn, .admin-layout .adm-gift-images .btn { min-height: 44px; display: inline-flex; align-items: center; }

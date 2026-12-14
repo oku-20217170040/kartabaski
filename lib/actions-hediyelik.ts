@@ -3,10 +3,12 @@
 import { revalidateTag } from 'next/cache';
 import { requireAdmin } from './require-admin';
 import { readCosts, writeCosts } from './indirim-ayar';
+import { readStock } from './stok-sunucu';
+import { TEK } from './stok';
 import { GiftInputSchema, giftProductId, type Gift } from './hediyelik';
 import { deleteGift, listGifts, readGiftsOpen, saveGift, writeGiftsOpen } from './hediyelik-sunucu';
 
-export interface GiftPage { open: boolean; gifts: (Gift & { cost?: number })[] }
+export interface GiftPage { open: boolean; gifts: (Gift & { cost?: number; adet?: number })[] }
 
 const ID = /^[A-Za-z0-9]{1,40}$/;
 
@@ -17,8 +19,8 @@ function changed() {
 
 export async function getGiftPageAction(): Promise<GiftPage> {
   await requireAdmin();
-  const [open, gifts, costs] = await Promise.all([readGiftsOpen(), listGifts(), readCosts()]);
-  return { open, gifts: gifts.map((g) => ({ ...g, cost: costs[giftProductId(g.id)] })) };
+  const [open, gifts, costs, stock] = await Promise.all([readGiftsOpen(), listGifts(), readCosts(), readStock()]);
+  return { open, gifts: gifts.map((g) => ({ ...g, cost: costs[giftProductId(g.id)], adet: stock[giftProductId(g.id)]?.[TEK]?.adet })) };
 }
 
 export async function setGiftsOpenAction(open: boolean): Promise<void> {
