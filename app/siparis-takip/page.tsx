@@ -85,7 +85,7 @@ export default async function SiparisTakipPage({ searchParams }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="tak-note">Fotoğraflarınız ve baskı önizlemesi onayı, size WhatsApp’tan gönderdiğimiz sipariş bağlantısındadır.</p>
+              <p className="tak-note">{order.giftOnly ? 'Ödeme ve ayrıntılar, size WhatsApp’tan gönderdiğimiz sipariş bağlantısındadır.' : 'Fotoğraflarınız ve baskı önizlemesi onayı, size WhatsApp’tan gönderdiğimiz sipariş bağlantısındadır.'}</p>
             </section>
           )}
 

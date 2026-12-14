@@ -50,6 +50,8 @@ export async function readGifts(ids: string[]): Promise<Gift[]> {
   return snaps.flatMap((s) => (s.exists ? parse(s.id, s.data()) ?? [] : []));
 }
 
+export const listGiftsCached = unstable_cache(listGifts, ['hediyelik-liste'], { tags: ['hediyelik'], revalidate: 3600 });
+
 /** `id` yoksa yeni ürün açar. */
 export async function saveGift(input: GiftInput, id?: string): Promise<string> {
   const data = { ...input, images: sanitizePublicIds(input.images, 8), updatedAt: Date.now() };

@@ -22,7 +22,8 @@ import AddressFields from '@/components/address/AddressFields';
 import { trackEvent } from '@/lib/analytics-client';
 import { formatPriceRange } from '@/lib/format';
 import { lineHref } from '@/lib/configurator-lines';
-import { isGiftId } from '@/lib/hediyelik';
+import { isGiftId, onlyGifts } from '@/lib/hediyelik';
+import HediyeSeridi from '@/components/hediyelik/HediyeSeridi';
 import { SIDE_LABELS, sideSummary } from '@/lib/design-sides';
 import { FREE_SHIPPING_MAX_QTY, SHIPPING_NOTE, freeShippingLeft, shippingFee } from '@/lib/kargo';
 import SatirEkleri from '@/components/cart/SatirEkleri';
@@ -282,6 +283,7 @@ export default function SepetClient({ freeOver }: { freeOver: number }) {
           {unavailable.map((i) => row({ ...i, listPrice: i.unitPrice }, true))}
         </ul>
         <Link href="/#urunler" className="cart-more">Başka kupa ekleyin</Link>
+        <div className="cart-lines-col"><HediyeSeridi hideInCart /></div>
       </section>
 
       <aside className="cart-side" aria-label="Sipariş özeti">
@@ -305,9 +307,9 @@ export default function SepetClient({ freeOver }: { freeOver: number }) {
           {available.length > 0 && <KargoTarihi days={deliveryDays} />}
           {available.some((i) => !isGiftId(i.productId)) && <p className="cart-trust">Baskıdan önce ücretsiz dijital önizleme gönderiyoruz.</p>}
           <p className="cart-hint">
-            {SHIPPING_NOTE}.{giftFreeOver > 0 ? ` ${fmt(giftFreeOver)}₺ ve üzeri, 1–${FREE_SHIPPING_MAX_QTY} adetlik siparişte kargo ücretsiz.` : ''} İki yüze baskı aynı fiyattır.
+            {SHIPPING_NOTE}.{giftFreeOver > 0 ? ` ${fmt(giftFreeOver)}₺ ve üzeri, 1–${FREE_SHIPPING_MAX_QTY} adetlik siparişte kargo ücretsiz.` : ''}{onlyGifts(available) ? '' : ' İki yüze baskı aynı fiyattır.'}
             {unpriced > 0 ? ` ${unpriced} ürün için fiyat sorulacak.` : ''}{' '}
-            Kesin fiyat, tasarım ve adede göre WhatsApp&apos;ta onaylanır. Ödemeyi sonraki sayfada havale / EFT ile yaparsınız.
+            {onlyGifts(available) ? 'Siparişiniz' : 'Kesin fiyat, tasarım ve adede göre'} WhatsApp&apos;ta onaylanır. Ödemeyi sonraki sayfada havale / EFT ile yaparsınız.
           </p>
         </div>
 
@@ -337,7 +339,7 @@ export default function SepetClient({ freeOver }: { freeOver: number }) {
           <label className="cart-consent">
             <input id="c-kvkk" type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />
             <span>
-              <Link href="/gizlilik" target="_blank">Aydınlatma metnini</Link> okudum; bilgilerimin ve fotoğraflarımın siparişim için işlenmesini onaylıyorum.
+              <Link href="/gizlilik" target="_blank">Aydınlatma metnini</Link> okudum; {onlyGifts(available) ? 'bilgilerimin' : 'bilgilerimin ve fotoğraflarımın'} siparişim için işlenmesini onaylıyorum.
             </span>
           </label>
           {touched && consentError && <div className="cart-err">{consentError}</div>}
@@ -348,7 +350,7 @@ export default function SepetClient({ freeOver }: { freeOver: number }) {
             <WhatsAppIcon /> {progress ?? 'Siparişi oluşturun'}
           </button>
           {available.length === 0 && <p className="cart-hint">Sepetinizdeki ürünlerin hiçbiri artık satışta değil.</p>}
-          <p className="cart-hint">Fotoğraflarınız ve PDF dosyalarınız bu düğmeye bastığınızda, sıkıştırılmadan orijinal kalitede yüklenir. Sonraki sayfada WhatsApp&apos;a yalnızca sipariş bağlantınız gider.</p>
+          <p className="cart-hint">{onlyGifts(available) ? '' : 'Fotoğraflarınız ve PDF dosyalarınız bu düğmeye bastığınızda, sıkıştırılmadan orijinal kalitede yüklenir. '}Sonraki sayfada WhatsApp&apos;a yalnızca sipariş bağlantınız gider.</p>
         </form>
       </aside>
       {available.length > 0 && !busy && <SiparisCubugu total={grandTotal} saved={saved > 0 ? `${fmt(saved)}₺ kazandınız` : ''} />}

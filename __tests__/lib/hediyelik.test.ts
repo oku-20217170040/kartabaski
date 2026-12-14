@@ -1,3 +1,5 @@
+import { buildTracking } from '@/lib/siparis-takip';
+import { onlyGifts, toSuggestion } from '@/lib/hediyelik';
 import { GiftInputSchema, giftProductId, giftToProduct, isGiftId } from '@/lib/hediyelik';
 import { lineHref } from '@/lib/configurator-lines';
 import { productSoldOut, TEK } from '@/lib/stok';
@@ -34,6 +36,13 @@ describe('hediyelik', () => {
 
   it('satıcı bağlantısı yalnız https olur', () => {
     expect(GiftInputSchema.safeParse({ ...gift, supplierUrl: 'javascript:alert(1)' }).success).toBe(false);
+  });
+
+  it('öneriye tedarik bilgisi girmez; yalnız hediyelik siparişte baskı aşaması yoktur', () => {
+    expect(JSON.stringify(toSuggestion({ ...gift, id: 'a', createdAt: 0 }))).not.toContain('tedarikçi');
+    const order = { status: 'yeni', createdAt: 1, items: [{ productId: 'hed_a' }] } as never;
+    expect(buildTracking(order).steps.map((s) => s.label)).not.toContain('Baskı');
+    expect(onlyGifts([{ productId: 'hed_a' }, { productId: 'kupa' }])).toBe(false);
   });
 
   it('stok bitince tükenir', () => {

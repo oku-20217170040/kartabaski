@@ -49,3 +49,10 @@ export function giftToProduct(gift: Gift, visible: boolean): Product {
     discountTiers: [],
   } as unknown as Product;
 }
+
+/** Öneri şeridine giden alanlar: tedarik bilgisi burada yoktur. */
+export type GiftSuggestion = Pick<Gift, 'id' | 'title' | 'price' | 'images' | 'active'>;
+export const toSuggestion = (g: Gift): GiftSuggestion => ({ id: g.id, title: g.title, price: g.price, images: g.images, active: g.active });
+
+/** Siparişte baskı işi yok mu? Yazılar ve aşama adları buna göre değişir. */
+export const onlyGifts = (items?: { productId: string }[]): boolean => Boolean(items?.length) && items!.every((i) => isGiftId(i.productId));

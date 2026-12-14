@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik satışa hazırlık (beş ekleme)
+
+**Neden:** Sahibi bölümü müşteriye sunmadan önce sitedeki eksiklerin kapatılmasını istedi.
+
+**Ne / nasıl:** Kupa sayfası, sepet ve ana sayfada hediyelik önerisi (tarayıcıda yüklenir, sayfa önbelleği değişmez; `/api/hediyelik/oneri` yalnız satışta olan ürünlerin açık alanlarını döner, bölüm kapalıyken yalnız yöneticiye). Hediyelik sayfasında WhatsApp düğmesi, kargo tarihi, kaydırmalı galeri. Yalnız hediyelik siparişinde baskı/tasarım yazıları ve aşamaları yok. Açıkken ürün sayfaları site haritasında.
+
+**Doğrulama:** Jest, tür denetimi, lint; 375 px ekranda örnek verili geçici sayfayla (sepette taşma bulunup düzeltildi); bağımsız inceleme (düğme stili ve kalan baskı yazıları düzeltildi). Derleme ve gerçek veriyle deneme kota açılınca.
+
+**Açık:** Yayın, uçtan uca deneme siparişi, gerçek stok ve kendi fotoğraflarımız.
+
 ## 15 Aralık 2026: Rapordaki hediyelikler deneme olarak girildi
 
 **Neden:** Sahibi rapordaki ürünlerin hepsini fiyat, maliyet, adet, tedarik bilgisi ve fotoğrafıyla panelde görmek istedi.
