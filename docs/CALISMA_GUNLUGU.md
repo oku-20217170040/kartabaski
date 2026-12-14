@@ -10,6 +10,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** Jest (yeni `stok-liste.test.ts`), derleme; gerçek sayılarla geçici sayfada 375 px ve masaüstü. Giriş yapılmış panelde kayıt denenmedi.
 
+**Yayın:** Canlıda (PR #176, Yayınla düğmesiyle).
+
 ## 14 Aralık 2026: Boş kupa stok sistemi (canlıda)
 
 **Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.
