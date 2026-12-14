@@ -56,6 +56,14 @@ export default function GizlilikPage() {
               Sipariş takibi sayfasında yalnızca sipariş kodunu giren kişi siparişin aşamasını, kargo takip bilgisini ve
               ürün adlarını, adetlerini ve renklerini görür; fotoğraflar, yazılar, ad ve telefon gösterilmez.
             </p>
+            <h2>Reklam ölçümü (Meta Pixel)</h2>
+            <p>
+              Reklamlarımızın sonucunu ölçmek ve Facebook ile Instagram’da ilgili reklam göstermek için sitede Meta Pixel
+              kullanıyoruz. Siteyi gezerken açtığınız sayfanın adresi, düğme tıklamaları, IP adresiniz, tarayıcı ve cihaz
+              bilginiz ve çerez tanımlayıcıları Meta Platforms’a gider. Meta’nın sunucuları yurt dışındadır; bu verileri kendi
+              gizlilik koşullarına göre işler. İstemiyorsanız tarayıcınızdan izlemeyi ve üçüncü taraf çerezlerini
+              engelleyebilir, Meta hesabınızdaki reklam tercihlerini değiştirebilirsiniz.
+            </p>
             <h2>Ne kadar saklıyoruz?</h2>
             <ul>
               <li>Sipariş oluşturulana kadar fotoğraflarınız yalnızca kendi cihazınızda durur.</li>

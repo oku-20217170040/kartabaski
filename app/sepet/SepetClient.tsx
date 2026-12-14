@@ -127,7 +127,9 @@ export default function SepetClient() {
       trackEvent('cart_send', { items: available.length, qty: qtyTotal });
       setLeaving(true);
       clear();
-      router.push(`/siparis/${token}?musteri=1`);
+      // Tam sayfa yüklemesi: sipariş adresi Meta Pixel'e gitmesin (lib/meta-pixel.ts).
+      // setTimeout: boşaltılan sepet kaydedilmeden sayfadan çıkılmasın.
+      setTimeout(() => window.location.assign(`/siparis/${token}?musteri=1`), 0);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sipariş gönderilemedi. Lütfen tekrar deneyin.');
       setProgress(null);
