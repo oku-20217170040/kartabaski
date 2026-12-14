@@ -61,6 +61,8 @@ export interface CartProductInfo {
   category: string;
   active: boolean;
   colors: string[];
+  /** Tükenen renk anahtarları (lib/stok.ts). */
+  soldOut?: string[];
   discountTiers?: DiscountTier[];
   deliveryDays?: number;
 }

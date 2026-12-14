@@ -1,3 +1,7 @@
+'use client';
+
+import { useTukenen } from '@/components/StokProvider';
+import { productSoldOut } from '@/lib/stok';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from '@/types';
@@ -25,6 +29,7 @@ export default function ProductCard({ product, priority = false }: Props) {
   const priceMax = getPriceMax(product);
   const ranged = priceMax > priceMin && priceMin > 0;
   const images = product.images ?? [];
+  const soldOut = productSoldOut((product.colors ?? []).map((c) => c.name), useTukenen(product.id));
   const primary = images[0] ?? product.colors?.find((c) => c.images[0])?.images[0];
   // Üzerine gelince ikinci kulp rengi; renk yoksa ikinci fotoğraf.
   const alternate = product.colors?.filter((c) => c.images[0])[1]?.images[0] ?? images[1];
@@ -58,6 +63,7 @@ export default function ProductCard({ product, priority = false }: Props) {
         ) : (
           <span className="product-card-noimg">Görsel hazırlanıyor</span>
         )}
+        {soldOut && <span className="product-card-tukendi">Tükendi</span>}
       </div>
 
       <div className="product-card-body">

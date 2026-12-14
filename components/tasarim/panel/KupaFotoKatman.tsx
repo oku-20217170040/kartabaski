@@ -11,7 +11,7 @@ import Kucuk, { useThumbSources } from '../Kucuk';
 import { IBehind, IClose, IFront, ITrash, IUpload, MugGlyph } from '../ikonlar';
 
 interface MugProps {
-  colors: { name: string; hex: string }[];
+  colors: { name: string; hex: string; soldOut?: boolean }[];
   color: string;
   onColor: (name: string) => void;
   twoSided: boolean;
@@ -30,9 +30,10 @@ export function KupaPaneli({ colors, color, onColor, twoSided, onSides, ready, o
           <h3 className="std-sub">Renk: <b>{color}</b></h3>
           <div className="std-swatches" role="group" aria-label="Kupa rengi">
             {colors.map((c) => (
-              <button key={c.name} type="button" aria-pressed={same(c.name, color)} aria-label={c.name} title={c.name} onClick={() => onColor(c.name)}>
+              <button key={c.name} type="button" className={c.soldOut ? 'is-out' : undefined} disabled={c.soldOut} aria-pressed={same(c.name, color)} aria-label={`${c.name}, ${c.soldOut ? 'Tükendi' : 'Stokta'}`} title={c.name} onClick={() => onColor(c.name)}>
                 <i style={{ background: c.hex }} />
                 <span>{c.name}</span>
+                <small className={`stok-etiket${c.soldOut ? ' is-out' : ''}`}>{c.soldOut ? 'Tükendi' : 'Stokta'}</small>
               </button>
             ))}
           </div>

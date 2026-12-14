@@ -1,5 +1,6 @@
 'use client';
 
+import { stockLabel } from '@/lib/stok';
 import { countShapes } from '@/lib/tasarim/model';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -189,6 +190,9 @@ export default function SepetClient() {
     return next && !busy && <TesvikKutusu nudge={next} qty={count} onAdd={(need) => setQty(item.key, clampQty(item.qty + need))} />;
   };
 
+  /** Satıştan kalkmadıysa satır yalnız stok yüzünden ayrılmıştır. */
+  const onSale = (id: string) => Boolean(info.find((p) => p.id === id)?.active);
+
   const row = (item: CartItem & { listPrice: number }, off: boolean) => (
     <li key={item.key} className={`cart-row${off ? ' is-off' : ''}`}>
       <Link href={lineHref(item.slug)} className="cart-thumb" aria-label={item.title}>
@@ -198,9 +202,10 @@ export default function SepetClient() {
         <Link href={lineHref(item.slug)} className="cart-row-title">{item.title}</Link>
         <div className="cart-row-meta">
           {item.category}{item.color ? ` · Renk: ${item.color}` : ''}
+          {(!off || onSale(item.productId)) && <> · <span className={`stok-etiket${off ? ' is-out' : ''}`}>{stockLabel(off)}</span></>}
         </div>
         {off ? (
-          <div className="cart-row-off">Bu ürün artık satışta değil</div>
+          <div className="cart-row-off">{onSale(item.productId) ? 'Tükendi: satırı çıkarın ya da başka renk seçin' : 'Bu ürün artık satışta değil'}</div>
         ) : (
           <>
             <ul className="cart-design">

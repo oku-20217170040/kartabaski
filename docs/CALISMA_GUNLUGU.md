@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14 Aralık 2026: Boş kupa stok sistemi (yerelde, canlıya alınmadı)
+
+**Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.
+
+**Ne:** `/admin/stok` sayfası, Makine’de baskıya geçince otomatik düşme, uyarı sınırı (panel + Telegram), botta `/stok`, `/stokekle`, `/stokazalt`, sitede “Stokta” / “Tükendi”.
+
+**Nasıl:** Kurallar `lib/stok.ts`, Firestore işlemleri `lib/stok-sunucu.ts` (`stok`, `stok_hareket`). Sayım girilmemiş renk takip edilmez ve satışta kalır. Siteye adet değil yalnız tükenen renkler gider. Sipariş açılırken sunucu da denetler. `STOK_DENEME=1` yerel denemede ayrı koleksiyon kullanır ve gider yazmaz.
+
+**Doğrulama:** `npm test` (stok kuralları ve sahte veritabanıyla düşme / geri ekleme), `npm run lint`, `npm run build`. Tarayıcıda 375 px: stok ekranı örnek veriyle, ürün sayfası ve tasarım ekranında “Tükendi” görünümü geçici sahte değerle.
+
+**Açık:** Canlıya alınmadı. Giriş yapılmış panelde gerçek kayıtla deneme sahibinde. Telegram bildirimi ve bot komutları gerçek grupta denenmedi. Canlıya almadan önce bağımsız kod incelemesi.
+
 ## 14.12.2026 — GitHub'da "Yayınla" düğmesi
 
 - **Neden:** Site sahibi projeyi buluttan ve telefondan da yürütmek istiyor; yayın yalnız tek bilgisayardan yapılabiliyordu.

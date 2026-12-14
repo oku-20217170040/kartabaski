@@ -1,5 +1,7 @@
 'use client';
 
+import { useTukenen } from '@/components/StokProvider';
+import { colorSoldOut, productSoldOut, stockLabel } from '@/lib/stok';
 import { useRouter } from 'next/navigation';
 import '@fontsource-variable/shantell-sans';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -131,7 +133,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   // Vitrinden gelen renk katalogda yoksa da seçenek olarak görünür.
   const mugColors = slug === VITRIN_PRODUCT_SLUG ? VITRIN_MUGS.map((m) => m.color) : [];
 
-  const [color, setColor] = useState(initialColor || colors[0] || mugColors[0] || '');
+  const gone = useTukenen(product.id);
+  const [color, setColor] = useState(initialColor || colors.find((c) => !colorSoldOut(gone, c)) || colors[0] || mugColors[0] || '');
   const [qty, setQty] = useState(1);
   const [twoSided, setTwoSided] = useState(false);
   const [side, setSide] = useState<SideId>('front');
@@ -741,7 +744,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
   };
 
   const names = options.length ? options : mugColors;
-  const swatches = names.map((name) => ({ name, hex: swatchColor(printModel, name) }));
+  const swatches = names.map((name) => ({ name, hex: swatchColor(printModel, name), soldOut: colorSoldOut(gone, name) }));
+  const soldOut = colorSoldOut(gone, color) || productSoldOut(colors, gone);
   const price = `${formatPriceRange(getPriceMin(product), 0)} / adet`;
   // Adet indirimi sepetteki aynı üründen diğer satırları da sayar.
   const base = getPriceMin(product);
@@ -869,7 +873,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         <div className="std-context is-idle">
           <div className="std-quick" role="group" aria-label="Kupa rengi">
             {swatches.map((c) => (
-              <button key={c.name} type="button" aria-pressed={same(c.name, color)} aria-label={c.name} title={c.name} onClick={() => setColor(c.name)}>
+              <button key={c.name} type="button" className={c.soldOut ? 'is-out' : undefined} disabled={c.soldOut} aria-pressed={same(c.name, color)} aria-label={`${c.name}, ${stockLabel(c.soldOut)}`} title={`${c.name}: ${stockLabel(c.soldOut)}`} onClick={() => setColor(c.name)}>
                 <i style={{ background: c.hex }} />
               </button>
             ))}
@@ -1033,7 +1037,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         <Pencere title={lineKey ? 'Değişikliği kaydedin' : 'Sepete ekleyin'} onClose={() => setFinish(false)}>
           <form className="std-finish" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
             <FinishShot make={makeShot} ready={!loading} />
-            <p className="std-finish-price"><b>{title}</b> {color} · {price}</p>
+            <p className="std-finish-price"><b>{title}</b> {color} · {price} · <span className={`stok-etiket${soldOut ? ' is-out' : ''}`}>{stockLabel(soldOut)}</span></p>
             {(twoSided ? SIDES : (['front'] as SideId[])).some((id) => store.doc[id].slots?.length) && (
               <p className="std-note" role="status">Boş kalan fotoğraf yeri baskıya girmez.</p>
             )}
@@ -1078,8 +1082,8 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
             )}
             {error && <p className="std-error" role="alert">{error}</p>}
             <KargoTarihi days={product.deliveryDays ?? 3} />
-            <button type="submit" className="btn btn-primary btn-block std-submit" disabled={saving || adding || loading || !hydrated}>
-              <ICart size={20} /> {saving ? 'Ekleniyor…' : loading ? 'Tasarım hazırlanıyor…' : lineKey ? 'Değişikliği kaydet' : 'Sepete ekle'}
+            <button type="submit" className="btn btn-primary btn-block std-submit" disabled={soldOut || saving || adding || loading || !hydrated}>
+              <ICart size={20} /> {soldOut ? 'Tükendi' : saving ? 'Ekleniyor…' : loading ? 'Tasarım hazırlanıyor…' : lineKey ? 'Değişikliği kaydet' : 'Sepete ekle'}
             </button>
           </form>
         </Pencere>

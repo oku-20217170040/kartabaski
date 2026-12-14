@@ -15,6 +15,8 @@ import { formatAddress } from './address';
 import { cartTotal } from './cart';
 import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
+import { readSoldOut } from './stok-sunucu';
+import { colorSoldOut, productSoldOut, type SoldOut } from './stok';
 import { getDeliveryDays, getActive, getPriceMin, getSlug, getTitle } from './product-utils';
 import { looksLikeImage } from './image-sniff';
 import type { ConfiguratorCup, ConfiguratorDesign, Product } from '@/types';
@@ -84,6 +86,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
   const found = new Set(products.map((p) => p.id));
   const gone = Array.from(new Set(ids)).filter((id) => !found.has(id)).map(missingProductInfo);
   const standard = await readStandardTiers();
+  const soldOut = await readSoldOut().catch(() => ({} as SoldOut));
   return [...gone, ...products.map((p) => ({
     id: p.id,
     slug: getSlug(p),
@@ -93,6 +96,7 @@ export async function getCartProductInfo(ids: string[]): Promise<CartProductInfo
     category: p.category,
     active: getActive(p),
     colors: (p.colors ?? []).map((c) => c.name),
+    soldOut: soldOut[p.id],
     discountTiers: tiersFor(p, standard),
     deliveryDays: getDeliveryDays(p),
   }))];
@@ -116,11 +120,17 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   const products = new Map((await readProducts(input.items.map((i) => i.productId))).map((p) => [p.id, p]));
   const designs = await readDesigns(input.items.flatMap((i) => [i.readyId, i.back?.readyId].filter((x): x is string => Boolean(x))));
   const lines: Record<string, unknown>[] = [];
+  // Stok okunamazsa sipariş engellenmez.
+  const soldOut = await readSoldOut().catch(() => ({} as SoldOut));
   input.items.forEach(({ productId, readyId, back, ...line }) => {
     const p = products.get(productId);
     // Satır sessizce atlanmaz: müşteri neyin sipariş edildiğini bilmeli.
     if (!p || !getActive(p)) {
       throw new OrderError('Sepetinizdeki bir ürün artık satışta değil. İşaretlenen satırı çıkarıp tekrar deneyin.', 409);
+    }
+    const gone = soldOut[productId];
+    if (colorSoldOut(gone, line.color) || productSoldOut((p.colors ?? []).map((c) => c.name), gone)) {
+      throw new OrderError(`“${displayTitle(getTitle(p))}”${line.color ? ` (${line.color})` : ''} tükendi. Satırı sepetten çıkarıp başka bir renk ya da ürün seçin.`, 409);
     }
     const findReady = (id?: string) => {
       if (!id) return undefined;

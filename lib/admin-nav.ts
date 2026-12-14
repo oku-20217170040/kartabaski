@@ -34,6 +34,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: '/admin/products', label: 'Ürünler', icon: 'box', desc: 'Kupa kataloğu, fiyatlar ve görseller' },
       { href: '/admin/vitrin', label: 'Ana Sayfa Hero', icon: 'sparkles', desc: 'Açılış ekranını (hero, landing page) seçin' },
       { href: '/admin/indirim', label: 'İndirim ve Kâr', icon: 'wallet', desc: 'Standart adet basamakları, maliyet ve kâr' },
+      { href: '/admin/stok', label: 'Stok', icon: 'box', desc: 'Boş kupa sayıları ve uyarı sınırları' },
       { href: '/admin/konfigurator', label: 'Hazır Tasarımlar', icon: 'palette', desc: 'Tasarım ekranındaki hazır görseller' },
       { href: '/admin/makine', label: 'Makine', icon: 'cog', desc: 'Sipariş → baskı → kargo hattı ve haftalık rapor' },
       { href: '/admin/studio', label: 'Ürün Fotoğrafları', icon: 'sparkles', desc: 'Ürün eklenince stüdyo çekimi fotoğraflar üreten otomasyon' },

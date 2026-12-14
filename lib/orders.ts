@@ -4,6 +4,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from './firebase-admin';
 import { parseProduct } from './product-utils';
 import { stripUndefined, createSaleOnce } from './finance';
+import { applyOrderStage } from './stok-sunucu';
 import { SALE_CHANNELS, type SaleChannel, type SaleInput } from './finance-types';
 import {
   ACTIVE_STATUSES, ORDER_STATUSES, computeDueAt, emptyStatusCounts, isDueToday, isLate,
@@ -211,6 +212,7 @@ export async function setOrderStatus(id: string, status: OrderStatus, now = Date
     },
     { merge: true },
   );
+  try { await applyOrderStage(id, o.status, status); } catch (e) { console.warn('[orders] stok güncellenemedi', id, e); }
   if (status === 'teslim') {
     try { await settleOrder(id); } catch (e) { console.warn('[orders] muhasebeye işlenemedi', id, e); }
   }

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createOrderFromCart } from './orders';
+import { stockChanged } from './stok-sunucu';
 import { isCupId } from './configurator-lines';
 import { lineNote, orderUrl } from './siparis-types';
 import { getOrderRequest, setOrderAdmin } from './siparis';
@@ -36,5 +37,6 @@ export async function sendToMachine(token: string): Promise<string> {
     ].filter(Boolean).join(' · '),
   });
   await setOrderAdmin(token, { status: 'siparis', orderId });
+  await stockChanged();
   return orderId;
 }
