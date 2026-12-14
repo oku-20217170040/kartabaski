@@ -84,7 +84,7 @@ export const DEFAULT_SCENE_IDS: string[] = ['beyaz-fon', 'gri-gradyan', 'ahsap-m
 
 const CATEGORY_OBJECT_HINT: Record<string, string> = {
   'Seramik Kahve Fincanı': 'ceramic coffee cup',
-  'Kahve Fincanı': 'coffee cup',
+  'Süblimasyon Kahve Fincan Takımı': 'coffee cup',
   'Latte Fincanı': 'latte cup',
   'Sihirli Kupa': 'ceramic mug',
 };

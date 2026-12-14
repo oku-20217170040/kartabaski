@@ -16,7 +16,7 @@ export const CATALOG_MOODS: readonly CatalogMood[] = [
     eyebrow: 'Türk kahvesi & espresso',
     title: 'Kahve & Latte Fincanları',
     caption: 'Tabaklı porselen, konik latte ve günlük kahve servisi için seramik fincan kalıpları.',
-    categories: ['Seramik Kahve Fincanı', 'Kahve Fincanı', 'Latte Fincanı'],
+    categories: ['Seramik Kahve Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Latte Fincanı'],
     keywords: ['fincan', 'latte', 'espresso', 'tabaklı'],
   },
   {
@@ -24,7 +24,7 @@ export const CATALOG_MOODS: readonly CatalogMood[] = [
     eyebrow: '1 adetten başlayan baskı',
     title: 'İsimli & Fotoğraflı Kupalar',
     caption: 'İçi ve kulpu renkli lüks kupalar; tarih, isim veya telefon fotoğrafıyla çift yön baskı.',
-    categories: ['Lüks Kupa', 'Özel Tasarım', 'Büyük Kupa'],
+    categories: ['Süblimasyon Lüks Kupa', 'Özel Tasarım', 'Büyük Kupa'],
     keywords: ['hediye', 'özel', 'lüks', 'renkli', 'kalp', 'motto'],
   },
   {

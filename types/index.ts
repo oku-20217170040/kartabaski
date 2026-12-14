@@ -28,8 +28,8 @@ export interface Product {
 
 export type Category =
   | 'Seramik Kahve Fincanı'
-  | 'Lüks Kupa'
-  | 'Kahve Fincanı'
+  | 'Süblimasyon Lüks Kupa'
+  | 'Süblimasyon Kahve Fincan Takımı'
   | 'Latte Fincanı'
   | 'Pro Kupa'
   | 'Büyük Kupa'
@@ -39,8 +39,8 @@ export type Category =
 
 export const CATEGORIES: Category[] = [
   'Seramik Kahve Fincanı',
-  'Lüks Kupa',
-  'Kahve Fincanı',
+  'Süblimasyon Lüks Kupa',
+  'Süblimasyon Kahve Fincan Takımı',
   'Latte Fincanı',
   'Pro Kupa',
   'Büyük Kupa',
@@ -96,3 +96,11 @@ export interface AdminUser {
   email: string;
   role: 'admin';
 }
+
+/** Yeniden adlandırılan kategoriler: eski ad → güncel ad (eski ürün kayıtları ve eski bağlantılar için). */
+export const LEGACY_CATEGORIES: Record<string, Category> = {
+  'Seramik Nescafe Fincanı': 'Seramik Kahve Fincanı',
+  'Nescafe Fincanı': 'Süblimasyon Kahve Fincan Takımı',
+  'Kahve Fincanı': 'Süblimasyon Kahve Fincan Takımı',
+  'Lüks Kupa': 'Süblimasyon Lüks Kupa',
+};

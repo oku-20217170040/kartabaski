@@ -111,7 +111,7 @@ describe('kampanyalar', () => {
   it('ürünleri önerilen kategori sırasına göre seçer', () => {
     const ac = activeCampaign(Date.UTC(2026, 4, 5, 9, 0))!; // Anneler Günü yaklaşıyor
     expect(ac.campaign.id).toBe('anneler');
-    const rows = [row({ id: 'a', category: 'Pro Kupa' }), row({ id: 'b', category: 'Seramik Kahve Fincanı' }), row({ id: 'c', category: 'Lüks Kupa' })];
+    const rows = [row({ id: 'a', category: 'Pro Kupa' }), row({ id: 'b', category: 'Seramik Kahve Fincanı' }), row({ id: 'c', category: 'Süblimasyon Lüks Kupa' })];
     expect(pickCampaignProducts(rows, ac.campaign, 2).map((r) => r.id)).toEqual(['b', 'c']);
   });
   it('caption özel günü, WhatsApp ve etiketi içerir; Threads 500 karakteri aşmaz', () => {

@@ -49,7 +49,7 @@ describe('CATALOG_MOODS', () => {
       eyebrow: 'Türk kahvesi & espresso',
       title: 'Kahve & Latte Fincanları',
       caption: 'Tabaklı porselen, konik latte ve günlük kahve servisi için seramik fincan kalıpları.',
-      categories: ['Seramik Kahve Fincanı', 'Kahve Fincanı', 'Latte Fincanı'],
+      categories: ['Seramik Kahve Fincanı', 'Süblimasyon Kahve Fincan Takımı', 'Latte Fincanı'],
       keywords: ['fincan', 'latte', 'espresso', 'tabaklı'],
     });
     expect(CATALOG_MOODS[2]).toEqual({
@@ -57,7 +57,7 @@ describe('CATALOG_MOODS', () => {
       eyebrow: '1 adetten başlayan baskı',
       title: 'İsimli & Fotoğraflı Kupalar',
       caption: 'İçi ve kulpu renkli lüks kupalar; tarih, isim veya telefon fotoğrafıyla çift yön baskı.',
-      categories: ['Lüks Kupa', 'Özel Tasarım', 'Büyük Kupa'],
+      categories: ['Süblimasyon Lüks Kupa', 'Özel Tasarım', 'Büyük Kupa'],
       keywords: ['hediye', 'özel', 'lüks', 'renkli', 'kalp', 'motto'],
     });
     expect(CATALOG_MOODS[3]).toEqual({
@@ -103,9 +103,9 @@ describe('matchesMood', () => {
   it('kategori doğrudan eşleştiğinde true döner', () => {
     expect(matchesMood(makeProduct({ category: 'Sihirli Kupa' }), 'sihirli')).toBe(true);
     expect(matchesMood(makeProduct({ category: 'Seramik Kahve Fincanı' }), 'kahve')).toBe(true);
-    expect(matchesMood(makeProduct({ category: 'Kahve Fincanı' }), 'kahve')).toBe(true);
+    expect(matchesMood(makeProduct({ category: 'Süblimasyon Kahve Fincan Takımı' }), 'kahve')).toBe(true);
     expect(matchesMood(makeProduct({ category: 'Latte Fincanı' }), 'kahve')).toBe(true);
-    expect(matchesMood(makeProduct({ category: 'Lüks Kupa' }), 'hediye')).toBe(true);
+    expect(matchesMood(makeProduct({ category: 'Süblimasyon Lüks Kupa' }), 'hediye')).toBe(true);
     expect(matchesMood(makeProduct({ category: 'Özel Tasarım' }), 'hediye')).toBe(true);
     expect(matchesMood(makeProduct({ category: 'Büyük Kupa' }), 'hediye')).toBe(true);
     expect(matchesMood(makeProduct({ category: 'Kurumsal' }), 'kurumsal')).toBe(true);
@@ -121,7 +121,7 @@ describe('matchesMood', () => {
     expect(matchesMood(product, 'sihirli')).toBe(true);
 
     const corporate = makeProduct({
-      category: 'Lüks Kupa',
+      category: 'Süblimasyon Lüks Kupa',
       title: 'Şirket LOGOSU Baskılı PRO KUPA',
       shortDesc: '',
     });
@@ -130,7 +130,7 @@ describe('matchesMood', () => {
 
   it('kısa açıklamada keyword geçiyorsa true döner', () => {
     const product = makeProduct({
-      category: 'Lüks Kupa',
+      category: 'Süblimasyon Lüks Kupa',
       title: 'Klasik Seramik',
       shortDesc: 'Tabaklı sunuma uygun özel seri.',
     });
