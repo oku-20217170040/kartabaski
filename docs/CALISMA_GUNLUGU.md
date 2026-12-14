@@ -2,7 +2,7 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 14 Aralık 2026: Boş kupa stok sistemi (sahibinin onayıyla canlıya alınıyor)
+## 14 Aralık 2026: Boş kupa stok sistemi (canlıda)
 
 **Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.
 
@@ -17,6 +17,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **İlk sayım:** Sahibinin listesi `stok` koleksiyonuna girildi (30 renk, 289 adet). Listede olmayan ürün ve renkler 0 (sitede “Tükendi”, listede kalır). Kare kulp ve Latte’ye “Mor” rengi eklendi (fotoğrafsız). Önceden basılmış işler düşülmesin diye işaretlendi.
 
 **Açık:** Telegram bildirimi ve bot komutları gerçek grupta denenmedi. Açık sekmede stok durumu sayfa yenilenince güncellenir. Mor rengin ürün fotoğrafı yok.
+
+**Yayın:** Canlıda (PR #174, Yayınla düğmesiyle; geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-175733`). Canlı Latte ve Lüks Kupa sayfalarında renk etiketleri sayımla tutuyor.
 
 ## 14.12.2026 — İki kategorinin adı değişti
 
