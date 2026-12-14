@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Firestore kotası doldu (açık)
+
+**Neden:** `/admin/hediyelik` "Bir hata oluştu" verdi.
+
+**Bulgu:** Firestore `RESOURCE_EXHAUSTED: Quota exceeded`. Oturum doğrulaması rol okuyamayınca "Yetkisiz" dönüyor; bazı ürün sayfaları da 404 veriyor. Hediyelik koduna özgü değil. Aynı gün yapılan yerel derlemeler ve iki yayın canlı veritabanını okudu; katkı payı ölçülmedi.
+
+**Açık:** Kota dolu iken yeniden derleme ya da konteyner yeniden başlatma yapılmamalı (önbellek boşalır). Kota Pasifik gece yarısında (Türkiye 11:00) sıfırlanır; ücretli plana geçiş sahibinin kararı. Sonrasında: okuma sayısını azaltmak, derlemeleri canlı veriden ayırmak, panelde anlaşılır hata göstermek.
+
 ## 15 Aralık 2026: Hediyelik bölümü (kapalı olarak)
 
 **Neden:** Sahibi kupaların yanında baskısız, hazır hediyelik satmak istedi.
