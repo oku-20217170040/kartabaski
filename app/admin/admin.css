@@ -437,20 +437,57 @@
 }
 
 /* Stok */
-.admin-layout .adm-stok-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.admin-layout .adm-stok-filter .btn, .admin-layout .adm-stok-actions .btn, .admin-layout .adm-stok-form .btn { min-height: 44px; }
-.admin-layout .adm-stok-card { margin-bottom: 14px; }
-.admin-layout .adm-stok-card ul { list-style: none; margin: 0; padding: 0; }
-.admin-layout .adm-stok-row { padding: 12px 0; border-top: 1px solid var(--line); }
-.admin-layout .adm-stok-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
-.admin-layout .adm-stok-durum { font-weight: 700; font-size: 13px; }
-.admin-layout .adm-stok-durum.is-low { color: #9a5b00; }
-.admin-layout .adm-stok-durum.is-out { color: var(--red); }
-.admin-layout .adm-stok-nums { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
-.admin-layout .adm-stok-actions, .admin-layout .adm-stok-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
-.admin-layout .adm-stok-limit { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; }
-.admin-layout .adm-stok-limit input { width: 72px; min-height: 44px; font-size: 16px; }
-.admin-layout .adm-stok-form label { display: grid; gap: 4px; font-size: 13px; }
-.admin-layout .adm-stok-form input { width: 170px; min-height: 44px; font-size: 16px; }
-.admin-layout .adm-stok-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.admin-layout .adm-stok-moves small { grid-column: 1 / -1; color: var(--ink-3); }
+.admin-layout .adm-stok { max-width: 900px; }
+.admin-layout .adm-stok-toplam { margin: 0; color: var(--ink-2); }
+.admin-layout .adm-stok-toplam b { font-size: 1.6rem; font-stretch: 70%; color: var(--ink); }
+.admin-layout .adm-stok-ara { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 8px 0 10px; }
+@media (max-width: 860px) { .admin-layout .adm-stok-ara { top: 61px; } }
+.admin-layout .adm-stok-ara input { width: 100%; min-height: 48px; font-size: 16px; }
+.admin-layout .adm-stok-filtre, .admin-layout .adm-stok-secim { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 8px; }
+.admin-layout .adm-stok-filtre button, .adm-stok-secim button, .adm-stok-hizli button, .adm-stok-adim button { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
+.admin-layout .adm-stok-filtre button { padding: 4px 2px; }
+.admin-layout .adm-stok-filtre button span { margin-left: 5px; color: var(--ink-3); }
+.admin-layout .adm-stok-filtre button.is-on, .adm-stok-secim button.is-on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.admin-layout .adm-stok-filtre button.is-on span { color: var(--surface); }
+.admin-layout .adm-stok-urun { padding: 14px; margin-bottom: 12px; }
+.adm-stok-bas { display: flex; align-items: center; gap: 12px; }
+.adm-stok-bas > div { flex: 1; min-width: 0; }
+.adm-stok-bas h2 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.adm-stok-bas p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.adm-stok-foto { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 8px; border: 1px solid var(--line); object-fit: cover; background: var(--paper-2); }
+.adm-stok-nokta { display: inline-block; flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.adm-stok-nokta.is-bos { background: var(--paper-2); }
+.admin-layout .adm-stok-kutular { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.admin-layout .adm-stok-kutu { display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; min-height: 92px; padding: 8px 10px; text-align: left; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-family: var(--sans); cursor: pointer; }
+.admin-layout .adm-stok-kutu:hover { border-color: var(--ink); }
+.admin-layout .adm-stok-kutu-ad { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.admin-layout .adm-stok-kutu b { font-size: 2rem; line-height: 1.1; font-stretch: 68%; }
+.admin-layout .adm-stok-kutu small { font-size: 11px; color: var(--ink-2); line-height: 1.2; }
+.admin-layout .adm-stok-kutu.is-az { border-color: #9a5b00; }
+.admin-layout .adm-stok-kutu.is-az b, .admin-layout .adm-stok-kutu.is-az small { color: #9a5b00; }
+.admin-layout .adm-stok-kutu.is-tukendi { background: var(--paper-2); }
+.admin-layout .adm-stok-kutu.is-tukendi b, .admin-layout .adm-stok-kutu.is-tukendi small { color: var(--red); }
+.admin-layout .adm-stok-daha { width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; color: var(--brand); font: 600 13px var(--sans); text-align: left; cursor: pointer; }
+.admin-layout .adm-stok-bitenler { margin: 4px 0 12px; }
+.admin-layout .adm-stok-bitenler summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; }
+.admin-layout .adm-stok-bitenler summary::before { content: '+'; width: 20px; }
+.admin-layout .adm-stok-bitenler[open] summary::before { content: '−'; }
+.admin-layout .adm-stok-bitenler ul.card { padding: 0 14px; }
+.adm-stok-moves { list-style: none; margin: 0; padding: 0; }
+.adm-stok-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.adm-stok-moves small { grid-column: 1 / -1; color: var(--ink-3); }
+.adm-modal.adm-stok-pencere { max-height: 92dvh; overflow-y: auto; }
+.adm-stok-kapat { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 28px; cursor: pointer; }
+.adm-stok-simdi { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 4px; color: var(--ink-2); font-size: 14px; }
+.adm-stok-simdi b { font-size: 3rem; line-height: 1; font-stretch: 68%; color: var(--ink); }
+.adm-stok-adim { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; margin-top: 10px; }
+.adm-stok-adim button { font-size: 26px; }
+.adm-modal .adm-stok-adim input { width: 100%; min-height: 56px; text-align: center; font-size: 26px; font-weight: 700; }
+.adm-stok-hizli { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.adm-stok-tutar, .adm-stok-alt label { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.adm-stok-tutar input, .adm-stok-alt input { min-height: 44px; font-size: 16px; }
+.adm-stok-sonra { min-height: 1.4em; margin: 10px 0 6px; font-size: 14px; }
+.adm-modal .adm-stok-kaydet { width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
+.adm-stok-alt { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 14px 0; padding-top: 6px; border-top: 1px solid var(--line); }
+.adm-stok-alt input { width: 110px; }
+.adm-stok-alt > button { min-height: 44px; border: 0; background: none; color: var(--red); font: 600 13px var(--sans); cursor: pointer; }

@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14 Aralık 2026: Stok ekranı baştan tasarlandı
+
+**Neden:** Sahibi düz listeyi karışık ve kullanışsız buldu; arama istedi.
+
+**Ne / nasıl:** Üstte sabit arama (Türkçe harfsiz de bulur) ve Hepsi / Stokta / Az kalan / Tükenen süzgeçleri. Ürünler fotoğraflı kart, renkler büyük sayılı kutu; biten renkler ve ürünler katlanır. Kutuya dokununca alttan açılan pencerede Geldi / Çıkar / Sayım, − / + ve hızlı adet düğmeleri, uyarı sınırı ve son hareketler (`app/admin/stok/`, arama kuralları `liste.ts`).
+
+**Doğrulama:** Jest (yeni `stok-liste.test.ts`), derleme; gerçek sayılarla geçici sayfada 375 px ve masaüstü. Giriş yapılmış panelde kayıt denenmedi.
+
 ## 14 Aralık 2026: Boş kupa stok sistemi (canlıda)
 
 **Neden:** Sahibi boş kupa stoğunu panelden izlemek, az kalınca haber almak ve sitede biten rengi göstermek istedi.

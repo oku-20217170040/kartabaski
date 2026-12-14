@@ -69,9 +69,9 @@ const move = (tx: FirebaseFirestore.Transaction, data: Omit<StockMove, 'id' | 't
   tx.set(moveCol().doc(), { ...data, ts: Date.now() });
 
 /** Ürün adları (bildirim, bot ve panel için). */
-export async function productNames(): Promise<{ id: string; title: string; colors: string[] }[]> {
+export async function productNames(): Promise<{ id: string; title: string; colors: string[]; image?: string }[]> {
   const products = await getProductsServer();
-  return products.map((p) => ({ id: p.id, title: displayTitle(getTitle(p)), colors: (p.colors ?? []).map((c) => colorKey(c.name)) }));
+  return products.map((p) => ({ id: p.id, title: displayTitle(getTitle(p)), colors: (p.colors ?? []).map((c) => colorKey(c.name)), image: p.images?.[0] }));
 }
 
 /** Sınıra inen satırları bir kez Telegram'a yazar; stok yükselince işaret kalkar. */
