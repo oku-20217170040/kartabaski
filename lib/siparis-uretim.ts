@@ -3,6 +3,8 @@ import 'server-only';
 import { createOrderFromCart } from './orders';
 import { stockChanged } from './stok-sunucu';
 import { isCupId } from './configurator-lines';
+import { isGiftId } from './hediyelik';
+import { readCosts } from './indirim-ayar';
 import { lineNote, orderUrl } from './siparis-types';
 import { getOrderRequest, setOrderAdmin } from './siparis';
 
@@ -11,6 +13,9 @@ export async function sendToMachine(token: string): Promise<string> {
   const order = await getOrderRequest(token);
   if (!order) throw new Error('Sipariş bulunamadı');
   if (order.orderId) return order.orderId;
+
+  // Hediyeliğin alış maliyeti muhasebeye kendiliğinden gitsin.
+  const costs: Record<string, number> = order.items.some((i) => isGiftId(i.productId)) ? await readCosts().catch(() => ({})) : {};
 
   const orderId = await createOrderFromCart({
     sepetTalebiId: token,
@@ -24,6 +29,7 @@ export async function sendToMachine(token: string): Promise<string> {
       unitPrice: i.unitPrice,
       color: i.color,
       note: lineNote(i) || undefined,
+      unitCost: isGiftId(i.productId) ? costs[i.productId] : undefined,
     })),
     note: [
       order.note,

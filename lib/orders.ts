@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { GIFT_CATEGORY, isGiftId } from './hediyelik';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from './firebase-admin';
 import { parseProduct } from './product-utils';
@@ -88,7 +89,7 @@ export interface CartOrderInput {
   sepetTalebiId: string;
   customerName?: string;
   phone?: string;
-  items: { productId?: string; title: string; qty: number; unitPrice: number; color?: string; note?: string }[];
+  items: { productId?: string; title: string; qty: number; unitPrice: number; unitCost?: number; color?: string; note?: string }[];
   note?: string;
 }
 
@@ -104,10 +105,12 @@ export async function createOrderFromCart(input: CartOrderInput): Promise<string
     title: i.title,
     qty: Math.max(1, Math.round(i.qty) || 1),
     unitPrice: Math.max(0, Number(i.unitPrice) || 0),
-    category: (i.productId && info.get(i.productId)?.category) || 'Özel Tasarım',
+    // Hediyelik ürün kataloğunda yok; raporlarda kupa sayılmasın.
+    category: i.productId && isGiftId(i.productId) ? GIFT_CATEGORY : (i.productId && info.get(i.productId)?.category) || 'Özel Tasarım',
     ...(i.productId ? { productId: i.productId } : {}),
     ...(i.color ? { color: i.color } : {}),
     ...(i.note ? { note: i.note } : {}),
+    ...(i.unitCost ? { unitCost: i.unitCost } : {}),
   }));
   const doc = stripUndefined({
     status: 'yeni' as OrderStatus,

@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getProductsServer } from '@/lib/products-server';
+import { getGiftsOpen } from '@/lib/hediyelik-sunucu';
 import { SITE_URL } from '@/lib/site';
 import { SHOWCASE } from '@/lib/vitrin-sablon';
 import { listPublishedPosts } from '@/lib/posts';
@@ -41,7 +42,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] blog yazıları alınamadı:', err);
   }
 
+  const gifts = await getGiftsOpen();
+
   return [
+    ...(gifts ? [{ url: `${base}/hediyelik`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.7 }] : []),
     { url: base, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/sablonlar`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/kis`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },

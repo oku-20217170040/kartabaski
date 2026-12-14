@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik bölümü (kapalı olarak)
+
+**Neden:** Sahibi kupaların yanında baskısız, hazır hediyelik satmak istedi.
+
+**Ne / nasıl:** `/hediyelik` sayfaları, ortak sepet ve sipariş; panelde `/admin/hediyelik` (ürün, fotoğraf, fiyat, alış maliyeti, bölümü açıp kapatma). Ürünler ayrı koleksiyonda (`hediyelikler`), stok mevcut stok sayfasından. 1.500₺ üzeri ücretsiz kargo yalnız içinde hediyelik olan sepete işler, kupa tutarı da sayılır; aşağıdaki "rafta" kayıt bu hâliyle uygulandı. Kupa sepeti değişmedi.
+
+**Doğrulama:** Jest, derleme, bağımsız kod incelemesi; 375 px ekranda geçici örnek ürünlerle liste, ürün sayfası ve sepet. Panel ekranı giriş gerektirdiği için denenmedi; sipariş oluşturulmadı.
+
+**Açık:** Bölüm kapalı. Açmadan önce vergi/adres konusu müşavire sorulacak, ürünler girilip bir deneme siparişiyle kontrol edilecek.
+
 ## 15 Aralık 2026: 1.500₺ üzeri ücretsiz kargo (rafta, canlıda DEĞİL)
 
 **Karar:** Sahibi ücretsiz kargonun kupa satışına şimdilik eklenmemesini, ileride kurulacak hediyelik bölümü için kullanılmasını istedi. Dal (`ozellik/ucretsiz-kargo`) birleştirilmeyecek; aşağıdaki kod kupa sepetine göre yazıldı, hediyelik bölümü yapılırken yalnız hediyeliğe göre uyarlanacak.

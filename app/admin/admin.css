@@ -491,3 +491,15 @@
 .adm-stok-alt { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 14px 0; padding-top: 6px; border-top: 1px solid var(--line); }
 .adm-stok-alt input { width: 110px; }
 .adm-stok-alt > button { min-height: 44px; border: 0; background: none; color: var(--red); font: 600 13px var(--sans); cursor: pointer; }
+
+/* Hediyelik ürünleri */
+.admin-layout .adm-gift-field { display: grid; gap: 6px; margin-bottom: 12px; }
+.admin-layout .adm-gift-images { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
+.admin-layout .adm-gift-images li { display: grid; gap: 6px; width: 96px; }
+.admin-layout .adm-gift-images img { width: 96px; height: 96px; object-fit: cover; }
+.admin-layout .adm-gift-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.admin-layout .adm-gift-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-layout .adm-gift-list { list-style: none; padding: 0; }
+.admin-layout .adm-gift-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.admin-layout .adm-gift-list a { flex: 1 1 160px; overflow-wrap: anywhere; }
+.admin-layout .adm-gift-list .btn, .admin-layout .adm-gift-actions .btn, .admin-layout .adm-gift-images .btn { min-height: 44px; }

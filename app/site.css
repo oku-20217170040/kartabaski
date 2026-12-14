@@ -917,3 +917,6 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .std-swatches button.is-out, .std-quick button.is-out { cursor: not-allowed; }
 .std-swatches button.is-out i, .std-quick button.is-out i { opacity: .3; }
 .product-card-tukendi { position: absolute; left: 0; bottom: 0; z-index: 1; padding: 6px 12px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; }
+
+/* Hediyelik ürün açıklamasındaki satır sonları korunur */
+.gift-desc { white-space: pre-line; overflow-wrap: anywhere; }

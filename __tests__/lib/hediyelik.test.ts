@@ -1,0 +1,35 @@
+import { GiftInputSchema, giftProductId, giftToProduct, isGiftId } from '@/lib/hediyelik';
+import { lineHref } from '@/lib/configurator-lines';
+import { productSoldOut, TEK } from '@/lib/stok';
+
+const gift = { id: 'abc123', createdAt: 1, title: 'Dönen mumluk', description: '', price: 379, images: ['a'], active: true };
+
+describe('hediyelik', () => {
+  it('sepet ürünü biçimi: indirimsiz, renksiz, kupalardan ayrı kimlik', () => {
+    const p = giftToProduct(gift, true);
+    expect(p.id).toBe('hed_abc123');
+    expect(isGiftId(p.id)).toBe(true);
+    expect(p.discountTiers).toEqual([]);
+    expect(p.colors).toEqual([]);
+    expect(p.active).toBe(true);
+  });
+
+  it('bölüm kapalıyken ya da ürün satışta değilken satılmaz', () => {
+    expect(giftToProduct(gift, false).active).toBe(false);
+    expect(giftToProduct({ ...gift, active: false }, true).active).toBe(false);
+  });
+
+  it('sepet satırı hediyelik sayfasına gider', () => {
+    expect(lineHref('hed-abc123')).toBe('/hediyelik/abc123');
+    expect(lineHref('elite-kupa')).toBe('/urun/elite-kupa');
+  });
+
+  it('fiyatsız ürün kaydedilmez', () => {
+    expect(GiftInputSchema.safeParse({ ...gift, price: 0 }).success).toBe(false);
+  });
+
+  it('stok bitince tükenir', () => {
+    expect(productSoldOut([], [TEK])).toBe(true);
+    expect(giftProductId('x')).toBe('hed_x');
+  });
+});

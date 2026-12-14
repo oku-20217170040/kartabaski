@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { WHATSAPP_BASE, DEFAULT_WA_TEXT, PHONE, PHONE_DISPLAY } from '@/lib/constants';
 import CartLink from '@/components/cart/CartLink';
+import { useHediyelikAcik } from '@/components/hediyelik/HediyelikDurumu';
 import AceleSeridi from '@/components/AceleSeridi';
 import { WhatsAppIcon, MenuIcon, CloseIcon, PhoneIcon, ArrowRightIcon } from '@/components/icons';
 
@@ -31,6 +32,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const gifts = useHediyelikAcik();
+  const links = gifts ? [NAV_LINKS[0], { href: '/hediyelik', label: 'Hediyelik' }, ...NAV_LINKS.slice(1)] : NAV_LINKS;
 
   useEffect(() => { setOpen(false); }, [path]);
 
@@ -71,7 +74,7 @@ export default function Navbar() {
           </Link>
 
           <nav className="main-nav" aria-label="Ana menü">
-            {NAV_LINKS.map((l) => (
+            {links.map((l) => (
               <Link key={l.href} href={l.href} aria-current={isActive(path, l.href) ? 'page' : undefined}>
                 {l.label}
               </Link>
@@ -124,7 +127,7 @@ export default function Navbar() {
               </button>
             </div>
             <nav className="drawer-nav" aria-label="Mobil menü">
-              {NAV_LINKS.map((l) => (
+              {links.map((l) => (
                 <Link key={l.href} href={l.href} aria-current={isActive(path, l.href) ? 'page' : undefined}>
                   {l.label}
                   <ArrowRightIcon size={18} />

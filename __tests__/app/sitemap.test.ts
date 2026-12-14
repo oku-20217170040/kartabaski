@@ -1,4 +1,5 @@
 /** @jest-environment node */
+jest.mock('@/lib/hediyelik-sunucu', () => ({ getGiftsOpen: () => Promise.resolve(false) }));
 jest.mock('@/lib/products-server', () => ({ getProductsServer: jest.fn() }));
 jest.mock('@/lib/posts', () => ({ listPublishedPosts: jest.fn() }));
 

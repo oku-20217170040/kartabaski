@@ -1,5 +1,7 @@
 import { StokProvider } from '@/components/StokProvider';
 import { getSoldOut } from '@/lib/stok-sunucu';
+import { getGiftsOpen } from '@/lib/hediyelik-sunucu';
+import { HediyelikProvider } from '@/components/hediyelik/HediyelikDurumu';
 import type { Metadata } from 'next';
 // Fontlar projeyle birlikte gelir (fontsource); build sırasında Google Fonts'a bağlanılmaz.
 import '@fontsource-variable/archivo/standard.css';
@@ -56,17 +58,17 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID || '';
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '4415269272076470';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const tukenen = await getSoldOut();
+  const [tukenen, hediyelik] = await Promise.all([getSoldOut(), getGiftsOpen()]);
 
   return (
     <html lang="tr" suppressHydrationWarning>
       <body suppressHydrationWarning>
         <a href="#icerik" className="skip-link">İçeriğe geç</a>
-          <StokProvider value={tukenen}><CartProvider>
+          <HediyelikProvider value={hediyelik}><StokProvider value={tukenen}><CartProvider>
             <ErrorBoundary>
               {children}
             </ErrorBoundary>
-          </CartProvider></StokProvider>
+          </CartProvider></StokProvider></HediyelikProvider>
           <WhatsAppFloat />
           <SiteTracker />
         {/* ── ANALYTICS (GA + Meta Pixel): ileride çerez onayına bağlanacak — tek blok ── */}
