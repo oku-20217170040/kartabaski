@@ -7,6 +7,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Neden:** Denetimde 9 blog yazısının `/urun/seramik-kahve-fincani---kisiye-ozel-baski` (404) adresine bağlandığı görüldü.
 - **Ne / nasıl:** `next.config.js` içine bu adresten tek tireli güncel ürün adresine kalıcı yönlendirme eklendi. Blog yazıları değiştirilmedi.
 - **Doğrulama:** Derleme geçti; yerel sunucuda eski adres 308, yeni adres 200.
+- **Yayın:** Canlıda (PR #165, geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-yonlendirme`); canlıda eski adres 308 ile güncel sayfaya gidiyor.
 
 ## 14.12.2026 — Site ve çalışma düzeni denetimi (kod değişmedi)
 
