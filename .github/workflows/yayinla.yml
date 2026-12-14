@@ -1,0 +1,36 @@
+name: Yayınla
+
+# Yalnız elle: GitHub > Actions > Yayınla > Run workflow. main dalındaki kodu canlıya alır.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sunucuya gönder ve derle
+        env:
+          ANAHTAR: ${{ secrets.YAYIN_SSH_ANAHTARI }}
+        run: |
+          test -n "$ANAHTAR" || { echo "YAYIN_SSH_ANAHTARI yok: tools/yayin/anahtar-kur.sh çalıştırılmalı."; exit 1; }
+          install -m 600 /dev/null anahtar
+          printf '%s\n' "$ANAHTAR" > anahtar
+          # Sunucunun açık kimliği: başka bir makineye bağlanılmasın.
+          echo '132.145.224.255 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA8fgPoE9JNTnPssVBySsrPZ+FI6xbzRdr7E5rHMEF9G' > bilinen
+          git archive HEAD | ssh -i anahtar -o UserKnownHostsFile=bilinen -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o ServerAliveInterval=30 ubuntu@132.145.224.255
+          rm anahtar
+
+      - name: Siteyi kontrol et
+        run: curl -sSf --retry 5 --retry-delay 10 -o /dev/null https://www.kartabaski.com/
