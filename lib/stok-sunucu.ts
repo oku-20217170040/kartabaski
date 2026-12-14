@@ -9,7 +9,7 @@ import { getProductsServer } from './products-server';
 import { getTitle } from './product-utils';
 import type { OrderStatus } from './orders-utils';
 import {
-  PENDING_STATUSES, applyChange, colorKey, isLow, pendingUnits, rowKey, rowName, soldOutMap, stageEffect, stockLines,
+  PENDING_STATUSES, applyChange, canonLines, colorKey, isLow, pendingUnits, rowKey, rowName, soldOutMap, stageEffect, stockLines,
   type SoldOut, type Stock, type StockChange, type StockLine, type StockRow,
 } from './stok';
 
@@ -31,14 +31,16 @@ export async function readStock(): Promise<Stock> {
 }
 
 /** Makine'de baskı bekleyen adetler. */
-export async function readPending(): Promise<Record<string, number>> {
-  const snap = await adminDb.collection('orders').where('status', 'in', PENDING_STATUSES).get();
-  return pendingUnits(snap.docs.map((d) => d.data()).filter((x) => !x[FIELD]).map((x) => ({ items: Array.isArray(x.items) ? x.items : [] })));
+export async function readPending(stock?: Stock): Promise<Record<string, number>> {
+  const [snap, rows] = await Promise.all([adminDb.collection('orders').where('status', 'in', PENDING_STATUSES).get(), stock ?? readStock()]);
+  const items = snap.docs.map((d) => d.data()).filter((x) => !x[FIELD]).flatMap((x) => (Array.isArray(x.items) ? x.items : []));
+  return pendingUnits([{ items: canonLines(stockLines(items), rows) }]);
 }
 
 /** Güncel tükenenler; sipariş denetimi bunu okur (önbelleksiz). */
 export async function readSoldOut(): Promise<SoldOut> {
-  const [stock, pending] = await Promise.all([readStock(), readPending()]);
+  const stock = await readStock();
+  const pending = await readPending(stock);
   return soldOutMap(stock, pending);
 }
 
@@ -98,7 +100,13 @@ async function checkAlerts(): Promise<void> {
     const lines = fresh.map((f) => `${rowName({ ...f, title: names.get(f.productId) ?? 'Ürün' })}: ${f.left <= 0 ? 'tükendi' : `${f.left} kaldı`}`);
     if (!(await sendTelegramText(`Stok azaldı\n\n${lines.join('\n')}`))) return;
   }
-  await Promise.all(changed.map((c) => stockCol().doc(c.id).set({ renkler: c.rows }, { merge: true })));
+  // Bildirim sürerken sayılar değişmiş olabilir: yalnız işaret yazılır, adet yeniden okunur.
+  await Promise.all(changed.map((c) => adminDb.runTransaction(async (tx) => {
+    const ref = stockCol().doc(c.id);
+    const rows = rowsOf((await tx.get(ref)).data());
+    for (const [color, row] of Object.entries(c.rows)) if (rows[color]) rows[color] = { ...rows[color], uyarildi: Boolean(row.uyarildi) };
+    tx.set(ref, { renkler: rows });
+  })));
 }
 
 /** Stok ya da baskı bekleyen iş değişti: site önbelleği tazelenir, uyarılar denetlenir. Hata fırlatmaz. */
@@ -119,7 +127,8 @@ export interface ChangeInput {
   name?: string;
 }
 
-export async function changeStock(input: ChangeInput): Promise<number> {
+export async function changeStock(input: ChangeInput): Promise<{ adet: number; expenseFailed: boolean }> {
+  let expenseFailed = false;
   const color = colorKey(input.color);
   const next = await adminDb.runTransaction(async (tx) => {
     const ref = stockCol().doc(input.productId);
@@ -132,15 +141,21 @@ export async function changeStock(input: ChangeInput): Promise<number> {
     return adet;
   });
   if (!DENEME && input.kind === 'ekle' && input.amount && input.amount > 0) {
-    await saveExpense({
-      date: Date.now(),
-      category: 'Boş kupa / fincan',
-      amountTRY: input.amount,
-      note: `Stok girişi: ${input.qty} × ${input.name ?? 'kupa'}`,
-    });
+    try {
+      await saveExpense({
+        date: Date.now(),
+        category: 'Boş kupa / fincan',
+        amountTRY: input.amount,
+        note: `Stok girişi: ${input.qty} × ${input.name ?? 'kupa'}`,
+      });
+    } catch (e) {
+      // Stok yazıldı: hata fırlatılırsa giriş ikinci kez yapılır.
+      console.warn('[stok] gider yazılamadı', e);
+      expenseFailed = true;
+    }
   }
   await stockChanged();
-  return next;
+  return { adet: next, expenseFailed };
 }
 
 /** Uyarı sınırı; `null` sınırı kaldırır. Sayımı girilmemiş satıra sınır konmaz. */
@@ -169,33 +184,66 @@ export async function untrack(productId: string, color: string): Promise<void> {
   await stockChanged();
 }
 
+type Marker = { lines: StockLine[]; eski?: boolean };
+
+/** İşlem içinde: satırları stoktan düşer (+1) ya da geri ekler (-1); gerçekte uygulananı döner. */
+async function moveLines(tx: FirebaseFirestore.Transaction, changes: StockLine[]): Promise<StockLine[]> {
+  const ids = Array.from(new Set(changes.map((l) => l.productId)));
+  const docs = await Promise.all(ids.map((id) => tx.get(stockCol().doc(id))));
+  const all = new Map(ids.map((id, i) => [id, rowsOf(docs[i].data())]));
+  const applied: StockLine[] = [];
+  for (const l of canonLines(changes, Object.fromEntries(Array.from(all)))) {
+    const row = all.get(l.productId)![l.color];
+    if (!row || !l.qty) continue; // takip edilmiyor
+    const adet = applyChange(row.adet, l.qty > 0 ? 'azalt' : 'ekle', Math.abs(l.qty));
+    const delta = adet - row.adet;
+    row.adet = adet;
+    applied.push({ ...l, qty: -delta });
+    move(tx, { productId: l.productId, color: l.color, delta, adet, reason: l.qty > 0 ? 'baski' : 'geri', by: 'Makine' });
+  }
+  for (const [id, rows] of Array.from(all)) if (applied.some((a) => a.productId === id)) tx.set(stockCol().doc(id), { renkler: rows });
+  return applied;
+}
+
+const itemsOf = (data: FirebaseFirestore.DocumentData) => stockLines(Array.isArray(data.items) ? data.items : []);
+
 /** Makine aşaması değişti: gerekiyorsa stoktan düşer ya da geri ekler (iş başına bir kez). */
 export async function applyOrderStage(orderId: string, prev: OrderStatus, next: OrderStatus): Promise<void> {
   const orderRef = adminDb.collection('orders').doc(orderId);
   await adminDb.runTransaction(async (tx) => {
     const data = (await tx.get(orderRef)).data();
     if (!data) return;
-    const done = data[FIELD] as { lines: StockLine[] } | undefined;
+    const done = data[FIELD] as Marker | undefined;
     const effect = stageEffect(prev, next, Boolean(done));
     if (!effect) return;
-    const wanted = effect === 'dus' ? stockLines(Array.isArray(data.items) ? data.items : []) : done!.lines;
-    const ids = Array.from(new Set(wanted.map((l) => l.productId)));
-    const docs = await Promise.all(ids.map((id) => tx.get(stockCol().doc(id))));
-    const all = new Map(ids.map((id, i) => [id, rowsOf(docs[i].data())]));
-    const applied: StockLine[] = [];
-    for (const l of wanted) {
-      const row = all.get(l.productId)![l.color];
-      if (!row) continue; // takip edilmiyor
-      const adet = applyChange(row.adet, effect === 'dus' ? 'azalt' : 'ekle', l.qty);
-      const delta = adet - row.adet;
-      row.adet = adet;
-      // Gerçekte düşülen saklanır: geri alınınca stok şişmez.
-      applied.push({ ...l, qty: Math.abs(delta) });
-      move(tx, { productId: l.productId, color: l.color, delta, adet, reason: effect === 'dus' ? 'baski' : 'geri', by: 'Makine' });
-    }
-    for (const [id, rows] of Array.from(all)) if (applied.some((a) => a.productId === id)) tx.set(stockCol().doc(id), { renkler: rows });
-    if (effect === 'dus') tx.update(orderRef, { [FIELD]: { lines: applied, at: Date.now() } });
-    else tx.update(orderRef, { [FIELD]: null });
+    // Geri eklerken gerçekte düşülen kullanılır: stok şişmez.
+    const applied = await moveLines(tx, effect === 'dus' ? itemsOf(data) : done!.lines.map((l) => ({ ...l, qty: -l.qty })));
+    tx.update(orderRef, { [FIELD]: effect === 'dus' ? { lines: applied, at: Date.now() } : null });
   });
   await stockChanged();
+}
+
+/** Stoktan düşülmüş bir iş düzenlendiyse aradaki farkı uygular. */
+export async function resyncOrder(orderId: string): Promise<void> {
+  const orderRef = adminDb.collection('orders').doc(orderId);
+  await adminDb.runTransaction(async (tx) => {
+    const data = (await tx.get(orderRef)).data();
+    const done = data?.[FIELD] as Marker | undefined;
+    if (!data || !done || done.eski || data.status === 'iptal') return;
+    const diff = new Map(itemsOf(data).map((l) => [rowKey(l.productId, l.color.toLocaleLowerCase('tr-TR')), l]));
+    for (const l of done.lines) {
+      const key = rowKey(l.productId, l.color.toLocaleLowerCase('tr-TR'));
+      const cur = diff.get(key) ?? { ...l, qty: 0 };
+      diff.set(key, { ...cur, qty: cur.qty - l.qty });
+    }
+    const changes = Array.from(diff.values()).filter((l) => l.qty !== 0);
+    if (!changes.length) return;
+    const applied = await moveLines(tx, changes);
+    const lines = new Map(done.lines.map((l) => [rowKey(l.productId, l.color), l]));
+    for (const a of applied) {
+      const key = rowKey(a.productId, a.color);
+      lines.set(key, { ...a, qty: (lines.get(key)?.qty ?? 0) + a.qty });
+    }
+    tx.update(orderRef, { [FIELD]: { ...done, lines: Array.from(lines.values()) } });
+  });
 }

@@ -27,9 +27,20 @@ export const PENDING_STATUSES = BEFORE_PRINT;
  * baskı öncesine geri alınırsa geri eklenir. İptal geri eklemez: kupa kullanılmış olabilir.
  */
 export function stageEffect(prev: OrderStatus, next: OrderStatus, deducted: boolean): 'dus' | 'geri' | null {
-  // Zaten basılmış aşamadan ilerleyen iş (sistem açılmadan önceki işler) yeniden düşülmez.
-  if (!deducted) return PRINTED.includes(next) && !PRINTED.includes(prev) ? 'dus' : null;
+  // Düşme kaydı yoksa basılmış her aşamada düşülür: önceki deneme yarım kaldıysa sonraki adım tamamlar.
+  // Sistem açılmadan önce basılmış işler, açılışta "eski" diye işaretlenir.
+  if (!deducted) return PRINTED.includes(next) ? 'dus' : null;
   return BEFORE_PRINT.includes(next) && PRINTED.includes(prev) ? 'geri' : null;
+}
+
+const fold = (s: string) => s.trim().toLocaleLowerCase('tr-TR');
+
+/** Elle yazılmış renk adını stok satırının adıyla eşler ("kırmızı" → "Kırmızı"). */
+export function canonLines(lines: StockLine[], stock: Stock): StockLine[] {
+  return lines.map((l) => {
+    const found = Object.keys(stock[l.productId] ?? {}).find((k) => fold(k) === fold(l.color));
+    return found ? { ...l, color: found } : l;
+  });
 }
 
 /** Aynı ürün ve rengin satırlarını toplar; ürüne bağlı olmayan kalemler atlanır. */
@@ -88,8 +99,6 @@ export interface NamedRow { productId: string; color: string; title: string }
 
 export const rowName = (r: NamedRow): string => (r.color === TEK ? r.title : `${r.title} (${r.color})`);
 
-const fold = (s: string) => s.toLocaleLowerCase('tr-TR');
-
 /** Bot komutu: "latte kırmızı 12" → arama sözcükleri ve adet. */
 export function parseStockCommand(args: string): { words: string[]; qty: number } | null {
   const words = args.split(/\s+/).filter(Boolean);
@@ -101,8 +110,15 @@ export function parseStockCommand(args: string): { words: string[]; qty: number 
 
 export function matchRows<T extends NamedRow>(rows: T[], words: string[]): T[] {
   const wanted = words.map(fold);
-  return rows.filter((r) => {
+  const found = rows.filter((r) => {
     const hay = fold(`${r.title} ${r.color === TEK ? '' : r.color}`);
     return wanted.every((w) => hay.includes(w));
   });
+  // "yeşil" yazıldığında "Koyu Yeşil" değil "Yeşil": renk adı yazılan sözcüklerle tam eşleşen seçilir.
+  const size = (r: T) => {
+    const parts = r.color === TEK ? [] : fold(r.color).split(/\s+/);
+    return parts.length && parts.every((c) => wanted.includes(c)) ? parts.length : 0;
+  };
+  const best = Math.max(0, ...found.map(size));
+  return best ? found.filter((r) => size(r) === best) : found;
 }

@@ -31,7 +31,7 @@ const Row = { productId: z.string().regex(/^[^/]{1,150}$/), color: z.string().mi
 const Count = z.number().int().min(0).max(STOK_MAX);
 const Change = z.object({ ...Row, kind: z.enum(['ekle', 'azalt', 'say']), qty: Count, amount: z.number().positive().max(10_000_000).optional(), name: z.string().max(200).optional() });
 
-export async function changeStockAction(input: z.infer<typeof Change>): Promise<number> {
+export async function changeStockAction(input: z.infer<typeof Change>): Promise<{ adet: number; expenseFailed: boolean }> {
   const admin = await requireAdmin();
   const data = Change.parse(input);
   return changeStock({ ...data, by: admin.email?.split('@')[0] ?? 'Yönetici' });

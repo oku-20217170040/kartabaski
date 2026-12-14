@@ -199,7 +199,7 @@ async function stockCommand(kind: 'ekle' | 'azalt', args: string, by: string): P
   if (found.length > 1) return `Birden fazla kupa eşleşti, adı biraz daha açın:\n${found.slice(0, 12).map(rowName).join('\n')}`;
   const [r] = found;
   if (!r.row && kind === 'azalt') return `${rowName(r)} için henüz sayım girilmemiş.`;
-  const adet = await changeStock({ productId: r.productId, color: r.color, kind, qty: parsed.qty, by });
+  const { adet } = await changeStock({ productId: r.productId, color: r.color, kind, qty: parsed.qty, by });
   return `${rowName(r)}: elde ${adet} adet.`;
 }
 

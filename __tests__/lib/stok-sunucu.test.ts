@@ -38,7 +38,7 @@ jest.mock('@/lib/firebase-admin', () => {
   };
 });
 
-import { applyOrderStage, changeStock, readSoldOut, setThreshold } from '@/lib/stok-sunucu';
+import { applyOrderStage, changeStock, readSoldOut, resyncOrder, setThreshold } from '@/lib/stok-sunucu';
 import { sendTelegramText } from '@/lib/notify';
 import { saveExpense } from '@/lib/expenses';
 
@@ -67,6 +67,23 @@ it('giriş, baskıda bir kez düşme, geri alma ve tükenme', async () => {
   order('tasarim');
   await applyOrderStage('is1', 'paketleme', 'tasarim');
   expect(siyah()).toBe(10);
+});
+
+it('düşülmüş iş düzenlenince farkı uygular; elle yazılan renk eşleşir', async () => {
+  store.orders.is2 = { status: 'baski', items: [{ productId: 'latte', color: 'siyah', qty: 2 }] };
+  await applyOrderStage('is2', 'tasarim', 'baski');
+  expect(siyah()).toBe(8);
+  store.orders.is2.items = [{ productId: 'latte', color: 'Siyah', qty: 5 }];
+  await resyncOrder('is2');
+  expect(siyah()).toBe(5);
+  store.orders.is2.items = [{ productId: 'latte', color: 'Siyah', qty: 1 }];
+  await resyncOrder('is2');
+  expect(siyah()).toBe(9);
+  order('tasarim');
+  store.orders.is2.status = 'tasarim';
+  await applyOrderStage('is2', 'baski', 'tasarim');
+  expect(siyah()).toBe(10);
+  delete store.orders.is2;
 });
 
 it('sınıra inince bir kez bildirir', async () => {

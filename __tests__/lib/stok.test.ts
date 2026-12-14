@@ -6,7 +6,8 @@ describe('stok kuralları', () => {
   it('baskıya ilk geçişte düşer, basılmış işi yeniden düşmez', () => {
     expect(stageEffect('tasarim', 'baski', false)).toBe('dus');
     expect(stageEffect('yeni', 'kargoda', false)).toBe('dus');
-    expect(stageEffect('baski', 'paketleme', false)).toBeNull();
+    // Kayıt yoksa (önceki deneme yarım kaldıysa) sonraki adım tamamlar.
+    expect(stageEffect('baski', 'paketleme', false)).toBe('dus');
     expect(stageEffect('paketleme', 'teslim', true)).toBeNull();
   });
 
@@ -54,5 +55,8 @@ describe('stok kuralları', () => {
     const rows = [{ productId: 'a', color: 'Kırmızı', title: 'Latte Fincanı' }, { productId: 'a', color: 'Siyah', title: 'Latte Fincanı' }];
     expect(matchRows(rows, ['LATTE', 'KIRMIZI'])).toEqual([rows[0]]);
     expect(matchRows(rows, ['latte'])).toHaveLength(2);
+    const green = [{ productId: 'b', color: 'Yeşil', title: 'Lüks Kupa' }, { productId: 'b', color: 'Koyu Yeşil', title: 'Lüks Kupa' }];
+    expect(matchRows(green, ['lüks', 'yeşil'])).toEqual([green[0]]);
+    expect(matchRows(green, ['lüks', 'koyu', 'yeşil'])).toEqual([green[1]]);
   });
 });

@@ -18,9 +18,11 @@ export default function Page() {
 
   const run = async (task: () => Promise<unknown>) => {
     try {
-      await task();
+      const result = await task();
       await load();
-      toast.success('Kaydedildi.');
+      if ((result as { expenseFailed?: boolean } | undefined)?.expenseFailed) {
+        toast.error('Stok kaydedildi ama gider yazılamadı. Muhasebe’den elle ekleyin.');
+      } else toast.success('Kaydedildi.');
     } catch (e) {
       toast.error(errorMessage(e));
       throw e;

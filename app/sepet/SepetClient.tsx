@@ -57,7 +57,7 @@ function designSummary(item: CartItem): string[] {
 
 export default function SepetClient() {
   const router = useRouter();
-  const { items, ready, save, remove, setQty, clear } = useCart();
+  const { items, ready, save, remove, setQty } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
   const [form, setForm] = useState(EMPTY_CONTACT);
   const [kvkk, setKvkk] = useState(false);
@@ -127,7 +127,8 @@ export default function SepetClient() {
       );
       trackEvent('cart_send', { items: available.length, qty: qtyTotal });
       setLeaving(true);
-      clear();
+      // Yalnız gönderilen satırlar silinir: tükendiği için ayrılan tasarımlar sepette kalır.
+      available.forEach((i) => remove(i.key));
       // Tam sayfa yüklemesi: sipariş adresi Meta Pixel'e gitmesin (lib/meta-pixel.ts).
       // setTimeout: boşaltılan sepet kaydedilmeden sayfadan çıkılmasın.
       setTimeout(() => window.location.assign(`/siparis/${token}?musteri=1`), 0);
@@ -205,7 +206,10 @@ export default function SepetClient() {
           {(!off || onSale(item.productId)) && <> · <span className={`stok-etiket${off ? ' is-out' : ''}`}>{stockLabel(off)}</span></>}
         </div>
         {off ? (
-          <div className="cart-row-off">{onSale(item.productId) ? 'Tükendi: satırı çıkarın ya da başka renk seçin' : 'Bu ürün artık satışta değil'}</div>
+          <>
+            <div className="cart-row-off">{onSale(item.productId) ? 'Tükendi: satırı çıkarın ya da başka renk seçin' : 'Bu ürün artık satışta değil'}</div>
+            {onSale(item.productId) && <Link href={`/tasarla/${item.slug}?satir=${encodeURIComponent(item.key)}`} className="cart-edit">Tasarımı düzenle</Link>}
+          </>
         ) : (
           <>
             <ul className="cart-design">
