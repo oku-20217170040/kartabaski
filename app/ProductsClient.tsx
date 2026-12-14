@@ -10,6 +10,7 @@ import { SearchIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/comp
 import { getTitle, getCategory, getActive, getPriceMin, byFeaturedThenNewest } from '@/lib/product-utils';
 import { buildMoodsWithCounts, isValidMoodId, matchesMood } from '@/lib/catalog-moods';
 import type { MoodId } from '@/lib/catalog-moods-types';
+import { LEGACY_CATEGORIES } from '@/types';
 
 const PAGE_SIZE = 12;
 
@@ -43,7 +44,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
   const params = useSearchParams();
   const topRef = useRef<HTMLDivElement>(null);
 
-  const paramCategory = params.get('kategori') ?? params.get('category') ?? '';
+  const rawCategory = params.get('kategori') ?? params.get('category') ?? '';
+  // Eski adla paylaşılmış bağlantılar da doğru kategoriyi açsın.
+  const paramCategory = LEGACY_CATEGORIES[rawCategory] ?? rawCategory;
   const category: Category | '' = (CATEGORIES as string[]).includes(paramCategory)
     ? (paramCategory as Category)
     : '';

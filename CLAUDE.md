@@ -46,7 +46,7 @@ Quantity discount (`lib/indirim.ts`, supersedes the set / 45+ tiers of the old l
 ### Data Validation
 
 - All Firestore documents are validated at runtime using **Zod** schemas defined in `lib/schemas.ts`
-- Legacy category names (`Seramik Nescafe Fincanı`, `Nescafe Fincanı`) are mapped to the new ones; unknown categories fall back to `Özel Tasarım` with a `console.warn`
+- Legacy category names (`LEGACY_CATEGORIES` in `types/index.ts`) are mapped to the new ones; unknown categories fall back to `Özel Tasarım` with a `console.warn`
 - `ProductSchema` uses `.passthrough()` to allow alias fields and `.catch()/.default()` to tolerate missing/invalid values
 - `safeParse()` is used throughout — invalid documents are logged with `console.warn` and skipped
 - Never use `as any` to read product fields — use the typed helpers from `lib/product-utils.ts`
@@ -143,7 +143,7 @@ These rules must be deployed via Firebase Console (Firestore → Rules tab).
 | `deliveryDays` | number | Kargo süresi (iş günü, varsayılan: 3) |
 | `seoTags` | string[]? | Gizli SEO etiketleri |
 
-Valid categories (source of truth: `lib/schemas.ts`): `Seramik Kahve Fincanı`, `Lüks Kupa`, `Kahve Fincanı`, `Latte Fincanı`, `Pro Kupa`, `Büyük Kupa`, `Sihirli Kupa`, `Özel Tasarım`, `Kurumsal`
+Valid categories (source of truth: `lib/schemas.ts`): `Seramik Kahve Fincanı`, `Süblimasyon Lüks Kupa`, `Süblimasyon Kahve Fincan Takımı`, `Latte Fincanı`, `Pro Kupa`, `Büyük Kupa`, `Sihirli Kupa`, `Özel Tasarım`, `Kurumsal`
 
 ### Price Helpers
 

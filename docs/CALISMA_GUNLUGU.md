@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14.12.2026 — İki kategorinin adı değişti
+
+- **Neden:** Site sahibinin isteği.
+- **Ne / nasıl:** "Lüks Kupa" → "Süblimasyon Lüks Kupa", "Kahve Fincanı" → "Süblimasyon Kahve Fincan Takımı". Eski adla kayıtlı ürünler ve `?kategori=` bağlantıları `LEGACY_CATEGORIES` ile yeni ada eşleniyor. Ürün başlıkları değişmedi.
+- **Doğrulama:** Jest 1056, derleme; yerelde kategori sayfası ve eski bağlantı 360 px'te bakıldı.
+- **Açık:** Yayınlanmadı. Ürün kayıtlarındaki eski adlar taşınmadı; geçmiş satış kayıtları eski adla kalır.
+
 ## 14.12.2026 — GitHub'da "Yayınla" düğmesi
 
 - **Neden:** Site sahibi projeyi buluttan ve telefondan da yürütmek istiyor; yayın yalnız tek bilgisayardan yapılabiliyordu.
