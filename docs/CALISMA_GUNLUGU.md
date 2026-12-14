@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14.12.2026 — Site ve çalışma düzeni denetimi (kod değişmedi)
+
+- **Neden:** Site sahibi denetim raporu istedi.
+- **Ne:** Site (testler, canlı sayfalar, SEO, telefon ve masaüstü görünümü) ve asistan çalışma düzeni denetlendi. Ayrıntılı rapor yerel dosyada, depoya konmadı.
+- **Nasıl:** Canlı sitede yalnızca okuma istekleri; tarayıcıda istatistik dışı bırakma çerezi ayarlandı.
+- **Doğrulama:** Jest 93 paket / 1047 test (`.claude/worktrees` hariç), sitemap'teki 142 sayfa 200.
+- **Açık:** 9 blog yazısında kırık ürün bağlantısı (`/urun/seramik-kahve-fincani---kisiye-ozel-baski`). Diğer bulgular yerel raporda. Sipariş akışı ve admin paneli denetlenmedi.
+
 ## 13.12.2026 — İstatistikler: admin cihazı hiç sayılmıyor, grafik ağırlıklı yeni ekran
 
 - **Neden:** Site sahibi: kendi cihazlarımız sayıları yanıltıyor; admin girişi yapılan cihaz bir daha hiç sayılmasın. Ekran okunaklı ve grafik ağırlıklı olsun, tek tek günler ayrıntılı incelenebilsin (site ve Google).
