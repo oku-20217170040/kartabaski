@@ -9,6 +9,14 @@ Vercel Hobby planı 11 Kasım 2026'da kota aşımı yüzünden durduruldu; site 
 - Güncelleme: `git archive HEAD | ssh … 'tar -x -C ~/kartabaski'` sonra `sudo docker compose up -d --build`.
 - `railway.toml` eski seçenek olarak duruyor, kullanılmıyor.
 
+## Yayınla düğmesi (GitHub Actions)
+
+- GitHub > **Actions > Yayınla > Run workflow** (dal: `main`). Telefondan ya da bulut oturumundan da çalışır. Kendiliğinden yayın yoktur.
+- Kurulum, bir kez, sunucu anahtarı olan bilgisayarda: `bash tools/yayin/anahtar-kur.sh`. Ayrı bir anahtar üretir; sunucuda yalnız `~/kartabaski-yayinla.sh` betiğini çalıştırabilir, gizli yarısı GitHub'da `YAYIN_SSH_ANAHTARI` olarak durur.
+- `.env` ve `docker-compose.yml` bu yolla değişmez: ikisinden biri değişecekse yayın elle yapılır. `tools/sunucu/yayinla.sh` değişirse kurulum komutu yeniden çalıştırılır.
+- Depoya yazma yetkisi olan herkes bu düğmeyle sunucuda kod çalıştırabilir: yazma yetkisi vermeden önce bunu düşünün.
+- Geri dönüş: her yayın öncesi imaj `kartabaski-kartabaski:onceki-<tarih-saat>` adıyla etiketlenir (günlükte yazar). Sunucuda: `sudo docker tag <o ad> kartabaski-kartabaski:latest && cd ~/kartabaski && sudo docker compose up -d`.
+
 ## Veritabanı yedeği
 
 - Her gece 01:15 UTC (TSİ 04:15): `tools/sunucu/zamanlayici.sh yedek` bütün Firestore koleksiyonlarını `~/kartabaski-db/db-<tarih>.json.gz` dosyasına yazar (klasör 700, dosya 600), dosyayı okuyup denetler; son 30 yedek kalır. Alınamazsa ve 36 saattir yeni yedek yoksa Telegram uyarısı gider.

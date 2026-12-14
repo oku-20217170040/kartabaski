@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14.12.2026 — GitHub'da "Yayınla" düğmesi
+
+- **Neden:** Site sahibi projeyi buluttan ve telefondan da yürütmek istiyor; yayın yalnız tek bilgisayardan yapılabiliyordu.
+- **Ne / nasıl:** `.github/workflows/yayinla.yml` (yalnız elle, `main`), sunucu betiği `tools/sunucu/yayinla.sh`, tek seferlik kurulum `tools/yayin/anahtar-kur.sh`. Ayrıntı `docs/YAYIN.md`.
+- **Doğrulama:** Betik ve iş akışı sözdizimi kontrol edildi. Uçtan uca henüz çalıştırılmadı.
+- **Açık:** Kurulum komutunu site sahibi çalıştıracak; ilk yayın izlenmeli. Bulut ortamına anahtar (`.env`) girişi konuşulacak.
+
 ## 14.12.2026 — Meta Pixel admin cihazında kapalı; gizlilik metnine Pixel eklendi
 
 - **Neden:** Pixel, "admin cihazı hiç sayılmaz" kuralının dışında kalmıştı ve gizlilik sayfasında anılmıyordu.
@@ -9,6 +16,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Doğrulama:** Jest 1052 (yeni `meta-pixel.test.ts`), derleme; yerelde çerezle Facebook isteği gitmedi, yeni bölüm göründü.
 - **Ek:** Sipariş (`/siparis/…`) ve yorum (`/yorum/…`) sayfalarında Pixel yüklenmiyor; bu sayfalardan çıkışta yol gönderilmiyor (`Referrer-Policy: strict-origin`). Sepetten siparişe artık tam sayfa yüklemesiyle geçiliyor (`router.push` Pixel'e adresi bildirirdi). Jest 1055; yerelde sahte sipariş yanıtıyla geçiş denendi, sepet boşaldı.
 - **Yayın:** Canlıda (PR #167, geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-pixel`). Canlı sayfa kodu ana sayfa, sepet ve takipte Pixel'i yüklüyor; admin çereziyle, `/admin` ve `/yorum` altında yüklemiyor. Gerçek bir sipariş sayfasıyla denenmedi.
+- **Yayın (paylaşım bağlantıları):** Canlıda (PR #169, geri dönüş imajı `kartabaski-kartabaski:onceki-20261214-paylasim`).
 - **Açık:** Onay kutusu yok. Tasarım paylaşım bağlantıları (`/tasarla/…?paylasim=`) aynı gün Pixel dışına alındı (Jest 1056).
 
 ## 14.12.2026 — Blogdaki kırık ürün bağlantısı düzeltildi
