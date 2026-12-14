@@ -39,6 +39,11 @@ const nextConfig = {
         source,
         headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
       })),
+      {
+        source: '/tasarla/:slug',
+        has: [{ type: 'query', key: 'paylasim' }],
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
+      },
     ];
   },
   images: {
