@@ -8,7 +8,7 @@ import {
 } from './stok-sunucu';
 
 export interface StockColor { color: string; adet?: number; esik?: number; bekleyen: number }
-export interface StockProduct { id: string; title: string; colors: StockColor[] }
+export interface StockProduct { id: string; title: string; image?: string; colors: StockColor[] }
 export interface StockPage { products: StockProduct[]; moves: StockMove[]; deneme: boolean }
 
 export async function getStockPageAction(): Promise<StockPage> {
@@ -17,6 +17,7 @@ export async function getStockPageAction(): Promise<StockPage> {
   const products = names.map((p) => ({
     id: p.id,
     title: p.title,
+    image: p.image,
     colors: (p.colors.length ? p.colors : ['-']).map((color) => ({
       color,
       adet: stock[p.id]?.[color]?.adet,
