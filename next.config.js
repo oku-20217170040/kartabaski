@@ -11,6 +11,8 @@ const nextConfig = {
       { source: '/konfigurator', destination: '/', permanent: true },
       { source: '/yilbasi', destination: '/kis', permanent: true },
       { source: '/sablonlar/yilbasi', destination: '/sablonlar/kis', permanent: true },
+      // Ürünün eski adresi (üç tireli): blog yazıları ve dış bağlantılar buraya gidiyor
+      { source: '/urun/seramik-kahve-fincani---kisiye-ozel-baski', destination: '/urun/seramik-kahve-fincani-kisiye-ozel-baski', permanent: true },
       // Yayından kaldırılan yazılar (geri alınabilir olduğu için geçici yönlendirme)
       ...[
         'yilbasi-aile-fotografli-kupa', 'yilbasi-cekilisi-hediyesi', 'yilbasi-sihirli-kupa-surprizi',

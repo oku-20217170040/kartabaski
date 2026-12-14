@@ -2,6 +2,12 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 14.12.2026 — Blogdaki kırık ürün bağlantısı düzeltildi
+
+- **Neden:** Denetimde 9 blog yazısının `/urun/seramik-kahve-fincani---kisiye-ozel-baski` (404) adresine bağlandığı görüldü.
+- **Ne / nasıl:** `next.config.js` içine bu adresten tek tireli güncel ürün adresine kalıcı yönlendirme eklendi. Blog yazıları değiştirilmedi.
+- **Doğrulama:** Derleme geçti; yerel sunucuda eski adres 308, yeni adres 200.
+
 ## 14.12.2026 — Site ve çalışma düzeni denetimi (kod değişmedi)
 
 - **Neden:** Site sahibi denetim raporu istedi.
