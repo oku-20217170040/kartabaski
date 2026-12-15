@@ -105,7 +105,7 @@ def setup_scene(target_z, dist, lens=70, elev=10, px=0.0):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     cy = sc.cycles
-    cy.device = 'CPU'; cy.samples = SAMPLES; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
+    cy.device = 'CPU'; cy.samples = SAMPLES; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_prefilter = 'ACCURATE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     cy.max_bounces = 12; cy.transmission_bounces = 12; cy.glossy_bounces = 6; cy.diffuse_bounces = 4; cy.transparent_max_bounces = 12
     cy.sample_clamp_indirect = 4.0; cy.caustics_reflective = False; cy.caustics_refractive = False
     sc.render.resolution_x = sc.render.resolution_y = PX
@@ -130,7 +130,7 @@ def setup_scene(target_z, dist, lens=70, elev=10, px=0.0):
         return ob
     area('anahtar', (-3.2, -3.5, target_z + 3.0), 3.5, 900, (1.0, 0.96, 0.9))
     area('dolgu', (4.0, -2.5, target_z + 0.8), 4.0, 260, (0.85, 0.92, 1.0))
-    area('arka', (1.5, 4.0, target_z + 3.0), 3.0, (120 if KIND == 'pelus' else 260), (1.0, 1.0, 1.0))
+    area('arka', (1.5, 4.0, target_z + 3.0), 3.0, (70 if KIND == 'pelus' else 260), (1.0, 1.0, 1.0))
     area('ust', (0, 0, target_z + 5.0), 4.0, 300, (1, 1, 1))
     # Zemin: yalnız gölge ve yansıma yakalar.
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.active_object; fl.name = 'zemin'
@@ -163,7 +163,7 @@ def hair(ob, count, length, name, color_node_builder, children=10, clump=0.6):
     st.clump_factor = clump; st.clump_shape = 0.2
     st.roughness_1 = 0.06; st.roughness_1_size = 3; st.roughness_2 = 0.03; st.roughness_endpoint = 0.04
     st.use_advanced_hair = False
-    st.root_radius = 0.0028; st.tip_radius = 0.0007
+    st.root_radius = 0.0019; st.tip_radius = 0.0004
     return st
 
 
@@ -189,7 +189,7 @@ def build_pelus():
     bpy.ops.object.modifier_apply(modifier='r'); bpy.ops.object.modifier_apply(modifier='s')
     bpy.ops.object.shade_smooth()
     # Gövde kumaşı (tüyün altı): koyu kahve.
-    base = principled('tuy-alti', lin(0x8a5c36), 0.95, sheen_weight=0.6)
+    base = principled('tuy-alti', lin(0x6a4526), 0.95, sheen_weight=0.6)
     ob.data.materials.append(base)
 
     # Tüy malzemesi: kök koyu, uç açık; karın ve yüz altı daha açık.
@@ -198,13 +198,13 @@ def build_pelus():
         if x.type != 'OUTPUT_MATERIAL': n.remove(x)
     out = n['Material Output']
     hb = n.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'
-    hb.inputs['Roughness'].default_value = 0.45; hb.inputs['Radial Roughness'].default_value = 0.6; hb.inputs['Coat'].default_value = 0.15; hb.inputs['IOR'].default_value = 1.45
+    hb.inputs['Roughness'].default_value = 0.38; hb.inputs['Radial Roughness'].default_value = 0.5; hb.inputs['Coat'].default_value = 0.0; hb.inputs['IOR'].default_value = 1.45
     hi = n.new('ShaderNodeHairInfo'); geo = n.new('ShaderNodeNewGeometry'); sep = n.new('ShaderNodeSeparateXYZ'); mix = n.new('ShaderNodeMix'); mix.data_type = 'RGBA'
     rp = n.new('ShaderNodeValToRGB'); gp = n.new('ShaderNodeValToRGB'); rnd = n.new('ShaderNodeMix'); rnd.data_type = 'RGBA'; ci = n.new('ShaderNodeMath'); ci.operation = 'MULTIPLY'
     # Yüksekliğe göre açık/koyu: zemin = açık karın, üst = koyu sırt.
     l.new(geo.outputs['Position'], sep.inputs['Vector'])
     ramp = gp; ramp.color_ramp.elements[0].position = 0.12; ramp.color_ramp.elements[1].position = 0.55
-    ramp.color_ramp.elements[0].color = lin(0xc89560); ramp.color_ramp.elements[1].color = lin(0x84552e)
+    ramp.color_ramp.elements[0].color = lin(0xc8996c); ramp.color_ramp.elements[1].color = lin(0x7d4f2b)
     l.new(sep.outputs['Z'], ramp.inputs['Fac'])
     # Kök-uç geçişi.
     rp.color_ramp.elements[0].color = (0.45, 0.45, 0.45, 1); rp.color_ramp.elements[1].color = (0.95, 0.95, 0.95, 1)
@@ -212,17 +212,17 @@ def build_pelus():
     mul = n.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
     l.new(ramp.outputs['Color'], mul.inputs['A']); l.new(rp.outputs['Color'], mul.inputs['B'])
     # Tüy tek tek hafif değişsin.
-    rn = n.new('ShaderNodeMix'); rn.data_type = 'RGBA'; rn.blend_type = 'MULTIPLY'; rn.inputs['Factor'].default_value = 0.35
-    rr = n.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].color = (0.75, 0.75, 0.75, 1); rr.color_ramp.elements[1].color = (1.1, 1.1, 1.1, 1)
+    rn = n.new('ShaderNodeMix'); rn.data_type = 'RGBA'; rn.blend_type = 'MULTIPLY'; rn.inputs['Factor'].default_value = 0.6
+    rr = n.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].color = (0.6, 0.6, 0.6, 1); rr.color_ramp.elements[1].color = (1.15, 1.15, 1.15, 1)
     l.new(hi.outputs['Random'], rr.inputs['Fac'])
     l.new(mul.outputs['Result'], rn.inputs['A']); l.new(rr.outputs['Color'], rn.inputs['B'])
     l.new(rn.outputs['Result'], hb.inputs['Color']); l.new(hb.outputs['BSDF'], out.inputs['Surface'])
     ob.data.materials.append(m)
     # İki tüy sistemi: yoğun kısa alt tüy + uzun üst tüy.
-    st = hair(ob, 40000, 0.04, 'tuy1', None, children=18, clump=0.5)
+    st = hair(ob, 70000, 0.032, 'tuy1', None, children=16, clump=0.45)
     ps2 = ob.modifiers.new('tuy2', 'PARTICLE_SYSTEM'); st2 = ob.particle_systems[-1].settings
-    st2.type = 'HAIR'; st2.count = 14000; st2.hair_length = 0.055; st2.child_type = 'INTERPOLATED'; st2.child_percent = 3; st2.rendered_child_count = 10
-    st2.clump_factor = 0.7; st2.roughness_1 = 0.1; st2.root_radius = 0.0030; st2.tip_radius = 0.0007; st2.hair_step = 5; st2.child_radius = 0.05
+    st2.type = 'HAIR'; st2.count = 22000; st2.hair_length = 0.045; st2.child_type = 'INTERPOLATED'; st2.child_percent = 3; st2.rendered_child_count = 10
+    st2.clump_factor = 0.7; st2.roughness_1 = 0.1; st2.root_radius = 0.0020; st2.tip_radius = 0.0004; st2.hair_step = 5; st2.child_radius = 0.05
     for ps in ob.particle_systems:
         ps.settings.material = len(ob.data.materials)  # tüy malzemesi 2. yuva
     objs = [ob]
@@ -230,7 +230,7 @@ def build_pelus():
     # Gözler: koyu, parlak, nemli.
     eye = principled('goz', (0.01, 0.008, 0.008, 1), 0.04, coat_weight=1.0, coat_roughness=0.02)
     for s in (-1, 1):
-        e = add_sphere('goz', 0.04, (s * 0.145, -0.685, 0.49), (1, 0.75, 1.1), eye, 48, 32); objs.append(e)
+        e = add_sphere('goz', 0.046, (s * 0.145, -0.68, 0.49), (1, 0.75, 1.1), eye, 48, 32); objs.append(e)
     nose = principled('burun', (0.02, 0.012, 0.01, 1), 0.28, coat_weight=0.8, coat_roughness=0.08)
     objs.append(add_sphere('burun', 0.05, (0, -0.945, 0.38), (1.7, 0.65, 1.0), nose, 48, 32))
     # Örgü atkı: kabartmalı kırmızı kumaş.
@@ -243,7 +243,7 @@ def build_pelus():
     for i in range(3):
         rot = (math.radians(90), 0, 0) if i % 2 == 0 else (0, 0, math.radians(90))
         objs.append(add_torus('zincir', 0.028, 0.0065, (0, 0.34, 0.76 + i * 0.047), steel, rot, 32, 10))
-    return objs, 0.34, 4.9
+    return objs, 0.34, 4.4
 
 
 

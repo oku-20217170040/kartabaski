@@ -45,8 +45,6 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
     let visible = true;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const started = performance.now();
-    let last = started;
-    let auto = 0;
     let first = true;
     const flakes = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.sqrt(Math.random()), p: Math.random(), v: 0.05 + Math.random() * 0.08, s: 0.6 + Math.random() * 0.9 }));
 
@@ -60,15 +58,12 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       const k = kindRef.current;
       const imgs = framesOf(k);
       const d = drag.current;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
       if (!d.down) {
         d.offset += d.velocity;
         d.velocity *= 0.94;
-        if (!calm) auto += dt * 0.55;
       }
-      // Peluşun yüzü hep görünsün: tam tur yerine iki yana sallanır.
-      const angle = (k === 'pelus' ? 0.55 + Math.sin(auto * 1.3) * 0.5 : auto) + d.offset;
+      // Kupa ile aynı hareket: kendiliğinden yavaşça iki yana sallanır, parmakla ya da fareyle tam çevrilir.
+      const angle = Math.sin((now - started) / (calm ? 3200 : 1500)) * (calm ? 0.4 : 0.85) + d.offset;
       const turn = ((angle / (Math.PI * 2)) % 1 + 1) % 1;
       let idx = Math.round(turn * GIFT_FRAMES) % GIFT_FRAMES;
       // Kare henüz inmediyse en yakın inmiş kare gösterilir.
@@ -128,7 +123,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       draw(now);
       frameId = visible && !document.hidden ? requestAnimationFrame(tick) : 0;
     };
-    const start = () => { if (!frameId && visible && !document.hidden) { last = performance.now(); frameId = requestAnimationFrame(tick); } };
+    const start = () => { if (!frameId && visible && !document.hidden) { frameId = requestAnimationFrame(tick); } };
 
     size();
     framesOf(kindRef.current)[0].onerror = () => setFailed(true);
