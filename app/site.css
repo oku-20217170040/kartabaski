@@ -920,3 +920,26 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 
 /* Hediyelik ürün açıklamasındaki satır sonları korunur */
 .gift-desc { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Hediyelik: öneri şeridi ve ürün galerisi */
+.hediye-serit { padding: 32px 0; min-width: 0; }
+.cart-layout > * { min-width: 0; }
+.hediye-serit-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.hediye-serit-bas a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
+.hediye-serit ul { list-style: none; margin: 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.hediye-serit li { display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; min-width: 0; }
+.hediye-serit li > a { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.hediye-serit .product-card-media { display: block; position: relative; aspect-ratio: 1; overflow: hidden; }
+.hediye-serit .product-card-media img { object-fit: cover; }
+.hediye-serit [role='status']:empty { display: none; }
+.cart-lines-col .hediye-serit .wrap, .hediye-serit.is-icte .wrap { padding: 0; }
+.hediye-galeri { min-width: 0; }
+.hediye-galeri-ray { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.hediye-galeri-ray > div { position: relative; aspect-ratio: 1; scroll-snap-align: start; overflow: hidden; }
+.hediye-galeri-ray img { object-fit: contain; }
+.hediye-galeri-kucuk { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hediye-galeri-kucuk button { width: 64px; height: 64px; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; }
+.hediye-galeri-kucuk button[aria-pressed='true'] { border-color: var(--brand); }
+.hediye-galeri-kucuk img { width: 100%; height: 100%; object-fit: cover; }
+
+.deneme-yollar { display: grid; gap: 12px; max-width: 420px; }

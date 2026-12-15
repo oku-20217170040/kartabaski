@@ -1,8 +1,10 @@
+import { buildTracking } from '@/lib/siparis-takip';
+import { onlyGifts, toSuggestion } from '@/lib/hediyelik';
 import { GiftInputSchema, giftProductId, giftToProduct, isGiftId } from '@/lib/hediyelik';
 import { lineHref } from '@/lib/configurator-lines';
 import { productSoldOut, TEK } from '@/lib/stok';
 
-const gift = { id: 'abc123', createdAt: 1, title: 'Dönen mumluk', description: '', price: 379, images: ['a'], active: true };
+const gift = { id: 'abc123', createdAt: 1, title: 'Dönen mumluk', description: '', price: 379, images: ['a'], active: true, note: 'tedarikçi', supplier: 'Satıcı', supplierUrl: 'https://ornek.com/u' };
 
 describe('hediyelik', () => {
   it('sepet ürünü biçimi: indirimsiz, renksiz, kupalardan ayrı kimlik', () => {
@@ -26,6 +28,21 @@ describe('hediyelik', () => {
 
   it('fiyatsız ürün kaydedilmez', () => {
     expect(GiftInputSchema.safeParse({ ...gift, price: 0 }).success).toBe(false);
+  });
+
+  it('tedarik notu sepet ürününe geçmez', () => {
+    expect(JSON.stringify(giftToProduct(gift, true))).not.toContain('tedarikçi');
+  });
+
+  it('satıcı bağlantısı yalnız https olur', () => {
+    expect(GiftInputSchema.safeParse({ ...gift, supplierUrl: 'javascript:alert(1)' }).success).toBe(false);
+  });
+
+  it('öneriye tedarik bilgisi girmez; yalnız hediyelik siparişte baskı aşaması yoktur', () => {
+    expect(JSON.stringify(toSuggestion({ ...gift, id: 'a', createdAt: 0 }))).not.toContain('tedarikçi');
+    const order = { status: 'yeni', createdAt: 1, items: [{ productId: 'hed_a' }] } as never;
+    expect(buildTracking(order).steps.map((s) => s.label)).not.toContain('Baskı');
+    expect(onlyGifts([{ productId: 'hed_a' }, { productId: 'kupa' }])).toBe(false);
   });
 
   it('stok bitince tükenir', () => {

@@ -17,7 +17,7 @@ import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
 import { readFreeOver } from './kargo-ayar';
 import { GIFT_ID_PREFIX, giftToProduct, isGiftId } from './hediyelik';
-import { giftsVisible, readGifts } from './hediyelik-sunucu';
+import { giftsVisible, readGifts, readGiftsOpen } from './hediyelik-sunucu';
 import { readSoldOut } from './stok-sunucu';
 import { colorSoldOut, productSoldOut, type SoldOut } from './stok';
 import { getDeliveryDays, getActive, getPriceMin, getSlug, getTitle } from './product-utils';
@@ -163,6 +163,8 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   // Ücretsiz kargo yalnız içinde hediyelik olan sepete işler; kupa tutarı da eşiğe sayılır.
   const freeShipping = input.items.some((i) => isGiftId(i.productId))
     && isFreeShipping(qty, total, await readFreeOver().catch(() => DEFAULT_FREE_OVER));
+  // Bölüm kapalıyken hediyelikli sipariş yalnız denemeden gelebilir: panelde ayırt edilsin.
+  const trial = input.items.some((i) => isGiftId(i.productId)) && !(await readGiftsOpen().catch(() => false));
   const token = randomBytes(16).toString('hex');
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
@@ -171,6 +173,7 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
     ...compact(contact),
     address: formatAddress(contact),
     code: makeOrderCode(randomInt),
+    ...(trial ? { note: `DENEME SİPARİŞİ. ${contact.note ?? ''}`.trim() } : {}),
     items: priced,
     total,
     // 45 adetten fazlasında kargo WhatsApp'ta belirlenir: alan yazılmaz.

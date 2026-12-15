@@ -1,9 +1,13 @@
 // Müşterinin gördüğü sipariş çizelgesi: sipariş kaydı + üretim hattındaki iş (saf, testli).
 import { ORDER_STATUS_LABELS, OrderStatus, nextStatus } from './orders-utils';
 import { searchKey } from './address';
+import { onlyGifts } from './hediyelik';
 import { OrderRequest, orderNo } from './siparis-types';
 
 export const TRACK_STEPS = ['Sipariş alındı', 'Tasarım ve onay', 'Baskı', 'Paketleme', 'Kargoda', 'Teslim edildi'] as const;
+
+/** Yalnız hediyelik olan siparişte baskı ve tasarım aşaması yoktur. */
+const GIFT_STEPS = ['Sipariş alındı', 'Onay', 'Hazırlık', 'Paketleme', 'Kargoda', 'Teslim edildi'] as const;
 
 export interface Production {
   status: OrderStatus;
@@ -22,7 +26,7 @@ const STEP_OF: Record<Exclude<OrderStatus, 'iptal'>, number> = {
   yeni: 0, tasarim: 1, baski: 2, paketleme: 3, kargoda: 4, teslim: 5,
 };
 
-type Input = Pick<OrderRequest, 'status' | 'createdAt' | 'proof' | 'shipping'>;
+type Input = Pick<OrderRequest, 'status' | 'createdAt' | 'proof' | 'shipping'> & { items?: { productId: string }[] };
 
 export function buildTracking(order: Input, production?: Production | null): Tracking {
   if (order.status === 'iptal' || production?.status === 'iptal') {
@@ -37,13 +41,14 @@ export function buildTracking(order: Input, production?: Production | null): Tra
 
   const at = production?.stageAt ?? {};
   const times = [order.createdAt, at.tasarim ?? order.proof?.sentAt, at.baski, at.paketleme, at.kargoda, at.teslim];
-  const last = TRACK_STEPS.length - 1;
-  const steps = TRACK_STEPS.map((label, i): TrackStep => {
+  const labels: readonly string[] = onlyGifts(order.items) ? GIFT_STEPS : TRACK_STEPS;
+  const last = labels.length - 1;
+  const steps = labels.map((label, i): TrackStep => {
     const state = i < current || (i === current && i === last) ? 'done' : i === current ? 'current' : 'todo';
     return { label, state, ...(state !== 'todo' && times[i] ? { at: times[i] } : {}) };
   });
 
-  let headline: string = current === 0 ? 'Siparişiniz alındı' : TRACK_STEPS[current];
+  let headline: string = current === 0 ? 'Siparişiniz alındı' : labels[current];
   if (current <= 1 && order.proof?.state === 'bekliyor') headline = 'Onayınızı bekliyoruz';
   else if (current <= 1 && order.proof?.state === 'duzeltme') headline = 'Düzeltme isteğiniz bizde';
   else if (current === 1 && order.proof?.state === 'onaylandi') headline = 'Onayınız alındı';
@@ -57,6 +62,7 @@ export function publicOrder(order: OrderRequest, tracking: Tracking) {
     code: orderNo(order),
     tracking,
     shipping: order.shipping,
+    giftOnly: onlyGifts(order.items),
     items: order.items.map((i) => ({ title: i.title, qty: i.qty, color: i.color, twoSided: Boolean(i.back) })),
   };
 }
@@ -65,7 +71,7 @@ export type NextAction = 'machine' | 'advance' | 'proof' | 'remind' | 'shipping'
 export interface NextStep { title: string; hint: string; action: NextAction; label?: string }
 
 /** Yöneticinin bu siparişte şimdi yapması gereken iş. */
-export function nextStep(order: Pick<OrderRequest, 'status' | 'proof' | 'shipping' | 'orderId'>, production: Production | null): NextStep {
+export function nextStep(order: Pick<OrderRequest, 'status' | 'proof' | 'shipping' | 'orderId'> & { items?: { productId: string }[] }, production: Production | null): NextStep {
   const done = (title: string, hint: string): NextStep => ({ title, hint, action: 'none' });
   if (order.status === 'iptal' || production?.status === 'iptal') return done('İptal edildi', 'Bu siparişte yapılacak iş yok.');
   if (order.status === 'tamamlandi' || production?.status === 'teslim') return done('Tamamlandı', 'Sipariş teslim edildi.');
@@ -74,7 +80,7 @@ export function nextStep(order: Pick<OrderRequest, 'status' | 'proof' | 'shippin
   if (!order.orderId) {
     return {
       title: order.proof ? 'Müşteri onayladı' : 'Yeni sipariş',
-      hint: order.proof ? 'Siparişi üretim hattına alın.' : 'Baskı bilgilerini kontrol edin; isterseniz önce önizleme gönderin.',
+      hint: onlyGifts(order.items) ? 'Hazır ürün: stoktan ayırmak için üretim hattına alın.' : order.proof ? 'Siparişi üretim hattına alın.' : 'Baskı bilgilerini kontrol edin; isterseniz önce önizleme gönderin.',
       action: 'machine', label: 'Üretime aktar',
     };
   }

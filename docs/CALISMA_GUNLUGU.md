@@ -2,6 +2,36 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik ayrı deneme alanına alındı
+
+**Neden:** Sahibi, hediyelikle ilgili her şeyin gerçek yönetim panelinden ve müşteri sitesinden ayrı, özel bağlantıyla denenmesini istedi.
+
+**Ne / nasıl:** `/deneme` alanı; gizli bağlantı bir çerez bırakır (anahtar veritabanında, depoda yok). Panel `/admin/hediyelik` yerine `/deneme/panel` (yönetici girişi ister); admin menüsünden kalktı, Stok listesinde yalnız denemede görünür. Yönetici oturumu tek başına artık bölümü göstermez. Deneme siparişine “DENEME SİPARİŞİ” notu düşer. Muhasebe'deki deneme gider kayıtları silindi.
+
+**Sınır:** Ayrı bir kopya değil, aynı site ve veritabanı; deneme siparişi gerçek sipariş listesine düşer ve Telegram bildirimi gider.
+
+## 15 Aralık 2026: Hediyelik satışa hazırlık (beş ekleme)
+
+**Neden:** Sahibi bölümü müşteriye sunmadan önce sitedeki eksiklerin kapatılmasını istedi.
+
+**Ne / nasıl:** Kupa sayfası, sepet ve ana sayfada hediyelik önerisi (tarayıcıda yüklenir, sayfa önbelleği değişmez; `/api/hediyelik/oneri` yalnız satışta olan ürünlerin açık alanlarını döner, bölüm kapalıyken yalnız yöneticiye). Hediyelik sayfasında WhatsApp düğmesi, kargo tarihi, kaydırmalı galeri. Yalnız hediyelik siparişinde baskı/tasarım yazıları ve aşamaları yok. Açıkken ürün sayfaları site haritasında.
+
+**Doğrulama:** Jest, tür denetimi, lint; 375 px ekranda örnek verili geçici sayfayla (sepette taşma bulunup düzeltildi); bağımsız inceleme (düğme stili ve kalan baskı yazıları düzeltildi). Derleme ve gerçek veriyle deneme kota açılınca.
+
+**Açık:** Yayın, uçtan uca deneme siparişi, gerçek stok ve kendi fotoğraflarımız.
+
+## 15 Aralık 2026: Rapordaki hediyelikler deneme olarak girildi
+
+**Neden:** Sahibi rapordaki ürünlerin hepsini fiyat, maliyet, adet, tedarik bilgisi ve fotoğrafıyla panelde görmek istedi.
+
+**Ne / nasıl:** 9 ürün `hediyelikler` koleksiyonuna yazıldı (6 satışta işaretli, 3 "alınmasın" denen satışta değil); bölüm kapalı. Alış maliyetleri `settings/maliyet`, stok sayımı planlanan adetler, giderler "DENEME (alınmadı)" notuyla Muhasebe'de. Fotoğraflar tedarikçi sitelerinden Cloudinary'ye yüklendi. Gerçekte hiçbir ürün alınmadı. Üründe yalnız yöneticiye görünen "Tedarik notu" alanı eklendi (müşteriye giden veride yok).
+
+**Ek (aynı gece):** Panel sadeleşti: ürün başına kart (alış, satış, fark, stok), satıcı adı ve "Satıcıda aç" bağlantısı; form yalnız ekleme/düzenlemede açılır. 375 px ekranda örnek verili geçici sayfayla bakıldı.
+
+**Doğrulama:** Jest, tür denetimi. Yazma sırasında okuma kotası dolu olduğundan panelde henüz bakılmadı.
+
+**Açık:** Not alanının yayını kota açılınca. Deneme kayıtları gerçek alımdan önce silinmeli (`yukle.js --sil`, sahibinin bilgisayarında). Tedarikçi fotoğrafları için izin alınmalı ya da kendi fotoğraflarımız çekilmeli.
+
 ## 15 Aralık 2026: Firestore kotası doldu (açık)
 
 **Neden:** `/admin/hediyelik` "Bir hata oluştu" verdi.

@@ -8,7 +8,7 @@ import { sendTelegramText, telegramReady } from './notify';
 import { getProductsServer } from './products-server';
 import { getTitle } from './product-utils';
 import { giftProductId } from './hediyelik';
-import { listGifts } from './hediyelik-sunucu';
+import { giftsVisible, listGifts } from './hediyelik-sunucu';
 import type { OrderStatus } from './orders-utils';
 import {
   PENDING_STATUSES, applyChange, canonLines, colorKey, isLow, pendingUnits, rowKey, rowName, soldOutMap, stageEffect, stockLines,
@@ -72,7 +72,8 @@ const move = (tx: FirebaseFirestore.Transaction, data: Omit<StockMove, 'id' | 't
 
 /** Ürün adları (bildirim, bot ve panel için). */
 export async function productNames(): Promise<{ id: string; title: string; colors: string[]; image?: string }[]> {
-  const [products, gifts] = await Promise.all([getProductsServer(), listGifts()]);
+  // Bölüm kapalıyken hediyelikler gerçek panelde görünmez; yalnız denemedeki tarayıcıda.
+  const [products, gifts] = await Promise.all([getProductsServer(), giftsVisible().then((v) => (v ? listGifts() : []))]);
   return [
     ...products.map((p) => ({ id: p.id, title: displayTitle(getTitle(p)), colors: (p.colors ?? []).map((c) => colorKey(c.name)), image: p.images?.[0] })),
     ...gifts.map((g) => ({ id: giftProductId(g.id), title: g.title, colors: [], image: g.images[0] })),

@@ -1,3 +1,4 @@
+import HediyeSeridi from '@/components/hediyelik/HediyeSeridi';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -75,6 +76,8 @@ export default async function HomePage() {
             </Suspense>
           </div>
         </section>
+
+        <HediyeSeridi title="Hediyelikler" />
 
         <PrintWall />
 

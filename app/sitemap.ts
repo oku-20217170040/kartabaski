@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { getProductsServer } from '@/lib/products-server';
-import { getGiftsOpen } from '@/lib/hediyelik-sunucu';
+import { getGiftsOpen, listGiftsCached } from '@/lib/hediyelik-sunucu';
+import { giftHref } from '@/lib/hediyelik';
 import { SITE_URL } from '@/lib/site';
 import { SHOWCASE } from '@/lib/vitrin-sablon';
 import { listPublishedPosts } from '@/lib/posts';
@@ -44,8 +45,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const gifts = await getGiftsOpen();
 
+  const giftPages: MetadataRoute.Sitemap = gifts
+    ? (await listGiftsCached().catch(() => [])).filter((g) => g.active).map((g) => ({ url: `${base}${giftHref(g.id)}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.6 }))
+    : [];
+
   return [
     ...(gifts ? [{ url: `${base}/hediyelik`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.7 }] : []),
+    ...giftPages,
     { url: base, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/sablonlar`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/kis`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },

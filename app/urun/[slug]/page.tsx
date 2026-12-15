@@ -6,6 +6,7 @@ import { unstable_cache } from 'next/cache';
 import { getProductBySlugServer, getSimilarProductsServer, getProductsServer } from '@/lib/products-server';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 import ProductDetailClient from './ProductDetailClient';
+import HediyeSeridi from '@/components/hediyelik/HediyeSeridi';
 import { getStandardTiers } from '@/lib/indirim-ayar';
 import { tiersFor } from '@/lib/indirim';
 import ProductReviews from '@/components/ProductReviews';
@@ -162,6 +163,7 @@ export default async function ProductDetailPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }} />
       <ProductDetailClient slug={slug} product={{ ...product, discountTiers: tiersFor(product, standard) }} similar={similar} />
+      <HediyeSeridi />
       <ProductReviews productId={product.id} />
       <RelatedPosts productId={product.id} category={category} />
     </>

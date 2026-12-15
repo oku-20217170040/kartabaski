@@ -17,6 +17,11 @@ export const GiftInputSchema = z.object({
   price: z.number().int('Fiyat tam sayı olmalı').min(1, 'Satış fiyatını yazın').max(100_000),
   images: z.array(z.string().max(200)).max(8),
   active: z.boolean(),
+  /** Yalnız yönetici görür: nereden alındığı. */
+  supplier: z.string().trim().max(100).default(''),
+  supplierUrl: z.union([z.literal(''), z.string().trim().max(300).regex(/^https:\/\//, 'Bağlantı https:// ile başlamalı')]).default(''),
+  /** Yalnız yönetici görür: tedarikçi, bağlantı, alım şartı. Müşteriye giden hiçbir veriye konmaz. */
+  note: z.string().trim().max(1000).default(''),
 });
 export type GiftInput = z.infer<typeof GiftInputSchema>;
 
@@ -44,3 +49,10 @@ export function giftToProduct(gift: Gift, visible: boolean): Product {
     discountTiers: [],
   } as unknown as Product;
 }
+
+/** Öneri şeridine giden alanlar: tedarik bilgisi burada yoktur. */
+export type GiftSuggestion = Pick<Gift, 'id' | 'title' | 'price' | 'images' | 'active'>;
+export const toSuggestion = (g: Gift): GiftSuggestion => ({ id: g.id, title: g.title, price: g.price, images: g.images, active: g.active });
+
+/** Siparişte baskı işi yok mu? Yazılar ve aşama adları buna göre değişir. */
+export const onlyGifts = (items?: { productId: string }[]): boolean => Boolean(items?.length) && items!.every((i) => isGiftId(i.productId));

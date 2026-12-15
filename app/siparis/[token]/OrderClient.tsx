@@ -1,6 +1,7 @@
 'use client';
 
 import { countShapes } from '@/lib/tasarim/model';
+import { onlyGifts } from '@/lib/hediyelik';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -37,6 +38,8 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
     />
   );
 
+  const giftOnly = onlyGifts(order.items);
+
   const waButton = (
     <a
       className="btn btn-primary ord-wa"
@@ -67,7 +70,7 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
                 {waButton}
               </li>
               <li>
-                <p><b>{money(payLeft)} ödemenizi yapın</b> Havale / EFT ile, şimdi ya da tasarımı onayladıktan sonra.</p>
+                <p><b>{money(payLeft)} ödemenizi yapın</b> {giftOnly ? 'Havale / EFT ile.' : 'Havale / EFT ile, şimdi ya da tasarımı onayladıktan sonra.'}</p>
                 <a className="btn btn-pay" href="#odeme">Ödeme yapın</a>
               </li>
             </ol>
@@ -96,6 +99,7 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
           bank={bank}
           proofApproved={proof?.state === 'onaylandi'}
           waHref={waHref}
+          giftOnly={giftOnly}
         />
       )}
       {payLeft !== null && <OdemeCubugu amount={money(payLeft)} />}
@@ -168,7 +172,7 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
         {order.photosDeletedAt && <p>Saklama süresi dolduğu için fotoğraflar silindi.</p>}
 
         <p className="ord-privacy">
-          Fotoğraflarınız yalnız siparişiniz için saklanır. <Link href="/gizlilik">Aydınlatma metni</Link>
+          {giftOnly ? 'Bilgileriniz' : 'Fotoğraflarınız'} yalnız siparişiniz için saklanır. <Link href="/gizlilik">Aydınlatma metni</Link>
         </p>
       </section>
     </div>

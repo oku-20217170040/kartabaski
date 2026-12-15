@@ -6,6 +6,7 @@ import { CheckIcon, CopyIcon, ReceiptArt, WhatsAppIcon } from '@/components/icon
 import { BankAccount, MAX_RECEIPT_BYTES, PaymentView, money } from '@/lib/odeme';
 
 interface Props {
+  giftOnly?: boolean;
   token: string;
   code: string;
   payment: PaymentView;
@@ -21,7 +22,7 @@ const plainAmount = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(
 const when = (ms: number) => new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 /** Sipariş sayfasında havale / EFT ile ödeme: hesap bilgisi, kopyalama, "Ödemeyi yaptım" ve dekont. */
-export default function OdemeKart({ token, code, payment, bank, proofApproved, waHref }: Props) {
+export default function OdemeKart({ token, code, payment, bank, proofApproved, waHref, giftOnly }: Props) {
   const router = useRouter();
   const [copied, setCopied] = useState('');
   const [open, setOpen] = useState(false);
@@ -113,6 +114,8 @@ export default function OdemeKart({ token, code, payment, bank, proofApproved, w
           <p>
             {proofApproved
               ? 'Önizlemeyi onayladınız; ödemeye geçebilirsiniz.'
+              : giftOnly
+              ? 'Şimdi ödeyebilirsiniz. Bu sayfa açık kalır.'
               : 'Şimdi ödeyebilir ya da tasarım önizlemesini onayladıktan sonra ödeyebilirsiniz. Bu sayfa açık kalır.'}
           </p>
         </div>
