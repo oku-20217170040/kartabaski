@@ -4,6 +4,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 ## 15 Aralık 2026: Hediyelik yönetimi panele taşındı, deneme tarayıcısına 3B açılış
 
+**Ek (aynı gün):** Açılıştaki üç nesne artık Blender'da modellendi (`tools/hediye-model/model.py`, çalıştırma satırı dosya başında; çıktı `public/hediye/*.glb`: cam küre + ev + çamlar, altın kutuda mum + tarçın + yıldız anason, kapibara peluş + kırmızı atkı). Kar ve alev hareketi tarayıcıda kalır (`components/mug3d/hediye-nesneler.ts`), cam küre gerçek cam malzemesine çevrilir. Eksik: Blender'da bakılan görüntü yok, kontrol tarayıcıda yapıldı.
+
 **Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
 
 **Ne / nasıl:**

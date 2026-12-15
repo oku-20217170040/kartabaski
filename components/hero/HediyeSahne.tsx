@@ -56,7 +56,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
         setFailed(true);
         return;
       }
-      scene.current.show(kindRef.current);
+      void scene.current.show(kindRef.current).catch(() => {});
       size();
       setReady(true);
       start();
@@ -78,7 +78,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
     };
   }, []);
 
-  useEffect(() => { scene.current?.show(kind); }, [kind, ready]);
+  useEffect(() => { void scene.current?.show(kind).catch(() => {}); }, [kind, ready]);
 
   const down = (e: React.PointerEvent) => {
     drag.current = { ...drag.current, down: true, x: e.clientX, velocity: 0 };
