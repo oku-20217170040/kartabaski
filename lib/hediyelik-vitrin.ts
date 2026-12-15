@@ -1,6 +1,6 @@
 // Deneme açılışındaki seçenekler: hediyelik adından hangi 3B modelin kullanılacağı (saf, testli).
 import type { GiftSuggestion } from './hediyelik';
-import type { GiftKind } from '@/components/mug3d/hediye-nesneler';
+import type { GiftKind } from '@/components/hero/hediye-kareler';
 
 export type ShowcaseGift = GiftSuggestion & { kind: GiftKind };
 

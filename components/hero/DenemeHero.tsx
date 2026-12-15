@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/icons';
 import KupaTuvali from './KupaTuvali';
 import HediyeSahne from './HediyeSahne';
-import type { GiftKind } from '@/components/mug3d/hediye-nesneler';
+import type { GiftKind } from '@/components/hero/hediye-kareler';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 import { giftHref, type GiftSuggestion } from '@/lib/hediyelik';
 import { pickGifts, type ShowcaseGift } from '@/lib/hediyelik-vitrin';

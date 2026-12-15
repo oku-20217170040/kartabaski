@@ -4,7 +4,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 ## 15 Aralık 2026: Hediyelik yönetimi panele taşındı, deneme tarayıcısına 3B açılış
 
-**Ek (aynı gün):** Açılıştaki üç nesne artık Blender'da modellendi (`tools/hediye-model/model.py`, çalıştırma satırı dosya başında; çıktı `public/hediye/*.glb`: cam küre + ev + çamlar, altın kutuda mum + tarçın + yıldız anason, kapibara peluş + kırmızı atkı). Kar ve alev hareketi tarayıcıda kalır (`components/mug3d/hediye-nesneler.ts`), cam küre gerçek cam malzemesine çevrilir. Eksik: Blender'da bakılan görüntü yok, kontrol tarayıcıda yapıldı.
+**Ek (aynı gün):** Açılıştaki üç nesne gerçek zamanlı üç boyuttan çıkarılıp Blender Cycles ile fotogerçekçi çevirmeli karelere çevrildi (`tools/hediye-model/render.py`, çalıştırma satırı dosya başında): cam kubbeli kar küresi (gerçek kırılma), altın kutuda balmumu mum (tarçın, yıldız anason, portakal dilimi), gerçek tüylü kapibara peluş. Her tür 32 kare, 640 px, `public/hediye/<tür>/NN.webp`. Oynatıcı `components/hero/HediyeSahne.tsx`: sürükleyince kareler arasında döner; mum alevi ışıması ve küredeki düşen kar tarayıcıda çizilir (konumlar `hediye-meta.ts`, `HEDIYE_META=1` ile üretilir). Bilgisayarda ekran kartı hızlandırması yok, tam render yaklaşık bir saat sürer. Eski GLB/üç.js nesneleri kaldırıldı.
 
 **Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
 
