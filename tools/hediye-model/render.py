@@ -301,36 +301,36 @@ def build_mum():
     flame.visible_shadow = False
     objs.append(flame)
     objs.append(point('alev-isik', (0.0, 0.0, 0.50), 220, (1.0, 0.68, 0.35), 0.03))
-    lid = lathe('kapak', smooth_profile([(0, 0), (0.545, 0), (0.55, 0.012), (0.55, 0.095), (0.53, 0.108), (0.0, 0.108)], 5), gold, loc=(0.90, 0.12, 0)); objs.append(lid)
-    objs.append(add_torus('kapak-halka', 0.43, 0.012, (0.90, 0.12, 0.108), dgold, ms=96, mi=10))
+    # Kutunun etrafında, yerde: tarçın deste, portakal dilimi, yıldız anason (hepsi 0.9 yarıçap içinde, dönüş tam kutu merkezinden).
     bark = principled('tarcin', lin(0x8b4a24), 0.8); noise_bump(bark, 60, 0.7, 6)
-    for dx, dy, rz in [(-0.06, 0.02, 0.4), (0.02, -0.04, 0.55), (0.01, 0.07, 0.48)]:
-        objs.append(cylinder('tarcin', 0.028, 0.46, (0.90 + dx, 0.12 + dy, 0.138), bark, 24, rot=(0, math.radians(90), rz)))
+    for dx, dy, rz in [(0.0, 0.0, 0.0), (0.03, 0.062, 0.08), (-0.01, -0.058, -0.06)]:
+        objs.append(cylinder('tarcin', 0.028, 0.46, (0.66 + dx, -0.52 + dy, 0.03), bark, 24, rot=(0, math.radians(90), math.radians(35) + rz)))
     twine = principled('ip', lin(0xc9a36a), 0.95); noise_bump(twine, 250, 1.0, 2)
-    objs.append(add_torus('ip', 0.052, 0.008, (0.90, 0.12, 0.138), twine, (0, math.radians(90), 0.5), 48, 8))
+    objs.append(add_torus('ip', 0.058, 0.007, (0.66, -0.52, 0.03), twine, (0, math.radians(90), math.radians(35)), 48, 8))
     pulp = principled('portakal', lin(0xf08a1c), 0.25, 0.0, transmission_weight=0.6, subsurface_weight=0.8, subsurface_scale=0.1)
     pulp.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value = (1.0, 0.4, 0.1)
     rind = principled('kabuk', lin(0xd86a10), 0.5)
     pith = principled('beyaz-zar', lin(0xfff0d8), 0.7)
-    cx, cy, cz = 0.74, -0.10, 0.12
+    cx, cy, cz = -0.72, -0.40, 0.012
     objs.append(cylinder('dilim', 0.13, 0.016, (cx, cy, cz), pulp, 64))
     objs.append(add_torus('kabuk', 0.13, 0.011, (cx, cy, cz), rind, ms=64, mi=10))
     for k in range(10):
-        a = k * math.pi / 5
-        objs.append(box('zar', (0.12, 0.004, 0.017), (cx + 0.06 * math.cos(a), cy + 0.06 * math.sin(a), cz), pith, (0, 0, a)))
+        ang = k * math.pi / 5
+        objs.append(box('zar', (0.12, 0.004, 0.017), (cx + 0.06 * math.cos(ang), cy + 0.06 * math.sin(ang), cz), pith, (0, 0, ang)))
     anise = principled('anason', lin(0x5c3015), 0.5, coat_weight=0.4); noise_bump(anise, 120, 0.5, 4)
     import bmesh
-    bm = bmesh.new()
-    for k in range(8):
-        a = k * math.pi / 4
-        pts = [(0, 0), (0.05 * math.cos(a - 0.45), 0.05 * math.sin(a - 0.45)), (0.17 * math.cos(a), 0.17 * math.sin(a)), (0.05 * math.cos(a + 0.45), 0.05 * math.sin(a + 0.45))]
-        bm.faces.new([bm.verts.new((x, y, 0)) for x, y in pts])
-    me = bpy.data.meshes.new('anason'); bm.to_mesh(me); bm.free()
-    an = link_obj(bpy.data.objects.new('anason', me)); an.location = (1.0, 0.30, 0.138)
-    mo = an.modifiers.new('k', 'SOLIDIFY'); mo.thickness = 0.04
-    bv = an.modifiers.new('b', 'BEVEL'); bv.width = 0.008; bv.segments = 2
-    an.data.materials.append(anise); objs.append(an)
-    return objs, 0.26, 4.3, 0.28
+    for (ax, ay, arot) in [(0.30, -0.80, 0.4), (-0.30, 0.78, 1.1), (0.68, 0.45, 0.2)]:
+        bm = bmesh.new()
+        for k in range(8):
+            ang = k * math.pi / 4
+            pts = [(0, 0), (0.05 * math.cos(ang - 0.45), 0.05 * math.sin(ang - 0.45)), (0.15 * math.cos(ang), 0.15 * math.sin(ang)), (0.05 * math.cos(ang + 0.45), 0.05 * math.sin(ang + 0.45))]
+            bm.faces.new([bm.verts.new((x, y, 0)) for x, y in pts])
+        me = bpy.data.meshes.new('anason'); bm.to_mesh(me); bm.free()
+        an = link_obj(bpy.data.objects.new('anason', me)); an.location = (ax, ay, 0.02); an.rotation_euler = (0, 0, arot)
+        mo = an.modifiers.new('k', 'SOLIDIFY'); mo.thickness = 0.04
+        bv = an.modifiers.new('b', 'BEVEL'); bv.width = 0.008; bv.segments = 2
+        an.data.materials.append(anise); objs.append(an)
+    return objs, 0.22, 4.5, 0.0
 
 
 # --------------------------------------------------------------- kar küresi
@@ -391,9 +391,14 @@ objs, tz, dist, *rest = BUILD[KIND]()
 px = rest[0] if rest else 0.0
 spin = setup_scene(tz, dist, px=px, elev=(16 if KIND == 'mum' else 10))
 parent_all(spin, objs)
+# Kar küresinde yalnız içindeki manzara (ev, çamlar) döner; kaide, cam kubbe ve zemin sabit kalır.
+if KIND == 'kure':
+    for o in objs:
+        if o.name.split('.')[0] in ('kaide', 'halka', 'halka2', 'halka3', 'anahtar', 'anahtar-kanat', 'zemin', 'cam', 'tane'):
+            o.parent = None
 os.makedirs(OUT, exist_ok=True)
 sc = bpy.context.scene
-for i in range(0 if (os.environ.get('HEDIYE_META') or os.environ.get('HEDIYE_GUI')) else FRAMES):
+for i in range(int(os.environ.get('HEDIYE_START', '0')) if not (os.environ.get('HEDIYE_META') or os.environ.get('HEDIYE_GUI')) else FRAMES, FRAMES):
     ang = math.radians(30) if FRAMES == 1 else 2 * math.pi * i / FRAMES
     spin.rotation_euler = (0, 0, ang)
     sc.render.filepath = os.path.join(OUT, '%02d.png' % i)

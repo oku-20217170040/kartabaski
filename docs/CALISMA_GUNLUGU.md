@@ -6,6 +6,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Ek (aynı gün):** Açılıştaki üç nesne gerçek zamanlı üç boyuttan çıkarılıp Blender Cycles ile fotogerçekçi çevirmeli karelere çevrildi (`tools/hediye-model/render.py`, çalıştırma satırı dosya başında): cam kubbeli kar küresi (gerçek kırılma), altın kutuda balmumu mum (tarçın, yıldız anason, portakal dilimi), gerçek tüylü kapibara peluş. Her tür 32 kare, 640 px, `public/hediye/<tür>/NN.webp`. Oynatıcı `components/hero/HediyeSahne.tsx`: sürükleyince kareler arasında döner; mum alevi ışıması ve küredeki düşen kar tarayıcıda çizilir (konumlar `hediye-meta.ts`, `HEDIYE_META=1` ile üretilir). Bilgisayarda ekran kartı hızlandırması yok, tam render yaklaşık bir saat sürer. Eski GLB/üç.js nesneleri kaldırıldı.
 
+**Ek (kesintisiz dönüş):** Oynatıcı komşu iki kareyi karıştırarak akıcı döner (adım adım değil); kar küresi ve mum yavaşça tam tur, peluş iki yana sallanır. Mumda kapak ve süsler kutunun etrafına alındı, dönüş tam kutu ekseninde; kar küresinde yalnız içindeki manzara döner (kaide, cam ve zemin sabit, `render.py` içinde). Peluş ve mum oynatıcıda yakınlaştırılır (`GIFT_ZOOM`). Yarım kalan render için `HEDIYE_START=<kare>` ortam değişkeni eklendi. Doğrulama: tarayıcıda üç nesne de her ölçümde farklı kare çiziyor, kenarda kesik yok. Açık kalan: telefon genişliğinde ve gerçek yönetici girişiyle denenmedi.
+
 **Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
 
 **Ne / nasıl:**
