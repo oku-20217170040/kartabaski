@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik ayrı deneme alanına alındı
+
+**Neden:** Sahibi, hediyelikle ilgili her şeyin gerçek yönetim panelinden ve müşteri sitesinden ayrı, özel bağlantıyla denenmesini istedi.
+
+**Ne / nasıl:** `/deneme` alanı; gizli bağlantı bir çerez bırakır (anahtar veritabanında, depoda yok). Panel `/admin/hediyelik` yerine `/deneme/panel` (yönetici girişi ister); admin menüsünden kalktı, Stok listesinde yalnız denemede görünür. Yönetici oturumu tek başına artık bölümü göstermez. Deneme siparişine “DENEME SİPARİŞİ” notu düşer. Muhasebe'deki deneme gider kayıtları silindi.
+
+**Sınır:** Ayrı bir kopya değil, aynı site ve veritabanı; deneme siparişi gerçek sipariş listesine düşer ve Telegram bildirimi gider.
+
 ## 15 Aralık 2026: Hediyelik satışa hazırlık (beş ekleme)
 
 **Neden:** Sahibi bölümü müşteriye sunmadan önce sitedeki eksiklerin kapatılmasını istedi.

@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/require-admin';
-import { getGiftsOpen, listGiftsCached } from '@/lib/hediyelik-sunucu';
+import { getGiftsOpen, isTrial, listGiftsCached } from '@/lib/hediyelik-sunucu';
 import { toSuggestion } from '@/lib/hediyelik';
 
 export const dynamic = 'force-dynamic';
 
-/** "Yanına ekleyin" önerisi. Bölüm kapalıyken yalnız yöneticiye dolu döner. */
+/** "Yanına ekleyin" önerisi. Bölüm kapalıyken yalnız gizli bağlantıyla gelene dolu döner. */
 export async function GET() {
   const open = await getGiftsOpen();
-  if (!open && !(await getAdminSession())) return NextResponse.json({ gifts: [] });
+  if (!open && !(await isTrial())) return NextResponse.json({ gifts: [] });
   const all = await listGiftsCached().catch(() => []);
   return NextResponse.json({ gifts: all.filter((g) => g.active).map(toSuggestion) });
 }

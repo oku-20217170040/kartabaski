@@ -1,8 +1,9 @@
 import 'server-only';
 
 import { unstable_cache } from 'next/cache';
+import { cookies } from 'next/headers';
+import { TRIAL_COOKIE } from './hediyelik-deneme';
 import { adminDb } from './firebase-admin';
-import { getAdminSession } from './require-admin';
 import { sanitizePublicIds } from './cloudinary-ids';
 import { GiftInputSchema, type Gift, type GiftInput } from './hediyelik';
 
@@ -26,13 +27,30 @@ const cachedOpen = unstable_cache(readGiftsOpen, ['hediyelik-acik'], { tags: ['h
 export const getGiftsOpen = (): Promise<boolean> => cachedOpen().catch(() => false);
 
 export async function writeGiftsOpen(open: boolean): Promise<void> {
-  await settings().set({ open, updatedAt: Date.now() });
+  await settings().set({ open, updatedAt: Date.now() }, { merge: true });
 }
 
-/** Kapalıyken bölümü yalnız yönetici görür (deneme için). */
+const cachedKey = unstable_cache(
+  async (): Promise<string> => String((await settings().get()).data()?.anahtar ?? ''),
+  ['hediyelik-anahtar'], { tags: ['hediyelik'], revalidate: 3600 },
+);
+
+export async function isTrialKey(value: string | undefined): Promise<boolean> {
+  if (!value || value.length < 20) return false;
+  return (await cachedKey().catch(() => '')) === value;
+}
+
+/** Bu tarayıcı gizli bağlantıyı açtı mı? İstek dışında (bot, zamanlayıcı) her zaman hayır. */
+export async function isTrial(): Promise<boolean> {
+  let value: string | undefined;
+  try { value = cookies().get(TRIAL_COOKIE)?.value; } catch { return false; }
+  return isTrialKey(value);
+}
+
+/** Kapalıyken bölümü yalnız gizli bağlantıyla gelen görür. */
 export async function giftsVisible(): Promise<boolean> {
   if (await readGiftsOpen().catch(() => false)) return true;
-  return Boolean(await getAdminSession());
+  return isTrial();
 }
 
 export async function listGifts(): Promise<Gift[]> {

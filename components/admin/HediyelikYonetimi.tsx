@@ -11,7 +11,7 @@ import { cloudinaryThumb } from '@/lib/format';
 const EMPTY = { id: undefined as string | undefined, title: '', description: '', price: '', cost: '', images: [] as string[], active: true, note: '', supplier: '', supplierUrl: '' };
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
 
-export default function HediyelikAdminPage() {
+export default function HediyelikYonetimi() {
   const toast = useToast();
   const [data, setData] = useState<GiftPage | null>(null);
   const [form, setForm] = useState(EMPTY);
@@ -22,7 +22,7 @@ export default function HediyelikAdminPage() {
   const load = useCallback(() => getGiftPageAction().then(setData).catch((e) => setError(errorMessage(e))), []);
   useEffect(() => { void load(); }, [load]);
 
-  if (error) return <div className="adm-alert" role="alert">{error}</div>;
+  if (error) return <div className="adm-alert" role="alert">{error} <a href="/admin/login">Yönetici girişi yapın</a>, sonra bu sayfaya dönün.</div>;
   if (!data) return <p>Yükleniyor…</p>;
 
   const run = async (task: () => Promise<void>) => {
@@ -80,7 +80,7 @@ export default function HediyelikAdminPage() {
         <p className="adm-card-sub">
           {data.open
             ? 'Menüde “Hediyelik” görünür ve ürünler satın alınabilir.'
-            : 'Müşteri göremez. Siz giriş yapmışken sayfayı açıp deneyebilirsiniz.'}
+            : 'Müşteri göremez. Yalnız gizli bağlantıyı açan tarayıcı görür.'}
           {' '}<Link href="/hediyelik" target="_blank">Sayfaya bak</Link>
         </p>
         <button type="button" className={data.open ? 'btn btn-secondary' : 'btn btn-primary'} disabled={busy} onClick={toggle}>
@@ -150,7 +150,8 @@ export default function HediyelikAdminPage() {
       )}
 
       <h2 className="adm-card-title">Ürünler ({data.gifts.length})</h2>
-      <p className="adm-card-sub">Stok adetlerini <Link href="/admin/stok">Stok</Link> sayfasından değiştirebilirsiniz.</p>
+      <p className="adm-card-sub">Stok adetlerini <Link href="/admin/stok">Stok</Link> sayfasından (bu tarayıcıda deneme açıkken) değiştirebilirsiniz.</p>
+      {data.gifts.some((g) => g.cost && g.adet) && <p>Planlanan alım tutarı: <b>{Math.round(data.gifts.reduce((n, g) => n + (g.cost ?? 0) * (g.adet ?? 0), 0)).toLocaleString('tr-TR')}₺</b> (deneme; muhasebeye yazılmaz)</p>}
       {data.gifts.length === 0 ? <p>Henüz ürün yok.</p> : <HediyelikListesi gifts={data.gifts} busy={busy} onEdit={edit} onDelete={remove} />}
     </>
   );

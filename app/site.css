@@ -941,3 +941,5 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .hediye-galeri-kucuk button { width: 64px; height: 64px; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; }
 .hediye-galeri-kucuk button[aria-pressed='true'] { border-color: var(--brand); }
 .hediye-galeri-kucuk img { width: 100%; height: 100%; object-fit: cover; }
+
+.deneme-yollar { display: grid; gap: 12px; max-width: 420px; }
