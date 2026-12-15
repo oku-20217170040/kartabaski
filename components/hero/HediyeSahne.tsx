@@ -68,7 +68,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
         if (!calm) auto += dt * 0.55;
       }
       // Peluşun yüzü hep görünsün: tam tur yerine iki yana sallanır.
-      const angle = (k === 'pelus' ? 0.4 + Math.sin(auto * 1.3) * 0.25 : auto) + d.offset;
+      const angle = (k === 'pelus' ? 0.55 + Math.sin(auto * 1.3) * 0.5 : auto) + d.offset;
       const turn = ((angle / (Math.PI * 2)) % 1 + 1) % 1;
       let idx = Math.round(turn * GIFT_FRAMES) % GIFT_FRAMES;
       // Kare henüz inmediyse en yakın inmiş kare gösterilir.
