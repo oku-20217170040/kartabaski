@@ -21,7 +21,7 @@ export default async function DenemePage() {
           </header>
           <section className="section-tight deneme-yollar">
             <Link href="/hediyelik" className="btn btn-primary btn-block">Müşteri gibi gez</Link>
-            <Link href="/deneme/panel" className="btn btn-outline btn-block">Ürünleri yönet (yönetici girişi ister)</Link>
+            <Link href="/deneme/panel" className="btn btn-outline btn-block">Ürünleri yönet (panelde, yönetici girişi ister)</Link>
             <a href="/deneme/cikis" className="btn btn-outline btn-block">Denemeden çık</a>
             <p>Deneme sırasında verdiğiniz sipariş gerçek sipariş listesine “DENEME SİPARİŞİ” notuyla düşer; denemeden sonra silin.</p>
           </section>

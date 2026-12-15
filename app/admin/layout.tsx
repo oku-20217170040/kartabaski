@@ -6,14 +6,15 @@ import Link from 'next/link';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
 import LogoSVG from '@/components/LogoSVG';
 import { ToastProvider } from '@/components/admin/Toast';
+import { TRIAL_MARK } from '@/lib/hediyelik-deneme';
 import { countNewOrderRequestsAction } from '@/lib/actions-siparis';
 import { setNoTrack } from '@/lib/analytics-client';
 import {
-  ADMIN_GROUPS, SOCIAL_LINKS, adminPageTitle, filterAdminLinks, inSocial as isSocialPath, isLinkActive,
+  adminGroupsFor, SOCIAL_LINKS, adminPageTitle, filterAdminLinks, inSocial as isSocialPath, isLinkActive,
   type AdminIconKey, type AdminLink,
 } from '@/lib/admin-nav';
 import {
-  IconDashboard, IconBox, IconPalette, IconLogout, IconClose, IconChart, IconWallet, IconCog, IconSparkles,
+  IconDashboard, IconGift, IconBox, IconPalette, IconLogout, IconClose, IconChart, IconWallet, IconCog, IconSparkles,
   IconCart, IconMessage, IconMegaphone, IconPen, IconGlobe, IconInstagram, IconFacebook, IconThreads,
   IconTelegram, IconPinterest, IconTikTok, IconSearch, IconExternal, IconMenu,
 } from '@/components/admin/icons';
@@ -22,7 +23,7 @@ import './mobile.css';
 
 const ICONS: Record<AdminIconKey, (p: { size?: number }) => JSX.Element> = {
   dashboard: IconDashboard, chart: IconChart, wallet: IconWallet, box: IconBox, palette: IconPalette, cog: IconCog,
-  sparkles: IconSparkles, cart: IconCart, message: IconMessage, megaphone: IconMegaphone, pen: IconPen, globe: IconGlobe,
+  sparkles: IconSparkles, gift: IconGift, cart: IconCart, message: IconMessage, megaphone: IconMegaphone, pen: IconPen, globe: IconGlobe,
   instagram: IconInstagram, facebook: IconFacebook, threads: IconThreads, telegram: IconTelegram,
   pinterest: IconPinterest, tiktok: IconTikTok,
 };
@@ -53,6 +54,9 @@ function AdminShell({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [navQuery, setNavQuery] = useState('');
   const [newOrderCount, setNewOrderCount] = useState(0);
+  // Yalnız gizli bağlantıyı açan tarayıcıda menüde Hediyelik görünür (yetki vermez; sayfa sunucuda ayrıca denetler).
+  const [trial, setTrial] = useState(false);
+  useEffect(() => { setTrial(document.cookie.includes(`${TRIAL_MARK}=1`)); }, []);
 
   useEffect(() => {
     if (!loading && !isAdmin && pathname !== '/admin/login') router.replace('/admin/login');
@@ -80,7 +84,8 @@ function AdminShell({ children }: { children: ReactNode }) {
     document.title = newOrderCount > 0 ? `(${newOrderCount}) ${base}` : base;
   }, [newOrderCount, pathname]);
 
-  const filteredLinks = useMemo(() => filterAdminLinks(navQuery), [navQuery]);
+  const filteredLinks = useMemo(() => filterAdminLinks(navQuery, trial), [navQuery, trial]);
+  const groups = useMemo(() => adminGroupsFor(trial), [trial]);
   const socialNav = useRef<HTMLElement>(null);
 
   // Dar ekranda sosyal medya şeridi etkin sayfayı gösterecek kadar kayar.
@@ -150,7 +155,7 @@ function AdminShell({ children }: { children: ReactNode }) {
             {filteredLinks.length > 0 ? filteredLinks.map((l) => renderLink(l, true)) : <div className="adm-nav-empty">Eşleşen sayfa yok</div>}
           </div>
         ) : (
-          ADMIN_GROUPS.map((g) => (
+          groups.map((g) => (
             <div key={g.id} className="adm-nav-group">
               <div className="adm-nav-group-title">{g.title}</div>
               {g.items.map((l) => (

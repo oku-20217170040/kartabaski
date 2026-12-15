@@ -6,12 +6,15 @@ import BoyHero from './BoyHero';
 import HepsiHero from './HepsiHero';
 import RafHero from './RafHero';
 import { ArrowRightIcon } from '@/components/icons';
+import DenemeHeroSecici from './DenemeHeroSecici';
 
 interface Props {
   id: HeroId;
   kupalar: HeroKupa[];
   season: boolean;
   lowestPrice: number | null;
+  /** Panelden hero seçeneğini önizlerken deneme açılışı araya girmez. */
+  preview?: boolean;
 }
 
 /** Açılış ekranı ve altında "devamı aşağıda" şeridi: ziyaretçi ürünlerin aşağıda olduğunu görsün. */
@@ -19,7 +22,7 @@ export default function Hero(props: Props) {
   const count = props.kupalar.length;
   return (
     <>
-      <Secili {...props} />
+      {props.preview ? <Secili {...props} /> : <DenemeHeroSecici kupalar={props.kupalar}><Secili {...props} /></DenemeHeroSecici>}
       <Link className="vitrin-asagi" href="/#urunler">
         <span>{count > 1 ? `Aşağıda ${count} kupa, fiyatlarıyla` : 'Aşağıda bütün kupalar, fiyatlarıyla'}</span>
         <ArrowRightIcon size={20} />

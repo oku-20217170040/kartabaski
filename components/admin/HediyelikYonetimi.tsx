@@ -1,26 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { uploadFiles } from '@/components/admin/upload';
-import { deleteGiftAction, getGiftPageAction, saveGiftAction, setGiftsOpenAction, type GiftPage } from '@/lib/actions-hediyelik';
+import { deleteGiftAction, getGiftPageAction, saveGiftAction, setGiftActiveAction, setGiftsOpenAction, type GiftPage } from '@/lib/actions-hediyelik';
 import HediyelikListesi, { type GiftRow } from '@/components/admin/HediyelikListesi';
-import { cloudinaryThumb } from '@/lib/format';
+import HediyelikCekmece, { EMPTY_FORM, type GiftForm } from '@/components/admin/HediyelikCekmece';
+import { filterGifts, sortGifts, summarize, tl, type GiftFilter } from '@/lib/hediyelik-panel';
 
-const EMPTY = { id: undefined as string | undefined, title: '', description: '', price: '', cost: '', images: [] as string[], active: true, note: '', supplier: '', supplierUrl: '' };
-const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
+const FILTERS: { id: GiftFilter; label: string }[] = [
+  { id: 'hepsi', label: 'Hepsi' }, { id: 'satista', label: 'Satışta' }, { id: 'degil', label: 'Satışta değil' }, { id: 'az', label: 'Az kalan' },
+];
 
 export default function HediyelikYonetimi() {
   const toast = useToast();
   const [data, setData] = useState<GiftPage | null>(null);
-  const [form, setForm] = useState(EMPTY);
-  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<GiftForm | null>(null);
+  const [saved, setSaved] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<GiftFilter>('hepsi');
 
   const load = useCallback(() => getGiftPageAction().then(setData).catch((e) => setError(errorMessage(e))), []);
   useEffect(() => { void load(); }, [load]);
+
+  const gifts = useMemo(() => data?.gifts ?? [], [data]);
+  const summary = useMemo(() => summarize(gifts), [gifts]);
+  const shown = useMemo(() => sortGifts(filterGifts(gifts, query, filter)), [gifts, query, filter]);
+  const count = (f: GiftFilter) => filterGifts(gifts, '', f).length;
 
   if (error) return <div className="adm-alert" role="alert">{error} <a href="/admin/login">Yönetici girişi yapın</a>, sonra bu sayfaya dönün.</div>;
   if (!data) return <p>Yükleniyor…</p>;
@@ -29,7 +38,8 @@ export default function HediyelikYonetimi() {
     setBusy(true);
     try {
       await task();
-      await load();
+      // Yenileme hatası kaydı geri almaz: sayfa kalır, uyarı çıkar.
+      await getGiftPageAction().then(setData).catch(() => toast.error('Kaydedildi ama liste yenilenemedi. Sayfayı yenileyin.'));
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -37,122 +47,99 @@ export default function HediyelikYonetimi() {
     }
   };
 
-  const save = () => run(async () => {
+  const open = (f: GiftForm) => { setForm(f); setSaved(JSON.stringify(f)); };
+  const dirty = form !== null && JSON.stringify(form) !== saved;
+
+  const save = () => form && run(async () => {
     const { error: problem } = await saveGiftAction(
       { title: form.title, description: form.description, price: Number(form.price), images: form.images, active: form.active, note: form.note, supplier: form.supplier, supplierUrl: form.supplierUrl },
       Number(form.cost),
       form.id,
     );
     if (problem) throw new Error(problem);
-    setForm(EMPTY);
-    setEditing(false);
+    setForm(null);
     toast.success('Ürün kaydedildi.');
   });
 
   const addImages = (files: File[]) => run(async () => {
     const { ids, failures } = await uploadFiles(files);
-    setForm((f) => ({ ...f, images: [...f.images, ...ids].slice(0, 8) }));
+    setForm((f) => (f ? { ...f, images: [...f.images, ...ids].slice(0, 8) } : f));
     if (failures.length) throw new Error(failures.map((x) => `${x.name}: ${x.message}`).join(', '));
   });
 
-  const edit = (g: GiftRow) => {
-    setForm({ id: g.id, title: g.title, description: g.description, price: String(g.price), cost: g.cost ? String(g.cost) : '', images: g.images, active: g.active, note: g.note, supplier: g.supplier, supplierUrl: g.supplierUrl });
-    setEditing(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const edit = (g: GiftRow) => open({ id: g.id, title: g.title, description: g.description, price: String(g.price), cost: g.cost ? String(g.cost) : '', images: g.images, active: g.active, note: g.note, supplier: g.supplier, supplierUrl: g.supplierUrl });
+
+  const remove = () => {
+    if (form?.id && window.confirm(`“${form.title}” silinsin mi? Geri alınamaz.`)) void run(async () => { await deleteGiftAction(form.id!); setForm(null); });
   };
 
-  const remove = (g: GiftRow) => {
-    if (window.confirm(`“${g.title}” silinsin mi? Geri alınamaz.`)) void run(() => deleteGiftAction(g.id));
-  };
+  const toggleSale = (g: GiftRow) => run(async () => { await setGiftActiveAction(g.id, !g.active); });
 
-  const toggle = () => {
-    if (window.confirm(data.open ? 'Hediyelik bölümü kapatılsın mı?' : 'Hediyelik bölümü müşterilere açılsın mı?')) {
+  const toggleOpen = () => {
+    if (window.confirm(data.open ? 'Hediyelik bölümü kapatılsın mı?' : 'Hediyelik bölümü müşterilere açılsın mı? Bütün müşteriler görür.')) {
       void run(() => setGiftsOpenAction(!data.open));
     }
   };
 
   return (
-    <>
-      <div className="admin-header"><h1>Hediyelik</h1></div>
+    <div className="hd-page">
+      <div className="hd-top">
+        <div>
+          <h1>Hediyelik <span className="hd-chip">Deneme</span></h1>
+          <p className="hd-sub">Kupaların yanında satılan hazır ürünler. Bu sayfayı yalnız gizli bağlantıyı açan tarayıcı görür.</p>
+        </div>
+        <button type="button" className="btn btn-primary hd-add" onClick={() => open(EMPTY_FORM)}>Ürün ekle</button>
+      </div>
 
-      <div className="card adm-card-pad adm-indirim-card">
-        <h2 className="adm-card-title">{data.open ? 'Bölüm müşterilere açık' : 'Bölüm kapalı'}</h2>
-        <p className="adm-card-sub">
-          {data.open
-            ? 'Menüde “Hediyelik” görünür ve ürünler satın alınabilir.'
-            : 'Müşteri göremez. Yalnız gizli bağlantıyı açan tarayıcı görür.'}
-          {' '}<Link href="/hediyelik" target="_blank">Sayfaya bak</Link>
-        </p>
-        <button type="button" className={data.open ? 'btn btn-secondary' : 'btn btn-primary'} disabled={busy} onClick={toggle}>
-          {data.open ? 'Bölümü kapat' : 'Müşterilere aç'}
+      <div className={data.open ? 'hd-state is-open' : 'hd-state'}>
+        <div>
+          <b>{data.open ? 'Müşterilere açık' : 'Müşterilere kapalı'}</b>
+          <span>{data.open ? 'Menüde görünür, ürünler satın alınabilir.' : 'Müşteri göremez; yalnız gizli bağlantıyı açan tarayıcı görür.'} <Link href="/hediyelik" target="_blank">Sayfaya bak</Link></span>
+        </div>
+        <button type="button" role="switch" aria-checked={data.open} className={data.open ? 'hd-switch is-on' : 'hd-switch'} disabled={busy} onClick={toggleOpen} aria-label="Bölümü müşterilere aç ya da kapat">
+          <span aria-hidden="true" /><em>{data.open ? 'Açık' : 'Kapalı'}</em>
         </button>
       </div>
 
-      {!editing && (
-        <button type="button" className="btn btn-primary adm-gift-new" onClick={() => { setForm(EMPTY); setEditing(true); }}>Yeni ürün ekle</button>
-      )}
+      <dl className="hd-stats">
+        <div><dt>Ürün</dt><dd>{summary.total}</dd></div>
+        <div><dt>Satışta</dt><dd>{summary.onSale}</dd></div>
+        <div><dt>Planlanan alım</dt><dd>{tl(summary.plannedBuy)}</dd></div>
+        <div><dt>Ort. kâr payı</dt><dd>{summary.avgMargin !== null ? `%${summary.avgMargin}` : '—'}</dd></div>
+      </dl>
+      <p className="hd-note">Planlanan alım denemedir; muhasebeye yazılmaz. Stok adedini <Link href="/admin/stok">Stok</Link> sayfasından değiştirirsiniz.</p>
 
-      {editing && (
-      <div className="card adm-card-pad adm-indirim-card">
-        <h2 className="adm-card-title">{form.id ? 'Ürünü düzenle' : 'Yeni ürün'}</h2>
-        <label className="adm-gift-field">
-          <span>Ürün adı</span>
-          <input className="form-input" maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Açıklama (pil, ölçü gibi bilgileri yazın)</span>
-          <textarea className="form-input" rows={4} maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Satış fiyatı (₺)</span>
-          <input className="form-input" inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: digits(e.target.value) })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Alış maliyeti (₺, yalnız siz görürsünüz)</span>
-          <input className="form-input" inputMode="numeric" value={form.cost} onChange={(e) => setForm({ ...form, cost: digits(e.target.value) })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Alındığı yer (yalnız siz görürsünüz)</span>
-          <input className="form-input" maxLength={100} value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Satıcıdaki ürün bağlantısı</span>
-          <input className="form-input" type="url" inputMode="url" maxLength={300} placeholder="https://" value={form.supplierUrl} onChange={(e) => setForm({ ...form, supplierUrl: e.target.value })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Tedarik notu (yalnız siz görürsünüz)</span>
-          <textarea className="form-input" rows={4} maxLength={1000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-        </label>
-        <label className="adm-gift-field">
-          <span>Fotoğraflar (en fazla 8)</span>
-          <input type="file" accept="image/*" multiple disabled={busy} onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ''; void addImages(files); }} />
-        </label>
-        {form.images.length > 0 && (
-          <ul className="adm-gift-images">
-            {form.images.map((id) => (
-              <li key={id}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cloudinaryThumb(id)} alt="" />
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setForm({ ...form, images: form.images.filter((x) => x !== id) })}>Kaldır</button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <label className="adm-gift-check">
-          <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
-          <span>Satışta</span>
-        </label>
-        <div className="adm-gift-actions">
-          <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Bekleyin…' : 'Kaydet'}</button>
-          <button type="button" className="btn btn-secondary" onClick={() => { setForm(EMPTY); setEditing(false); }} disabled={busy}>Vazgeç</button>
+      <div className="hd-tools">
+        <input className="form-input hd-search" type="search" placeholder="Ürün ya da satıcı ara" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Ürün ara" />
+        <div className="hd-seg" role="tablist" aria-label="Süzgeç">
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={filter === f.id ? 'is-on' : undefined} onClick={() => setFilter(f.id)}>
+              {f.label} <small>{count(f.id)}</small>
+            </button>
+          ))}
         </div>
       </div>
+
+      {gifts.length === 0 ? (
+        <div className="hd-empty"><b>Henüz ürün yok</b><p>İlk hediyelik ürününüzü ekleyin.</p><button type="button" className="btn btn-primary" onClick={() => open(EMPTY_FORM)}>Ürün ekle</button></div>
+      ) : shown.length === 0 ? (
+        <div className="hd-empty"><b>Eşleşen ürün yok</b><p>Aramayı ya da süzgeci değiştirin.</p></div>
+      ) : (
+        <HediyelikListesi gifts={shown} busy={busy} onEdit={edit} onToggle={toggleSale} />
       )}
 
-      <h2 className="adm-card-title">Ürünler ({data.gifts.length})</h2>
-      <p className="adm-card-sub">Stok adetlerini <Link href="/admin/stok">Stok</Link> sayfasından (bu tarayıcıda deneme açıkken) değiştirebilirsiniz.</p>
-      {data.gifts.some((g) => g.cost && g.adet) && <p>Planlanan alım tutarı: <b>{Math.round(data.gifts.reduce((n, g) => n + (g.cost ?? 0) * (g.adet ?? 0), 0)).toLocaleString('tr-TR')}₺</b> (deneme; muhasebeye yazılmaz)</p>}
-      {data.gifts.length === 0 ? <p>Henüz ürün yok.</p> : <HediyelikListesi gifts={data.gifts} busy={busy} onEdit={edit} onDelete={remove} />}
-    </>
+      {form && (
+        <HediyelikCekmece
+          form={form}
+          setForm={setForm as (f: GiftForm) => void}
+          busy={busy}
+          dirty={dirty}
+          onSave={save}
+          onClose={() => setForm(null)}
+          onDelete={form.id ? remove : undefined}
+          onImages={addImages}
+        />
+      )}
+    </div>
   );
 }
