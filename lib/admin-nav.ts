@@ -2,7 +2,7 @@
 
 export type AdminIconKey =
   | 'dashboard' | 'chart' | 'wallet' | 'box' | 'palette' | 'cog' | 'sparkles'
-  | 'cart' | 'message' | 'megaphone' | 'pen' | 'globe'
+  | 'gift' | 'cart' | 'message' | 'megaphone' | 'pen' | 'globe'
   | 'instagram' | 'facebook' | 'threads' | 'telegram' | 'pinterest' | 'tiktok';
 
 export interface AdminLink {
@@ -71,6 +71,21 @@ export const SOCIAL_LINKS: AdminLink[] = [
   { href: '/admin/tiktok', label: 'TikTok', icon: 'tiktok', desc: 'Fotoğraf gönderileri' },
 ];
 
+/** Yalnız gizli bağlantıyı açan tarayıcıda, menüde Stok'un altında görünür. */
+export const TRIAL_LINK: AdminLink = { href: '/admin/hediyelik', label: 'Hediyelik', icon: 'gift', desc: 'Hazır hediyelik ürünler (deneme)' };
+
+/** Deneme tarayıcısında Katalog grubuna Hediyelik eklenir; başka tarayıcıda menü aynı kalır. */
+export function adminGroupsFor(trial: boolean): AdminGroup[] {
+  if (!trial) return ADMIN_GROUPS;
+  return ADMIN_GROUPS.map((g) => {
+    if (g.id !== 'catalog') return g;
+    const at = g.items.findIndex((l) => l.href === '/admin/stok');
+    const items = [...g.items];
+    items.splice(at < 0 ? items.length : at + 1, 0, TRIAL_LINK);
+    return { ...g, items };
+  });
+}
+
 export const ADMIN_LINKS: AdminLink[] = ADMIN_GROUPS.flatMap((g) => g.items).filter((l) => !l.socialGroup);
 
 export function isLinkActive(path: string, l: { href: string; exact?: boolean }): boolean {
@@ -80,12 +95,12 @@ export function isLinkActive(path: string, l: { href: string; exact?: boolean })
 export const inSocial = (path: string): boolean => SOCIAL_LINKS.some((l) => isLinkActive(path, l));
 
 /** Yan menüde anlık arama (Türkçe duyarlı). */
-export function filterAdminLinks(query: string): AdminLink[] {
+export function filterAdminLinks(query: string, trial = false): AdminLink[] {
   const q = query.trim().toLocaleLowerCase('tr-TR');
   if (!q) return [];
   const seen = new Set<string>();
   const out: AdminLink[] = [];
-  for (const item of [...ADMIN_GROUPS.flatMap((g) => g.items), ...SOCIAL_LINKS]) {
+  for (const item of [...adminGroupsFor(trial).flatMap((g) => g.items), ...SOCIAL_LINKS]) {
     if (seen.has(item.href)) continue;
     const hay = `${item.label} ${item.desc ?? ''} ${item.href}`.toLocaleLowerCase('tr-TR');
     if (hay.includes(q)) { seen.add(item.href); out.push(item); }
@@ -96,7 +111,7 @@ export function filterAdminLinks(query: string): AdminLink[] {
 /** Mobil üst başlık: en uzun eşleşen bağlantının adı. */
 export function adminPageTitle(path: string): string {
   let best: AdminLink | null = null;
-  for (const l of [...ADMIN_LINKS, ...SOCIAL_LINKS]) {
+  for (const l of [...ADMIN_LINKS, TRIAL_LINK, ...SOCIAL_LINKS]) {
     if (!isLinkActive(path, l)) continue;
     if (!best || l.href.length > best.href.length) best = l;
   }

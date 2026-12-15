@@ -2,6 +2,19 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 15 Aralık 2026: Hediyelik yönetimi panele taşındı, deneme tarayıcısına 3B açılış
+
+**Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
+
+**Ne / nasıl:**
+- Yan menüde Katalog grubunda Stok'un altına "Hediyelik" (Deneme) bağlantısı; yalnız `karta-deneme-gorunum` çerezi olan tarayıcıda görünür (`adminGroupsFor`, `lib/admin-nav.ts`). Sayfa `/admin/hediyelik` sunucuda `isTrial()` ile ayrıca korunur (çerez yetki vermez); eski `/deneme/panel` oraya yönlenir.
+- Sayfa yeniden yapıldı: bölümü açıp kapatan anahtar, özet kutuları (ürün, satışta, planlanan alım, ortalama kâr payı), arama ve süzgeçler (Hepsi / Satışta / Satışta değil / Az kalan), masaüstünde satır, telefonda kart; satırdan tek dokunuşla "Satışta" anahtarı (`setGiftActiveAction`); düzenleme masaüstünde sağdan çekmece, telefonda alttan açılan sayfa, kâr canlı hesaplanır, kaydet düğmesi sabit, fotoğrafta "kapak yap". Kurallar `lib/hediyelik-panel.ts` (testli), stil `app/admin/hediyelik.css`.
+- Ana sayfa: deneme çerezli tarayıcıda hero'nun yerine "seçmeli sahne" geçer (`components/hero/DenemeHero*.tsx`): kupa, kar küresi, mum, peluş çipleri; ortadaki nesne three.js ile döner, parmakla çevrilir. Kar küresi, mum ve peluş kodla üretilmiş basit biçimlerdir (`components/mug3d/hediye-nesneler.ts`; Blender bu oturumda bağlanmadı, ileride Blender modelleriyle değiştirilebilir). Çipler `/api/hediyelik/oneri` verisinden ad kuralıyla seçilir (`lib/hediyelik-vitrin.ts`). Herkes için sayfa aynı ve önbellekli kalır; değişim tarayıcıda çerezle olur. Altta "aşağıda kupalar" şeridi aynı.
+
+**Doğrulama:** Jest 1088 geçti (yeni testler: kâr payı, özet, arama, süzgeç, menü, çip seçimi); lint temiz; geçici örnek verili sayfalarla 360×640'ta ve masaüstünde hero (dört çip, taşma yok, tek ekrana sığıyor) ve panel (kart, anahtar, alttan açılan düzenleme, masaüstü çekmece) ekranda görüldü. Gerçek veriyle, gerçek giriş ve kayıtla deneme yayından sonra yapılmadı.
+
+**Açık:** Gerçek giriş yapılmış panelde kayıt, silme ve fotoğraf yükleme canlıda denenmeli. Nesneler basit; Blender modelleri ve ürün fotoğrafı kalitesi sonra. Hediyelik bölümü hâlâ kapalı.
+
 ## 15 Aralık 2026: Hediyelik ayrı deneme alanına alındı
 
 **Neden:** Sahibi, hediyelikle ilgili her şeyin gerçek yönetim panelinden ve müşteri sitesinden ayrı, özel bağlantıyla denenmesini istedi.

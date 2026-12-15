@@ -16,7 +16,7 @@ export default async function HeroOnizleme({ params }: { params: { id: string } 
     <>
       <Navbar />
       <main id="icerik">
-        <Hero id={params.id} {...data} />
+        <Hero id={params.id} {...data} preview />
       </main>
     </>
   );
