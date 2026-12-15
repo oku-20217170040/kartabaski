@@ -105,7 +105,7 @@ def setup_scene(target_z, dist, lens=70, elev=10, px=0.0):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     cy = sc.cycles
-    cy.device = 'CPU'; cy.samples = SAMPLES; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_prefilter = 'ACCURATE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+    cy.device = 'CPU'; cy.samples = SAMPLES if KIND == 'mum' else min(SAMPLES, 32); cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_prefilter = 'ACCURATE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     cy.max_bounces = 12; cy.transmission_bounces = 12; cy.glossy_bounces = 6; cy.diffuse_bounces = 4; cy.transparent_max_bounces = 12
     cy.sample_clamp_indirect = 4.0; cy.caustics_reflective = False; cy.caustics_refractive = False
     sc.render.resolution_x = sc.render.resolution_y = PX
@@ -398,10 +398,19 @@ if KIND == 'kure':
             o.parent = None
 os.makedirs(OUT, exist_ok=True)
 sc = bpy.context.scene
+# Yalnız nesnenin olduğu bölge render edilir (boş yerler saydam kalır): süre kısalır, görüntü aynı. Değerler 640px karede piksel (sol, üst, sağ, alt).
+BORDER = {'kure': (60, 90, 610, 640), 'pelus': (0, 140, 640, 530)}
+if KIND in BORDER and not os.environ.get('HEDIYE_NOBORDER'):
+    bx0, by0, bx1, by1 = BORDER[KIND]
+    sc.render.use_border = True; sc.render.use_crop_to_border = False
+    sc.render.border_min_x = bx0 / 640; sc.render.border_max_x = bx1 / 640
+    sc.render.border_min_y = 1 - by1 / 640; sc.render.border_max_y = 1 - by0 / 640
 for i in range(int(os.environ.get('HEDIYE_START', '0')) if not (os.environ.get('HEDIYE_META') or os.environ.get('HEDIYE_GUI')) else FRAMES, FRAMES):
     ang = math.radians(30) if FRAMES == 1 else 2 * math.pi * i / FRAMES
     spin.rotation_euler = (0, 0, ang)
-    sc.render.filepath = os.path.join(OUT, '%02d.png' % i)
+    sc.render.filepath = os.path.join(OUT, '%03d.png' % i)
+    if os.path.exists(sc.render.filepath) and os.path.getsize(sc.render.filepath) > 1000:
+        continue  # kaldığı yerden devam (elektrik kesintisine karşı)
     bpy.ops.render.render(write_still=True)
     print('KARE', i, flush=True)
 

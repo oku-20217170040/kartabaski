@@ -4,24 +4,58 @@ import { useEffect, useRef, useState } from 'react';
 import { frameUrl, GIFT_FRAMES, type GiftKind } from './hediye-kareler';
 import { GIFT_META } from './hediye-meta';
 
-const cache = new Map<GiftKind, HTMLImageElement[]>();
+type Store = { blobs: (Blob | null)[]; maps: Map<number, ImageBitmap>; pending: Set<number>; failed: boolean };
+const cache = new Map<GiftKind, Store>();
+/** Çözülmüş kare sayısı (bellek): kare başına yaklaşık 1,6 MB, yalnız yakındakiler tutulur. */
+const KEEP = 40;
 
-/** Bir türün karelerini bir kez indirir; sonraki açılışlarda aynı resimler kullanılır. */
-function framesOf(kind: GiftKind) {
-  let list = cache.get(kind);
-  if (!list) {
-    list = Array.from({ length: GIFT_FRAMES }, (_, i) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = frameUrl(kind, i);
-      return img;
-    });
-    cache.set(kind, list);
+/** Bir türün sıkıştırılmış karelerini bir kez indirir (toplam birkaç MB); çözme işi yalnız gereken karelere yapılır. */
+function storeOf(kind: GiftKind): Store {
+  let st = cache.get(kind);
+  if (!st) {
+    const s: Store = { blobs: Array.from({ length: GIFT_FRAMES }, () => null), maps: new Map(), pending: new Set(), failed: false };
+    st = s;
+    cache.set(kind, s);
+    // Önce her 6. kare (hızlı ilk görüntü), sonra aradakiler.
+    const rank = (i: number) => (i % 6 === 0 ? 0 : i % 2 === 0 ? 1 : 2);
+    const order = Array.from({ length: GIFT_FRAMES }, (_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
+    let at = 0;
+    const worker = async () => {
+      while (at < order.length) {
+        const i = order[at++];
+        try {
+          const r = await fetch(frameUrl(kind, i));
+          if (!r.ok) throw new Error('kare yok');
+          s.blobs[i] = await r.blob();
+        } catch {
+          if (i === 0) s.failed = true;
+        }
+      }
+    };
+    for (let n = 0; n < 6; n++) void worker();
   }
-  return list;
+  return st;
 }
 
-const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+/** Kareyi çözülmüş hâlde verir; henüz çözülmediyse çözmeye başlar ve boş döner. */
+function bitmapOf(st: Store, i: number): ImageBitmap | undefined {
+  const got = st.maps.get(i);
+  if (got) { st.maps.delete(i); st.maps.set(i, got); return got; }
+  const blob = st.blobs[i];
+  if (blob && !st.pending.has(i)) {
+    st.pending.add(i);
+    createImageBitmap(blob).then((bm) => {
+      st.pending.delete(i);
+      st.maps.set(i, bm);
+      while (st.maps.size > KEEP) {
+        const oldest = st.maps.keys().next().value as number;
+        st.maps.get(oldest)?.close();
+        st.maps.delete(oldest);
+      }
+    }).catch(() => st.pending.delete(i));
+  }
+  return undefined;
+}
 
 /**
  * Bir hediyeliğin Blender'da çekilmiş çevirmeli görüntüsü: kendiliğinden döner, parmakla ya da fareyle çevrilir.
@@ -59,7 +93,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
 
     const draw = (now: number) => {
       const k = kindRef.current;
-      const imgs = framesOf(k);
+      const st = storeOf(k);
       const d = drag.current;
       if (!d.down) {
         d.offset += d.velocity;
@@ -75,24 +109,28 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       const i0 = Math.floor(pos) % GIFT_FRAMES;
       const i1 = (i0 + 1) % GIFT_FRAMES;
       const frac = pos - Math.floor(pos);
-      // Kare henüz inmediyse en yakın inmiş kare gösterilir.
+      // Gereken kareler ve önündekiler çözülür; çözülmemişse en yakın çözülmüş kare gösterilir.
+      for (let j = -2; j <= 8; j++) bitmapOf(st, ((i0 + j) % GIFT_FRAMES + GIFT_FRAMES) % GIFT_FRAMES);
+      let img: ImageBitmap | undefined;
       let idx = i0;
-      let step = 0;
-      while (!ready(imgs[idx]) && step < GIFT_FRAMES) { step++; idx = (idx + GIFT_FRAMES - 1) % GIFT_FRAMES; }
-      const img = imgs[idx];
+      for (let step = 0; step < GIFT_FRAMES / 2 && !img; step++) {
+        img = st.maps.get((i0 - step + GIFT_FRAMES) % GIFT_FRAMES) ?? st.maps.get((i0 + step) % GIFT_FRAMES);
+        if (img) idx = st.maps.get((i0 - step + GIFT_FRAMES) % GIFT_FRAMES) ? (i0 - step + GIFT_FRAMES) % GIFT_FRAMES : (i0 + step) % GIFT_FRAMES;
+      }
       const w = node.width;
       const h = node.height;
       ctx.clearRect(0, 0, w, h);
-      if (!ready(img)) return;
+      if (!img) { if (st.failed) setFailed(true); return; }
       if (first) { first = false; setShown(true); }
       const s = Math.min(w, h) * (GIFT_ZOOM[k] ?? 1);
       const ox = (w - s) / 2;
       const oy = (h - s) / 2;
       ctx.drawImage(img, ox, oy, s, s);
       // İki kare arası yumuşak geçiş: adım adım değil, akıcı dönüş.
-      if (idx === i0 && ready(imgs[i1]) && frac > 0.001) {
+      const nxt = idx === i0 && frac > 0.001 ? st.maps.get(i1) : undefined;
+      if (nxt) {
         ctx.globalAlpha = frac;
-        ctx.drawImage(imgs[i1], ox, oy, s, s);
+        ctx.drawImage(nxt, ox, oy, s, s);
         ctx.globalAlpha = 1;
       }
       ctx.save();
@@ -154,7 +192,6 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
     const start = () => { if (!frameId && visible && !document.hidden) { frameId = requestAnimationFrame(tick); } };
 
     size();
-    framesOf(kindRef.current)[0].onerror = () => setFailed(true);
     start();
     const resized = new ResizeObserver(() => { size(); draw(performance.now()); });
     resized.observe(holder);
@@ -170,7 +207,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
   }, []);
 
   // Tür değişince yeni türün kareleri hemen indirilmeye başlar.
-  useEffect(() => { framesOf(kind); }, [kind]);
+  useEffect(() => { storeOf(kind); }, [kind]);
 
   const down = (e: React.PointerEvent) => {
     drag.current = { ...drag.current, down: true, x: e.clientX, velocity: 0 };
