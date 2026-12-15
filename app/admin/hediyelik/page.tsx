@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import './hediyelik.css';
+import '../hediyelik.css';
 import HediyelikYonetimi from '@/components/admin/HediyelikYonetimi';
 import { isTrial } from '@/lib/hediyelik-sunucu';
 

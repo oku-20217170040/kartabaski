@@ -21,6 +21,7 @@ const PRINT: PrintContent = { text: 'Adınız', font: 'duz', photo: null };
  * Gizli bağlantıyı açan tarayıcıda ana sayfanın açılışı: tek sahnede kupa ve hediyelikler.
  * Çipe dokununca ortadaki nesne değişir; ziyaretçi sitenin yalnız kupa satmadığını ilk bakışta görür.
  */
+/** Kupa listesi okunamazsa (veritabanı yanıt vermezse) bile açılış çalışsın: Latte modeli ve ana sayfa bağlantısı kullanılır. */
 export default function DenemeHero({ kupalar }: { kupalar: HeroKupa[] }) {
   const kupa = useMemo(() => kupalar.find((k) => k.slug === HERO_PRODUCT_SLUG) ?? kupalar[0], [kupalar]);
   const [gifts, setGifts] = useState<ShowcaseGift[]>([]);
@@ -79,6 +80,8 @@ export default function DenemeHero({ kupalar }: { kupalar: HeroKupa[] }) {
         <div className="dhero-sahne">
           {choice === 'kupa' && kupa ? (
             <KupaTuvali model={kupa.model} color={color} print={PRINT} live load />
+          ) : choice === 'kupa' ? (
+            <KupaTuvali model="latte" print={PRINT} live load />
           ) : (
             gift && <HediyeSahne kind={gift.kind} fallbackImage={gift.images[0] ? cloudinaryUrl(gift.images[0], 'f_auto,q_auto,w_600') : undefined} />
           )}

@@ -15,6 +15,6 @@ const DenemeHero = dynamic(() => import('./DenemeHero'), { ssr: false, loading: 
 export default function DenemeHeroSecici({ kupalar, children }: { kupalar: HeroKupa[]; children: ReactNode }) {
   const [trial, setTrial] = useState(false);
   useEffect(() => { setTrial(document.cookie.includes(`${TRIAL_MARK}=1`)); }, []);
-  if (trial && kupalar.length > 0) return <DenemeHero kupalar={kupalar} />;
+  if (trial) return <DenemeHero kupalar={kupalar} />;
   return <>{children}</>;
 }
