@@ -12,6 +12,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Ek (mum ve peluşta akıcılık):** 192 karede bile komşu kareler arasında nesne 5-7 piksel kayıyor, iki kareyi karıştırmak çift görüntü gibi takılma yapıyordu (kar küresinde yalnız iç manzara döndüğü için kayma 2 piksel). Mum ve peluşta ffmpeg `minterpolate` (hareket telafili) ile her iki kare arasına üç kare üretildi: 768 kare, render yok. Renk siyah zemin üzerinde, saydamlık ayrı kanal olarak ara değerlenip `unpremultiply` ile birleştirilir; dizinin başına 2, sonuna 3 kare eklenip döngü korunur, çıktının 9. karesi 0. karedir. Kare sayısı tür başına (`GIFT_FRAMES`). Boyut: mum ve peluş yaklaşık 12-17 MB, kar küresi 5 MB.
 
+**Ek (kenarda kırpılma):** Kareler kenara değmiyordu; kesen, yakınlaştırılan nesnenin çizim alanından geniş çizilmesiydi. Çizim boyutu artık alanın genişliğine sığdırılır (`GIFT_SPAN`), masaüstünde hediyelik çizim alanı yazıya doğru %20 taşar (yazı üstte). Telefonda dört çip tek satıra sığdırıldı. Tarayıcıda 1280×800 ve 360×740 boyutlarında bakıldı.
+
 **Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
 
 **Ne / nasıl:**

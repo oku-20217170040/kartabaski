@@ -68,6 +68,9 @@ const GIFT_ZOOM: Record<string, number> = { kure: 1.1, mum: 1.25, pelus: 1.4 };
 // Gölgenin kare içindeki yüksekliği (y) ve yarıçapı (r), karenin kenarına oranla.
 const GIFT_SHADOW: Record<GiftKind, { y: number; r: number }> = { kure: { y: 0.93, r: 0.4 }, mum: { y: 0.66, r: 0.34 }, pelus: { y: 0.68, r: 0.3 } };
 
+// Nesnenin bütün açılarda kapladığı en geniş yer, kare genişliğine oranla (küçük pay dahil).
+const GIFT_SPAN: Record<GiftKind, number> = { kure: 0.72, mum: 0.91, pelus: 0.95 };
+
 export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; fallbackImage?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -91,8 +94,8 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
 
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      node.width = Math.max(1, Math.round(holder.clientWidth * dpr));
-      node.height = Math.max(1, Math.round(holder.clientHeight * dpr));
+      node.width = Math.max(1, Math.round(node.clientWidth * dpr));
+      node.height = Math.max(1, Math.round(node.clientHeight * dpr));
     };
 
     const draw = (now: number) => {
@@ -127,7 +130,8 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       ctx.clearRect(0, 0, w, h);
       if (!img) { if (st.failed) setFailed(true); return; }
       if (first) { first = false; setShown(true); }
-      const s = Math.min(w, h) * (GIFT_ZOOM[k] ?? 1);
+      // Nesne hiçbir açıda çizim alanından geniş olmasın (kenarda kırpılma olmaz).
+      const s = Math.min(h * (GIFT_ZOOM[k] ?? 1), w / GIFT_SPAN[k]);
       const ox = (w - s) / 2;
       const oy = (h - s) / 2;
       // Kupadaki gibi yalnız nesnenin altında yumuşak bir temas gölgesi (karelerde zemin yok).
