@@ -64,6 +64,9 @@ function bitmapOf(st: Store, i: number): ImageBitmap | undefined {
 // Karelerde nesne ortada küçük kalıyor; oynatıcı yakınlaştırır (kenarlarda boş pay var).
 const GIFT_ZOOM: Record<string, number> = { kure: 1.1, mum: 1.25, pelus: 1.4 };
 
+// Gölgenin kare içindeki yüksekliği (y) ve yarıçapı (r), karenin kenarına oranla.
+const GIFT_SHADOW: Record<GiftKind, { y: number; r: number }> = { kure: { y: 0.93, r: 0.4 }, mum: { y: 0.66, r: 0.34 }, pelus: { y: 0.68, r: 0.3 } };
+
 export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; fallbackImage?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -110,7 +113,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       const i1 = (i0 + 1) % GIFT_FRAMES;
       const frac = pos - Math.floor(pos);
       // Gereken kareler ve önündekiler çözülür; çözülmemişse en yakın çözülmüş kare gösterilir.
-      for (let j = -2; j <= 8; j++) bitmapOf(st, ((i0 + j) % GIFT_FRAMES + GIFT_FRAMES) % GIFT_FRAMES);
+      for (let j = -8; j <= 9; j++) bitmapOf(st, ((i0 + j) % GIFT_FRAMES + GIFT_FRAMES) % GIFT_FRAMES);
       let img: ImageBitmap | undefined;
       let idx = i0;
       for (let step = 0; step < GIFT_FRAMES / 2 && !img; step++) {
@@ -125,23 +128,31 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       const s = Math.min(w, h) * (GIFT_ZOOM[k] ?? 1);
       const ox = (w - s) / 2;
       const oy = (h - s) / 2;
-      ctx.drawImage(img, ox, oy, s, s);
-      // İki kare arası yumuşak geçiş: adım adım değil, akıcı dönüş.
+      // Kupadaki gibi yalnız nesnenin altında yumuşak bir temas gölgesi (karelerde zemin yok).
+      const sh = GIFT_SHADOW[k];
+      ctx.save();
+      ctx.translate(ox + 0.5 * s, oy + sh.y * s);
+      ctx.scale(1, 0.2);
+      const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, sh.r * s);
+      shade.addColorStop(0, 'rgba(0,0,0,0.5)');
+      shade.addColorStop(0.55, 'rgba(0,0,0,0.26)');
+      shade.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(-sh.r * s, -sh.r * s, sh.r * s * 2, sh.r * s * 2);
+      ctx.restore();
+      // İki kare arası doğrusal geçiş ('lighter' toplamı): yarı saydam gölge ve tüy kenarları titremez.
       const nxt = idx === i0 && frac > 0.001 ? st.maps.get(i1) : undefined;
       if (nxt) {
+        ctx.globalAlpha = 1 - frac;
+        ctx.drawImage(img, ox, oy, s, s);
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = frac;
         ctx.drawImage(nxt, ox, oy, s, s);
+        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
+      } else {
+        ctx.drawImage(img, ox, oy, s, s);
       }
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-in';
-      const fx = ctx.createLinearGradient(ox, 0, ox + s, 0);
-      fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(0.07, 'rgba(0,0,0,1)'); fx.addColorStop(0.93, 'rgba(0,0,0,1)'); fx.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = fx; ctx.fillRect(ox, oy, s, s);
-      const fy = ctx.createLinearGradient(0, oy, 0, oy + s);
-      fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(0.07, 'rgba(0,0,0,1)'); fy.addColorStop(0.93, 'rgba(0,0,0,1)'); fy.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = fy; ctx.fillRect(ox, oy, s, s);
-      ctx.restore();
       const t = calm ? 0 : (now - started) / 1000;
       const meta = GIFT_META[k];
       if (meta?.flame) {
