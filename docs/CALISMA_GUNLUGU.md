@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 16 Aralık 2026: Hediyelik sitenin parçası oldu; hediye notu ve paketi
+
+**Neden:** Sahibi hediyeliklerin sitenin dışında ayrı bir köşe gibi değil, parçası gibi durmasını istedi ve kararları bize bıraktı.
+
+**Ne / nasıl:** Ana listede kupalarla birlikte (her üç kupadan sonra bir hediyelik) ve "Tümü / Kupalar / Hediyelikler" seçimi; kategorilerde karo; kupa sayfasında "Yanına ekleyin" satırları (eski alt şeritler kalktı); hediyelik sayfasında kupalar ve diğer hediyelikler. Sepette hediye notu (herkese açık) ve ücretsiz hediye paketi (Panel > İndirim ve Kâr'dan açılana kadar görünmez). Not ve paket siparişe, Telegram kartına ve Makine işine yazılır. Hazır set yapılmadı: set fiyatı sahibinin kararı.
+
+**Doğrulama:** Jest, tür denetimi (uygulama dosyaları), derleme; örnek ürünlerle yerelde 375 px ekranda ana liste, kupa sayfası, hediyelik sayfası ve sepete bakıldı; bağımsız alt ajan incelemesi ve bulgularının düzeltilmesi (düzeltmeler ikinci kez incelenmedi). Deneme siparişi oluşturulmadı.
+
+**Açık:** Paket malzemesi hazır olunca seçenek panelden açılacak. "Son eklenenler" sıralaması hediyelikleri tarihe göre dizmiyor. Hediyelik bölümü hâlâ kapalı ve mal alınmadı.
+
 ## 16 Aralık 2026: Hediyelik rakip araştırması (kod değişmedi)
 
 **Neden:** Sahibi hazır hediyelikte rakiplerin nerede, nasıl sattığını ve sitelerinin nasıl olduğunu sordu (ilk soru kupayı da kapsıyordu; asıl sorulan hediyelik).
