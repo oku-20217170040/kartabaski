@@ -983,3 +983,26 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
   .dhero-dugmeler .btn { flex: 1; min-width: 0; justify-content: center; padding-left: 10px; padding-right: 10px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .dhero-model canvas { transition: none; } }
+
+/* Sepette hediye kartı ve paketi */
+.cart-gift { border: 0; border-top: 2px solid var(--ink); margin: 12px 0 0; padding: 12px 0 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cart-gift legend { float: left; width: 100%; font-weight: 750; padding: 0; }
+.cart-gift legend + * { clear: both; }
+.cart-gift .cart-consent { min-height: 44px; align-items: center; }
+
+/* Hediyelikler ana listenin parçası: tür seçimi */
+.tur-secim { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.tur-secim button { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-weight: 650; }
+.tur-secim button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+/* Ürün sayfasında "Yanına ekleyin" satırları */
+.yanina { display: flex; flex-direction: column; gap: 10px; }
+.yanina ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.yanina li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.yanina-gorsel { position: relative; width: 56px; height: 56px; flex: none; overflow: hidden; border-radius: var(--radius); }
+.yanina-gorsel img { object-fit: cover; }
+.yanina-ad { flex: 1; min-width: 0; }
+.yanina-ad a { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+.yanina li .btn { flex: none; min-height: 44px; }
+
+.pdp-info > a.btn-block { margin-bottom: 12px; }

@@ -16,6 +16,7 @@ import { cartTotal } from './cart';
 import { priceLines, tiersFor } from './indirim';
 import { readStandardTiers } from './indirim-ayar';
 import { readFreeOver } from './kargo-ayar';
+import { readGiftWrap } from './paket-ayar';
 import { GIFT_ID_PREFIX, giftToProduct, isGiftId } from './hediyelik';
 import { giftsVisible, readGifts, readGiftsOpen } from './hediyelik-sunucu';
 import { readSoldOut } from './stok-sunucu';
@@ -169,6 +170,7 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
   void _items; void _kvkk; void _website;
+  if (contact.giftWrap && !(await readGiftWrap().catch(() => true))) delete contact.giftWrap;
   await ref(token).set({
     ...compact(contact),
     address: formatAddress(contact),

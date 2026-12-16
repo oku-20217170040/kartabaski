@@ -56,17 +56,21 @@ const contactShape = {
   recipient: RecipientSchema.optional(),
   invoice: InvoiceSchema.optional(),
   note: trimmed(500).optional(),
+  /** Pakete konacak kartın yazısı. */
+  giftNote: trimmed(200).optional(),
+  /** Ücretsiz hediye paketi; panelden kapalıysa sunucu yok sayar. */
+  giftWrap: z.boolean().optional(),
 };
 const ContactSchema = z.object(contactShape);
 export type ContactInput = z.input<typeof ContactSchema>;
 
 export type ContactField =
-  | 'name' | 'phone' | 'city' | 'district' | 'neighborhood' | 'street' | 'buildingNo' | 'doorNo' | 'postalCode' | 'directions' | 'note'
+  | 'name' | 'phone' | 'city' | 'district' | 'neighborhood' | 'street' | 'buildingNo' | 'doorNo' | 'postalCode' | 'directions' | 'note' | 'giftNote' | 'giftWrap'
   | 'recipientName' | 'recipientPhone' | 'company' | 'taxOffice' | 'taxNo';
 
 /** Sepet sayfasındaki formun durumu. */
 export const EMPTY_CONTACT = {
-  name: '', phone: '', city: '', district: '', neighborhood: '', street: '', buildingNo: '', doorNo: '', postalCode: '', directions: '', note: '',
+  name: '', phone: '', city: '', district: '', neighborhood: '', street: '', buildingNo: '', doorNo: '', postalCode: '', directions: '', note: '', giftNote: '', giftWrap: false,
   otherRecipient: false, recipientName: '', recipientPhone: '',
   corporate: false, company: '', taxOffice: '', taxNo: '',
   website: '', // honeypot
@@ -80,6 +84,7 @@ export function toContact(f: ContactForm): ContactInput {
     name: f.name.trim(), phone: f.phone.trim(), city: f.city.trim(), district: f.district.trim(), neighborhood: f.neighborhood.trim(),
     street: f.street.trim(), buildingNo: f.buildingNo.trim(), doorNo: optional(f.doorNo), postalCode: f.postalCode.trim(),
     directions: optional(f.directions), note: optional(f.note),
+    giftNote: optional(f.giftNote), giftWrap: f.giftWrap || undefined,
     recipient: f.otherRecipient ? { name: f.recipientName.trim(), phone: f.recipientPhone.trim() } : undefined,
     invoice: f.corporate ? { company: f.company.trim(), taxOffice: f.taxOffice.trim(), taxNo: f.taxNo.trim() } : undefined,
   };
@@ -307,6 +312,8 @@ export const OrderRequestSchema = z.object({
   recipient: z.object({ name: z.string(), phone: z.string() }).optional(),
   invoice: z.object({ company: z.string(), taxOffice: z.string(), taxNo: z.string() }).optional(),
   note: z.string().optional(),
+  giftNote: z.string().optional(),
+  giftWrap: z.boolean().optional(),
   adminNote: z.string().optional(),
   orderId: z.string().optional(),
   /** Telegram'da "Ben ilgileniyorum" diyen yönetici. */

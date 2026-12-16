@@ -5,6 +5,7 @@ import Link from 'next/link';
 import AdetFiyatlari from '@/components/AdetFiyatlari';
 import TierRows, { TersFiyatUyarisi } from '@/components/admin/TierRows';
 import KargoEsigi from '@/components/admin/KargoEsigi';
+import HediyePaketi from '@/components/admin/HediyePaketi';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { getDiscountPageAction, saveCostsAction, saveStandardTiersAction, type ProfitProduct } from '@/lib/actions-indirim';
 import { priceRows, rangeLabel, readDrafts, tiersFor, toDrafts, type DiscountTier, type TierDraft } from '@/lib/indirim';
@@ -92,6 +93,7 @@ export default function IndirimPage() {
       </div>
 
       <KargoEsigi />
+      <HediyePaketi />
 
       <div className="card adm-card-pad adm-indirim-card">
         <h2 className="adm-card-title">Maliyet ve kâr</h2>

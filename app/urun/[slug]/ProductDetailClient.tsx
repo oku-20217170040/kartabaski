@@ -1,5 +1,6 @@
 'use client';
 
+import YaninaEkle from '@/components/hediyelik/YaninaEkle';
 import { useTukenen } from '@/components/StokProvider';
 import { colorSoldOut, productSoldOut, stockLabel } from '@/lib/stok';
 import { useEffect, useMemo, useState } from 'react';
@@ -232,6 +233,8 @@ export default function ProductDetailClient({ slug, product, similar }: Props) {
                   <WhatsAppIcon size={18} /> Sorunuz mu var? WhatsApp’tan yazın
                 </a>
               </div>
+
+              <YaninaEkle />
 
               <div className="pdp-meta">
                 <div>

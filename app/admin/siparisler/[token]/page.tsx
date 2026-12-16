@@ -167,6 +167,8 @@ export default function SiparisDetayPage({ params }: { params: { token: string }
               {order.shippingFee || order.freeShipping ? <div><dt>Kargo ücreti</dt><dd>{order.shippingFee ? `${fmt(order.shippingFee)}₺` : 'Ücretsiz'}</dd></div> : null}
             </dl>
             {order.note && <p className="sip-note"><b>Sipariş notu:</b> {order.note}</p>}
+            {order.giftWrap && <p className="sip-note"><b>Hediye paketi yapılacak.</b></p>}
+            {order.giftNote && <p className="sip-note"><b>Karta yazılacak hediye notu:</b> {order.giftNote}</p>}
             {order.address && <button type="button" className="btn btn-secondary btn-sm sip-copy" onClick={copyAddress}>Kargo adresini kopyala</button>}
             <div className="sip-actions">
               <a className="btn btn-primary sip-wa" href={trackingLink(order)} target="_blank" rel="noopener noreferrer">

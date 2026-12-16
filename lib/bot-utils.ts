@@ -130,6 +130,7 @@ export function orderCard(order: OrderRequest, production: Production | null, { 
       production ? `Üretim aşaması: ${ORDER_STATUS_LABELS[production.status]}` : `Durum: ${TALEP_LABELS[order.status as keyof typeof TALEP_LABELS]?.label ?? order.status}`,
       pending,
       order.note ? 'Müşterinin sipariş notu var (panelde).' : '',
+      order.giftWrap || order.giftNote ? `Hediye: ${[order.giftWrap ? 'paket yapılacak' : '', order.giftNote ? 'karta not yazılacak (panelde)' : ''].filter(Boolean).join(', ')}` : '',
       paymentLine(order),
       order.shipping ? `Kargo: ${order.shipping.carrier} · ${order.shipping.trackingNo}` : '',
       order.claimedBy ? `İlgilenen: ${order.claimedBy}` : '',

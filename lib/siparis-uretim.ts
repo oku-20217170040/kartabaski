@@ -33,6 +33,8 @@ export async function sendToMachine(token: string): Promise<string> {
     })),
     note: [
       order.note,
+      order.giftWrap ? 'HEDİYE PAKETİ yapılacak' : '',
+      order.giftNote ? `Karta yazılacak hediye notu: ${order.giftNote}` : '',
       // Yeni siparişte il ve ilçe adres satırının içindedir.
       order.neighborhood ? '' : [order.district, order.city].filter(Boolean).join(' / '),
       order.address,

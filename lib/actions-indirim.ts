@@ -6,6 +6,7 @@ import { getProductsServer } from './products-server';
 import { readCosts, readStandardTiers, writeCosts, writeStandardTiers } from './indirim-ayar';
 import { parseTiers, type DiscountTier } from './indirim';
 import { readFreeOver, writeFreeOver } from './kargo-ayar';
+import { readGiftWrap, writeGiftWrap } from './paket-ayar';
 import { displayTitle } from './format';
 import { getActive, getPriceMin, getTitle } from './product-utils';
 
@@ -60,4 +61,15 @@ export async function saveFreeOverAction(freeOver: number): Promise<{ error?: st
   await writeFreeOver(freeOver);
   revalidateTag('kargo');
   return {};
+}
+
+export async function getGiftWrapAction(): Promise<boolean> {
+  await requireAdmin();
+  return readGiftWrap();
+}
+
+export async function saveGiftWrapAction(open: boolean): Promise<void> {
+  await requireAdmin();
+  await writeGiftWrap(open === true);
+  revalidateTag('paket');
 }
