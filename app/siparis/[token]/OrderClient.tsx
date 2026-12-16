@@ -169,6 +169,8 @@ export default function OrderClient({ order, tracking, bank }: { order: Customer
         )}
         <p>{order.name} · {order.phone}{place ? ` · ${place}` : ''}</p>
         {order.note && <p>Sipariş notu: {order.note}</p>}
+        {order.giftWrap && <p>Hediye paketi yapılacak.</p>}
+        {order.giftNote && <p>Hediye notu: {order.giftNote}</p>}
         {order.photosDeletedAt && <p>Saklama süresi dolduğu için fotoğraflar silindi.</p>}
 
         <p className="ord-privacy">

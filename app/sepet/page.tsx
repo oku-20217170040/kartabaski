@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SepetClient from './SepetClient';
 import { getFreeOver } from '@/lib/kargo-ayar';
+import { getGiftWrap } from '@/lib/paket-ayar';
 
 export const metadata: Metadata = {
   title: 'Sepetim',
@@ -13,5 +14,6 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function SepetPage() {
-  return <SepetClient freeOver={await getFreeOver()} />;
+  const [freeOver, giftWrap] = await Promise.all([getFreeOver(), getGiftWrap()]);
+  return <SepetClient freeOver={freeOver} giftWrap={giftWrap} />;
 }

@@ -6,6 +6,9 @@ import { Product, CATEGORIES, Category } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import CuratedMoods from '@/components/CuratedMoods';
 import StudioPromoCard from '@/components/StudioPromoCard';
+import HediyeKarti from '@/components/hediyelik/HediyeKarti';
+import { useHediyeler } from '@/components/hediyelik/useHediyeler';
+import { mixList } from '@/lib/hediyelik-liste';
 import { SearchIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { getTitle, getCategory, getActive, getPriceMin, byFeaturedThenNewest } from '@/lib/product-utils';
 import { buildMoodsWithCounts, isValidMoodId, matchesMood } from '@/lib/catalog-moods';
@@ -13,6 +16,9 @@ import type { MoodId } from '@/lib/catalog-moods-types';
 import { LEGACY_CATEGORIES } from '@/types';
 
 const PAGE_SIZE = 12;
+
+type Tur = '' | 'kupa' | 'hediyelik';
+const TURLER: [Tur, string][] = [['', 'Tümü'], ['kupa', 'Kupalar'], ['hediyelik', 'Hediyelikler']];
 
 type SortOption = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 
@@ -53,6 +59,10 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
   const paramMood = params.get('koleksiyon') ?? '';
   const activeMood: MoodId | null = isValidMoodId(paramMood) ? paramMood : null;
 
+  const gifts = useHediyeler();
+  const rawTur = params.get('tur');
+  const tur: Tur = gifts.length && (rawTur === 'kupa' || rawTur === 'hediyelik') ? rawTur : '';
+
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortOption>('featured');
   const [page, setPage] = useState(1);
@@ -79,12 +89,34 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     });
   }, [activeProducts, activeMood, category, search, sort]);
 
-  useEffect(() => { setPage(1); }, [activeMood, category, search, sort]);
+  // Kupa koleksiyonu ya da kategorisi seçiliyken hediyelik araya girmez.
+  const list = useMemo(() => {
+    const q = normalize(search);
+    const hediye = tur === 'kupa' || category || activeMood ? [] : gifts.filter((g) => !q || normalize(`${g.title} hediyelik`).includes(q));
+    return mixList(
+      tur === 'hediyelik' ? [] : filtered.map((p) => ({ tip: 'kupa' as const, price: getPriceMin(p), p })),
+      hediye.map((g) => ({ tip: 'hediye' as const, price: g.price, g })),
+      sort === 'price_asc' ? 1 : sort === 'price_desc' ? -1 : 0,
+    );
+  }, [filtered, gifts, tur, category, activeMood, search, sort]);
+
+  useEffect(() => { setPage(1); }, [activeMood, category, search, sort, tur]);
+
+  const setTur = (next: Tur) => {
+    const qs = new URLSearchParams(params.toString());
+    qs.delete('category');
+    qs.delete('kategori');
+    qs.delete('koleksiyon');
+    if (next) qs.set('tur', next); else qs.delete('tur');
+    const query = qs.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ''}#urunler`, { scroll: false });
+  };
 
   const setCategory = (next: Category | '') => {
     const qs = new URLSearchParams(params.toString());
     qs.delete('category');
     qs.delete('koleksiyon');
+    qs.delete('tur');
     if (next) qs.set('kategori', next); else qs.delete('kategori');
     const query = qs.toString();
     router.replace(`${pathname}${query ? `?${query}` : ''}#urunler`, { scroll: false });
@@ -94,6 +126,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     const qs = new URLSearchParams(params.toString());
     qs.delete('category');
     qs.delete('kategori');
+    qs.delete('tur');
     if (next) qs.set('koleksiyon', next); else qs.delete('koleksiyon');
     const query = qs.toString();
     router.replace(`${pathname}${query ? `?${query}` : ''}#urunler`, { scroll: false });
@@ -105,6 +138,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     qs.delete('category');
     qs.delete('kategori');
     qs.delete('koleksiyon');
+    qs.delete('tur');
     const query = qs.toString();
     router.replace(`${pathname}${query ? `?${query}` : ''}#urunler`, { scroll: false });
   };
@@ -114,9 +148,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasFilters = Boolean(activeMood || category || search);
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const visible = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hasFilters = Boolean(activeMood || category || search || tur);
   const showStudioPromo = page === 1 && !hasFilters && visible.length >= 7;
 
   return (
@@ -126,10 +160,20 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
         activeMood={activeMood}
         totalActiveCount={activeProducts.length}
         onSelectMood={setMood}
-      />
+        title={tur === 'hediyelik' ? 'Hediyelikler' : gifts.length && !tur ? 'Kupa ve hediyelik' : 'Hangi kupaya basalım?'}
+        hideTabs={tur === 'hediyelik'}
+      >
+        {gifts.length > 0 && (
+          <div className="tur-secim" role="group" aria-label="Ürün türü">
+            {TURLER.map(([deger, ad]) => (
+              <button key={ad} type="button" aria-pressed={tur === deger} onClick={() => setTur(deger)}>{ad}</button>
+            ))}
+          </div>
+        )}
+      </CuratedMoods>
 
       <div className="catalog-toolbar">
-        <p className="result-count" aria-live="polite">{filtered.length} ürün</p>
+        <p className="result-count" aria-live="polite">{list.length} ürün</p>
         {category && (
           <button type="button" className="chip" onClick={() => setCategory('')} aria-label={`${category} filtresini kaldır`}>
             {category} <CloseIcon size={14} />
@@ -158,7 +202,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {list.length === 0 ? (
         <div className="empty">
           <h3>Böyle bir ürün bulamadık</h3>
           <p>Başka bir kelime deneyin ya da filtreleri kaldırın. Aklınızda belli bir kupa varsa WhatsApp&apos;tan yazın.</p>
@@ -170,9 +214,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
         </div>
       ) : (
         <div className="product-grid">
-          {visible.map((p, i) => (
-            <Fragment key={p.id}>
-              <ProductCard product={p} priority={page === 1 && i < 4} />
+          {visible.map((x, i) => (
+            <Fragment key={x.tip === 'kupa' ? x.p.id : `hed-${x.g.id}`}>
+              {x.tip === 'kupa' ? <ProductCard product={x.p} priority={page === 1 && i < 4} /> : <HediyeKarti gift={x.g} />}
               {showStudioPromo && i === 6 && <StudioPromoCard />}
             </Fragment>
           ))}
