@@ -7,18 +7,19 @@ import { GIFT_META } from './hediye-meta';
 type Store = { blobs: (Blob | null)[]; maps: Map<number, ImageBitmap>; pending: Set<number>; failed: boolean };
 const cache = new Map<GiftKind, Store>();
 /** Çözülmüş kare sayısı (bellek): kare başına yaklaşık 1,6 MB, yalnız yakındakiler tutulur. */
-const KEEP = 40;
+const KEEP = 72;
 
 /** Bir türün sıkıştırılmış karelerini bir kez indirir (toplam birkaç MB); çözme işi yalnız gereken karelere yapılır. */
 function storeOf(kind: GiftKind): Store {
   let st = cache.get(kind);
   if (!st) {
-    const s: Store = { blobs: Array.from({ length: GIFT_FRAMES }, () => null), maps: new Map(), pending: new Set(), failed: false };
+    const count = GIFT_FRAMES[kind];
+    const s: Store = { blobs: Array.from({ length: count }, () => null), maps: new Map(), pending: new Set(), failed: false };
     st = s;
     cache.set(kind, s);
-    // Önce her 6. kare (hızlı ilk görüntü), sonra aradakiler.
-    const rank = (i: number) => (i % 6 === 0 ? 0 : i % 2 === 0 ? 1 : 2);
-    const order = Array.from({ length: GIFT_FRAMES }, (_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
+    // Önce seyrek kareler (hızlı ilk görüntü), sonra aradakiler.
+    const rank = (i: number) => (i % 16 === 0 ? 0 : i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3);
+    const order = Array.from({ length: count }, (_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
     let at = 0;
     const worker = async () => {
       while (at < order.length) {
@@ -97,6 +98,7 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
     const draw = (now: number) => {
       const k = kindRef.current;
       const st = storeOf(k);
+      const count = GIFT_FRAMES[k];
       const d = drag.current;
       if (!d.down) {
         d.offset += d.velocity;
@@ -108,17 +110,17 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
         ? Math.sin(secs / (calm ? 3.2 : 1.5)) * (calm ? 0.4 : 0.85)
         : secs * (calm ? 0.12 : 0.38);
       const angle = spin + d.offset;
-      const pos = ((angle / (Math.PI * 2)) % 1 + 1) % 1 * GIFT_FRAMES;
-      const i0 = Math.floor(pos) % GIFT_FRAMES;
-      const i1 = (i0 + 1) % GIFT_FRAMES;
+      const pos = ((angle / (Math.PI * 2)) % 1 + 1) % 1 * count;
+      const i0 = Math.floor(pos) % count;
+      const i1 = (i0 + 1) % count;
       const frac = pos - Math.floor(pos);
       // Gereken kareler ve önündekiler çözülür; çözülmemişse en yakın çözülmüş kare gösterilir.
-      for (let j = -8; j <= 9; j++) bitmapOf(st, ((i0 + j) % GIFT_FRAMES + GIFT_FRAMES) % GIFT_FRAMES);
+      for (let j = -12; j <= 24; j++) bitmapOf(st, ((i0 + j) % count + count) % count);
       let img: ImageBitmap | undefined;
       let idx = i0;
-      for (let step = 0; step < GIFT_FRAMES / 2 && !img; step++) {
-        img = st.maps.get((i0 - step + GIFT_FRAMES) % GIFT_FRAMES) ?? st.maps.get((i0 + step) % GIFT_FRAMES);
-        if (img) idx = st.maps.get((i0 - step + GIFT_FRAMES) % GIFT_FRAMES) ? (i0 - step + GIFT_FRAMES) % GIFT_FRAMES : (i0 + step) % GIFT_FRAMES;
+      for (let step = 0; step < count / 2 && !img; step++) {
+        img = st.maps.get((i0 - step + count) % count) ?? st.maps.get((i0 + step) % count);
+        if (img) idx = st.maps.get((i0 - step + count) % count) ? (i0 - step + count) % count : (i0 + step) % count;
       }
       const w = node.width;
       const h = node.height;
@@ -156,8 +158,9 @@ export default function HediyeSahne({ kind, fallbackImage }: { kind: GiftKind; f
       const t = calm ? 0 : (now - started) / 1000;
       const meta = GIFT_META[k];
       if (meta?.flame) {
-        const fa = meta.flame[i0];
-        const fb = meta.flame[i1];
+        // Alev verisi render edilen 192 kare içindir.
+        const fa = meta.flame[Math.floor((i0 / count) * meta.flame.length)];
+        const fb = fa;
         const fx = fa[0] + (fb[0] - fa[0]) * frac;
         const fy = fa[1] + (fb[1] - fa[1]) * frac;
         const f = 1 + Math.sin(t * 9) * 0.07 + Math.sin(t * 17.3) * 0.05;

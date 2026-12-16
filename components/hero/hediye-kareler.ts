@@ -2,7 +2,8 @@
 export type GiftKind = 'kure' | 'mum' | 'pelus';
 
 /** Her türde tam turu kaplayan kare sayısı. */
-export const GIFT_FRAMES = 192;
+/** Tür başına kare sayısı. Mum ve peluşta nesne ekranda daha çok yer değiştirdiği için render edilen 192 karenin arasına ffmpeg ile (minterpolate) üçer ara kare üretilir. */
+export const GIFT_FRAMES: Record<GiftKind, number> = { kure: 192, mum: 768, pelus: 768 };
 
 export const frameUrl = (kind: GiftKind, i: number) => `/hediye/${kind}/${String(i).padStart(3, '0')}.webp`;
 

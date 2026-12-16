@@ -10,6 +10,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Ek (sahneyle bütünleşme ve titreme):** Karelerde Blender zemininin gölgesi geniş alana yayılıp koyu bir dikdörtgen gibi görünüyordu; kareler webp'ye çevrilirken zemin silinir (ffmpeg `geq`: alfa 252'nin altındaki koyu pikseller saydamlaşır: `a='if(gte(alpha,252),alpha,alpha*clip((max(r,g,b)-10)/34,0,1))'`), oynatıcı kupadaki gibi nesnenin altına yumuşak temas gölgesi çizer (`GIFT_SHADOW`). Her 6. karedeki atlama, korunan eski karelerin farklı ayarla çekilmesindendi (kare farkı 0,75'e karşı 0,20); o kareler aynı ayarla yeniden çekildi, fark eşitlendi. Kare karışımı doğrusal yapıldı, peluş geri sallanırken karelerin önceden çözülmesi düzeltildi. Toplam boyut 24 MB'tan 12,6 MB'a indi.
 
+**Ek (mum ve peluşta akıcılık):** 192 karede bile komşu kareler arasında nesne 5-7 piksel kayıyor, iki kareyi karıştırmak çift görüntü gibi takılma yapıyordu (kar küresinde yalnız iç manzara döndüğü için kayma 2 piksel). Mum ve peluşta ffmpeg `minterpolate` (hareket telafili) ile her iki kare arasına üç kare üretildi: 768 kare, render yok. Renk siyah zemin üzerinde, saydamlık ayrı kanal olarak ara değerlenip `unpremultiply` ile birleştirilir; dizinin başına 2, sonuna 3 kare eklenip döngü korunur, çıktının 9. karesi 0. karedir. Kare sayısı tür başına (`GIFT_FRAMES`). Boyut: mum ve peluş yaklaşık 12-17 MB, kar küresi 5 MB.
+
 **Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
 
 **Ne / nasıl:**
