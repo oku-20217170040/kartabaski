@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 16 Aralık 2026: Hediyelik rakip araştırması (kod değişmedi)
+
+**Neden:** Sahibi hazır hediyelikte rakiplerin nerede, nasıl sattığını ve sitelerinin nasıl olduğunu sordu (ilk soru kupayı da kapsıyordu; asıl sorulan hediyelik).
+
+**Ne / nasıl:** Rakip siteleri telefon genişliğinde açılıp ekran görüntüsü ve metni alındı; Trendyol'da ürün bazında arama yapıldı. Rapor özel sayfa olarak yayınlandı: https://claude.ai/artifact/RVT7cLC5MYW9HWVRHEac4r (karşılaştırma tabloları, artı/eksi, sıralı öneriler, sonda kısa kupa eki).
+
+**Başlıca sonuç:** Rakipler tek ürün yerine kutu ve set satıyor, hediye notu/paketi sunuyor. Bizde eksik olanlar: alınmış stok, hazır set, not/paket seçeneği, kendi fotoğraflarımız, kart ödemesi.
+
+**Doğrulama:** Ayrı bir alt ajan sayıları kaydedilen sayfalar ve canlı aramayla karşılaştırdı; bulduğu hatalar düzeltildi (düzeltilmiş hali ikinci kez denetlenmedi). Bizim hediyelik sayfaları açılmadı, koddan okundu.
+
+**Açık:** Öneriler için karar sahibinde. Araştırmada fark edilen: `app/layout.tsx` yapısal verisinde kartla ödeme varmış gibi yazıyor (düzeltilmedi).
+
 ## 15 Aralık 2026: Hediyelik yönetimi panele taşındı, deneme tarayıcısına 3B açılış
 
 **Ek (aynı gün):** Açılıştaki üç nesne gerçek zamanlı üç boyuttan çıkarılıp Blender Cycles ile fotogerçekçi çevirmeli karelere çevrildi (`tools/hediye-model/render.py`, çalıştırma satırı dosya başında): cam kubbeli kar küresi (gerçek kırılma), altın kutuda balmumu mum (tarçın, yıldız anason, portakal dilimi), gerçek tüylü kapibara peluş. Her tür 32 kare, 640 px, `public/hediye/<tür>/NN.webp`. Oynatıcı `components/hero/HediyeSahne.tsx`: sürükleyince kareler arasında döner; mum alevi ışıması ve küredeki düşen kar tarayıcıda çizilir (konumlar `hediye-meta.ts`, `HEDIYE_META=1` ile üretilir). Bilgisayarda ekran kartı hızlandırması yok, tam render yaklaşık bir saat sürer. Eski GLB/üç.js nesneleri kaldırıldı.
