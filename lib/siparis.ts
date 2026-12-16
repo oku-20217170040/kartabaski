@@ -170,7 +170,7 @@ export async function createOrder(input: OrderInput): Promise<{ token: string }>
   const now = Date.now();
   const { items: _items, kvkk: _kvkk, website: _website, ...contact } = input;
   void _items; void _kvkk; void _website;
-  if (contact.giftWrap && !(await readGiftWrap().catch(() => false))) delete contact.giftWrap;
+  if (contact.giftWrap && !(await readGiftWrap().catch(() => true))) delete contact.giftWrap;
   await ref(token).set({
     ...compact(contact),
     address: formatAddress(contact),

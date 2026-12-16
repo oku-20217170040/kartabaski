@@ -4,13 +4,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import SepeteEkle from './SepeteEkle';
 import { useHediyeler } from './useHediyeler';
-import { useTukenen } from '@/components/StokProvider';
+import { useTumTukenen } from '@/components/StokProvider';
 import { productSoldOut } from '@/lib/stok';
 import { giftHref, giftProductId, type GiftSuggestion } from '@/lib/hediyelik';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 
 function Satir({ gift }: { gift: GiftSuggestion }) {
-  if (productSoldOut([], useTukenen(giftProductId(gift.id)))) return null;
   return (
     <li>
       <span className="yanina-gorsel">
@@ -26,7 +25,8 @@ function Satir({ gift }: { gift: GiftSuggestion }) {
 
 /** Kupa sayfasında ana düğmenin altında: hediyeliği sayfadan ayrılmadan sepete ekler. */
 export default function YaninaEkle() {
-  const gifts = useHediyeler().slice(0, 3);
+  const tukenen = useTumTukenen();
+  const gifts = useHediyeler().filter((g) => !productSoldOut([], tukenen[giftProductId(g.id)])).slice(0, 3);
   if (!gifts.length) return null;
   return (
     <div className="pdp-block yanina">

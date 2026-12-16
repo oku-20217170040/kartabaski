@@ -126,7 +126,6 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     const qs = new URLSearchParams(params.toString());
     qs.delete('category');
     qs.delete('kategori');
-    qs.delete('tur');
     if (next) qs.set('koleksiyon', next); else qs.delete('koleksiyon');
     const query = qs.toString();
     router.replace(`${pathname}${query ? `?${query}` : ''}#urunler`, { scroll: false });
@@ -158,15 +157,15 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
       <CuratedMoods
         moods={moods}
         activeMood={activeMood}
-        totalActiveCount={activeProducts.length}
+        totalActiveCount={activeProducts.length + (tur || category || activeMood ? 0 : gifts.length)}
         onSelectMood={setMood}
-        title={tur === 'hediyelik' ? 'Hediyelikler' : gifts.length && !tur ? 'Kupa ve hediyelik' : 'Hangi kupaya basalım?'}
+        title={tur === 'hediyelik' ? 'Hediyelikler' : gifts.length && !tur && !category && !activeMood ? 'Kupa ve hediyelik' : 'Hangi kupaya basalım?'}
         hideTabs={tur === 'hediyelik'}
       >
         {gifts.length > 0 && (
           <div className="tur-secim" role="group" aria-label="Ürün türü">
             {TURLER.map(([deger, ad]) => (
-              <button key={ad} type="button" aria-pressed={tur === deger} onClick={() => setTur(deger)}>{ad}</button>
+              <button key={ad} type="button" aria-pressed={(tur || (category || activeMood ? 'kupa' : '')) === deger} onClick={() => setTur(deger)}>{ad}</button>
             ))}
           </div>
         )}

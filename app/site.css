@@ -988,6 +988,7 @@ button.gal-slide { border: 0; background: transparent; cursor: zoom-in; }
 .cart-gift { border: 0; border-top: 2px solid var(--ink); margin: 12px 0 0; padding: 12px 0 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cart-gift legend { float: left; width: 100%; font-weight: 750; padding: 0; }
 .cart-gift legend + * { clear: both; }
+.cart-gift .cart-consent { min-height: 44px; align-items: center; }
 
 /* Hediyelikler ana listenin parçası: tür seçimi */
 .tur-secim { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }

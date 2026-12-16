@@ -28,7 +28,7 @@ export default function SepeteEkle({ gift, kucuk = false }: { gift: Pick<Gift, '
   if (kucuk) {
     const inCart = items.some((i) => i.productId === productId);
     return (
-      <button type="button" className={`btn ${inCart ? 'btn-primary' : 'btn-outline'}`} onClick={add} disabled={soldOut || !gift.active} aria-label={`${gift.title} sepete ekle`}>
+      <button type="button" className={`btn ${inCart ? 'btn-primary' : 'btn-outline'}`} onClick={add} disabled={soldOut || !gift.active || inCart} aria-label={inCart ? `${gift.title} sepete eklendi` : `${gift.title} sepete ekle`}>
         {added || inCart ? 'Eklendi' : 'Ekle'}
       </button>
     );
