@@ -77,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
             <script dangerouslySetInnerHTML={{ __html: `
               window.dataLayer = window.dataLayer || [];
-              if(/(?:^|; )karta-haric=1/.test(document.cookie)||(function(){try{return localStorage.getItem('karta-notrack')==='1'}catch(e){return false}})())window['ga-disable-${GA_ID}']=true;
+              if(/(?:^|; )karta-haric=1/.test(document.cookie)||location.pathname.indexOf('/video/')===0||(function(){try{return localStorage.getItem('karta-notrack')==='1'}catch(e){return false}})())window['ga-disable-${GA_ID}']=true;
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
               gtag('config', '${GA_ID}');

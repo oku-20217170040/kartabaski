@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import VideoStudyosu from '@/components/video/VideoLazy';
+import { IconVideo } from '@/components/admin/icons';
 import Mug3D from '@/components/mug3d/Mug3DLazy';
 import type { Mug3DHandle } from '@/components/mug3d/Mug3D';
 import { PROOF_BACKGROUND, PROOF_SCALE, addToProof, brandProof, proofFileName } from '@/lib/onizleme-gorseli';
@@ -19,6 +21,8 @@ interface Props {
   code: string;
   index: number;
   item: OrderLine;
+  /** Hazırlanan videoyu göndermek için müşterinin telefonu. */
+  phone?: string;
 }
 
 /** Hazır hediyelik kalemi: basılacak bir şey yok, pakete konur. */
@@ -34,10 +38,11 @@ export default function PrintCard(props: Props) {
 }
 
 /** Bir sipariş kaleminin atölyede bakılacak kartı: ne, kaç adet, hangi renk, her yüze ne basılacak. */
-function MugPrintCard({ token, code, index, item }: Props) {
+function MugPrintCard({ token, code, index, item, phone }: Props) {
   const sides = lineSides(item);
   const front = useSideContent(token, sides[0]);
   const back = useSideContent(token, sides[1] ?? null);
+  const [video, setVideo] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [view, setView] = useState<SideId>('front');
   const found = mugModelFor(item.title);
@@ -169,6 +174,16 @@ function MugPrintCard({ token, code, index, item }: Props) {
             </>
           )}
         </div>
+      )}
+
+      {found && (front.hasContent || back.hasContent) && (
+        <div className="prn-proof">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVideo(true)} disabled={!ready}><IconVideo size={18} /> Video yap</button>
+          <small>Bu tasarımdan müzikli video: müşteriye gönderin ya da izniyle paylaşın.</small>
+        </div>
+      )}
+      {video && found && (
+        <VideoStudyosu mod="yonetici" auto title={displayTitle(item.title)} phone={phone} order={token} onClose={() => setVideo(false)} source={{ model: found, color: item.color, front: front.content, back: item.back ? back.content : null }} />
       )}
 
       {sides.map((side, i) => (

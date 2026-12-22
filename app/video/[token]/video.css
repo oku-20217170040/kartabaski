@@ -1,0 +1,4 @@
+.vp { display: grid; justify-items: center; gap: 18px; padding: 28px 16px 56px; }
+.vp h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); font-weight: 850; font-stretch: 116%; text-align: center; }
+.vp video { display: block; max-width: 100%; max-height: 70vh; max-height: 70dvh; background: var(--ink); }
+.vp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

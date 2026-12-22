@@ -1,0 +1,480 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FEATURED, fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
+import {
+  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MAX_VIDEO_TEXT, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
+  Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, newSceneId,
+} from '@/lib/video/model';
+import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
+import { PALETTES, TEMPLATES, VideoTemplate } from '@/lib/video/sablonlar';
+import { HOOKS, Hook, applyHook, hookOf } from '@/lib/video/hook';
+import { beatAt, steadyRhythm } from '@/lib/video/ritim';
+import {
+  ICheck, IClose, ICopy, IDown, IMusic, IPlus, ISave, IShuffle, ITrash, IUp, IUpload, IWand,
+} from '@/components/tasarim/ikonlar';
+import { Cut, Engine, makeCut } from './motor';
+import { Sound, peaks } from './ses';
+import { drawBackground, drawParticles } from './zemin';
+import { videoFont } from './use-studyo';
+import Kare from './Kare';
+
+export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
+interface Base { plan: Plan; change: Change }
+
+const entries = <T extends string>(o: Record<T, string>) => Object.entries(o) as [T, string][];
+
+export function Segment<T extends string>({ label, options, value, onChange }: { label: string; options: Record<T, string>; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="vid-field">
+      <span className="std-sub">{label}</span>
+      <div className="std-chips" role="group" aria-label={label}>
+        {entries(options).map(([id, name]) => (
+          <button key={id} type="button" className="std-chip" aria-pressed={value === id} onClick={() => onChange(id)}>{name}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Slider({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
+  return (
+    <label className="vid-slide">
+      <span className="std-sub">{label} <b>{show}</b></span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+export function Check({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return <label className="std-check"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>;
+}
+
+const percent = (v: number) => `%${Math.round(v * 100)}`;
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// ── Şablonlar ──────────────────────────────────────────────────────────────
+
+interface TemplateProps extends Base {
+  engine: Engine; version: number; own: VideoTemplate[];
+  onPick: (t: VideoTemplate) => void; onSurprise: () => void; onAuto?: () => void; onSave?: () => void; onRemove?: (id: string) => void;
+}
+
+export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, onAuto, onSave, onRemove }: TemplateProps) {
+  const { w, h } = RATIOS[plan.ratio];
+  const width = 220; const height = Math.round((width * h) / w);
+  const cuts = useMemo(() => [...own, ...TEMPLATES].map((t) => {
+    const p: Plan = { ...t.plan, ratio: plan.ratio, name: plan.name, watermark: { ...t.plan.watermark, on: false } };
+    const cut = makeCut(p, null, videoFont(p.font));
+    // Yazının ve kupanın birlikte göründüğü bir an.
+    const slot = cut.slots.find((s) => s.index > 0 && s.scene.text) ?? cut.slots[0];
+    return { t, cut, at: slot.from + (slot.to - slot.from) * 0.7 };
+  }), [own, plan.ratio, plan.name]);
+  return (
+    <>
+      {onAuto && (
+        <button type="button" className="btn btn-primary btn-block vid-auto" onClick={onAuto}>
+          <IWand size={22} /> <span><b>Oto video</b><small>Hook, müzik ve renkleri tasarıma göre seçer. Her basışta yenisini kurar.</small></span>
+        </button>
+      )}
+      <button type="button" className="std-more vid-row" onClick={onSurprise}><IShuffle size={20} /> Sürpriz yap</button>
+      <div className="vid-templates">
+        {cuts.map(({ t, cut, at }) => (
+          <div key={t.id} className="vid-template">
+            <button type="button" aria-pressed={plan.template === t.id} onClick={() => onPick(t)}>
+              <Kare engine={engine} cut={cut} at={at} width={width} height={height} version={version} />
+              <b>{t.label}</b>
+            </button>
+            {t.own && onRemove && <button type="button" className="vid-remove" aria-label={`${t.label} şablonunu sil`} onClick={() => onRemove(t.id)}><ITrash size={18} /></button>}
+          </div>
+        ))}
+      </div>
+      {onSave && <button type="button" className="std-chip vid-row" onClick={onSave}><ISave size={20} /> Bu kurguyu şablon olarak kaydet</button>}
+    </>
+  );
+}
+
+// ── Hook ───────────────────────────────────────────────────────────────────
+
+const HOOK_MOVES: MoveId[] = ['carpma', 'siluet', 'patlama', 'firil', 'savrul', 'detay', 'dusus', 'tepeden', 'ucus', 'yuvarlan', 'belir', 'dolly'];
+
+export function HookPaneli({ plan, change, engine, version, onPlay }: Base & { engine: Engine; version: number; onPlay: () => void }) {
+  const now = hookOf(plan);
+  const { w, h } = RATIOS[plan.ratio];
+  const width = 220; const height = Math.round((width * h) / w);
+  const { ratio, name, background, ink, accent, font, textStyle, textSize, light } = plan;
+  const cuts = useMemo(() => {
+    const base: Plan = { ...TEMPLATES[0].plan, ratio, name, background, ink, accent, font, textStyle, textSize, light, particles: 'yok', seconds: 5, sign: false, watermark: { on: false, place: 'alt' } };
+    return HOOKS.map((hook) => ({ hook, cut: makeCut({ ...applyHook({ ...base, scenes: [] }, hook) }, steadyRhythm(5), videoFont(font)) }));
+  }, [ratio, name, background, ink, accent, font, textStyle, textSize, light]);
+  const set = (hook: Pick<Hook, 'move' | 'text'>, tag?: string) => change((p) => applyHook(p, hook), tag);
+  return (
+    <>
+      <label className="vid-field"><span className="std-sub">İlk saniyede okunan yazı</span>
+        <input className="std-input" value={now?.text ?? ''} maxLength={MAX_VIDEO_TEXT} placeholder="Ör. Durun, buna bakın" onChange={(e) => set({ move: now?.move ?? 'carpma', text: e.target.value }, 'hook')} />
+        <small className="std-note">Kısa tutun: 2–5 kelime, kaydıran parmağı durdurur.</small>
+      </label>
+      {now && (
+        <Segment label="Açılış hareketi" options={Object.fromEntries(HOOK_MOVES.map((m) => [m, MOVES[m]])) as Record<MoveId, string>} value={now.move} onChange={(move) => { set({ move, text: now.text }); onPlay(); }} />
+      )}
+      <div className="vid-field"><span className="std-sub">Hazır hook’lar</span>
+        <div className="vid-templates">
+          {cuts.map(({ hook, cut }) => (
+            <div key={hook.id} className="vid-template">
+              <button type="button" aria-label={hook.text} aria-pressed={now?.text === hook.text && now.move === hook.move} onClick={() => { set(hook); onPlay(); }}>
+                <Kare engine={engine} cut={cut} at={3.9} width={width} height={height} version={version} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      {now && plan.scenes.length > 1 && <button type="button" className="std-chip vid-row" onClick={() => change((p) => applyHook(p, null))}><ITrash size={20} /> Hook’suz başlat</button>}
+    </>
+  );
+}
+
+// ── Müzik ──────────────────────────────────────────────────────────────────
+
+const BARS = 90;
+function Dalga({ sound, start, seconds, onStart }: { sound: Sound; start: number; seconds: number; onStart: (s: number) => void }) {
+  const total = sound.buffer.duration;
+  const bars = useMemo(() => peaks(sound.rhythm, BARS), [sound]);
+  const last = Math.max(0, total - seconds);
+  const grab = useRef<number | null>(null);
+  if (last < 0.5) return null;
+  const at = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * total; };
+  const move = (s: number) => onStart(Math.round(Math.min(last, Math.max(0, s)) * 10) / 10);
+  return (
+    <div className="vid-field">
+      <span className="std-sub">Müziğin hangi yeri? <b>{clock(start)} – {clock(start + seconds)}</b></span>
+      <div
+        className="vid-wave"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const x = at(e);
+          grab.current = x >= start && x <= start + seconds ? x - start : seconds / 2;
+          move(x - grab.current);
+        }}
+        onPointerMove={(e) => { if (grab.current !== null) move(at(e) - grab.current); }}
+        onPointerUp={() => { grab.current = null; }} onPointerCancel={() => { grab.current = null; }}
+      >
+        <svg viewBox={`0 0 ${BARS} 40`} preserveAspectRatio="none" aria-hidden="true">
+          {bars.map((v, i) => {
+            const s = (i / BARS) * total;
+            return <rect key={i} className={s >= start && s <= start + seconds ? 'is-on' : undefined} x={i + 0.15} width={0.7} y={20 - 18 * v - 1} height={36 * v + 2} />;
+          })}
+        </svg>
+        <i style={{ left: `${(start / total) * 100}%`, width: `${(seconds / total) * 100}%` }} />
+      </div>
+      <input className="sr-only" type="range" aria-label="Müziğin başlangıcı (saniye)" min={0} max={last} step={0.5} value={start} onChange={(e) => move(Number(e.target.value))} />
+    </div>
+  );
+}
+
+interface MusicProps extends Base {
+  tracks: Track[]; sound: Sound | null; loading: boolean; error: string; start: number;
+  onFile: (f: File) => void; adding: boolean; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
+}
+
+export function MuzikPaneli({ plan, change, tracks, sound, loading, error, start, onFile, adding, onKeep, keeping, onRemove }: MusicProps) {
+  const now = tracks.find((t) => t.id === plan.music.id);
+  const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi'>('hepsi');
+  const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
+  const own = tracks.some((t) => t.tur === 'kendi');
+  const shown = tracks.filter((t) => mood === 'hepsi' || t.tur === mood);
+  return (
+    <>
+      <label className={`std-more vid-row vid-file${adding ? ' is-busy' : ''}`}>
+        <IUpload size={20} /> {adding ? 'Müzik hazırlanıyor…' : 'Kendi müziğinizi ekleyin'}
+        <input type="file" className="sr-only" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" disabled={adding} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+      </label>
+      {onKeep && <button type="button" className="std-chip vid-row" disabled={Boolean(keeping)} onClick={onKeep}><ISave size={20} /> {keeping || 'Müziği kitaplığa kaydet'}</button>}
+      {error && <p className="std-error" role="alert">{error}</p>}
+      {sound && <Dalga sound={sound} start={start} seconds={plan.seconds} onStart={(s) => set({ start: s }, 'baslangic')} />}
+      <div className="std-chips" role="group" aria-label="Müzik türü">
+        {([['hepsi', 'Hepsi'], ...(own ? [['kendi', 'Eklediklerim'] as const] : []), ...entries(MUSIC_MOODS)] as [typeof mood, string][]).map(([id, name]) => (
+          <button key={id} type="button" className="std-chip" aria-pressed={mood === id} onClick={() => setMood(id)}>{name}</button>
+        ))}
+      </div>
+      <ul className="vid-tracks">
+        <li><button type="button" aria-pressed={!plan.music.id} onClick={() => set({ id: null, start: null })}><i><IClose size={20} /></i><b>Müziksiz</b></button></li>
+        {shown.map((t) => (
+          <li key={t.id}>
+            <button type="button" aria-pressed={t.id === plan.music.id} data-mood={t.tur} onClick={() => set({ id: t.id, start: null })}>
+              <i>{t.id === plan.music.id && !loading ? <ICheck size={20} /> : <IMusic size={20} />}</i>
+              <b>{t.ad}</b>
+              <small>{t.id === plan.music.id && loading ? 'Yükleniyor…' : `${t.tur === 'kendi' ? 'Sizin' : MUSIC_MOODS[t.tur]} · ${clock(t.sure)}`}</small>
+            </button>
+            {onRemove && t.id.startsWith('k-') && <button type="button" className="std-icon-btn" aria-label={`${t.ad} müziğini sil`} onClick={() => onRemove(t.id)}><ITrash size={20} /></button>}
+          </li>
+        ))}
+      </ul>
+      <Slider label="Müzik sesi" value={plan.music.volume} min={0} max={1} step={0.05} show={percent(plan.music.volume)} onChange={(volume) => set({ volume }, 'ses')} />
+      <Slider label="Kupa müziğe ne kadar uysun?" value={plan.power} min={0} max={1} step={0.05} show={percent(plan.power)} onChange={(power) => change((p) => ({ ...p, power }), 'guc')} />
+      <Check label="Sahne geçişlerine ses efekti" value={plan.music.sfx} onChange={(sfx) => set({ sfx })} />
+      <p className="std-note">
+        {now?.tur === 'kendi'
+          ? 'Eklediğiniz müziği yalnız kullanma hakkınız varsa paylaşın; sosyal medya telifli müzikli videoları kapatabilir.'
+          : 'Hazır müzikler kamu malıdır (CC0): sosyal medyada serbestçe kullanılır.'}
+      </p>
+    </>
+  );
+}
+
+// ── Yazı ───────────────────────────────────────────────────────────────────
+
+/** Art arda sahnelerde aynı kalan yazı tek kutuda düzenlenir. */
+function textRuns(scenes: Scene[]) {
+  const runs: { text: string; ids: string[] }[] = [];
+  scenes.forEach((s, i) => {
+    const prev = scenes[i - 1];
+    if (prev && prev.text === s.text && prev.place === s.place) runs[runs.length - 1].ids.push(s.id);
+    else runs.push({ text: s.text, ids: [s.id] });
+  });
+  return runs;
+}
+
+const FONT_CHOICES = ['duz', 'anton', 'bebas-neue', 'montserrat', 'baloo-2', 'luckiest-guy', 'bangers', 'pacifico', 'dancing-script', 'caveat-brush', 'righteous', 'alfa-slab-one', 'playfair-display', 'paytone-one', 'press-start-2p', 'great-vibes'];
+
+function Tip({ id, on, onPick }: { id: string; on: boolean; onPick: () => void }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { let alive = true; loadFont(id).then(() => { if (alive) setReady(true); }, () => undefined); return () => { alive = false; }; }, [id]);
+  const spec = fontSpec(id);
+  return (
+    <button type="button" className="std-font" aria-pressed={on} aria-label={fontInfo(id).ad} onClick={onPick}>
+      <span style={ready ? { fontFamily: spec.family, fontWeight: spec.weight, fontSize: 21 } : undefined}>Kahve</span>
+    </button>
+  );
+}
+
+export function RenkPaleti({ plan, change }: Base) {
+  return (
+    <div className="vid-field">
+      <span className="std-sub">Renkler</span>
+      <div className="vid-palettes" role="group" aria-label="Renk takımı">
+        {PALETTES.map((p) => (
+          <button
+            key={p.a} type="button" aria-label={`Renk takımı ${p.a}`} aria-pressed={plan.background.a === p.a && plan.accent === p.accent}
+            onClick={() => change((x) => ({ ...x, background: { ...x.background, a: p.a, b: p.b }, ink: p.ink, accent: p.accent }))}
+            style={{ background: p.a }}
+          ><i style={{ background: p.ink }} /><i style={{ background: p.accent }} /></button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function YaziPaneli({ plan, change, full }: Base & { full: boolean }) {
+  // Kutular sahnelere göre sabittir: yazı silinince ya da komşusuyla aynı olunca kutu kaybolmaz, odak kaçmaz.
+  const key = [plan.template, ...plan.scenes.map((s) => s.id)].join();
+  const boxes = useRef<{ key: string; runs: ReturnType<typeof textRuns> }>({ key: '', runs: [] });
+  if (boxes.current.key !== key) boxes.current = { key, runs: textRuns(plan.scenes) };
+  const { runs } = boxes.current;
+  const textOf = (id: string) => plan.scenes.find((s) => s.id === id)?.text ?? '';
+  const opening = Boolean(hookOf(plan));
+  const setText = (ids: string[], text: string) => change((p) => ({ ...p, scenes: p.scenes.map((s) => (ids.includes(s.id) ? { ...s, text } : s)) }), `yazi:${ids[0]}`);
+  const fonts = FONT_CHOICES.includes(plan.font) ? FONT_CHOICES : [plan.font, ...FONT_CHOICES];
+  const named = plan.scenes.some((s) => s.text.includes('{ad}'));
+  return (
+    <>
+      <label className="vid-field"><span className="std-sub">İsim ya da başlık</span>
+        <input className="std-input" value={plan.name} maxLength={40} placeholder="Ör. Zeynep" onChange={(e) => { const name = e.target.value; change((p) => ({ ...p, name }), 'ad'); }} />
+        {!named && <small className="std-note">Bu kurguda isim geçmiyor. Bir yazının içine {'{ad}'} yazarsanız isim oraya gelir.</small>}
+      </label>
+      <div className="vid-field">
+        <span className="std-sub">Videodaki yazılar</span>
+        {runs.map((r, i) => (r.text || full || textOf(r.ids[0]) ? (
+          <input key={r.ids[0]} className="std-input" value={textOf(r.ids[0])} maxLength={MAX_VIDEO_TEXT} aria-label={opening && !i ? 'Açılış yazısı' : `${i + 1}. yazı`} placeholder="Yazı yok" onChange={(e) => setText(r.ids, e.target.value)} />
+        ) : null))}
+        {named && <small className="std-note">{'{ad}'} yerine yukarıdaki isim gelir. Kutuyu boşaltırsanız yazı çıkmaz.</small>}
+      </div>
+      <RenkPaleti plan={plan} change={change} />
+      <div className="vid-field">
+        <span className="std-sub">Yazı tipi</span>
+        <div className="std-fonts vid-fonts">{fonts.map((id) => <Tip key={id} id={id} on={plan.font === id} onPick={() => change((p) => ({ ...p, font: id }))} />)}</div>
+        {full && (
+          <select className="std-input" value={plan.font} aria-label="Diğer yazı tipleri" onChange={(e) => { const font = e.target.value; change((p) => ({ ...p, font })); }}>
+            {Array.from(new Set([plan.font, ...FEATURED.map((f) => f.id)])).map((id) => <option key={id} value={id}>{fontInfo(id).ad}</option>)}
+          </select>
+        )}
+      </div>
+      <Segment label="Yazı biçimi" options={TEXT_STYLES} value={plan.textStyle} onChange={(textStyle) => change((p) => ({ ...p, textStyle }))} />
+      <Slider label="Yazı boyu" value={plan.textSize} min={0.6} max={1.6} step={0.05} show={percent(plan.textSize)} onChange={(textSize) => change((p) => ({ ...p, textSize }), 'boy')} />
+    </>
+  );
+}
+
+// ── Boyut ──────────────────────────────────────────────────────────────────
+
+export function BoyutPaneli({ plan, change, max }: Base & { max: number }) {
+  return (
+    <>
+      <div className="vid-ratios" role="group" aria-label="Video boyutu">
+        {RATIO_IDS.map((id) => {
+          const r = RATIOS[id];
+          return (
+            <button key={id} type="button" aria-pressed={plan.ratio === id} onClick={() => change((p) => ({ ...p, ratio: id }))}>
+              <span><i style={{ aspectRatio: `${r.w} / ${r.h}`, [r.w > r.h ? 'width' : 'height']: '100%' }} /></span>
+              <b>{r.label}</b><small>{r.use}</small>
+            </button>
+          );
+        })}
+      </div>
+      <Slider label="Süre" value={plan.seconds} min={6} max={max} step={1} show={`${plan.seconds} sn`} onChange={(seconds) => change((p) => ({ ...p, seconds }), 'sure')} />
+    </>
+  );
+}
+
+// ── Sahneler ───────────────────────────────────────────────────────────────
+
+const MOVE_SECONDS = 3;
+export function SahnePaneli({ plan, change, engine, version, selected, onSelect }: Base & { engine: Engine; version: number; selected: number; onSelect: (i: number) => void }) {
+  const index = Math.min(selected, plan.scenes.length - 1);
+  const scene = plan.scenes[index];
+  const edit = (patch: Partial<Scene>, tag?: string) => change((p) => ({ ...p, scenes: p.scenes.map((s, i) => (i === index ? { ...s, ...patch } : s)) }), tag && `${tag}:${scene.id}`);
+  const swap = (to: number) => { change((p) => { const s = [...p.scenes]; [s[index], s[to]] = [s[to], s[index]]; return { ...p, scenes: s }; }); onSelect(to); };
+  const insert = (copy: boolean) => {
+    const made: Scene = copy ? { ...scene, id: newSceneId(), hook: undefined } : { id: newSceneId(), move: 'donus', beats: 4, transition: 'silme', text: '', place: 'ust', anim: 'kelime' };
+    change((p) => ({ ...p, scenes: [...p.scenes.slice(0, index + 1), made, ...p.scenes.slice(index + 1)] }));
+    onSelect(index + 1);
+  };
+  const full = plan.scenes.length >= MAX_SCENES;
+  const { a, b } = plan.background;
+  const cuts = useMemo(() => {
+    const base: Plan = { ...TEMPLATES[0].plan, seconds: MOVE_SECONDS, background: { kind: 'duz', a, b, swap: false }, particles: 'yok', light: 'studyo', power: 1, sign: false };
+    return new Map(MOVE_IDS.map((move): [MoveId, Cut] => [move, makeCut({ ...base, scenes: [{ id: 's1', move, beats: 4, transition: 'kesme', text: '', place: 'ust', anim: 'kelime' }] }, steadyRhythm(MOVE_SECONDS), videoFont('duz'))]));
+  }, [a, b]);
+  // Çok kupalı hareketlerin küçük resimleri ürünün renkleriyle görünsün.
+  const [colours, setColours] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void engine.prepare({ scenes: [{ ...scene, move: 'kalabalik' }] }).then((added) => { if (alive && added) setColours((n) => n + 1); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, version]);
+  return (
+    <>
+      <div className="vid-scenes" role="group" aria-label="Sahneler">
+        {plan.scenes.map((s, i) => (
+          <button key={s.id} type="button" aria-pressed={i === index} onClick={() => onSelect(i)}><b>{i + 1}</b><small>{MOVES[s.move]}</small></button>
+        ))}
+        <button type="button" className="is-add" disabled={full} onClick={() => insert(false)} aria-label="Sahne ekle"><IPlus size={22} /></button>
+      </div>
+      <div className="vid-actions">
+        <button type="button" className="std-icon-btn is-boxed" disabled={index === 0} onClick={() => swap(index - 1)} aria-label="Sahneyi öne al" title="Öne al"><IUp size={20} /></button>
+        <button type="button" className="std-icon-btn is-boxed" disabled={index === plan.scenes.length - 1} onClick={() => swap(index + 1)} aria-label="Sahneyi sona al" title="Sona al"><IDown size={20} /></button>
+        <button type="button" className="std-icon-btn is-boxed" disabled={full} onClick={() => insert(true)} aria-label="Sahneyi çoğalt" title="Çoğalt"><ICopy size={20} /></button>
+        <button type="button" className="std-icon-btn is-boxed" disabled={plan.scenes.length < 2} onClick={() => { change((p) => ({ ...p, scenes: p.scenes.filter((_, i) => i !== index) })); onSelect(Math.max(0, index - 1)); }} aria-label="Sahneyi sil" title="Sil"><ITrash size={20} /></button>
+      </div>
+      <div className="vid-field">
+        <span className="std-sub">Hareket <b>{MOVES[scene.move]}</b></span>
+        <div className="vid-moves" role="group" aria-label="Hareket">
+          {MOVE_IDS.map((move) => (
+            <button key={move} type="button" aria-pressed={scene.move === move} onClick={() => edit({ move })}>
+              <Kare engine={engine} cut={cuts.get(move)!} at={MOVE_SECONDS * 0.52} width={144} height={144} bare version={version + colours} />
+              <small>{MOVES[move]}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <Slider label="Sahnenin uzunluğu" value={scene.beats} min={1} max={16} step={1} show={`${scene.beats}`} onChange={(beats) => edit({ beats }, 'boy')} />
+      {index > 0 && <Segment label="Bu sahneye geçiş" options={TRANSITIONS} value={scene.transition} onChange={(transition) => edit({ transition })} />}
+      <label className="vid-field"><span className="std-sub">Sahnenin yazısı</span>
+        <input className="std-input" value={scene.text} maxLength={MAX_VIDEO_TEXT} placeholder="Yazı yok" onChange={(e) => edit({ text: e.target.value }, 'yazi')} />
+      </label>
+      {scene.text && (
+        <>
+          <Segment label="Yazının yeri" options={TEXT_PLACES} value={scene.place} onChange={(place) => edit({ place })} />
+          <Segment label="Yazının gelişi" options={TEXT_ANIMS} value={scene.anim} onChange={(anim) => edit({ anim })} />
+        </>
+      )}
+    </>
+  );
+}
+
+// ── Zemin ve efektler ──────────────────────────────────────────────────────
+
+const STILL = beatAt(steadyRhythm(4), 1.1);
+function Desen({ plan, kind, particles }: { plan: Plan; kind: BackgroundId; particles?: ParticleId }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { a, b } = plan.background;
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    const p = { ctx, w: 144, h: 144, t: 1.3, beat: STILL, power: 0.7, a, b, accent: plan.accent };
+    drawBackground(kind, p, null);
+    if (particles) { ctx.save(); ctx.translate(72, 72); ctx.scale(2, 2); ctx.translate(-72, -72); drawParticles(particles, p, false); ctx.restore(); }
+  }, [a, b, plan.accent, kind, particles]);
+  return <span className="vid-kare" style={{ aspectRatio: '1' }}><canvas ref={ref} width={144} height={144} /></span>;
+}
+
+export function ZeminPaneli({ plan, change }: Base) {
+  const color = (label: string, value: string, set: (p: Plan, hex: string) => Plan) => (
+    <label className="vid-color"><input type="color" value={value} onChange={(e) => { const hex = e.target.value.toUpperCase(); change((p) => set(p, hex), `renk:${label}`); }} />{label}</label>
+  );
+  return (
+    <>
+      <RenkPaleti plan={plan} change={change} />
+      <div className="vid-colors">
+        {color('Zemin', plan.background.a, (p, a) => ({ ...p, background: { ...p.background, a } }))}
+        {color('Desen', plan.background.b, (p, b) => ({ ...p, background: { ...p.background, b } }))}
+        {color('Yazı', plan.ink, (p, ink) => ({ ...p, ink }))}
+        {color('Vurgu', plan.accent, (p, accent) => ({ ...p, accent }))}
+      </div>
+      <div className="vid-field"><span className="std-sub">Zemin</span>
+        <div className="vid-moves" role="group" aria-label="Zemin">
+          {entries(BACKGROUNDS).map(([kind, name]) => (
+            <button key={kind} type="button" aria-pressed={plan.background.kind === kind} onClick={() => change((p) => ({ ...p, background: { ...p.background, kind } }))}><Desen plan={plan} kind={kind} /><small>{name}</small></button>
+          ))}
+        </div>
+      </div>
+      <Check label="Her sahnede renkler yer değiştirsin" value={plan.background.swap} onChange={(swap) => change((p) => ({ ...p, background: { ...p.background, swap } }))} />
+      <div className="vid-field"><span className="std-sub">Uçuşanlar</span>
+        <div className="vid-moves" role="group" aria-label="Uçuşanlar">
+          {entries(PARTICLES).map(([id, name]) => (
+            <button key={id} type="button" aria-pressed={plan.particles === id} onClick={() => change((p) => ({ ...p, particles: id }))}><Desen plan={plan} kind="duz" particles={id} /><small>{name}</small></button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function EfektPaneli({ plan, change }: Base) {
+  const effect = (key: keyof Plan['effects'], label: string) => <Check label={label} value={plan.effects[key]} onChange={(v) => change((p) => ({ ...p, effects: { ...p.effects, [key]: v } }))} />;
+  return (
+    <>
+      <Segment label="Işık" options={LIGHTS} value={plan.light} onChange={(light) => change((p) => ({ ...p, light }))} />
+      <div className="vid-field">
+        <span className="std-sub">Müzikle birlikte</span>
+        {effect('zoom', 'Vuruşta yakınlaş')}
+        {effect('shake', 'Vuruşta sars')}
+        {effect('flash', 'Ölçü başında parla')}
+      </div>
+      <div className="vid-field"><span className="std-sub">Görüntü</span>{effect('vignette', 'Kenarları karart')}</div>
+      <Slider label="Müziğe tepki" value={plan.power} min={0} max={1} step={0.05} show={percent(plan.power)} onChange={(power) => change((p) => ({ ...p, power }), 'guc')} />
+      <Filigran plan={plan} change={change} />
+    </>
+  );
+}
+
+export function Filigran({ plan, change }: Base) {
+  return (
+    <div className="vid-field">
+      <Check label="KAR-TA kapanış imzası" value={plan.sign} onChange={(sign) => change((p) => ({ ...p, sign }))} />
+      <Check label="kartabaski.com filigranı" value={plan.watermark.on} onChange={(on) => change((p) => ({ ...p, watermark: { ...p.watermark, on } }))} />
+      {plan.watermark.on && <Segment label="Filigranın yeri" options={CORNERS} value={plan.watermark.place} onChange={(place) => change((p) => ({ ...p, watermark: { ...p.watermark, place } }))} />}
+    </div>
+  );
+}
+
+export function KupaPaneli({ swatches, color, onColor }: { swatches: { name: string; hex: string }[]; color: string; onColor: (c: string) => void }) {
+  return (
+    <div className="std-swatches" role="group" aria-label="Kupa rengi">
+      {swatches.map((s) => (
+        <button key={s.name} type="button" aria-pressed={s.name === color} onClick={() => onColor(s.name)}><i style={{ background: s.hex }} />{s.name}</button>
+      ))}
+    </div>
+  );
+}
+

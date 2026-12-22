@@ -29,6 +29,8 @@ export default function Pencere({ title, onClose, tools, children }: Props) {
       className="tsp"
       aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
+      // Tarayıcı ikinci Esc / geri tuşunda sormadan kapatır; pencere geri açılır, kararı `onClose` verir.
+      onClose={(e) => { if (e.target !== e.currentTarget) return; if (!e.currentTarget.open) e.currentTarget.showModal?.(); onClose(); }}
       // Dışındaki karartıya dokununca kapanır.
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >

@@ -1,0 +1,266 @@
+// Kupa ve kamera hareketleri: her biri "sahnenin şu anında kupa nerede" sorusunu yanıtlar (saf, testli).
+// Birim: gövde çapı 1. `turn` π iken ön yüz karşıdadır, 0 iken arka yüz (components/mug3d/scene.ts).
+import type { MoveId } from './model';
+import type { Beat } from './ritim';
+import { CLINK } from './imza';
+
+export interface Actor {
+  /** Kaçıncı kupa (0 asıl kupa). */
+  mug: number;
+  x: number; y: number; z: number;
+  turn: number;
+  /** Öne eğilme ve yana yatma (kupanın ortası etrafında). */
+  rx: number; rz: number;
+  scale: number;
+}
+
+export interface Camera {
+  /** Yukarıdan bakma açısı. */
+  tilt: number;
+  zoom: number;
+  /** Bakılan noktanın kayması (kupa birimiyle). */
+  x: number; y: number;
+  roll: number;
+  /** Görüş açısı (derece). */
+  fov: number;
+  /** Kadraja sığacak yarı genişlik / yarı yükseklik; verilmezse tek kupa. */
+  halfWidth?: number; halfHeight?: number;
+}
+
+export interface Frame {
+  actors: Actor[];
+  camera: Camera;
+  /** Baskının görünürlüğü (sihirli kupada ısı). */
+  print: number;
+  /** 1: ışıklar kapalı, yalnız kenar ışığı. */
+  dark?: number;
+}
+
+export interface MoveContext {
+  /** Sahnedeki yer 0–1, geçen saniye ve sahnenin uzunluğu. */
+  p: number; sec: number; len: number;
+  beat: Beat;
+  /** Sahne başından beri geçen vuruş sayısı. */
+  count: number;
+  /** Müziğe tepki 0–1. */
+  power: number;
+  /** Arka yüzde baskı var mı. */
+  back: boolean;
+  /** Sahnedeki kupa sayısı. */
+  mugs: number;
+  /** Kadrajın en / boy oranı. */
+  aspect: number;
+  /** Kulp dahil yarı genişlik ve boy. */
+  half: number; height: number;
+}
+
+export const FRONT = Math.PI;
+export const BASE_FOV = 18;
+const TAU = Math.PI * 2;
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** p'nin [a, b] aralığındaki yeri. */
+const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+export const smooth = (t: number) => t * t * (3 - 2 * t);
+export const out = (t: number) => 1 - (1 - t) ** 3;
+export const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+export const outBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+export const bounce = (t: number) => {
+  const n = 7.5625;
+  if (t < 1 / 2.75) return n * t * t;
+  if (t < 2 / 2.75) return n * (t - 1.5 / 2.75) ** 2 + 0.75;
+  if (t < 2.5 / 2.75) return n * (t - 2.25 / 2.75) ** 2 + 0.9375;
+  return n * (t - 2.625 / 2.75) ** 2 + 0.984375;
+};
+
+const actor = (a: Partial<Actor> = {}): Actor => ({ mug: 0, x: 0, y: 0, z: 0, turn: FRONT, rx: 0, rz: 0, scale: 1, ...a });
+const camera = (c: Partial<Camera> = {}): Camera => ({ tilt: 0.2, zoom: 1, x: 0, y: 0, roll: 0, fov: BASE_FOV, ...c });
+const one = (a: Partial<Actor>, c: Partial<Camera> = {}, print = 1): Frame => ({ actors: [actor(a)], camera: camera(c), print });
+
+/** Vuruştan vuruşa hareketin sınırı: tempo yüksekse çok hızlı savrulmasın. */
+const hop = (c: MoveContext) => Math.sin(Math.PI * c.beat.phase) * (0.35 + 0.65 * c.beat.energy);
+const swing = (count: number) => (count % 2 ? 1 : -1);
+
+const MOVE: Record<Exclude<MoveId, keyof typeof HOOK_MOVE>, (c: MoveContext) => Frame> = {
+  kapak: ({ p, sec }) => one({ turn: FRONT + lerp(-0.22, 0.14, smooth(p)), y: 0.015 * Math.sin(sec * 1.6) }, { zoom: lerp(0.94, 1.12, p), tilt: lerp(0.26, 0.14, p) }),
+  donus: ({ p }) => one({ turn: FRONT + TAU * smooth(p) }, { zoom: 1 + 0.06 * Math.sin(Math.PI * p), tilt: 0.2 + 0.1 * Math.sin(Math.PI * p) }),
+  firil: ({ p }) => { const e = outExpo(clamp(p * 1.15)); return one({ turn: FRONT + TAU * 3 * (e - 1), y: 0.2 * (1 - e), scale: lerp(0.8, 1, out(seg(p, 0, 0.4))) }, { zoom: lerp(0.86, 1.08, e) }); },
+  yarim: ({ p, back }) => {
+    // Arka yüz boşsa kupa kulbuna kadar döner, boş yüz öne gelmez.
+    const reach = back ? Math.PI : 1.1;
+    const go = smooth(seg(p, 0.18, 0.42)) - smooth(seg(p, 0.62, 0.86));
+    return one({ turn: FRONT + reach * go }, { tilt: 0.2 + 0.06 * go, zoom: 1.02 });
+  },
+  salinim: ({ sec, p }) => one({ turn: FRONT + 0.62 * Math.sin(sec * 1.5) }, { zoom: lerp(1, 1.08, p), tilt: 0.18 + 0.05 * Math.sin(sec * 0.9) }),
+  dusus: ({ p, height }) => {
+    const e = bounce(seg(p, 0, 0.55));
+    return one({ y: (1 - e) * height * 2.6, turn: FRONT - (1 - out(seg(p, 0, 0.6))) * 2.4, rz: (1 - seg(p, 0, 0.5)) * 0.35 }, { zoom: lerp(0.95, 1.06, p) });
+  },
+  yukselis: ({ p, height }) => {
+    const e = outBack(seg(p, 0, 0.5));
+    return one({ y: -(1 - e) * height * 2.4, turn: FRONT + (1 - out(seg(p, 0, 0.7))) * 3.4 }, { tilt: lerp(-0.02, 0.24, out(p)), zoom: lerp(1, 1.08, p) });
+  },
+  ucus: ({ p, half, aspect }) => {
+    const e = out(seg(p, 0, 0.45)); const leave = seg(p, 0.86, 1) ** 2;
+    const far = 2.2 + half * Math.max(1, aspect);
+    return one({ x: -far * (1 - e) + far * leave, y: 0.5 * (1 - e), rz: 0.7 * (1 - e) - 0.4 * leave, turn: FRONT - 3.2 * (1 - e) + leave, scale: lerp(0.8, 1, e) }, { zoom: 1.03 });
+  },
+  yuvarlan: ({ p }) => {
+    const e = out(seg(p, 0, 0.7));
+    return one({ rz: TAU * (1 - e), scale: lerp(0.45, 1, e), turn: FRONT + 0.5 * (1 - e), y: 0.12 * Math.sin(Math.PI * e) }, { zoom: lerp(0.95, 1.08, p) });
+  },
+  savrul: ({ sec, p }) => {
+    const damp = Math.exp(-sec * 1.4);
+    return one({ rz: 0.5 * damp * Math.sin(sec * 7), turn: FRONT + 0.9 * damp * Math.cos(sec * 5), y: 0.08 * damp }, { zoom: lerp(1, 1.09, p), roll: -0.05 * damp * Math.sin(sec * 7) });
+  },
+  dans: (c) => {
+    const side = swing(c.count);
+    const e = smooth(c.beat.phase);
+    const lean = lerp(-side, side, e);
+    return one({ y: 0.16 * c.power * hop(c), rz: 0.16 * lean * (0.4 + 0.6 * c.power), turn: FRONT + 0.5 * lean, x: 0.1 * lean }, { zoom: 1 + 0.04 * c.beat.pulse * c.power, tilt: 0.16 });
+  },
+  zipla: (c) => one({
+    y: 0.34 * (0.35 + 0.65 * c.power) * hop(c),
+    // Her vuruşta küçük bir açı, her dördüncüde tam tur.
+    turn: FRONT + (c.count % 4 === 3 ? TAU * smooth(c.beat.phase) : 0.28 * swing(c.count) * Math.sin(Math.PI * c.beat.phase)),
+  }, { tilt: 0.2, zoom: 0.98 }),
+  adim: (c) => {
+    const steps = c.back ? 8 : 6;
+    // Tek yüzde dönüş ön taraf görünür kalacak yelpazede yapılır.
+    const fan = [0, 0.45, 0.8, 0.45, 0, -0.45, -0.8, -0.45];
+    const at = (n: number) => (c.back ? (n / steps) * TAU : fan[((n % 8) + 8) % 8]);
+    return one({ turn: FRONT + lerp(at(c.count - 1), at(c.count), outExpo(clamp(c.beat.phase * 1.6))) }, { zoom: 1.02 + 0.05 * c.beat.pulse * c.power, tilt: 0.18 });
+  },
+  kesit: (c) => {
+    const shots: [Partial<Actor>, Partial<Camera>][] = [
+      [{ turn: FRONT }, { zoom: 1.05, tilt: 0.14 }],
+      [{ turn: FRONT + 0.5 }, { zoom: 1.75, tilt: 0.05, y: 0.08 }],
+      [{ turn: FRONT - 0.45, rz: 0.14 }, { zoom: 1.2, tilt: 0.5 }],
+      [{ turn: FRONT }, { zoom: 2.1, tilt: 0.02 }],
+      [{ turn: FRONT + 0.75, rz: -0.12 }, { zoom: 1.02, tilt: 0.28 }],
+      [{ turn: FRONT - 0.2 }, { zoom: 1.45, tilt: 0.78 }],
+    ];
+    const [a, cam] = shots[((c.count % shots.length) + shots.length) % shots.length];
+    return one({ ...a, turn: (a.turn ?? FRONT) + 0.12 * c.beat.phase }, { ...cam, zoom: Math.min(cam.zoom ?? 1, c.aspect < 0.9 ? 1.5 : 3) * (1 + 0.05 * c.beat.phase) });
+  },
+  nabiz: (c) => one({ turn: FRONT + 0.3 * Math.sin(c.sec * 0.9), scale: 1 + 0.12 * c.beat.pulse * (0.3 + 0.7 * c.power) }, { zoom: lerp(0.95, 1.02, c.p), tilt: 0.16 }),
+  detay: ({ p, aspect }) => one({ turn: FRONT + lerp(0.62, -0.62, smooth(p)) }, { zoom: (aspect < 0.9 ? 1.35 : 2) + 0.25 * Math.sin(Math.PI * p), tilt: 0.03, y: lerp(0.07, -0.03, p) }),
+  tepeden: ({ p }) => { const e = smooth(seg(p, 0.1, 0.75)); return one({ turn: FRONT + 1.4 * (1 - e) }, { tilt: lerp(1.25, 0.2, e), zoom: lerp(0.92, 1.05, e) }); },
+  dolly: ({ p }) => one({ turn: FRONT + lerp(-0.3, 0.2, p) }, { fov: lerp(52, 10, smooth(p)), tilt: 0.12, zoom: lerp(1.02, 1.1, p) }),
+  havada: ({ sec, p }) => one({ y: 0.14 + 0.07 * Math.sin(sec * 1.8), rz: 0.1 * Math.sin(sec * 1.1), rx: 0.08 * Math.cos(sec * 1.3), turn: FRONT + lerp(-0.7, 0.7, smooth(p)) }, { tilt: 0.1, zoom: 1.03 }),
+  belir: ({ p }) => { const e = smooth(seg(p, 0.3, 0.68)); return { ...one({ turn: FRONT + 0.7 * (1 - out(p)) }, { zoom: lerp(0.98, 1.14, smooth(p)), tilt: 0.16 }), print: e }; },
+  ikili: ({ p, sec, half, aspect, height }) => {
+    // Dikey kadrajda alt alta, yatayda yan yana; öndeki kupa ön yüzü, diğeri arka yüzü gösterir.
+    const tall = aspect < 0.9;
+    const e = outBack(seg(p, 0, 0.4));
+    const gap = tall ? height * 0.62 : half * 1.02;
+    const off = (1 - e) * 3.4;
+    const sway = 0.2 * Math.sin(sec * 1.3);
+    return {
+      actors: [
+        actor(tall ? { x: -off, y: gap, turn: FRONT + sway } : { x: -gap - off, turn: FRONT + sway }),
+        actor(tall ? { mug: 1, x: off, y: -gap, turn: sway } : { mug: 1, x: gap + off, turn: sway }),
+      ],
+      camera: camera({ tilt: 0.12, halfWidth: tall ? half : gap + half, halfHeight: tall ? gap + height * 0.62 : height * 0.68, zoom: lerp(1, 1.04, p) }),
+      print: 1,
+    };
+  },
+  gecit: ({ p, mugs, half, aspect, beat, power }) => {
+    // Kupalar sırayla ortadan geçer; ortadaki büyür.
+    const step = half * 2 * Math.max(0.95, Math.min(1.25, aspect * 1.3));
+    const at = p * (mugs - 1);
+    const n = Math.floor(at); const here = n + smooth(clamp((at - n - 0.35) / 0.65));
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        const d = i - here;
+        const near = Math.exp(-d * d * 1.5);
+        return actor({ mug: i, x: d * step, z: -0.8 * (1 - near), scale: lerp(0.78, 1, near) * (1 + 0.05 * near * beat.pulse * power), turn: FRONT + d * 0.7 });
+      }),
+      camera: camera({ tilt: 0.16, zoom: 1.02 }),
+      print: 1,
+    };
+  },
+  halka: ({ p, sec, mugs, half, height, aspect }) => {
+    const radius = Math.max(0.85, (mugs * 1.15) / TAU) * 1.12;
+    const spin = smooth(p) * TAU * 0.8 + sec * 0.12;
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        const a = (i / mugs) * TAU + spin;
+        // Öne gelen kupanın ön yüzü bakana döner.
+        return actor({ mug: i, x: Math.sin(a) * radius, z: Math.cos(a) * radius, turn: FRONT + Math.sin(a) * 0.9, scale: 0.92 });
+      }),
+      camera: camera({ tilt: 0.34, halfWidth: (radius + half * 0.62) * (aspect < 0.9 ? 0.78 : 1), halfHeight: height * 0.95, y: 0.1, fov: 26 }),
+      print: 1,
+    };
+  },
+  kalabalik: ({ p, mugs, half, height, aspect, beat, power, count }) => {
+    const cols = aspect < 0.9 ? 2 : 3;
+    const rows = Math.ceil(mugs / cols);
+    const w = half * 1.85; const h = height * 1.32;
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        const e = outBack(seg(p, i * 0.05, 0.28 + i * 0.05));
+        const r = Math.floor(i / cols); const k = i % cols;
+        const live = (count + i) % 3 === 0 ? beat.pulse * power : 0;
+        return actor({ mug: i, x: (k - (cols - 1) / 2) * w, y: ((rows - 1) / 2 - r) * h, scale: Math.max(0.001, e) * (0.9 + 0.12 * live), turn: FRONT + (1 - e) * 3 + 0.35 * Math.sin(p * 5 + i) });
+      }),
+      camera: camera({ tilt: 0.08, halfWidth: (cols * w) / 2 + 0.06, halfHeight: (rows * h) / 2, zoom: lerp(1, 1.05, p) }),
+      print: 1,
+    };
+  },
+  kule: ({ p, mugs, height, half, sec }) => {
+    const step = height * 0.98;
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        const from = i * 0.2;
+        const e = bounce(seg(p, from, from + 0.26));
+        return actor({ mug: i, y: i * step + (1 - e) * 5, turn: FRONT + (i % 2 ? 0.35 : -0.3) + 0.12 * Math.sin(sec * 1.4 + i), rz: (1 - e) * 0.3 * swing(i) });
+      }),
+      camera: camera({ tilt: 0.1, y: ((mugs - 1) * step) / 2, halfWidth: half, halfHeight: (mugs * step) / 2 + 0.2, zoom: lerp(0.98, 1.05, p) }),
+      print: 1,
+    };
+  },
+};
+
+// Hook hareketleri ilk karede kupayı kadrajda gösterir: video kapağı da odur.
+const HOOK_MOVE: Record<'carpma' | 'siluet' | 'patlama' | 'imza', (c: MoveContext) => Frame> = {
+  carpma: ({ p, sec }) => {
+    // Kupa ekranın dibinden geri seker, titreyip durur.
+    const e = outExpo(clamp(sec / 0.55)); const damp = Math.exp(-sec * 3.4);
+    return one({ turn: FRONT + 0.9 * damp * Math.cos(sec * 9), rz: 0.34 * damp * Math.cos(sec * 13) }, { zoom: lerp(2.3, 1, e) + 0.1 * p, roll: 0.07 * damp * Math.sin(sec * 24), tilt: lerp(0.5, 0.16, e) });
+  },
+  siluet: ({ p, sec }) => ({ ...one({ turn: FRONT + lerp(1.1, 0, smooth(seg(p, 0, 0.75))), y: 0.02 * Math.sin(sec * 3) }, { zoom: lerp(1.3, 1, smooth(p)), tilt: 0.1 }), dark: 1 - outExpo(seg(p, 0.55, 0.72)) }),
+  patlama: ({ sec, p, mugs, half, height, aspect }) => {
+    // Kupalar ortadan dört yana fırlar; asıl kupa önde kalır.
+    const e = out(clamp((sec + 0.12) / 0.6));
+    const wide = Math.max(0.75, Math.min(1.5, aspect * 1.3));
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        if (!i) return actor({ z: 0.6, turn: FRONT + 0.5 * (1 - e), scale: 0.8 + 0.3 * outBack(clamp((sec + 0.12) / 0.5)) });
+        const a = (i / (mugs - 1)) * TAU + 0.5;
+        return actor({ mug: i, x: Math.cos(a) * 1.35 * wide * e, y: Math.sin(a) * (1.25 / Math.sqrt(wide)) * e, z: -0.9, rz: Math.cos(a) * 0.5 * e + p * 0.3 * swing(i), turn: FRONT + (1 - e) * 4 + 0.3 * swing(i), scale: 0.72 });
+      }),
+      camera: camera({ tilt: 0.06, halfWidth: half + 0.55 * wide, halfHeight: height * 0.62 + 0.5, zoom: lerp(1.05, 1, p) }),
+      print: 1,
+    };
+  },
+  imza: ({ sec, height, half }) => {
+    // İki kupa hızlanarak gelir, ağızları değer, hafifçe geri yaylanır.
+    const go = clamp(sec / CLINK) ** 2.2;
+    const after = Math.max(0, sec - CLINK); const damp = Math.exp(-after * 3.2);
+    const lean = 0.24 * go * (after ? 0.35 + 0.65 * damp : 1);
+    // Ağız kenarları tam değer: yarı çap ve yatmanın getirdiği pay.
+    const contact = 0.49 * Math.cos(lean) + height * 0.5 * Math.sin(lean);
+    const x = contact + (1 - go) * 2.6 + (after ? 0.16 * damp * Math.abs(Math.sin(after * 9)) : 0);
+    const y = after ? 0.1 * damp * Math.abs(Math.sin(after * 6)) : 0.12 * Math.sin(Math.PI * go);
+    return {
+      // Sağdakinin kulbu arkada kalır; iki kupa birbirine bakar.
+      actors: [actor({ x: -x, y, rz: -lean, turn: FRONT + 0.3 }), actor({ mug: 1, x, y, rz: lean, turn: FRONT - 0.55 })],
+      camera: camera({ tilt: 0.12, halfWidth: Math.max(0.6 + half * 0.95, height * 0.8), halfHeight: height * 0.84, zoom: 1 + 0.05 * damp * (after ? 1 : 0) }),
+      print: 1,
+    };
+  },
+};
+
+export const poseOf = (move: MoveId, c: MoveContext): Frame => ({ ...MOVE, ...HOOK_MOVE })[move](c);

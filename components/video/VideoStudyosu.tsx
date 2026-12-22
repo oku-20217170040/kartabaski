@@ -1,0 +1,281 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import '@/components/tasarim/studyo.css';
+import './video.css';
+import {
+  IBolt, IClose, IDownload, IEffect, IFilm, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
+} from '@/components/tasarim/ikonlar';
+import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { swatchColor } from '@/lib/mug3d';
+import { MOVES, Plan, RATIOS } from '@/lib/video/model';
+import { TRACKS, Track } from '@/lib/video/muzikler';
+import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
+import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
+import { isSign } from '@/lib/video/imza';
+import { LOCAL_TRACK, VideoLibrary, trackUrl } from '@/lib/video/kayitli';
+import { addVideoTemplateAction, getVideoLibraryAction, removeTrackAction, removeVideoTemplateAction } from '@/lib/actions-video';
+import { MAX_TRACK_BYTES } from './ses';
+import type { MugSource } from './motor';
+import { mixFor, readyFont, useCut, useEngine, useMusic, usePlan, usePlayer } from './use-studyo';
+import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPaneli, SahnePaneli, YaziPaneli, ZeminPaneli, clock } from './paneller';
+import Indir from './Indir';
+import { uploadTrack } from './muzik-yukle';
+
+const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false });
+
+type Tab = 'sablon' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut';
+const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre' };
+
+/** Baskının baskın canlı rengi; tuval okunamazsa null. */
+function dominant(sheet: HTMLCanvasElement | null): string | null {
+  if (!sheet) return null;
+  const c = document.createElement('canvas');
+  c.width = 96; c.height = 72;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  try { ctx.drawImage(sheet, 0, 0, 96, 72); return vividColor(ctx.getImageData(0, 0, 96, 72).data); } catch { return null; }
+}
+
+/** Tasarımdaki yazılar ve fotoğraf: isim ve oto mod buradan okur. */
+function contentOf(source: MugSource) {
+  const sides = [source.front, source.back].filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const layers = sides.flatMap((c) => c.layers ?? []);
+  return {
+    texts: [...sides.map((c) => c.text), ...layers.flatMap((l) => (l.kind === 'text' ? [l.text] : []))].filter(Boolean),
+    hasPhoto: sides.some((c) => c.photo) || layers.some((l) => l.kind === 'photo'),
+  };
+}
+
+export interface StudioProps {
+  /** `musteri`: sade ekran, filigran her zaman vardır. `yonetici`: bütün ayarlar. */
+  mod: 'musteri' | 'yonetici';
+  source: MugSource;
+  /** Kupanın adı; dosya adında ve paylaşımda geçer. */
+  title: string;
+  /** Siparişten açıldıysa müşterinin telefonu (WhatsApp'a hazır mesaj). */
+  phone?: string;
+  /** Siparişten açıldıysa siparişin anahtarı: fotoğraflarla birlikte video da silinir. */
+  order?: string;
+  /** Video panele kaydedilince. */
+  onSaved?: () => void;
+  /** Oto modla açılır: kurgu tasarıma göre hazır gelir. */
+  auto?: boolean;
+  onClose: () => void;
+}
+
+export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose }: StudioProps) {
+  const admin = mod === 'yonetici';
+  // Alttaki ekran yeniden çizilse de video açıldığı andaki tasarımla sürer.
+  const [first] = useState(opened);
+  const [color, setColor] = useState(first.color ?? '');
+  const source = useMemo(() => ({ ...first, color }), [first, color]);
+  const { plan: saved, change, undo, redo, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
+  // Müşterinin videosunda filigran ve imza kapatılamaz.
+  const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: true, watermark: { ...saved.watermark, on: true } }), [admin, saved]);
+
+  const [library, setLibrary] = useState<VideoLibrary>({ muzikler: [], sablonlar: [] });
+  const [local, setLocal] = useState<{ file: File; track: Track } | null>(null);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(''), 5000);
+    return () => clearTimeout(t);
+  }, [notice]);
+  useEffect(() => {
+    if (admin) getVideoLibraryAction().then(setLibrary, () => setNotice('Kayıtlı müzik ve şablonlarınız yüklenemedi.'));
+  }, [admin]);
+  const tracks = useMemo<Track[]>(() => [
+    ...(local ? [local.track] : []),
+    ...library.muzikler.map((t): Track => ({ id: t.id, ad: t.ad, tur: 'kendi', sure: t.sure, url: trackUrl(t.publicId) })),
+    ...TRACKS,
+  ], [local, library.muzikler]);
+  const own = useMemo<VideoTemplate[]>(() => library.sablonlar.map((t) => ({ ...t, own: true, plan: { ...t.plan, template: t.id } })), [library.sablonlar]);
+
+  const { engine, ready, version, error: engineError } = useEngine(source, plan);
+  const music = useMusic(plan, tracks);
+  const { cut, start, fontTick } = useCut(plan, music.sound);
+
+  const dialog = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const range = useRef<HTMLInputElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const head = useRef<HTMLElement>(null);
+  const desktop = useMediaQuery('(min-width: 900px)');
+  const { w, h } = RATIOS[plan.ratio];
+  const side = desktop ? 640 : 480;
+  const k = side / Math.min(w, h);
+  const width = Math.round(w * k); const height = Math.round(h * k);
+
+  const draw = useCallback((t: number) => {
+    if (!engine || !canvas.current) return;
+    engine.render(canvas.current, cut, t);
+    if (range.current) range.current.value = String(t);
+    if (label.current) label.current.textContent = `${clock(t)} / ${clock(cut.plan.seconds)}`;
+    if (head.current) head.current.style.left = `${(t / cut.plan.seconds) * 100}%`;
+  }, [engine, cut]);
+  const player = usePlayer({ cut, sound: music.sound, start, draw, ready });
+  const { play, pause, seek, playing } = player;
+
+  const musicOf = useCallback((id: string | null) => { const mood = TRACKS.find((t) => t.id === id)?.tur; return TRACKS.filter((t) => t.tur === mood).map((t) => t.id); }, []);
+  const makeAuto = useCallback(() => {
+    const input: AutoInput = { ...contentOf(first), color: dominant(engine?.sheet() ?? null) };
+    change((p) => autoPlan(input, p, musicOf));
+  }, [first, engine, change, musicOf]);
+
+  // İlk açılışta kendiliğinden oynar.
+  const begun = useRef(false);
+  const planned = useRef(false);
+  useEffect(() => { if (auto && ready && !planned.current) { planned.current = true; makeAuto(); } }, [auto, ready, makeAuto]);
+  useEffect(() => { if (ready && !music.loading && !begun.current) { begun.current = true; void play(0); } }, [ready, music.loading, play]);
+  useEffect(() => {
+    const d = dialog.current;
+    if (d && !d.open) d.showModal?.();
+  }, []);
+
+  const [tab, setTab] = useState<Tab | null>('sablon');
+  const [scene, setScene] = useState(0);
+  const [making, setMaking] = useState(false);
+  const dirty = canUndo;
+  const close = () => { if (!dirty || window.confirm('Video stüdyosundan çıkılsın mı? Yaptığınız kurgu silinir.')) onClose(); };
+
+  const pickTemplate = (t: VideoTemplate) => { change((p) => applyTemplate(t, p, p.music.id === LOCAL_TRACK)); setScene(0); void play(0); };
+  const pickScene = (i: number) => { setScene(i); const s = cut.slots[Math.min(i, cut.slots.length - 1)]; if (s) seek(s.from + 0.01); };
+
+  const [adding, setAdding] = useState(false);
+  const [keeping, setKeeping] = useState('');
+  const addFile = async (file: File) => {
+    setNotice('');
+    if (file.size > MAX_TRACK_BYTES) { setNotice('Müzik dosyası 25 MB’dan küçük olmalı.'); return; }
+    setAdding(true);
+    try {
+      const sure = await music.addFile(LOCAL_TRACK, file);
+      const track: Track = { id: LOCAL_TRACK, ad: file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Müziğim', tur: 'kendi', sure, url: '' };
+      setLocal({ file, track });
+      change((p) => ({ ...p, music: { ...p.music, id: null } }), 'dosya');
+      // Aynı kimlikle ikinci dosyada da yeni ses okunur.
+      window.setTimeout(() => change((p) => ({ ...p, music: { ...p.music, id: LOCAL_TRACK, start: null } }), 'dosya'), 0);
+    } catch (e) {
+      setNotice(e instanceof Error && e.message.startsWith('Ses en') ? e.message : 'Bu dosya açılamadı. MP3, M4A ya da WAV deneyin.');
+    } finally { setAdding(false); }
+  };
+  const run = async (job: () => Promise<void>, fallback: string) => {
+    setNotice('');
+    try { await job(); } catch (e) { setNotice(e instanceof Error && e.message ? e.message : fallback); }
+  };
+  const keepTrack = () => run(async () => {
+    if (!local) return;
+    setKeeping('Kaydediliyor…');
+    try {
+      const { id, library: next } = await uploadTrack(local.file, local.track, (p) => setKeeping(`Kaydediliyor… %${p}`));
+      setLibrary(next);
+      change((p) => (p.music.id === LOCAL_TRACK ? { ...p, music: { ...p.music, id } } : p));
+      setLocal(null);
+    } finally { setKeeping(''); }
+  }, 'Müzik kaydedilemedi.');
+  const saveTemplate = () => {
+    const name = window.prompt('Şablonun adı:', '')?.trim();
+    if (!name) return;
+    // Yalnız bu cihazda olan müzik şablona yazılmaz.
+    const clean: Plan = plan.music.id === LOCAL_TRACK ? { ...plan, music: { ...plan.music, id: null, start: null } } : plan;
+    void run(async () => { setLibrary(await addVideoTemplateAction({ label: name.slice(0, 40), plan: clean })); setNotice(`"${name}" şablonlara eklendi.`); }, 'Şablon kaydedilemedi.');
+  };
+
+  const menu: MenuItem<Tab>[] = [
+    { id: 'sablon', label: 'Şablonlar', icon: <ITemplates /> },
+    ...(admin ? [{ id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
+    { id: 'muzik', label: 'Müzik', icon: <IMusic /> },
+    { id: 'yazi', label: 'Yazı', icon: <IText /> },
+    ...(admin ? [
+      { id: 'zemin' as const, label: 'Zemin', icon: <IPalette /> },
+      { id: 'efekt' as const, label: 'Efekt', icon: <IEffect /> },
+      ...((first.colors?.length ?? 0) > 1 ? [{ id: 'kupa' as const, label: 'Kupa', icon: <IMug /> }] : []),
+    ] : []),
+    { id: 'boyut', label: 'Boyut', icon: <IRatio /> },
+  ];
+  const shown = tab ?? (desktop ? 'sablon' : null);
+
+  const panel = engine && ready && shown ? {
+    sablon: () => (
+      <SablonPaneli
+        plan={plan} change={change} engine={engine} version={version} own={own} onPick={pickTemplate}
+        onSurprise={() => { change((p) => surprise(p, musicOf)); setScene(0); void play(0); }}
+        onAuto={admin ? () => { makeAuto(); setScene(0); void play(0); } : undefined}
+        onSave={admin ? saveTemplate : undefined}
+        onRemove={admin ? (id) => { if (window.confirm('Bu şablon silinsin mi?')) void run(async () => setLibrary(await removeVideoTemplateAction(id)), 'Şablon silinemedi.'); } : undefined}
+      />
+    ),
+    hook: () => <HookPaneli plan={plan} change={change} engine={engine} version={version} onPlay={() => void play(0)} />,
+    sahne: () => <SahnePaneli plan={plan} change={change} engine={engine} version={version} selected={scene} onSelect={pickScene} />,
+    muzik: () => (
+      <MuzikPaneli
+        plan={plan} change={change} tracks={tracks} sound={music.sound} loading={music.loading} error={music.error} start={start}
+        onFile={(f) => void addFile(f)} adding={adding} onKeep={admin && local ? () => void keepTrack() : undefined} keeping={keeping}
+        onRemove={admin ? (id) => { if (window.confirm('Bu müzik kitaplıktan silinsin mi? Onu kullanan kayıtlı şablonlar müziksiz kalır.')) void run(async () => setLibrary(await removeTrackAction(id)), 'Müzik silinemedi.'); } : undefined}
+      />
+    ),
+    yazi: () => <YaziPaneli plan={plan} change={change} full={admin} />,
+    zemin: () => <ZeminPaneli plan={plan} change={change} />,
+    efekt: () => <EfektPaneli plan={plan} change={change} />,
+    kupa: () => <KupaPaneli swatches={(first.colors ?? []).map((name) => ({ name, hex: swatchColor(first.model, name) }))} color={color} onColor={setColor} />,
+    boyut: () => <BoyutPaneli plan={plan} change={change} max={admin ? 60 : 30} />,
+  }[shown]() : null;
+
+  return (
+    <dialog ref={dialog} className="vid-dialog" aria-label="Video stüdyosu" onCancel={(e) => { e.preventDefault(); if (!making) close(); }} onClose={(e) => { if (e.target !== e.currentTarget) return; if (!e.currentTarget.open) e.currentTarget.showModal?.(); if (making) setMaking(false); else close(); }}>
+      <div className={`std vid${shown ? ' has-panel' : ''}`}>
+        <header className="std-top">
+          <button type="button" className="std-icon-btn" onClick={close} aria-label="Kapat" title="Kapat"><IClose /></button>
+          <div className="std-title is-shown"><h1>Video</h1><p>{title}</p></div>
+          <div className="std-top-actions">
+            <button type="button" className="std-icon-btn" onClick={undo} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /></button>
+            <button type="button" className="std-icon-btn" onClick={redo} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
+            <button type="button" className="std-buy" disabled={!ready || music.loading} onClick={() => { pause(); setMaking(true); }}><IDownload size={20} /> <span>{admin ? 'Bitir' : 'Videoyu indir'}</span></button>
+          </div>
+        </header>
+
+        <Menu items={menu} active={shown} onPick={(id) => setTab((now) => (now === id && !desktop ? null : id))} label="Video araçları" />
+        {shown && <Panel title={TITLES[shown]} onClose={() => setTab(null)}>{panel ?? <p className="std-note">Kupa hazırlanıyor…</p>}</Panel>}
+
+        <div className="std-work vid-work" data-font={fontTick}>
+          <div className="vid-stage">
+            {engineError ? <p className="std-error" role="alert">{engineError}</p> : (
+              <button type="button" className="vid-screen" style={{ ['--oran' as string]: w / h }} onClick={() => (playing ? pause() : void play())} aria-label={playing ? 'Durdur' : 'Oynat'}>
+                <canvas ref={canvas} width={width} height={height} />
+                {!ready && <span className="vid-wait">Kupa hazırlanıyor…</span>}
+                {ready && !playing && <span className="vid-play"><IPlay size={34} /></span>}
+              </button>
+            )}
+          </div>
+          <div className="vid-bar">
+            <button type="button" className="std-icon-btn" onClick={() => (playing ? pause() : void play())} disabled={!ready} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <IPause /> : <IPlay />}</button>
+            <input ref={range} type="range" min={0} max={plan.seconds} step={0.05} defaultValue={0} aria-label="Videonun yeri" onChange={(e) => seek(Number(e.target.value))} />
+            <span ref={label} className="vid-time">0:00 / {clock(plan.seconds)}</span>
+          </div>
+          {admin && (
+            <div className="vid-strip" role="group" aria-label="Zaman çizelgesi">
+              {cut.slots.map((s) => (
+                <button key={s.scene.id} type="button" style={{ flexGrow: s.to - s.from }} aria-pressed={(shown === 'sahne' && s.index === scene) || (shown === 'hook' && Boolean(s.scene.hook))} title={MOVES[s.scene.move]} onClick={() => {
+                  // İmza sahne değildir: ayarı Efekt panelindedir.
+                  if (isSign(s.scene)) { setTab('efekt'); seek(s.from + 0.01); } else { setTab(s.scene.hook ? 'hook' : 'sahne'); pickScene(s.index); }
+                }}>{isSign(s.scene) ? 'İmza' : s.scene.hook ? 'Hook' : s.index + 1}</button>
+              ))}
+              {cut.rhythm.bars.map((b, i) => (b < plan.seconds ? <u key={i} style={{ left: `${(b / plan.seconds) * 100}%` }} aria-hidden="true" /> : null))}
+              <i ref={head} aria-hidden="true" />
+            </div>
+          )}
+          {notice && <div className="std-toasts"><p className="std-toast" role="status">{notice}<button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Kapat"><IClose size={18} /></button></p></div>}
+        </div>
+      </div>
+      {making && engine && (
+        <Indir
+          engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
+          audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan.font)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
+          extra={admin ? (r) => <YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} phone={phone} order={order} onSaved={onSaved} /> : undefined}
+        />
+      )}
+    </dialog>
+  );
+}

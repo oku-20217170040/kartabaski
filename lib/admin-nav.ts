@@ -3,6 +3,7 @@
 export type AdminIconKey =
   | 'dashboard' | 'chart' | 'wallet' | 'box' | 'palette' | 'cog' | 'sparkles'
   | 'cart' | 'message' | 'megaphone' | 'pen' | 'globe'
+  | 'video'
   | 'instagram' | 'facebook' | 'threads' | 'telegram' | 'pinterest' | 'tiktok';
 
 export interface AdminLink {
@@ -53,6 +54,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: 'Pazarlama & İçerik',
     items: [
       { href: '/admin/sosyal-medya', label: 'Sosyal Medya', icon: 'megaphone', desc: '6 platform otomasyon merkezi', socialGroup: true },
+      { href: '/admin/video', label: 'Video Stüdyosu', icon: 'video', desc: 'Tasarımdan müzikli tanıtım videosu, oto mod ve paylaşım' },
       { href: '/admin/blog', label: 'Blog', icon: 'pen', desc: 'Blog yazıları ve otomatik yayın takvimi' },
       { href: '/admin/seo', label: 'SEO', icon: 'globe', desc: 'Anahtar kelimeler, meta ve Search Console' },
     ],

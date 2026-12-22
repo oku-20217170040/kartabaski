@@ -43,6 +43,8 @@ import {
   videoUrl,
 } from '@/lib/social-video-utils';
 import { limitHashtags } from '@/lib/tiktok-utils';
+import { getVideoAction } from '@/lib/actions-video';
+import { VIDEO_TOKEN_RE } from '@/lib/video/kayitli';
 import { readVideoDuration, uploadVideoFile } from './video-yukle';
 import { Pill, Switch, fmtWhen, type Tone } from '@/components/admin/social/shared';
 import '@/components/admin/social/social.css';
@@ -185,6 +187,19 @@ export default function SocialBroadcastPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Video stüdyosundan gelindiyse (?video=) kayıtlı video hazır yüklenir; yayınlamak yine buradaki düğmeyledir.
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('video');
+    if (!token || !VIDEO_TOKEN_RE.test(token)) return;
+    getVideoAction(token).then((found) => {
+      if (!found) { toast.error('Video bulunamadı; silinmiş olabilir.'); return; }
+      const coverAt = defaultCoverAt(found.video.duration);
+      setImageIds([]);
+      setVideo({ ...found.video, coverAt });
+      setCoverShown(coverAt);
+    }, (e) => toast.error(errorMessage(e, 'Video yüklenemedi.')));
+  }, [toast]);
 
   const runBusy = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);

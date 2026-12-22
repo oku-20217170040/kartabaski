@@ -2,6 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Video stüdyosu (hook, oto mod, KAR-TA imzası)
+
+**Neden:** Sahibi her kupa tasarımının müzikli bir lansman videosuna dönüşmesini istedi: panelde tam stüdyo (indir, müşteriye gönder, sosyal medyada paylaş), müşteride basit bir düğme. Sonra eklendi: videolar hook ile açılsın, oto mod olsun, akılda kalan bir imzamız olsun.
+
+**Ne:** Panelde `/admin/video` ve sipariş ayrıntısında "Video yap"; `/tasarla` ekranında "Video". 19 hazır lansman, 28 kupa hareketi, 17 hazır müzik, kendi müziğini ekleme, 4 oran, zemin / ışık / yazı / efekt ayarları, geri al. Filigran ve imza panelde ayrı ayrı kapanır; müşteride hep açıktır. Kaydedilen video `/video/[token]` bağlantısıyla WhatsApp'tan gönderilir ya da Hızlı Paylaşım'a hazır gelir.
+
+**Nasıl:** Video sunucuda değil tarayıcıda üretilir (three.js + WebCodecs, `mediabunny`; yoksa MediaRecorder), maliyeti yoktur. Önizleme, küçük resim ve dosya aynı `engine.render(tuval, kurgu, saniye)` işlevinden çıkar. Müziğin vuruşları tarayıcıda bulunur (`ritim.ts`); sahne geçişleri ölçü başına, hareketler vuruşa oturur. Hook ilk 2 saniyedir. İmza (`imza.ts`): iki kupa tokuşur, iki nota (KAR, TA), altında kartabaski.com; ilk nota videonun başında da hafifçe duyulur. Oto mod (`oto.ts`) tasarımdaki yazıdan konuyu ve ismi, baskıdan rengi okur; dış yapay zekâ kullanmaz.
+
+**Müzik lisansı:** Yalnız CC0 (HoliznaCC0, Free Music Archive); kaynak ve lisans `lib/video/muzikler.json`, hazırlama `tools/muzik-hazirla.mjs`. Listelerdeki ünlü şarkılar telifli olduğu için konmadı.
+
+**Doğrulama:** 1152 test, tip denetimi, ESLint ve `next build` temiz. Tarayıcıda bütün şablon, hook ve hareketler dört oranda kare kare görüldü; 360×640 görünümde müşteri MP4'ü üretildi (14 sn, 1080×1920, H.264 + AAC, 30 kare/sn, filigran ve imza var), panel videosu kendi müziğiyle ve filigransız üretildi. Bağımsız kod denetiminin 15 bulgusu düzeltildi: gizli video bağlantısı istatistik ve reklam ölçümüne gitmez; siparişten yapılan video, siparişin fotoğraflarıyla birlikte silinir (`order` alanı, `deleteOrderVideos`); Cloudinary dosyası silinemezse kayıt kalır; WhatsApp numarası ülke koduyla açılır.
+
+**Açık kalanlar:** Canlı veritabanına yazmamak için videoyu kaydetme, müşteri bağlantısı ve sosyal medyaya devretme gerçek kayıtla denenmedi; panel sayfası girişli denenmedi. iPhone / Safari ve gerçek telefon denenmedi. Müşteri filigranı arayüzden kapanmaz, fakat video tarayıcıda üretildiği için teknik bilgisi olan biri aşabilir. Yayına alınmadı: sahibinin onayı bekleniyor.
+
 ## 15 Aralık 2026: Hediyelik ayrı deneme alanına alındı
 
 **Neden:** Sahibi, hediyelikle ilgili her şeyin gerçek yönetim panelinden ve müşteri sitesinden ayrı, özel bağlantıyla denenmesini istedi.

@@ -1,0 +1,23 @@
+/* Video Stüdyosu sayfası (.vs- öneki) */
+.vs-new { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
+.vs-new h3 { margin: 6px 0 0; font-size: 15px; font-weight: 800; }
+.vs-mugs, .vs-designs { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; justify-content: start; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.vs-mugs button, .vs-designs button, .vs-designs label { display: grid; grid-template-rows: 88px auto; justify-items: center; align-items: center; gap: 6px; min-width: 0; padding: 8px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; cursor: pointer; }
+.vs-mugs button[aria-pressed="true"], .vs-designs button[aria-pressed="true"], .vs-designs label.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.vs-designs label { position: relative; border-style: dashed; border-color: var(--line-strong); }
+.vs-designs label:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.vs-mugs img, .vs-designs img { width: 100%; height: 88px; object-fit: contain; }
+.vs-colors { display: flex; flex-wrap: wrap; }
+.vs-colors button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.vs-colors i { width: 28px; height: 28px; border: 2px solid var(--line-strong); border-radius: 50%; }
+.vs-colors button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink); }
+.vs-go { display: flex; flex-wrap: wrap; gap: 10px; }
+.vs-go .btn { flex: 1 1 200px; min-height: 52px; justify-content: center; }
+.vs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.vs-list li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+.vs-poster { display: block; height: 150px; background: var(--paper-2); }
+.vs-poster img { width: 100%; height: 100%; object-fit: cover; }
+.vs-list b, .vs-list small { display: block; overflow-wrap: anywhere; }
+.vs-list small { color: var(--ink-3); }
+.vs-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vs-actions .btn { min-height: 44px; }

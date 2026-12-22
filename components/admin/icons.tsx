@@ -104,6 +104,9 @@ export const IconMessage = (p: IconProps) => (
 export const IconMegaphone = (p: IconProps) => (
   <Svg {...p}><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z" /><path d="M17 8a5 5 0 0 1 0 8" /><path d="M7 14l1 5h2" /></Svg>
 );
+export const IconVideo = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="6" width="12" height="12" rx="1.5" /><path d="m15 10.5 6-3.5v10l-6-3.5" /></Svg>
+);
 export const IconPen = (p: IconProps) => (
   <Svg {...p}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" /></Svg>
 );

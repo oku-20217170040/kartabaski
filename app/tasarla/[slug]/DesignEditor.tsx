@@ -19,7 +19,7 @@ import { DesenPaneli, YaziPaneli } from '@/components/tasarim/panel/Galeriler';
 import SablonPaneli from '@/components/tasarim/panel/SablonPaneli';
 import { FotoPaneli, KatmanListesi, KupaPaneli } from '@/components/tasarim/panel/KupaFotoKatman';
 import {
-  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IPlus, IRedo, ISticker, ITemplates, IText, IUndo,
+  ICart, IClear, IClose, ICopy, IDownload, ILayers, IMug, IPattern, IPhoto, IPlus, IRedo, ISticker, ITemplates, IText, IUndo, IVideo,
   ILock, IShare,
 } from '@/components/tasarim/ikonlar';
 import { TAB_TITLES, TOOL_TITLES, Tab, Tool } from '@/components/tasarim/turler';
@@ -43,6 +43,7 @@ import { displayTitle, formatPriceRange } from '@/lib/format';
 import { getPriceMin, getSlug, getTitle } from '@/lib/product-utils';
 import { lineHref } from '@/lib/configurator-lines';
 import type { DesignSide } from '@/lib/cart-types';
+import VideoStudyosu from '@/components/video/VideoLazy';
 import { trackEvent } from '@/lib/analytics-client';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { Side, applyReady, copySide, emptySide, insertPhotoLayer, isEmptySide, placePhoto, removePhoto, setReady } from '@/lib/tasarim/belge';
@@ -390,6 +391,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   /** Yönetici: bu yüzü "Hazır tasarımlar → Şablonlar" altına kaydeder. */
   const { isAdmin } = useAuth();
+  const [video, setVideo] = useState(false);
   const saveAsTemplate = async () => {
     const layers = layersForTemplate(current.layers, Boolean(current.ready?.image));
     if (!layers.length) { setError('Kaydetmek için önce bir tasarım yapın.'); return; }
@@ -905,6 +907,14 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
             {productLines.length > (inCart ? 1 : 0) ? `Tasarımlar (${productLines.length + (inCart ? 0 : 1)})` : 'Çoğalt'}
           </button>
         )}
+        {!locked && model && (
+          <button
+            type="button" className="std-set-open" onClick={() => { select(null); setVideo(true); }} disabled={!hasContent || loading}
+            title={hasContent ? 'Tasarımınızdan müzikli video yapın' : 'Önce tasarımınızı yapın'}
+          >
+            <IVideo size={18} /> Video
+          </button>
+        )}
         </div>
 
         <div className={`std-mug${mug ? ' is-field' : ''}`} style={mug ? { ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField } : undefined}>
@@ -1087,6 +1097,12 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
             </button>
           </form>
         </Pencere>
+      )}
+      {video && model && (
+        <VideoStudyosu
+          mod={isAdmin ? 'yonetici' : 'musteri'} title={title} onClose={() => setVideo(false)}
+          source={{ model, color, colors: swatches.filter((s) => !s.soldOut).map((s) => s.name), front: front.content, back: twoSided && !isEmptySide(store.doc.back) ? back.content : null }}
+        />
       )}
     </div>
   );
