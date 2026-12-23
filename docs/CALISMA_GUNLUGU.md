@@ -2,7 +2,15 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 23 Aralık 2026: Videoda kupa sesi oynuyor, her sesten video türüyor (yayında değil)
+## 23 Aralık 2026: Sesten video ve telefon paneli yayına alındı
+
+**Ne / nasıl:** Sahibinin onayıyla PR 186 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki iki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261223-024449`.
+
+**Doğrulama (canlı, 360 px):** Başlıca sayfalar 200, `/admin/video` girişe yönlendiriyor; mikrofon izni ve gizlilik metni yeni. Tasarımdan video stüdyosu açıldı, eklenen müzik ve tek alkıştan ayrı videolar türedi, 1080×1920 MP4 üretildi; taşma ve konsol hatası yok.
+
+**Açık:** Canlı panelde kaydetme ve "Hızlı Paylaşım'a gönder", gerçek telefon ve gerçek mikrofon denenmedi.
+
+## 23 Aralık 2026: Videoda kupa sesi oynuyor, her sesten video türüyor
 
 **Neden:** Sahibi kupanın eklenen müzikle "bir orkestranın parçaları gibi" birebir uyumunu, herhangi bir sesten kendiliğinden video türetilmesini, daha çok şablon ve biten videonun Hızlı Paylaşım'a tek adımda gitmesini istedi.
 
@@ -21,7 +29,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Açık:** Gerçek telefonda ve gerçek mikrofonla denenmedi (kayıt, tarayıcıda taklit mikrofonla denendi). "Hızlı Paylaşım'a gönder" gerçek yüklemeyle denenmedi (canlı veritabanına deneme kaydı yazmamak için; akış birim testli).
 
-## 23 Aralık 2026: Video stüdyosu paneli telefonda yeniden düzenlendi (yayında değil)
+## 23 Aralık 2026: Video stüdyosu paneli telefonda yeniden düzenlendi
 
 **Neden:** Sahibi panelin telefonda kullanışsız, müşteri ekranının ise çok kullanışlı olduğunu söyledi. Panel uzun bir formdu: düzenlerken kupa görünmüyor, şablon kutusu sayfa içinde ayrıca kayıyordu.
 
