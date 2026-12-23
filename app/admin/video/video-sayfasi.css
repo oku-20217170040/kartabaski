@@ -56,13 +56,26 @@
   .vs-preview { height: 340px; }
   .vs-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
-/* Telefonda önce liste gelir; tasarım seçilince kupa listenin üstünde görünür. Düğmeler altta sabittir. */
+/* Telefon: form yerine müşterinin tasarım ekranı ve tam ekran kupa kullanılır. */
+.vs-parts { display: none; }
+.vs-phone { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.vs-phone .adm-card-title { margin: 6px 0 0; }
+.vs-start { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px; border-radius: var(--radius); background: var(--sun); color: var(--ink); text-decoration: none; }
+.vs-start svg { flex: none; }
+.vs-start b { display: block; font-size: 18px; font-weight: 850; }
+.vs-start small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.vs-phone .vs-grid.is-orders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vs-phone .vs-grid.is-orders img, .vs-phone .vs-grid.is-orders em { height: 128px; }
+.vs-stage > :first-child { flex: 1 1 0; width: 100%; min-height: 0; }
+.vs-status { position: absolute; left: 8px; right: 60px; top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 14px; font-weight: 700; }
+.vs-status p { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--paper); }
+.vs-stage .vs-change { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--paper); }
+.vid-dialog .std-panel-body > .std-quick { flex: none; min-height: 48px; margin-inline: -14px; padding-inline: 10px; }
+.vs-mugs { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
 @media (max-width: 860px) {
-  .vs-new { scroll-margin-top: 72px; }
-  .vs-side { order: -1; }
-  .vs-new.is-empty .vs-side { order: 1; }
-  .vs-new.is-empty .vs-side > :not(.vs-go) { display: none; }
-  .vs-preview { height: 220px; }
+  .vs-page > .admin-header, .vs-page > .adm-card-sub { display: none; }
+  .vs-parts { display: flex; margin: 0 0 14px; }
+  .vs-page.is-yeni .vs-saved, .vs-page.is-kayitli .vs-phone { display: none; }
 }
 .vs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
 .vs-list li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }

@@ -12,7 +12,7 @@ import { MOODS, isRhythmPlan, moodOf } from '@/lib/video/ritim-kurgu';
 import { HOOKS, Hook, applyHook, hookOf } from '@/lib/video/hook';
 import { beatAt, steadyRhythm } from '@/lib/video/ritim';
 import {
-  ICheck, IClose, ICopy, IDown, IMusic, IPlus, ISave, IShuffle, ITrash, IUp, IUpload, IWand,
+  ICheck, IClose, ICopy, IDown, IFilm, IMusic, IPlus, ISave, IShuffle, ITrash, IUp, IWand,
 } from '@/components/tasarim/ikonlar';
 import { Cut, Engine, makeCut } from './motor';
 import { Sound, peaks } from './ses';
@@ -75,12 +75,12 @@ export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, o
   }), [list, plan.ratio, plan.name]);
   return (
     <>
-      {onAuto && (
-        <button type="button" className="btn btn-primary btn-block vid-auto" onClick={onAuto}>
-          <IWand size={22} /> <span><b>Oto video</b><small>Hook, müzik ve renkleri tasarıma göre seçer. Her basışta yenisini kurar.</small></span>
-        </button>
-      )}
-      <div className="vid-pair">
+      <div className={`vid-pair${onAuto ? ' has-auto' : ''}`}>
+        {onAuto && (
+          <button type="button" className="btn btn-primary btn-block vid-auto" onClick={onAuto}>
+            <IWand size={22} /> <span><b>Oto video</b><small>Hook, müzik ve renkleri tasarıma göre seçer. Her basışta yenisini kurar.</small></span>
+          </button>
+        )}
         <button type="button" className="std-more" onClick={onRhythm}><IMusic size={20} /> Müziğe göre kur</button>
         <button type="button" className="std-more" onClick={onSurprise}><IShuffle size={20} /> Sürpriz yap</button>
       </div>
@@ -202,21 +202,18 @@ export function MuzikPaneli({ plan, change, tracks, sound, loading, error, start
           <small>{sound ? `${MOODS[moodOf(sound.rhythm)]} · dakikada ${Math.round(sound.rhythm.bpm)} vuruş. Sahneler ve hareketler bu müzikten çıkar.` : loading ? 'Müzik dinleniyor…' : 'Önce bir müzik seçin ya da ekleyin.'}</small>
         </span>
       </button>
-      <label className={`std-more vid-row vid-file${adding ? ' is-busy' : ''}`}>
-        <IUpload size={20} /> {adding ? 'Müzik hazırlanıyor…' : 'Kendi müziğinizi ekleyin'}
-        <input type="file" className="sr-only" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.mp4,.mov,.webm" disabled={adding} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
-      </label>
-      <p className="std-note">Müzik dosyası ya da telefonunuzdaki bir video olabilir; videonun yalnız sesi alınır.</p>
+      <div className="vid-pair">
+        {([['Müzik ekle', 'audio/*', <IMusic key="m" size={20} />], ['Videodan ses al', 'video/*', <IFilm key="f" size={20} />]] as const).map(([label, accept, icon]) => (
+          <label key={accept} className={`std-more vid-file${adding ? ' is-busy' : ''}`}>
+            {icon} {adding ? 'Hazırlanıyor…' : label}
+            <input type="file" className="sr-only" accept={accept} disabled={adding} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+          </label>
+        ))}
+      </div>
+      <p className="std-note">
+        Telefonunuzdaki ya da bilgisayarınızdaki dosyayı seçin. Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.
+      </p>
       <Check label="Eklediğim müziğe göre video yeniden kurulsun" value={follow} onChange={onFollow} />
-      <details className="vid-help">
-        <summary>YouTube’daki bir müziği kullanmak istiyorum</summary>
-        <p>YouTube, bağlantıdan ses alınmasına izin vermiyor; bu yüzden link yapıştırarak müzik eklenemiyor. Şu yollar açık:</p>
-        <ul>
-          <li>Şarkının dosyası sizdeyse yukarıdan ekleyin.</li>
-          <li><a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noopener noreferrer">YouTube Ses Kitaplığı</a>’ndan ücretsiz bir parça indirip ekleyin (YouTube hesabı ister).</li>
-          <li>Videoyu müziksiz indirin, şarkıyı Instagram ya da TikTok’ta paylaşırken oradan ekleyin.</li>
-        </ul>
-      </details>
       {onKeep && <button type="button" className="std-chip vid-row" disabled={Boolean(keeping)} onClick={onKeep}><ISave size={20} /> {keeping || 'Müziği kitaplığa kaydet'}</button>}
       {error && <p className="std-error" role="alert">{error}</p>}
       {sound && <Dalga sound={sound} start={start} seconds={plan.seconds} onStart={(s) => set({ start: s }, 'baslangic')} />}

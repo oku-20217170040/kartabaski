@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '@/components/tasarim/studyo.css';
 import './video.css';
 import {
-  IBolt, IClose, IDownload, IEffect, IFilm, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
+  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
@@ -27,8 +27,10 @@ import { uploadTrack } from './muzik-yukle';
 
 const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false });
 
-type Tab = 'sablon' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut';
-const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre' };
+type Tab = 'sablon' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
+const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
+/** Telefonda alt çubukta duranlar; ötekiler "Daha fazla" altındadır. */
+const MAIN: Tab[] = ['sablon', 'muzik', 'yazi', 'hook'];
 
 /** Baskının baskın canlı rengi; tuval okunamazsa null. */
 function dominant(sheet: HTMLCanvasElement | null): string | null {
@@ -236,7 +238,12 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     ] : []),
     { id: 'boyut', label: 'Boyut', icon: <IRatio /> },
   ];
-  const shown = tab ?? (desktop ? 'sablon' : null);
+  // Telefonda yöneticinin dokuz aracı sığmaz: dördü altta, kalanı büyük kutularla "Daha fazla" içinde.
+  const compact = admin && desktop === false;
+  const rest = menu.filter((m) => !MAIN.includes(m.id));
+  const rail = compact ? [...MAIN.map((id) => menu.find((m) => m.id === id)!), { id: 'daha' as const, label: 'Daha fazla', icon: <IDots /> }] : menu;
+  const shown = tab === 'daha' && !compact ? 'sablon' : tab ?? (desktop ? 'sablon' : null);
+  const inRest = compact && shown !== null && shown !== 'daha' && !MAIN.includes(shown);
 
   const panel = engine && ready && shown ? {
     sablon: () => (
@@ -262,12 +269,17 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     zemin: () => <ZeminPaneli plan={plan} change={edit} />,
     efekt: () => <EfektPaneli plan={plan} change={edit} />,
     kupa: () => <KupaPaneli swatches={(first.colors ?? []).map((name) => ({ name, hex: swatchColor(first.model, name) }))} color={color} onColor={setColor} />,
+    daha: () => (
+      <div className="vid-more">
+        {rest.map((m) => <button key={m.id} type="button" onClick={() => setTab(m.id)}>{m.icon}<b>{m.label}</b></button>)}
+      </div>
+    ),
     boyut: () => <BoyutPaneli plan={plan} change={follow} max={admin ? 60 : 30} />,
   }[shown]() : null;
 
   return (
     <dialog ref={dialog} className="vid-dialog" aria-label="Video stüdyosu" onCancel={(e) => { e.preventDefault(); if (!making) close(); }} onClose={(e) => { if (e.target !== e.currentTarget) return; if (!e.currentTarget.open) e.currentTarget.showModal?.(); if (making) setMaking(false); else close(); }}>
-      <div className={`std vid${shown ? ' has-panel' : ''}`}>
+      <div className={`std vid${admin ? ' is-admin' : ''}${shown ? ' has-panel' : ''}`}>
         <header className="std-top">
           <button type="button" className="std-icon-btn" onClick={close} aria-label="Kapat" title="Kapat"><IClose /></button>
           <div className="std-title is-shown"><h1>Video</h1><p>{title}</p></div>
@@ -278,8 +290,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           </div>
         </header>
 
-        <Menu items={menu} active={shown} onPick={(id) => setTab((now) => (now === id && !desktop ? null : id))} label="Video araçları" />
-        {shown && <Panel title={TITLES[shown]} onClose={() => setTab(null)}>{panel ?? <p className="std-note">Kupa hazırlanıyor…</p>}</Panel>}
+        <Menu items={rail} active={inRest ? 'daha' : shown} onPick={(id) => setTab((now) => (now === id && !desktop ? null : id))} label="Video araçları" />
+        {shown && <Panel title={TITLES[shown]} onBack={inRest ? () => setTab('daha') : undefined} onClose={() => setTab(null)}>{panel ?? <p className="std-note">Kupa hazırlanıyor…</p>}</Panel>}
 
         <div className="std-work vid-work" data-font={fontTick}>
           <div className="vid-stage">
@@ -296,7 +308,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
             <input ref={range} type="range" min={0} max={plan.seconds} step={0.05} defaultValue={0} aria-label="Videonun yeri" onChange={(e) => seek(Number(e.target.value))} />
             <span ref={label} className="vid-time">0:00 / {clock(plan.seconds)}</span>
           </div>
-          {admin && (
+          {admin && (!compact || shown === null || shown === 'sahne') && (
             <div className="vid-strip" role="group" aria-label="Zaman çizelgesi">
               {cut.slots.map((s) => (
                 <button key={s.scene.id} type="button" style={{ flexGrow: s.to - s.from }} aria-pressed={(shown === 'sahne' && s.index === scene) || (shown === 'hook' && Boolean(s.scene.hook))} title={MOVES[s.scene.move]} onClick={() => {

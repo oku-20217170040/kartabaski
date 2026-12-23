@@ -8,6 +8,7 @@ import type { ConfiguratorCup, Product } from '@/types';
 import { readyTemplates } from '@/lib/hazir-tasarimlar';
 import { popularTemplates } from '@/lib/sablon-populer';
 import { SHARE_TOKEN_RE } from '@/lib/paylasim-turleri';
+import { getAdminSession } from '@/lib/require-admin';
 import DesignEditor from './DesignEditor';
 import { getStandardTiers } from '@/lib/indirim-ayar';
 import { tiersFor } from '@/lib/indirim';
@@ -26,7 +27,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 interface Props {
   params: { slug: string };
-  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string; paylasim?: string };
+  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string; paylasim?: string; video?: string };
 }
 
 /** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
@@ -42,10 +43,12 @@ async function findProduct(slug: string): Promise<Product | null> {
 const shortId = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : undefined);
 
 export default async function TasarlaPage({ params, searchParams }: Props) {
-  const [product, designs, popular, standard, all] = await Promise.all([
+  const [product, designs, popular, standard, all, admin] = await Promise.all([
     findProduct(params.slug), readyTemplates(), popularTemplates(), getStandardTiers(),
     // Kupa listesi gelmezse yalnız kupa değiştirme bölümü görünmez.
     getProducts().catch(() => []),
+    // Panelden video için açıldı: yalnız yöneticide geçerlidir.
+    searchParams.video === '1' ? getAdminSession().catch(() => null) : null,
   ]);
   if (!product || !getActive(product)) notFound();
 
@@ -59,6 +62,7 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
         product={JSON.parse(JSON.stringify({ ...product, discountTiers: tiersFor(product, standard) }))}
         initialColor={searchParams.renk}
         lineKey={searchParams.satir}
+        forVideo={Boolean(admin)}
         designs={designs}
         popular={popular}
         startTemplate={shortId(searchParams.sablon)}

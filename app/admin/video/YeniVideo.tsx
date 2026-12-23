@@ -11,7 +11,9 @@ import { IconCamera, IconSearch, IconSparkles, IconUpload, IconVideo } from '@/c
 import { OrderDesign, VideoMug, VideoPageData, listOrderDesignsAction } from '@/lib/actions-video';
 import { newId } from '@/lib/cart-files';
 import { SIDES, SIDE_LABELS, type SideId } from '@/lib/design-sides';
-import { MugGlyph } from '@/components/tasarim/ikonlar';
+import { IClose, IPencil, IUpload, IVideo, MugGlyph } from '@/components/tasarim/ikonlar';
+import { Panel } from '@/components/tasarim/Studyo';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { MAX_LINE_PHOTOS, lineFiles, orderImageUrl } from '@/lib/siparis-types';
 import { isUsableImage } from '@/lib/siparis-client';
 import { cloudinaryThumb, cloudinaryUrl, displayTitle } from '@/lib/format';
@@ -47,9 +49,14 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
   const [view, setView] = useState<SideId>('front');
   const [changing, setChanging] = useState(false);
   const [open, setOpen] = useState<'oto' | 'elle' | null>(null);
-  const top = useRef<HTMLElement>(null);
-
+  /** Telefonda form yoktur: kendi tasarımı tasarım ekranında, sipariş tam ekran kupada hazırlanır. */
+  const narrow = useMediaQuery('(max-width: 860px)');
   const [chosen, setChosen] = useState<OrderDesign | null>(null);
+  /** Stüdyo ya da tam ekran kupa açıkken düzen değişmez: telefon yan çevrilince video baştan kurulurdu. */
+  const layout = useRef(narrow);
+  if (!open && !(layout.current && chosen)) layout.current = narrow;
+  const phone = layout.current;
+
   const order = useOrderDesign(chosen?.token ?? '', chosen?.item ?? null, true);
 
   // Kendi tasarımı: iki yüz ayrı düzenlenir; önizlemede hangi yüz görünüyorsa o düzenlenir.
@@ -75,7 +82,7 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
   const palette = useMemo(() => mugPalette(model, shown), [model, shown]);
   if (!mug) return <p>Satışta kupa bulunamadı.</p>;
 
-  const isOrder = from === 'siparis';
+  const isOrder = phone === true || from === 'siparis';
   const has = isOrder ? Boolean(chosen) && order.has : !isEmptySide(sides.front) || !isEmptySide(sides.back);
   const loading = isOrder ? Boolean(chosen) && order.loading : adding || ownFront.loading || ownBack.loading;
   const missing = !isOrder && !loading && (ownFront.failed || ownBack.failed);
@@ -84,8 +91,6 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
 
   const choose = (d: OrderDesign) => {
     setChosen(d); setSlug(d.item.slug); setColor(d.item.color ?? ''); setView('front');
-    // Telefonda önizleme listenin üstünde açılır; seçimin sonucu görünsün.
-    if (window.matchMedia('(max-width: 860px)').matches) requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
   };
   const pickTemplate = (t: Template, ready?: Side['ready']) => setSide((s) => ({ ...s, ready, ...applyTemplate(s.layers, t, s.photos.length, name) }));
   const room = MAX_LINE_PHOTOS - side.photos.length;
@@ -132,8 +137,65 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
     ? !chosen ? 'Listeden bir müşteri tasarımı seçin.' : loading ? (order.fromPdf ? 'PDF kupaya giydiriliyor…' : 'Tasarım yükleniyor…') : order.error || (has ? '' : 'Bu siparişte hazır tasarım yok; bir görsel seçin.')
     : loading ? 'Tasarım yükleniyor…' : has ? (slots ? 'Şablonda boş fotoğraf yeri var; fotoğraf eklemezseniz videoda boş kalır.' : isEmptySide(sides.front) ? 'Ön yüz boş: video boş kupayla başlar.' : '') : 'Şablon seçin, fotoğraf ekleyin ya da yazı yazın.';
 
+  const studio = open && (
+    <VideoStudyosu
+      mod="yonetici" auto={open === 'oto'} title={mug.title} onSaved={onSaved} onClose={() => setOpen(null)}
+      phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined}
+      source={{ model, color: shown, colors: mug.colors, front, back }}
+    />
+  );
+  // Kupa listesi genişlik belli olmadan çizilmez: iki düzen birden kurulmasın.
+  if (phone === null) return null;
+  if (phone) {
+    return (
+      <section className="vs-phone" aria-label="Yeni video">
+        <Link className="vs-start" href={`/tasarla/${data.mugs.some((m) => m.slug === mug.slug) ? mug.slug : data.mugs[0]?.slug ?? mug.slug}?video=1`}>
+          <IPencil size={30} /> <span><b>Kendiniz tasarlayın</b><small>Şablon, yazı, fotoğraf ve süslerle; sonra tek dokunuşla video</small></span>
+        </Link>
+        <h2 className="adm-card-title">Müşteri tasarımından yapın</h2>
+        <Siparisler selected={null} onPick={choose} />
+        {chosen && (
+          <TamEkran title={chosen.name || chosen.no} subtitle={mug.title} ready={has && !loading} onVideo={() => setOpen('oto')} onClose={() => setChosen(null)}
+            panel={(
+              <>
+                {mug.colors.length > 1 && (
+                  <div className="std-quick" role="group" aria-label="Kupa rengi">
+                    {mug.colors.map((c) => <button key={c} type="button" aria-label={c} title={c} aria-pressed={c === shown} onClick={() => setColor(c)}><i style={{ background: swatchColor(model, c) }} /></button>)}
+                  </div>
+                )}
+                <div className="std-mugs vs-mugs" role="group" aria-label="Kupa">
+                  {mugs.map((m) => (
+                    <button key={m.slug} type="button" aria-pressed={m.slug === mug.slug} onClick={() => setSlug(m.slug)}>
+                      {m.image ? <img src={cloudinaryThumb(m.image)} alt="" loading="lazy" /> : <IconCamera size={28} />}
+                      <span>{m.title}</span>
+                    </button>
+                  ))}
+                </div>
+                <Link className="std-chip vid-row" href={`/admin/siparisler/${chosen.token}`}>Siparişi aç</Link>
+              </>
+            )}
+          >
+            {!open && <Mug3D compact model={model} colors={palette} label={mug.title} {...(has ? front : { text: '', font: 'duz' as const, photo: null })} back={has && back ? back : undefined} view={view} onView={has && back ? setView : undefined} />}
+            {hint && (
+              <div className="vs-status" role="status">
+                <p>{hint}</p>
+                {order.canRetry && <button type="button" className="std-chip" onClick={order.retry}>Yeniden dene</button>}
+                {!loading && !has && (
+                  <label className="std-chip vs-file"><IUpload size={18} /> Görsel seç
+                    <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void order.pick(e.target.files); e.target.value = ''; }} />
+                  </label>
+                )}
+              </div>
+            )}
+          </TamEkran>
+        )}
+        {studio}
+      </section>
+    );
+  }
+
   return (
-    <section ref={top} className={`card adm-card-pad vs-new has-savebar${isOrder && !chosen ? ' is-empty' : ''}`} aria-label="Yeni video">
+    <section className="card adm-card-pad vs-new" aria-label="Yeni video">
       <div className="vs-pick">
         <div className="adm-seg" role="group" aria-label="Tasarımın kaynağı">
           <button type="button" aria-pressed={isOrder} onClick={() => { setFrom('siparis'); setView('front'); }}>Müşteri tasarımları</button>
@@ -177,7 +239,7 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
                 name={name} onName={setName} onPick={(t) => pickTemplate(t)} designs={data.designs} onDesign={pickDesign} popular={data.popular}
               />
             </div>
-            <p className="adm-card-sub">Daha ayrıntılı tasarım için <Link href={`/tasarla/${mug.slug}`} target="_blank">tasarım ekranını açın</Link>; oradaki Video düğmesi size bu stüdyoyu açar.</p>
+            <p className="adm-card-sub">Daha ayrıntılı tasarım için <Link href={`/tasarla/${mug.slug}?video=1`} target="_blank">tasarım ekranını açın</Link>; oradaki “Videoyu yap” düğmesi bu stüdyoyu açar.</p>
           </>
         )}
       </div>
@@ -225,14 +287,30 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
         {isOrder && chosen && <p className="adm-card-sub">Video bitince WhatsApp mesajı {chosen.name || 'müşteri'} için hazır gelir. <Link href={`/admin/siparisler/${chosen.token}`}>Siparişi aç</Link></p>}
       </div>
 
-      {open && (
-        <VideoStudyosu
-          mod="yonetici" auto={open === 'oto'} title={mug.title} onSaved={onSaved} onClose={() => setOpen(null)}
-          phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined}
-          source={{ model, color: shown, colors: mug.colors, front, back }}
-        />
-      )}
+      {studio}
     </section>
+  );
+}
+
+/** Telefonda seçilen siparişin kupası: üstte "Videoyu yap", altta renk ve kupa. Geri tuşu listeye döner. */
+function TamEkran({ title, subtitle, ready, onVideo, onClose, panel, children }: { title: string; subtitle: string; ready: boolean; onVideo: () => void; onClose: () => void; panel: React.ReactNode; children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => { const d = dialog.current; if (d && !d.open) d.showModal?.(); }, []);
+  // Seçili kupa listenin gerisinde kalmasın.
+  useEffect(() => { if (wide) dialog.current?.querySelector('.vs-mugs [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [wide]);
+  return (
+    <dialog ref={dialog} className="vid-dialog" aria-label={title} onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={`std vid${wide ? ' has-panel' : ''}`}>
+        <header className="std-top">
+          <button type="button" className="std-icon-btn" onClick={onClose} aria-label="Listeye dön" title="Listeye dön"><IClose /></button>
+          <div className="std-title is-shown"><h1>{title}</h1><p>{subtitle}</p></div>
+          <div className="std-top-actions"><button type="button" className="std-buy" disabled={!ready} onClick={onVideo}><IVideo size={20} /> <span>Videoyu yap</span></button></div>
+        </header>
+        <div className="std-work vs-stage">{children}{!wide && <button type="button" className="std-chip vs-change" onClick={() => setWide(true)}>Kupayı değiştir</button>}</div>
+        {wide && <Panel title="Kupa ve renk" onClose={() => setWide(false)}>{panel}</Panel>}
+      </div>
+    </dialog>
   );
 }
 

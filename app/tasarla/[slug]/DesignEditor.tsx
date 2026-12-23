@@ -86,6 +86,8 @@ interface Props {
   startGroup?: string;
   /** Paylaşım bağlantısıyla açıldıysa kodu: tasarım kilitli gösterilir. */
   shareToken?: string;
+  /** Yönetim panelinden video için açıldı: sepet yerine video stüdyosuna gider, sepete dokunmaz. */
+  forVideo?: boolean;
 }
 
 interface Grab { side: SideId; layer: Layer; g: Geometry; x: number; y: number; tag: string }
@@ -128,10 +130,12 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
-export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken }: Props) {
+export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken, forVideo = false }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
+  /** Video tasarımı, aynı cihazda yarım kalan sipariş tasarımının üzerine yazmaz. */
+  const draftKey = forVideo ? `video:${slug}` : slug;
   const title = displayTitle(getTitle(product));
   const colors = (product.colors ?? []).map((c) => c.name);
   // Vitrinden gelen renk katalogda yoksa da seçenek olarak görünür.
@@ -258,7 +262,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         else setKey(undefined);
         return;
       }
-      const saved = loadSavedDesign(slug);
+      const saved = loadSavedDesign(draftKey);
       if (saved) {
         if (!initialColor && saved.color) setColor(saved.color);
         setQty(clampQty(saved.qty));
@@ -306,14 +310,14 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
     if (!hydrated || key || locked || finished.current) return;
     const timer = setTimeout(() => {
       if (finished.current) return;
-      if (isEmptySide(store.doc.front) && isEmptySide(store.doc.back) && !note.trim()) { clearSavedDesign(slug); return; }
-      storeDesign(slug, {
+      if (isEmptySide(store.doc.front) && isEmptySide(store.doc.back) && !note.trim()) { clearSavedDesign(draftKey); return; }
+      storeDesign(draftKey, {
         at: Date.now(), color, qty, twoSided, needsDesign, note,
         front: draftSide(store.doc.front), back: draftSide(store.doc.back),
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [hydrated, key, locked, slug, store.doc, color, qty, twoSided, needsDesign, note]);
+  }, [hydrated, key, locked, draftKey, store.doc, color, qty, twoSided, needsDesign, note]);
 
   // Geri al / yinele kısayolları; yazı kutusunda tarayıcınınki çalışır.
   const { undo, redo } = store;
@@ -542,7 +546,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
 
   const startOver = () => {
     store.reset();
-    clearSavedDesign(slug);
+    clearSavedDesign(draftKey);
     select(null);
     setRestored(false);
     setNote('');
@@ -578,7 +582,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
       });
       cart.save(item);
       if (!target) {
-        clearSavedDesign(slug);
+        clearSavedDesign(draftKey);
         trackEvent('cart_add', { slug, qty });
         for (const id of twoSided ? SIDES : (['front'] as SideId[])) {
           const template = used.current[id];
@@ -738,7 +742,8 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         moved: { qty, note, needsDesign, inCart: Boolean(key && inCart) }, ...(lost ? { photoLost: true } : {}), at: Date.now(),
       });
       const keep = mugTo.colors.find((c) => same(c, color));
-      router.push(`/tasarla/${mugTo.slug}${keep ? `?renk=${encodeURIComponent(keep)}` : ''}`);
+      const query = new URLSearchParams({ ...(keep ? { renk: keep } : {}), ...(forVideo ? { video: '1' } : {}) }).toString();
+      router.push(`/tasarla/${mugTo.slug}${query && `?${query}`}`);
     } catch {
       setGoing('');
       setError('Kupa değiştirilemedi. Yeniden deneyin.');
@@ -780,7 +785,8 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
   };
 
   const names = options.length ? options : mugColors;
-  const swatches = names.map((name) => ({ name, hex: swatchColor(printModel, name), soldOut: colorSoldOut(gone, name) }));
+  // Videoda tükenen renk de gösterilebilir.
+  const swatches = names.map((name) => ({ name, hex: swatchColor(printModel, name), soldOut: !forVideo && colorSoldOut(gone, name) }));
   const soldOut = colorSoldOut(gone, color) || productSoldOut(colors, gone);
   const price = `${formatPriceRange(getPriceMin(product), 0)} / adet`;
   // Adet indirimi sepetteki aynı üründen diğer satırları da sayar.
@@ -853,7 +859,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
 
   return (
     <div className={`std${layer && !locked ? ' has-selection' : ''}${!locked && (shownTool || shownTab) ? ' has-panel' : ''}${locked ? ' is-locked' : ''}`}>
-      <UstCubuk back={lineHref(slug)} title={title} subtitle={price}>
+      <UstCubuk back={forVideo ? '/admin/video' : lineHref(slug)} title={title} subtitle={forVideo ? 'Video için tasarım' : price}>
         {locked ? (
           <button type="button" className="std-buy" onClick={unlock} disabled={!hydrated}>
             <ILock size={20} /> <span>Kilidi aç ve düzenle</span>
@@ -862,14 +868,25 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         <button type="button" className="std-icon-btn" onClick={store.undo} disabled={!store.canUndo} aria-label="Geri al" title="Geri al"><IUndo /></button>
         <button type="button" className="std-icon-btn" onClick={store.redo} disabled={!store.canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
         <button type="button" className="std-icon-btn" aria-pressed={shownTab === 'katman'} onClick={() => pickTab('katman')} aria-label="Katmanlar" title="Katmanlar"><ILayers /></button>
-        <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /></button>
-        <button type="button" className="std-icon-btn" onClick={share} disabled={!hasContent || loading || sharing} aria-label="Tasarımı paylaş" title="Tasarımı paylaş"><IShare /></button>
-        {isAdmin && (
+        {!forVideo && <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /></button>}
+        {!forVideo && <button type="button" className="std-icon-btn" onClick={share} disabled={!hasContent || loading || sharing} aria-label="Tasarımı paylaş" title="Tasarımı paylaş"><IShare /></button>}
+        {isAdmin && (!forVideo || desktop) && (
           <button type="button" className="std-icon-btn" onClick={saveAsTemplate} disabled={!hasContent} aria-label="Şablon olarak kaydet (yönetici)" title="Şablon olarak kaydet (yönetici)"><ITemplates /></button>
         )}
-        <button type="button" className="std-buy" onClick={() => { setError(''); select(null); setFinish(true); }} disabled={!hydrated}>
-          <ICart size={20} /> <span>{lineKey ? 'Kaydet' : 'Sepete ekle'}</span>
-        </button>
+        {forVideo ? (
+          <button type="button" className="std-buy" disabled={!hydrated || adding || (hasContent && loading)} onClick={() => {
+            select(null);
+            if (!hasContent) { setError('Önce şablon seçin, yazı yazın ya da fotoğraf ekleyin.'); return; }
+            if (!model) { setError('Bu cihazda üç boyutlu kupa açılamadı, video yapılamıyor. Başka bir tarayıcıda deneyin.'); return; }
+            setError(''); setVideo(true);
+          }}>
+            <IVideo size={20} /> <span>Videoyu yap</span>
+          </button>
+        ) : (
+          <button type="button" className="std-buy" onClick={() => { setError(''); select(null); setFinish(true); }} disabled={!hydrated}>
+            <ICart size={20} /> <span>{lineKey ? 'Kaydet' : 'Sepete ekle'}</span>
+          </button>
+        )}
         </>)}
       </UstCubuk>
 
@@ -933,7 +950,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
           onAdd={() => { setTwoSided(true); selectSide('back'); }}
           onRemove={() => { setTwoSided(false); selectSide('front'); }}
         />
-        {!locked && (
+        {!locked && !forVideo && (
           <button
             type="button" className="std-set-open" onClick={openSet} disabled={!hydrated || switching || adding || loading}
             title="Birden fazla kupa: çoğaltın ya da farklı tasarlayın"
@@ -942,7 +959,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
             {productLines.length > (inCart ? 1 : 0) ? `Tasarımlar (${productLines.length + (inCart ? 0 : 1)})` : 'Çoğalt'}
           </button>
         )}
-        {!locked && model && (
+        {!locked && !forVideo && model && (
           <button
             type="button" className="std-set-open" onClick={() => { select(null); setVideo(true); }} disabled={!hasContent || loading}
             title={hasContent ? 'Tasarımınızdan müzikli video yapın' : 'Önce tasarımınızı yapın'}
@@ -1135,7 +1152,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
       )}
       {video && model && (
         <VideoStudyosu
-          mod={isAdmin ? 'yonetici' : 'musteri'} title={title} onClose={() => setVideo(false)}
+          mod={isAdmin || forVideo ? 'yonetici' : 'musteri'} auto={forVideo} title={title} onClose={() => setVideo(false)}
           source={{ model, color, colors: swatches.filter((s) => !s.soldOut).map((s) => s.name), front: front.content, back: twoSided && !isEmptySide(store.doc.back) ? back.content : null }}
         />
       )}

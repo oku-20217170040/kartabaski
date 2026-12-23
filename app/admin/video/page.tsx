@@ -12,6 +12,7 @@ import { formatDuration, videoPosterUrl } from '@/lib/social-video-utils';
 import { savedVideoUrl, videoPageUrl } from '@/lib/video/kayitli';
 import YeniVideo from './YeniVideo';
 import '@/components/tasarim/studyo.css';
+import '@/components/video/video.css';
 import './video-sayfasi.css';
 
 export default function VideoAdminPage() {
@@ -19,6 +20,8 @@ export default function VideoAdminPage() {
   const { confirm, dialog } = useConfirm();
   const [data, setData] = useState<VideoPageData | null>(null);
   const [error, setError] = useState('');
+  /** Telefonda iki bölüm sekmeyle gezilir; masaüstünde ikisi alt alta durur. */
+  const [part, setPart] = useState<'yeni' | 'kayitli'>('yeni');
   useEffect(() => { getVideoPageAction().then(setData, (e) => setError(errorMessage(e))); }, []);
   const refresh = useCallback(() => { listVideosAction().then((videos) => setData((d) => d && { ...d, videos }), (e) => toast.error(errorMessage(e))); }, [toast]);
 
@@ -33,14 +36,18 @@ export default function VideoAdminPage() {
   const copy = (token: string) => navigator.clipboard.writeText(videoPageUrl(token)).then(() => toast.success('Bağlantı kopyalandı.'), () => toast.error('Kopyalanamadı.'));
 
   return (
-    <>
+    <div className={`vs-page is-${part}`}>
       <div className="admin-header"><h1>Video Stüdyosu</h1></div>
       <p className="adm-card-sub">Bir müşteri tasarımı seçin ya da kendiniz hazırlayın, sonra Oto video’ya basın.</p>
+      <div className="adm-seg vs-parts" role="group" aria-label="Bölüm">
+        <button type="button" aria-pressed={part === 'yeni'} onClick={() => setPart('yeni')}>Yeni video</button>
+        <button type="button" aria-pressed={part === 'kayitli'} onClick={() => setPart('kayitli')}>Kayıtlı videolar{data?.videos.length ? ` (${data.videos.length})` : ''}</button>
+      </div>
       {error && <div className="adm-alert" role="alert">{error}</div>}
       {!data && !error && <p>Yükleniyor…</p>}
       {data && <YeniVideo data={data} onSaved={refresh} />}
       {data && (
-        <section className="card adm-card-pad" aria-labelledby="kayitli-videolar">
+        <section className="card adm-card-pad vs-saved" aria-labelledby="kayitli-videolar">
           <h2 id="kayitli-videolar" className="adm-card-title">Kayıtlı videolar</h2>
           {!data.videos.length && <p className="adm-card-sub">Henüz yok. Stüdyoda “Bitir” dedikten sonra kaydettiğiniz videolar burada durur.</p>}
           <ul className="vs-list">
@@ -66,6 +73,6 @@ export default function VideoAdminPage() {
         </section>
       )}
       {dialog}
-    </>
+    </div>
   );
 }
