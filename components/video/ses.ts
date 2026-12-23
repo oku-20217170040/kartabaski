@@ -6,6 +6,9 @@ export const RATE = 48000;
 /** Kullanıcının yükleyebileceği en uzun parça (saniye). */
 export const MAX_TRACK_SECONDS = 720;
 export const MAX_TRACK_BYTES = 25 * 1024 * 1024;
+/** Videodan yalnız ses okunur; dosyanın tamamı belleğe alınmaz. */
+export const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
+export const isVideoFile = (f: Pick<File, 'type' | 'name'>) => f.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name);
 
 const TOO_LONG = 'Ses en fazla 12 dakika olabilir.';
 
@@ -27,9 +30,32 @@ export async function checkLength(file: File): Promise<void> {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/** Videonun ses parçasını çözer; tarayıcı parça parça okuyamıyorsa dosyanın tamamı denenir. */
+export async function decodeFile(file: File): Promise<Sound> {
+  if (!isVideoFile(file)) return decodeSound(await file.arrayBuffer());
+  const { ALL_FORMATS, AudioBufferSink, BlobSource, Input } = await import('mediabunny');
+  const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
+  try {
+    const track = await input.getPrimaryAudioTrack();
+    if (!track) throw new Error('Bu videoda ses yok.');
+    if (!(await track.canDecode())) return await decodeSound(await file.arrayBuffer());
+    const from = await track.getFirstTimestamp(); const seconds = (await track.computeDuration()) - from;
+    if (seconds > MAX_TRACK_SECONDS) throw new Error(TOO_LONG);
+    // Tek tek gelen parçalar tek bir ses olarak, stüdyonun örnek hızında birleştirilir.
+    const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * RATE)), RATE);
+    for await (const { buffer, timestamp } of new AudioBufferSink(track).buffers()) {
+      const src = ctx.createBufferSource(); src.buffer = buffer;
+      src.connect(ctx.destination); src.start(Math.max(0, timestamp - from));
+    }
+    return await measured(await ctx.startRendering());
+  } finally { input.dispose(); }
+}
+
 export async function decodeSound(bytes: ArrayBuffer): Promise<Sound> {
-  const ctx = new OfflineAudioContext(2, 1, RATE);
-  const buffer = await ctx.decodeAudioData(bytes);
+  return measured(await new OfflineAudioContext(2, 1, RATE).decodeAudioData(bytes));
+}
+
+async function measured(buffer: AudioBuffer): Promise<Sound> {
   if (buffer.duration < 1) throw new Error('Bu ses dosyası çok kısa.');
   if (buffer.duration > MAX_TRACK_SECONDS) throw new Error(TOO_LONG);
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));

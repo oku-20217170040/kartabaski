@@ -96,6 +96,11 @@ function parseVideo(token: string, raw: FirebaseFirestore.DocumentData | undefin
 export async function saveVideo(input: { title: string; video: unknown; webm?: boolean; order?: string }): Promise<SavedVideo> {
   const video = sanitizeBroadcastVideo(input.video);
   if (!video) throw new Error('Video bilgisi geçersiz.');
+  // Fotoğrafları silinen siparişin videosunu bir daha kimse silmez; bu yüzden kaydedilmez.
+  if (input.order && ORDER_TOKEN_RE.test(input.order)) {
+    const order = await adminDb.collection('siparis_talepleri').doc(input.order).get();
+    if (!order.exists || order.data()?.photosDeletedAt) throw new Error('Bu siparişin saklama süresi doldu, videosu kaydedilmez. Videoyu indirip gönderebilirsiniz.');
+  }
   const token = crypto.randomBytes(16).toString('base64url');
   const doc = { title: String(input.title ?? '').trim().slice(0, 80), video, ...(input.webm ? { webm: true } : {}), ...(input.order && ORDER_TOKEN_RE.test(input.order) ? { order: input.order } : {}), createdAt: Date.now() };
   await videos().doc(token).set(doc);

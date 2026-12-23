@@ -23,6 +23,11 @@ export const HOOKS: Hook[] = [
   { id: 'ekip', move: 'patlama', text: 'Ekibiniz bunu sever', for: ['is'] },
   { id: 'ilk-yudum', move: 'tepeden', text: 'Günün ilk yudumu', for: ['kahve'] },
   { id: 'kahvesiz', move: 'carpma', text: 'Kahve içmeden konuşmayın', for: ['kahve'] },
+  { id: 'nefes', move: 'carpma', text: 'Nefesinizi tutun', for: ['genel', 'hediye'] },
+  { id: 'yagis', move: 'yagmur', text: 'Hava durumu: kupa yağışlı', for: ['genel', 'kahve'] },
+  { id: 'etiket', move: 'firil', text: 'Etiketle, o anlar', for: ['hediye', 'genel'] },
+  { id: 'alarm', move: 'tepeden', text: 'Alarmı erteleyenlere', for: ['kahve'] },
+  { id: 'gun', move: 'siluet', text: 'O günü hatırla', for: ['sevgi'] },
   { id: 'mac', move: 'carpma', text: 'Maça hazır mısınız?', for: ['taraftar'] },
 ];
 

@@ -16,6 +16,8 @@ export const MOVES = {
   dans: 'Dans', zipla: 'Zıplama', adim: 'Adım adım dönüş', kesit: 'Hızlı açılar', nabiz: 'Nabız',
   detay: 'Baskıya yakın', tepeden: 'Tepeden bakış', dolly: 'Derinlik', havada: 'Havada süzülme', belir: 'Baskı beliriyor',
   ikili: 'Ön ve arka yan yana', gecit: 'Renk geçidi', halka: 'Dönen halka', kalabalik: 'Kupa duvarı', kule: 'Üst üste kule',
+  rampa: 'Ağır çekim', sarkac: 'Sarkaç', yorunge: 'Kamera turu', basamak: 'Vuruşla yaklaşma',
+  ayna: 'İkiz dans', dalgalan: 'Meksika dalgası', sarmal: 'Sarmal', yagmur: 'Kupa yağmuru',
   carpma: 'Ekrana çarpma', siluet: 'Karanlıktan çıkış', patlama: 'Kupa patlaması', imza: 'KAR-TA imzası',
 } as const;
 export type MoveId = keyof typeof MOVES;
@@ -25,12 +27,14 @@ export const MOVE_IDS = (Object.keys(MOVES) as MoveId[]).filter((id) => id !== '
 export const CAST: Partial<Record<MoveId, { count: number; from: 'renk' | 'ayni' }>> = {
   ikili: { count: 2, from: 'ayni' }, gecit: { count: 5, from: 'renk' }, halka: { count: 5, from: 'renk' },
   kalabalik: { count: 6, from: 'renk' }, kule: { count: 3, from: 'renk' },
+  ayna: { count: 2, from: 'ayni' }, dalgalan: { count: 5, from: 'renk' }, sarmal: { count: 6, from: 'renk' }, yagmur: { count: 6, from: 'renk' },
   patlama: { count: 6, from: 'renk' }, imza: { count: 2, from: 'ayni' },
 };
 
 export const BACKGROUNDS = {
   duz: 'Düz renk', isik: 'Sahne ışığı', gunes: 'Güneş ışınları', serit: 'Şeritler', nokta: 'Noktalar', halka: 'Halkalar',
-  dalga: 'Dalgalar', ekolayzer: 'Ses çubukları', izgara: 'Retro ufuk', kare: 'Dama', bokeh: 'Işık topları', foto: 'Tasarımın kendisi',
+  dalga: 'Dalgalar', ekolayzer: 'Ses çubukları', izgara: 'Retro ufuk', kare: 'Dama', bokeh: 'Işık topları',
+  spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman', foto: 'Tasarımın kendisi',
 } as const;
 export type BackgroundId = keyof typeof BACKGROUNDS;
 

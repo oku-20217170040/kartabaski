@@ -20,10 +20,11 @@ const RULES: [Occasion, RegExp][] = [
   ['kahve', / (kahve|çay|coffee|latte|espresso|fincan|yudum|mola)/],
 ];
 const TEMPLATE_FOR: Record<Occasion, string[]> = {
-  genel: ['kar-ta', 'buyuk-lansman', 'ritim-dansi', 'hizli-kesim', 'renk-gecidi', 'seksenler', 'surpriz'],
-  hediye: ['kar-ta', 'surpriz', 'ritim-dansi', 'buyuk-lansman'],
-  dogum: ['dogum-gunu', 'surpriz'], sevgi: ['sevgiliye'], aile: ['kar-ta', 'ritim-dansi', 'surpriz'],
-  is: ['kurumsal', 'buyuk-lansman'], kahve: ['kahve-molasi', 'ritim-dansi'], taraftar: ['taraftar', 'hizli-kesim'],
+  genel: ['kar-ta', 'buyuk-lansman', 'ritim-dansi', 'hizli-kesim', 'renk-gecidi', 'seksenler', 'surpriz',
+    'agir-cekim', 'uzay-yolculugu', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'ikiz-dans', 'tribun-dalgasi', 'film-fragmani', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf'],
+  hediye: ['kar-ta', 'surpriz', 'ritim-dansi', 'buyuk-lansman', 'agir-cekim', 'film-fragmani', 'son-dakika', 'ikiz-dans', 'geri-sayim', 'cizgi-roman'],
+  dogum: ['dogum-gunu', 'surpriz', 'geri-sayim', 'cizgi-roman'], sevgi: ['sevgiliye', 'yil-donumu', 'film-fragmani'], aile: ['kar-ta', 'ritim-dansi', 'surpriz', 'agir-cekim', 'film-fragmani'],
+  is: ['kurumsal', 'buyuk-lansman', 'vitrin-turu', 'agir-cekim'], kahve: ['kahve-molasi', 'ritim-dansi', 'gunaydin', 'pazartesi', 'caz-gecesi'], taraftar: ['taraftar', 'hizli-kesim', 'tribun-dalgasi', 'geri-sayim'],
 };
 
 const low = (s: string) => s.toLocaleLowerCase('tr-TR');
@@ -89,7 +90,7 @@ export function paletteFor(color: string) {
 export function autoPlan(input: AutoInput, now: Plan, musicOf: (id: string | null) => string[], random: () => number = Math.random): Plan {
   const occasion = occasionOf(input);
   const said = low(input.texts.join(' '));
-  const choices = [...TEMPLATE_FOR[occasion], ...(occasion === 'aile' && /anne/.test(said) ? ['anneme'] : []), ...(occasion === 'aile' && /baba/.test(said) ? ['babama'] : [])];
+  const choices = [...TEMPLATE_FOR[occasion], ...(occasion === 'aile' && /anne/.test(said) ? ['anneme'] : []), ...(occasion === 'aile' && /baba/.test(said) ? ['babama'] : []), ...(occasion === 'aile' && /öğretmen/.test(said) ? ['ogretmenime'] : [])];
   const fresh = choices.filter((id) => id !== now.template);
   const chosen = pick(fresh.length ? fresh : choices, random);
   const template = TEMPLATES.find((t) => t.id === chosen)!;

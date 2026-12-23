@@ -4,7 +4,10 @@ import { requireAdmin } from './require-admin';
 import { readyTemplates, type ReadyTemplate } from './hazir-tasarimlar';
 import { getProducts } from './hero-veri';
 import { heroKupalar } from './hero-kupalar';
-import type { MugModelId } from './mug3d';
+import { type MugModelId, mugModelFor } from './mug3d';
+import { listOrderPage } from './siparis';
+import { type OrderLine, orderNo, uploadsComplete } from './siparis-types';
+import { isGiftId } from './hediyelik';
 import type { VideoUploadTicket } from './social-video';
 import type { SavedVideo, VideoLibrary } from './video/kayitli';
 import {
@@ -13,6 +16,21 @@ import {
 
 export interface VideoMug { slug: string; title: string; model: MugModelId; colors: string[]; image: string }
 export interface VideoPageData { mugs: VideoMug[]; designs: ReadyTemplate[]; videos: SavedVideo[] }
+
+/** Video yapılabilecek bir sipariş satırı. */
+export interface OrderDesign { token: string; no: string; name: string; phone: string; createdAt: number; line: number; item: OrderLine; /** Fotoğrafı ya da PDF'i artık yok (saklama süresi doldu). */ gone: boolean }
+
+export async function listOrderDesignsAction(before: number | null): Promise<{ designs: OrderDesign[]; next: number | null }> {
+  await requireAdmin();
+  const { orders, next } = await listOrderPage(typeof before === 'number' ? before : null);
+  return {
+    next,
+    designs: orders.flatMap((o) => o.items.flatMap((item, line): OrderDesign[] => (isGiftId(item.productId) || !mugModelFor(item.title) ? [] : [{
+      token: o.token, no: orderNo(o), name: o.name, phone: o.phone, createdAt: o.createdAt, line, item,
+      gone: !uploadsComplete(item),
+    }]))),
+  };
+}
 
 export async function getVideoPageAction(): Promise<VideoPageData> {
   await requireAdmin();

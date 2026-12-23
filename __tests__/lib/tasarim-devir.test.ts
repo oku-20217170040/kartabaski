@@ -1,10 +1,19 @@
 import { layersFromLegacy } from '@/lib/tasarim/donustur';
+import { photoLayer, textLayer } from '@/lib/tasarim/model';
 import { HANDOFF_TTL_MS, handoffSide, parseHandoff, saveHandoff, takeHandoff } from '@/lib/tasarim/devir';
 
 const NOW = 1_800_000_000_000;
 const raw = (over: object = {}) => JSON.stringify({ slug: 'luks-kupa', text: 'İyi ki doğdun', font: 'el', at: NOW, ...over });
 
 describe('vitrinden tasarım ekranına aktarım', () => {
+  it('başka kupaya geçince hazır desen, boş yer, adet ve not da gelir', () => {
+    const sides = { front: { layers: [textLayer({ text: 'Ece' })], photos: ['f-1'], ready: { id: 'r', name: 'Desen' }, slots: [{ layer: photoLayer(0) }] } };
+    const moved = { qty: 3, note: 'Not', needsDesign: true, inCart: true };
+    const found = parseHandoff(raw({ text: '', sides, moved }), 'luks-kupa', NOW)!;
+    expect(handoffSide(found)).toMatchObject({ photos: ['f-1'], ready: { id: 'r' }, slots: [{ layer: { kind: 'photo' } }] });
+    expect(found.moved).toEqual(moved);
+    expect(parseHandoff(raw({ text: '', moved: { qty: 2, note: 'Yalnız not' } }), 'luks-kupa', NOW)!.moved!.note).toBe('Yalnız not');
+  });
   it('yazı, yazı tipiyle birlikte katmana dönüşür', () => {
     const found = parseHandoff(raw(), 'luks-kupa', NOW)!;
     const layers = layersFromLegacy(handoffSide(found));

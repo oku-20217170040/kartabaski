@@ -14,7 +14,7 @@ import { OrderLine, lineSides, orderImageUrl, orderPdfUrl } from '@/lib/siparis-
 import type { SideId } from '@/lib/design-sides';
 import { displayTitle } from '@/lib/format';
 import PrintSide from './PrintSide';
-import { useSideContent } from './useSideContent';
+import { useOrderDesign } from './useOrderDesign';
 
 interface Props {
   token: string;
@@ -40,9 +40,9 @@ export default function PrintCard(props: Props) {
 /** Bir sipariş kaleminin atölyede bakılacak kartı: ne, kaç adet, hangi renk, her yüze ne basılacak. */
 function MugPrintCard({ token, code, index, item, phone }: Props) {
   const sides = lineSides(item);
-  const front = useSideContent(token, sides[0]);
-  const back = useSideContent(token, sides[1] ?? null);
   const [video, setVideo] = useState(false);
+  const design = useOrderDesign(token, item, video);
+  const [front, back] = design.sides;
   const [show3d, setShow3d] = useState(false);
   const [view, setView] = useState<SideId>('front');
   const found = mugModelFor(item.title);
@@ -110,6 +110,22 @@ function MugPrintCard({ token, code, index, item, phone }: Props) {
         <p className="prn-qty"><b>{item.qty}</b><span>adet</span></p>
       </header>
 
+      {found && (
+        <div className="prn-video">
+          <button type="button" className="btn btn-primary" onClick={() => { if (design.canRetry) design.retry(); setVideo(true); }} disabled={video && (!design.error || !design.canRetry)}>
+            <IconVideo size={20} /> {video && !design.error ? (design.has || design.loading ? 'Tasarım hazırlanıyor…' : 'Görsel bekleniyor') : video && design.canRetry ? 'Yeniden dene' : 'Bu tasarımdan video yap'}
+          </button>
+          <small>{design.fromPdf ? 'Müşterinin PDF’i kupaya giydirilir.' : 'Müzikli video: müşteriye WhatsApp’tan gönderin ya da izniyle paylaşın.'}</small>
+          {design.error && <p className="prn-note" role="alert">{design.error}</p>}
+          {video && !design.has && !design.loading && (
+            <label className="btn btn-secondary">
+              Tasarımın görselini seç
+              <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void design.pick(e.target.files); e.target.value = ''; }} />
+            </label>
+          )}
+        </div>
+      )}
+
       {item.note && <p className="prn-note"><b>Müşteri notu:</b> {item.note}</p>}
 
       {(item.pdfs?.length ?? 0) > 0 && (
@@ -176,14 +192,8 @@ function MugPrintCard({ token, code, index, item, phone }: Props) {
         </div>
       )}
 
-      {found && (front.hasContent || back.hasContent) && (
-        <div className="prn-proof">
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVideo(true)} disabled={!ready}><IconVideo size={18} /> Video yap</button>
-          <small>Bu tasarımdan müzikli video: müşteriye gönderin ya da izniyle paylaşın.</small>
-        </div>
-      )}
-      {video && found && (
-        <VideoStudyosu mod="yonetici" auto title={displayTitle(item.title)} phone={phone} order={token} onClose={() => setVideo(false)} source={{ model: found, color: item.color, front: front.content, back: item.back ? back.content : null }} />
+      {video && found && design.has && !design.loading && (
+        <VideoStudyosu mod="yonetici" auto title={displayTitle(item.title)} phone={phone} order={token} onClose={() => setVideo(false)} source={{ model: found, color: item.color, front: design.front, back: design.back }} />
       )}
 
       {sides.map((side, i) => (

@@ -295,6 +295,15 @@ export async function listOrderRequests(): Promise<OrderRequest[]> {
     .map(ensureCode));
 }
 
+/** Video stüdyosundaki sipariş seçimi: `before` anından eski `count` sipariş (kota için küçük sayfalar). */
+export async function listOrderPage(before: number | null, count = 18): Promise<{ orders: OrderRequest[]; next: number | null }> {
+  const newest = adminDb.collection(COL).orderBy('createdAt', 'desc');
+  const snap = await (before ? newest.startAfter(before) : newest).limit(count).get();
+  const orders = snap.docs.map((d) => parse(d.id, d.data())).filter((o): o is OrderRequest => o !== null);
+  const last = Number(snap.docs[snap.docs.length - 1]?.data().createdAt);
+  return { orders: orders.filter((o) => o.status !== 'yukleniyor'), next: snap.size === count && last ? last : null };
+}
+
 export async function countNewOrderRequests(): Promise<number> {
   const snap = await adminDb.collection(COL).where('status', '==', 'yeni').count().get();
   return snap.data().count;

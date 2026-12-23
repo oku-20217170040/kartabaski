@@ -6,7 +6,6 @@ import { WATERMARK } from '@/lib/video/model';
 import { CLINK, SECOND, SIGN_COLORS } from '@/lib/video/imza';
 import type { Beat } from '@/lib/video/ritim';
 import { out, outBack } from '@/lib/video/hareket';
-import { luma } from './zemin';
 
 export interface VideoFont extends FontSpec {
   /** Bitişik el yazısı: harfler tek tek oynatılmaz. */
@@ -79,10 +78,19 @@ export function fitText(ctx: CanvasRenderingContext2D, text: string, font: FontS
   return best;
 }
 
+/** İki rengin WCAG kontrast oranı (1–21). */
+export function contrast(one: string, two: string): number {
+  const [a, b] = [one, two].map((hex) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return sum + k * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  }, 0));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
 /** Zeminde okunmayan yazı rengi koyu ya da beyaza çekilir. */
 export function readable(ink: string, on: string): string {
-  if (Math.abs(luma(ink) - luma(on)) >= 0.3) return ink;
-  return luma(on) > 0.55 ? '#17171A' : '#FFFFFF';
+  if (contrast(ink, on) >= 4) return ink;
+  return contrast('#17171A', on) > contrast('#FFFFFF', on) ? '#17171A' : '#FFFFFF';
 }
 
 export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, font: VideoFont, job: TextJob) {

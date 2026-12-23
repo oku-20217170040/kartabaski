@@ -95,10 +95,103 @@ const LIST: Recipe[] = [
     rows: [['yukselis', 3, 'kesme', 'Oyun başladı', 'ust', 'daktilo'], ['adim', 5, 'kaydir', '{ad}', 'ust', 'daktilo'], ['zipla', 5, 'kaydir', '{ad}', 'ust', 'daktilo'], ['kule', 5, 'kaydir', 'Yeni seviye', 'ust', 'daktilo']],
   },
   {
+    id: 'agir-cekim', hook: ['carpma', 'Nefesinizi tutun'], label: 'Ağır Çekim', seconds: 15, music: 'we-used-to-dance', font: 'montserrat', bg: ['spot', '#121214', '#34343B'], ink: '#FFFFFF', accent: '#F26A1B', light: 'gece', fx: 'zk', sfx: true,
+    rows: [['rampa', 6, 'flas', '{ad}', 'ust', 'buyu'], ['detay', 3, 'kesme'], ['rampa', 6, 'flas', 'Her ayrıntısı sizin', 'ust', 'kay'], ['basamak', 4, 'zoom']],
+  },
+  {
+    id: 'uzay-yolculugu', hook: ['firil', 'Dünya dışından geldi'], label: 'Uzay Yolculuğu', seconds: 15, music: 'day-dreams', font: 'audiowide', bg: ['uzay', '#0E1230', '#9ED0E6'], ink: '#FFFFFF', accent: '#FFC51B', light: 'gece', fx: 'z', textSize: 0.85,
+    rows: [['havada', 5, 'zoom', 'Kalkışa hazır', 'ust', 'daktilo'], ['sarmal', 6, 'zoom', 'Hedef: masanız', 'ust', 'buyu'], ['dolly', 4, 'flas', '{ad}', 'ust', 'buyu'], ['yorunge', 5, 'zoom', 'İniş başarılı', 'ust', 'daktilo']],
+  },
+  {
+    id: 'cizgi-roman', hook: ['carpma', 'BAM! Kahve geldi'], label: 'Çizgi Roman', seconds: 13, music: 'swingin-richards', font: 'bangers', bg: ['patlak', '#9ED0E6', '#1D47C4'], ink: '#121214', accent: '#FFC51B', fx: 'zs', textStyle: 'kutu', sfx: true, power: 0.95,
+    rows: [['yuvarlan', 3, 'kaydir', 'O bir kupa mı?', 'ust', 'zipla'], ['ucus', 3, 'kaydir', 'Yoksa kahraman mı?', 'ust', 'zipla'], ['dans', 5, 'flas', '{ad}!', 'ust', 'zipla'], ['basamak', 4, 'kaydir', 'Macera devam ediyor', 'ust', 'zipla']],
+  },
+  {
+    id: 'son-dakika', hook: ['siluet', 'SON DAKİKA'], label: 'Son Dakika', seconds: 14, music: 'never-giving-up', font: 'anton', bg: ['haber', '#8E1B22', '#CF3128'], ink: '#FFFFFF', accent: '#FFC51B', fx: 'zf', sfx: true,
+    rows: [['yorunge', 5, 'flas', 'Beklenen kupa göründü', 'ust', 'daktilo'], ['detay', 3, 'silme', 'İlk görüntüler', 'ust', 'daktilo'], ['ikili', 5, 'silme', '{ad}', 'ust', 'buyu'], ['kapak', 5, 'silme', 'Gelişmeler masanızda', 'ust', 'daktilo']],
+  },
+  {
+    id: 'kupa-yagmuru', hook: ['yagmur', 'Hava durumu: kupa yağışlı'], label: 'Kupa Yağmuru', seconds: 14, music: 'make-funk', font: 'paytone-one', bg: ['nokta', '#1D47C4', '#2B58DA'], ink: '#FFFFFF', accent: '#FFC51B', fx: 'z', power: 0.9,
+    rows: [['dusus', 3, 'kesme', 'Birini yakalayın', 'ust', 'zipla'], ['yagmur', 6, 'silme', '{ad}', 'ust', 'zipla'], ['zipla', 4, 'silme'], ['nabiz', 4, 'zoom', 'Bu sizin', 'ust', 'zipla']],
+  },
+  {
+    id: 'ikiz-dans', hook: ['firil', 'Biri size, biri ona'], label: 'İkiz Dans', seconds: 14, music: 'retro-synths', font: 'baloo-2', bg: ['halka', '#5B2A86', '#7A3FB0'], ink: '#FFFFFF', accent: '#FFC51B', fx: 'z', power: 1, textStyle: 'golge',
+    rows: [['ayna', 6, 'kesme', 'Tek olmaz', 'ust', 'zipla'], ['ikili', 4, 'kaydir', '{ad}', 'ust', 'zipla'], ['ayna', 6, 'kaydir', 'Çift çift güzel', 'ust', 'zipla']],
+  },
+  {
+    id: 'tribun-dalgasi', hook: ['patlama', 'Dalga başlasın!'], label: 'Meksika Dalgası', seconds: 13, music: 'dancing', font: 'luckiest-guy', bg: ['serit', '#17493C', '#1D5A4A'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'konfeti', fx: 'z', power: 0.9,
+    rows: [['dalgalan', 6, 'kesme', 'Sıra sizde', 'ust', 'zipla'], ['zipla', 4, 'flas', '{ad}', 'ust', 'zipla'], ['dalgalan', 5, 'silme', 'Herkes ayağa', 'ust', 'zipla']],
+  },
+  {
+    id: 'film-fragmani', hook: ['siluet', 'Tek bir kupa vardı...'], label: 'Film Fragmanı', seconds: 18, music: 'drifting-piano', font: 'cinzel', bg: ['film', '#121214', '#34343B'], ink: '#FFFFFF', accent: '#CF3128', light: 'gece', fx: 'k', power: 0.4, textSize: 0.85,
+    rows: [['yorunge', 5, 'karart', 'Bir masa', 'ust', 'kay'], ['detay', 4, 'karart', 'Bir sabah', 'ust', 'kay'], ['sarkac', 4, 'karart', 'Bir yudum', 'ust', 'kay'], ['rampa', 5, 'flas', '{ad}', 'ust', 'buyu'], ['kapak', 5, 'karart', 'Yakında masanızda', 'ust', 'kay']],
+  },
+  {
+    id: 'caz-gecesi', hook: ['siluet', 'Işıklar kısıldı'], label: 'Caz Gecesi', seconds: 16, music: '2-jazz', font: 'limelight', bg: ['spot', '#1B2257', '#F26A1B'], ink: '#FFFFFF', accent: '#FFC51B', light: 'sicak', fx: 'k', power: 0.5,
+    rows: [['sarkac', 5, 'karart', 'Bu gece sahnede', 'ust', 'kay'], ['salinim', 5, 'daire', '{ad}', 'ust', 'kay'], ['detay', 3, 'daire'], ['yorunge', 5, 'daire', 'Alkış sizin', 'ust', 'kay']],
+  },
+  {
+    id: 'renk-sarmali', hook: ['patlama', 'Biri yetmez'], label: 'Renk Sarmalı', seconds: 15, music: 'love-love-love', font: 'righteous', bg: ['gunes', '#F26A1B', '#F58540'], ink: '#FFFFFF', accent: '#1B2257', fx: 'z', sfx: true,
+    rows: [['sarmal', 7, 'kesme', 'Hepsi dönüyor', 'ust', 'buyu'], ['gecit', 6, 'daire', 'Siz seçin', 'ust', 'buyu'], ['dalgalan', 5, 'daire', '{ad}', 'ust', 'buyu']],
+  },
+  {
+    id: 'gunaydin', hook: ['tepeden', 'Alarmı erteleyenlere'], label: 'Günaydın', seconds: 15, music: 'good-vibes', font: 'grandstander', bg: ['gunes', '#FFC51B', '#F2B300'], ink: '#121214', accent: '#CF3128', light: 'sicak', power: 0.5,
+    rows: [['yukselis', 5, 'daire', 'Günaydın {ad}', 'ust', 'kay'], ['sarkac', 5, 'daire', 'Beş dakika daha', 'ust', 'kay'], ['detay', 4, 'silme'], ['nabiz', 5, 'daire', 'Şimdi uyandık', 'ust', 'zipla']],
+  },
+  {
+    id: 'pazartesi', hook: ['dusus', 'Yine mi pazartesi?'], label: 'Pazartesi', seconds: 14, music: 'ragtime-getdown', font: 'alfa-slab-one', bg: ['kare', '#EFEFEC', '#DEDED9'], ink: '#121214', accent: '#CF3128', textStyle: 'golge', power: 0.8, sfx: true,
+    rows: [['sarkac', 4, 'kesme', 'Toplantı uzadı', 'ust', 'daktilo'], ['yuvarlan', 3, 'kaydir', 'E-posta yağdı', 'ust', 'daktilo'], ['belir', 4, 'daire', 'Ama kupam geldi', 'ust', 'zipla'], ['dans', 5, 'flas', 'Dayan {ad}!', 'ust', 'zipla']],
+  },
+  {
+    id: 'geri-sayim', hook: ['detay', 'Hazır mısınız?'], label: 'Geri Sayım', seconds: 13, music: 'never-giving-up', font: 'bebas-neue', bg: ['halka', '#1B2257', '#26307A'], ink: '#FFFFFF', accent: '#F26A1B', fx: 'zf', sfx: true, power: 0.9, textSize: 1.3,
+    rows: [['siluet', 2, 'kesme', '3', 'dev', 'buyu'], ['savrul', 2, 'kesme', '2', 'dev', 'buyu'], ['dolly', 2, 'kesme', '1', 'dev', 'buyu'], ['patlama', 4, 'flas'], ['basamak', 5, 'zoom', '{ad}', 'ust', 'buyu'], ['kapak', 4, 'zoom', 'Ve işte karşınızda', 'ust', 'buyu']],
+  },
+  {
+    id: 'ogretmenime', hook: ['savrul', 'Bir harfin kırk yıl hatırı'], label: 'Öğretmenime', seconds: 15, music: 'unwind', font: 'caveat-brush', bg: ['duz', '#17493C', '#1D5A4A'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'yildiz', light: 'sicak', power: 0.45,
+    rows: [['kapak', 5, 'kesme', 'Canım öğretmenim', 'ust', 'daktilo'], ['yorunge', 5, 'silme', '{ad}', 'ust', 'kay'], ['detay', 4, 'silme'], ['salinim', 5, 'silme', 'Emeğinize teşekkürler', 'ust', 'daktilo']],
+  },
+  {
+    id: 'yil-donumu', hook: ['siluet', 'O günü hatırla'], label: 'Yıl Dönümü', seconds: 17, music: 'drifting-piano', font: 'great-vibes', bg: ['film', '#4A1022', '#7A1330'], ink: '#FFFFFF', accent: '#F5A9B8', particles: 'sim', light: 'sicak', power: 0.35, textSize: 1.2,
+    rows: [['yorunge', 6, 'karart', 'Dün gibi', 'ust', 'kay'], ['sarkac', 5, 'karart', 'Sen ve ben', 'ust', 'kay'], ['detay', 4, 'karart'], ['havada', 6, 'karart', '{ad}', 'ust', 'kay']],
+  },
+  {
+    id: 'dostuma', hook: ['firil', 'Etiketle, o anlar'], label: 'Dostuma', seconds: 14, music: 'sunny-afternoon', font: 'baloo-2', bg: ['dalga', '#55AE58', '#4A9E4D'], ink: '#121214', accent: '#FFFFFF', fx: 'z',
+    rows: [['sarkac', 4, 'kesme', 'Kahveni ben ısmarlarım', 'ust', 'zipla'], ['ayna', 5, 'kaydir', 'Kupası benden', 'ust', 'zipla'], ['adim', 5, 'kaydir', '{ad}', 'ust', 'zipla'], ['nabiz', 4, 'daire', 'Dert de kahve de ortak', 'ust', 'kelime']],
+  },
+  {
+    id: 'disko', hook: ['siluet', 'Pist açıldı'], label: 'Disko', seconds: 14, music: 'retro-synths', font: 'bungee', bg: ['spot', '#1C1040', '#E83E8C', true], ink: '#FFFFFF', accent: '#FFC51B', light: 'gece', particles: 'sim', fx: 'zf', power: 1, textSize: 0.8,
+    rows: [['basamak', 4, 'flas', 'Dans', 'ust', 'buyu'], ['ayna', 5, 'zoom'], ['dans', 5, 'zoom', '{ad}', 'ust', 'buyu'], ['sarmal', 5, 'flas']],
+  },
+  {
+    id: 'hos-geldin-bebek', hook: ['belir', 'Aileye biri katıldı'], label: 'Hoş Geldin Bebek', seconds: 15, music: 'spring-at-last', font: 'grandstander', bg: ['nokta', '#9ED0E6', '#B9DFF0'], ink: '#1B2257', accent: '#F5A9B8', particles: 'balon', light: 'sicak', power: 0.4,
+    rows: [['havada', 5, 'daire', 'Hoş geldin', 'ust', 'kay'], ['sarkac', 5, 'daire', '{ad}', 'ust', 'zipla'], ['yarim', 5, 'daire'], ['kapak', 5, 'daire', 'İyi ki geldin', 'ust', 'kay']],
+  },
+  {
+    id: 'buyuk-harf', hook: ['carpma', 'OKUMADAN GEÇMEYİN'], label: 'Büyük Harf', seconds: 13, music: 'we-used-to-dance', font: 'archivo-black', bg: ['duz', '#FFC51B', '#F26A1B', true], ink: '#121214', accent: '#CF3128', fx: 'z', power: 0.9, sfx: true,
+    rows: [['basamak', 4, 'kaydir', 'SİZİN', 'dev', 'buyu'], ['rampa', 4, 'kaydir', 'YAZINIZ', 'dev', 'buyu'], ['adim', 4, 'kaydir', 'SİZİN', 'dev', 'buyu'], ['dans', 5, 'kaydir', 'KUPANIZ', 'dev', 'buyu']],
+  },
+  {
+    id: 'vitrin-turu', hook: ['detay', 'Bir de buradan bakın'], label: 'Vitrin Turu', seconds: 16, music: 'city-lights', font: 'duz', bg: ['isik', '#FFFFFF', '#DEDED9'], ink: '#121214', accent: '#CF3128', power: 0.3, textSize: 0.85,
+    rows: [['yorunge', 6, 'kesme', '{ad}', 'ust', 'kay'], ['rampa', 5, 'kesme'], ['tepeden', 4, 'kesme'], ['yorunge', 6, 'daire', 'Kendi tasarımınız', 'alt', 'kay']],
+  },
+  {
     id: 'sonsuz-donus', sign: false, label: 'Sonsuz Dönüş', seconds: 8, music: 'dancing', font: 'duz', bg: ['halka', '#F26A1B', '#F58540'], ink: '#FFFFFF', accent: '#121214', power: 0.6,
     rows: [['donus', 8, 'kesme', '{ad}', 'ust', 'sabit']],
   },
 ];
+
+/** Şablon panelindeki süzgeç. */
+export const TEMPLATE_GROUPS = { hareketli: 'Hareketli', eglenceli: 'Eğlenceli', duygusal: 'Duygusal', ozel: 'Özel gün', sinema: 'Sinema', sade: 'Sade ve iş' } as const;
+export type TemplateGroup = keyof typeof TEMPLATE_GROUPS;
+const GROUP_IDS: Record<TemplateGroup, string[]> = {
+  hareketli: ['kar-ta', 'ritim-dansi', 'renk-gecidi', 'hizli-kesim', 'taraftar', 'ikiz-dans', 'tribun-dalgasi', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf'],
+  eglenceli: ['surpriz', 'atari', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'pazartesi', 'dostuma', 'gunaydin'],
+  duygusal: ['sevgiliye', 'anneme', 'babama', 'yil-donumu', 'ogretmenime', 'hos-geldin-bebek'],
+  ozel: ['dogum-gunu', 'mezuniyet', 'yil-donumu', 'hos-geldin-bebek', 'ogretmenime', 'anneme', 'babama', 'sevgiliye', 'kis'],
+  sinema: ['buyuk-lansman', 'agir-cekim', 'uzay-yolculugu', 'film-fragmani', 'caz-gecesi', 'seksenler'],
+  sade: ['sade-studyo', 'vitrin-turu', 'kurumsal', 'kahve-molasi', 'sonsuz-donus'],
+};
+export const inGroup = (id: string, group: TemplateGroup) => GROUP_IDS[group].includes(id);
 
 export interface VideoTemplate { id: string; label: string; plan: Plan; /** Yöneticinin kaydettiği. */ own?: boolean }
 
@@ -120,12 +213,15 @@ export const TEMPLATES: VideoTemplate[] = LIST.map((r) => ({
   },
 }));
 
+/** İmzayı kullanıcı mı kapattı? Kendisi imzasız olan şablon (Sonsuz Dönüş) sayılmaz. */
+export const signOff = (now: Plan) => !now.sign && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
+
 /** Şablona geçerken kullanıcının kendi seçimleri (ad, boyut, filigran, istenirse müzik) korunur. */
 export function applyTemplate(t: VideoTemplate, now: Plan | null, keepMusic = false): Plan {
   const plan: Plan = { ...t.plan, scenes: t.plan.scenes.map((s) => ({ ...s, id: newSceneId() })) };
   if (!now) return plan;
   // İmzayı kullanıcı kapattıysa kapalı kalır; şablonun kendisi imzasızsa sonrakine taşınmaz.
-  const turnedOff = !now.sign && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
+  const turnedOff = signOff(now);
   return { ...plan, name: now.name, ratio: now.ratio, watermark: now.watermark, sign: plan.sign && !turnedOff, music: keepMusic ? now.music : plan.music };
 }
 

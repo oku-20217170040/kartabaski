@@ -60,7 +60,8 @@ import {
   shapeLayer, textLayer, updateLayer, wantsCut,
 } from '@/lib/tasarim/model';
 import { Template, applyTemplate, slotBox, templateById } from '@/lib/tasarim/sablonlar';
-import { handoffSide, takeHandoff } from '@/lib/tasarim/devir';
+import { handoffSide, saveHandoff, takeHandoff } from '@/lib/tasarim/devir';
+import type { MugChoice } from '@/lib/hero-kupalar';
 import { clearSavedDesign, loadSavedDesign, storeDesign, DraftSide } from '@/lib/tasarim/taslak';
 import { openShare, shareDesign } from '@/lib/tasarim/paylas-istemci';
 import { useDoc } from '@/lib/tasarim/use-belge';
@@ -70,6 +71,8 @@ import '@/components/tasarim/studyo.css';
 
 interface Props {
   product: Product;
+  /** Geçilebilecek diğer kupalar (bu kupa dahil). */
+  mugs?: MugChoice[];
   initialColor?: string;
   /** Sepetteki satır düzenleniyorsa anahtarı. */
   lineKey?: string;
@@ -125,7 +128,7 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
-export default function DesignEditor({ product, initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken }: Props) {
+export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
@@ -282,6 +285,13 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
         if (handed.sides) {
           if (handed.sides.back) await store.put('back', handed.sides.back);
           setTwoSided(Boolean(handed.sides.back));
+        }
+        if (handed.moved) {
+          setQty(clampQty(handed.moved.qty));
+          setNote(handed.moved.note.slice(0, NOTE_MAX));
+          setNeedsDesign(handed.moved.needsDesign);
+          setNotice(`Tasarımınız ${title} üzerinde.${handed.moved.inCart ? ' Önceki kupanız sepette duruyor.' : ''}`);
+          if (window.matchMedia('(min-width: 900px)').matches) setTab('kupa');
         }
         if (handed.photoLost) setError('Fotoğraf taşınamadı. “Fotoğraf” bölümünden yeniden ekleyin.');
       } else if (!wanted && saved) setRestored(true);
@@ -711,6 +721,30 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
     });
   };
 
+  /** Tasarımla birlikte başka kupaya geçer; sepetteki satır olduğu gibi kalır. */
+  const [going, setGoing] = useState('');
+  /** Tasarım tam yüklenmeden geçilirse sepetteki satır boş kaydedilirdi. */
+  const busyMug = !hydrated || switching || saving || adding || loading;
+  const changeMug = async (mugTo: MugChoice) => {
+    if (busyMug || going) return;
+    setError('');
+    setGoing(mugTo.slug);
+    try {
+      if (key && inCart) await persist(key);
+      const lost = [...store.doc.front.photos, ...store.doc.back.photos].some((p) => !p.fileId);
+      const back = twoSided ? draftSide(store.doc.back) : undefined;
+      if (hasWork) saveHandoff({
+        slug: mugTo.slug, text: '', font: 'duz', sides: { front: draftSide(store.doc.front), ...(back ? { back } : {}) },
+        moved: { qty, note, needsDesign, inCart: Boolean(key && inCart) }, ...(lost ? { photoLost: true } : {}), at: Date.now(),
+      });
+      const keep = mugTo.colors.find((c) => same(c, color));
+      router.push(`/tasarla/${mugTo.slug}${keep ? `?renk=${encodeURIComponent(keep)}` : ''}`);
+    } catch {
+      setGoing('');
+      setError('Kupa değiştirilemedi. Yeniden deneyin.');
+    }
+  };
+
   const setLineQty = (target: string, value: number) => {
     if (target === key) setQty(value);
     cart.setQty(target, value);
@@ -765,6 +799,7 @@ export default function DesignEditor({ product, initialColor, lineKey, designs =
 
   const tabPanel = shownTab === 'kupa' ? (
     <KupaPaneli
+      mugs={mugs} slug={slug} onMug={(m) => void changeMug(m)} going={going} wait={busyMug}
       colors={swatches} color={color} onColor={setColor} twoSided={twoSided}
       onSides={(two) => { setTwoSided(two); if (!two) selectSide('front'); }}
       ready={current.ready} onRemoveReady={() => store.change(editing, (s) => setReady(s, undefined))}

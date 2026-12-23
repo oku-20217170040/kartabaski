@@ -2,7 +2,7 @@ import { MAX_SCENES, MOVE_IDS, MoveId, PlanSchema, RATIO_IDS, RATIOS, sceneText 
 import { analyze, beatAt, bestStart, loopRhythm, sliceRhythm, steadyRhythm } from '@/lib/video/ritim';
 import { HOOK_SECONDS, MIN_SCENE, slotAt, timeline } from '@/lib/video/zaman';
 import { poseOf } from '@/lib/video/hareket';
-import { PALETTES, TEMPLATES, applyTemplate, surprise } from '@/lib/video/sablonlar';
+import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, applyTemplate, inGroup, surprise } from '@/lib/video/sablonlar';
 import { TRACKS } from '@/lib/video/muzikler';
 import { HOOKS, applyHook, hookOf } from '@/lib/video/hook';
 import { SIGN_SECONDS, isSign } from '@/lib/video/imza';
@@ -29,6 +29,10 @@ describe('hazır lansmanlar', () => {
   it('kimlikler tek, yılbaşı içeriği yok', () => {
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     expect(JSON.stringify([TEMPLATES, HOOKS]).toLocaleLowerCase('tr')).not.toMatch(/yılbaşı|yeni yıl|noel/);
+  });
+  it('her şablon en az bir süzgeçte, süzgeçlerde olmayan şablon yok', () => {
+    const groups = Object.keys(TEMPLATE_GROUPS) as TemplateGroup[];
+    TEMPLATES.forEach((t) => expect([t.id, groups.some((g) => inGroup(t.id, g))]).toEqual([t.id, true]));
   });
   it('biri dışında hepsi hook ile açılır ve imzayla kapanır', () => {
     const without = TEMPLATES.filter((t) => !hookOf(t.plan) || !t.plan.sign).map((t) => t.id);

@@ -106,6 +106,52 @@ const DRAW: Record<BackgroundId, (p: Paint, art: CanvasImageSource | null) => vo
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
     }
   },
+  spot: ({ ctx, w, h, t, b, accent, beat, power }) => {
+    // Tavandan inen dört ışık huzmesi müzikle sallanır.
+    [0.12, 0.38, 0.62, 0.88].forEach((x, i) => {
+      const a = Math.sin(t * (0.9 + 0.15 * i) + i * 1.7) * 0.42; const len = h * 1.25; const half = Math.min(w, h) * (0.15 + 0.05 * beat.pulse * power);
+      ctx.save(); ctx.translate(w * x, -h * 0.04); ctx.rotate(a);
+      const g = ctx.createLinearGradient(0, 0, 0, len);
+      const c = i % 2 ? accent : b;
+      g.addColorStop(0, alpha(c, 0.75)); g.addColorStop(1, alpha(c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-half * 0.12, 0); ctx.lineTo(half * 0.12, 0); ctx.lineTo(half, len); ctx.lineTo(-half, len); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  },
+  uzay: ({ ctx, w, h, t, b, accent, beat, power }) => {
+    // Yıldızlar ortadan bakana doğru akar.
+    const r = Math.hypot(w, h) / 2; ctx.translate(w / 2, h * 0.47); ctx.lineCap = 'round';
+    for (let i = 0; i < 110; i += 1) {
+      const a = noise(i) * TAU; const k = (noise(i + 40) + t * (0.16 + 0.2 * noise(i + 80))) % 1; const d = k * k * r; const tail = Math.max(0, d - r * k * 0.05 * (1 + 1.6 * beat.energy * power));
+      ctx.strokeStyle = alpha(i % 6 ? b : accent, 0.25 + 0.75 * k); ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.0055 * k);
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * tail, Math.sin(a) * tail); ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d); ctx.stroke();
+    }
+  },
+  haber: ({ ctx, w, h, t, b, accent }) => {
+    // Haber stüdyosu: akan çizgili bantlar ve alttaki kalın şerit.
+    const s = h * 0.05; ctx.fillStyle = b;
+    for (let i = 0; i < 9; i += 1) { const y = h * (0.06 + i * 0.105); const x = ((noise(i) * 2 * w + t * w * (0.12 + 0.1 * noise(i + 5)) * (i % 2 ? 1 : -1)) % (2 * w) + 2 * w) % (2 * w) - w; ctx.fillRect(x, y, w * 0.85, s * (0.5 + noise(i + 9))); }
+    const y = h * 0.8; const c = Math.min(w, h) * 0.09; ctx.fillStyle = accent; ctx.fillRect(0, y, w, c);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, y, w, c); ctx.clip(); ctx.fillStyle = alpha(b, 0.55);
+    for (let x = -c * 2 - ((t * c * 1.2) % (c * 2)); x < w + c * 2; x += c * 2) { ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + c * 1.6, y); ctx.lineTo(x + c * 0.6, y + c); ctx.lineTo(x, y + c); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  },
+  film: ({ ctx, w, h, t, b, beat, power }) => {
+    // İki yandan akan film delikleri ve ortada hafif ışık.
+    const g = ctx.createRadialGradient(w / 2, h * 0.46, 0, w / 2, h * 0.46, Math.max(w, h) * (0.46 + 0.05 * beat.pulse * power));
+    g.addColorStop(0, alpha(b, 0.85)); g.addColorStop(1, alpha(b, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const s = Math.min(w, h) * 0.05; const gap = s * 1.9; ctx.fillStyle = alpha(b, 0.9);
+    for (let y = -gap + ((t * gap * 1.6) % gap); y < h + gap; y += gap) { ctx.fillRect(s * 0.45, y, s * 0.8, s); ctx.fillRect(w - s * 1.25, y, s * 0.8, s); }
+  },
+  patlak: ({ ctx, w, h, t, b, accent, beat, power }) => {
+    // Çizgi roman: köşeden büyüyen noktalar ve ortada dikenli patlama.
+    const s = Math.min(w, h) / 16; ctx.fillStyle = b; ctx.beginPath();
+    for (let y = 0; y < h / s + 1; y += 1) for (let x = 0; x < w / s + 1; x += 1) { const r = s * 0.62 * Math.max(0, (x * s) / w * 0.5 + (y * s) / h * 0.6 - 0.18); if (r > 0.5) { const px = (x + (y % 2) / 2) * s; ctx.moveTo(px + r, y * s); ctx.arc(px, y * s, r, 0, TAU); } }
+    ctx.fill(); ctx.translate(w / 2, h * 0.52); ctx.rotate(0.05 * Math.sin(t * 2)); ctx.fillStyle = accent; ctx.beginPath();
+    const big = Math.min(w, h) * (0.5 + 0.06 * beat.pulse * power);
+    for (let i = 0; i < 36; i += 1) { const r = big * (i % 2 ? 0.74 : 0.98 + 0.2 * noise(i + Math.floor(t * 4))); const a = (i / 36) * TAU; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+  },
   foto: ({ ctx, w, h, t, a }, art) => {
     if (!art) return;
     const src = art as HTMLCanvasElement;

@@ -2,6 +2,25 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Video stüdyosu 2 (müşteri tasarımları, ritim kurgusu, kupa değiştirme)
+
+**Neden:** Sahibi siparişlerdeki müşteri tasarımlarının stüdyoya çekilmesini ve videonun müşteriye gönderilebilmesini, eklenen müziğe göre kendiliğinden kurulan videoyu, daha çok şablonu, daha kullanışlı bir video sayfasını ve tasarım ekranında başka kupaya geçmeyi istedi.
+
+**Ne:**
+- `/admin/video`: "Müşteri tasarımları" (arama, küçük resim, eski siparişler) ve "Kendi tasarımım"; canlı 3B önizleme, "Oto video" / "Kendim yapayım". Siparişten gelen videoda WhatsApp mesajı o müşteri için hazır gelir, gönderen yöneticidir.
+- Sipariş ayrıntısında "Bu tasarımdan video yap" kartın üstünde; tasarım PDF ise dosya tarayıcıda açılıp kupaya giydirilir.
+- "Müziğe göre kur": sahne, hareket ve uzunluk müziğin vuruş ve enerjisinden çıkar; panelde ve müşteride var, kendi müziğini ekleyince kendiliğinden çalışır (kapatılabilir). Müzik yerine video dosyası da seçilir, yalnız sesi alınır.
+- 20 yeni şablon (39), 8 hareket, 5 zemin, 5 hook; şablonlarda tür süzgeci.
+- `/tasarla` Kupa panelinde "Kupa çeşidi": dokununca tasarım (iki yüz, fotoğraflar, adet, not) o kupaya geçer.
+
+**Nasıl:** `lib/video/ritim-kurgu.ts` (saf, testli), `app/admin/video/YeniVideo.tsx`, `useOrderDesign.ts` (çizim, yoksa PDF, yoksa seçilen görsel), kupa geçişi `lib/tasarim/devir.ts` ile. Yazı rengi artık WCAG kontrastıyla seçilir (`readable`).
+
+**YouTube bağlantısı eklenmedi:** Bağlantıdan ses indirmek YouTube koşullarına ve telife aykırı, sunucudan da engelleniyor. Müzik panelinde yasal yollar anlatılır (dosya ekleme, YouTube Ses Kitaplığı, müziksiz indirip uygulamada ekleme).
+
+**Doğrulama:** 1189 test, tip denetimi, ESLint ve `next build` temiz. Tarayıcıda (masaüstü, 360 px): yeni şablon ve hareketler kare kare, gerçek siparişten oto video, müzik ve video dosyasından ses, geniş PDF'in ön / arka yüze bölünmesi, kupa değiştirme, geri al. Bağımsız denetimin 8 bulgusu düzeltildi: tasarım yüklenmeden kupa değiştirilemez (sepetteki satır boşalıyordu); fotoğrafı silinmiş ya da yüklenemeyen siparişten eksik video yapılmaz; seçilen görsel başka siparişe düşmez; geri al ve şablon seçimi bekleyen ritim kurgusunu iptal eder; saklama süresi dolan siparişin videosu kaydedilmez.
+
+**Açık kalanlar:** Canlı veriye yazmamak için videoyu kaydetme ve WhatsApp ile gönderme uçtan uca denenmedi. Gerçek telefon ve iPhone / Safari denenmedi. PDF örnek dosyayla denendi. Yayına alınmadı.
+
 ## 23 Aralık 2026: Video stüdyosu (hook, oto mod, KAR-TA imzası)
 
 **Neden:** Sahibi her kupa tasarımının müzikli bir lansman videosuna dönüşmesini istedi: panelde tam stüdyo (indir, müşteriye gönder, sosyal medyada paylaş), müşteride basit bir düğme. Sonra eklendi: videolar hook ile açılsın, oto mod olsun, akılda kalan bir imzamız olsun.

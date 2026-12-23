@@ -220,6 +220,16 @@ body:has(.std) { overflow: hidden; overscroll-behavior: none; }
 .std-variants button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .std-variants canvas { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
 
+/* Kupa çeşitleri: ürün fotoğrafı, ad ve fiyat. */
+.std-mugs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.std-mugs button { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 72px auto auto; justify-items: center; gap: 4px; min-width: 0; padding: 6px 4px 8px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; }
+.std-mugs button:hover { border-color: var(--ink); }
+.std-mugs button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper-2); }
+.std-mugs button:disabled { opacity: .55; cursor: progress; }
+.std-mugs button[aria-busy] { opacity: 1; border-color: var(--brand); }
+.std-mugs img { width: 100%; height: 72px; object-fit: contain; }
+.std-mugs small { font-size: 11.5px; font-weight: 650; color: var(--ink-3); }
+
 /* ── Pencere (sipariş) ── */
 .tsp { width: min(520px, 100vw - 32px); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 2px solid var(--ink); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); }
 .tsp[open] { display: flex; }

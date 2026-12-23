@@ -8,24 +8,24 @@ import { bestStart } from '@/lib/video/ritim';
 import type { Track } from '@/lib/video/muzikler';
 import { LOCAL_TRACK } from '@/lib/video/kayitli';
 import { Cut, Engine, MugSource, createEngine, makeCut } from './motor';
-import { RATE, Sound, checkLength, decodeSound, mixSound, rhythmFor } from './ses';
+import { RATE, Sound, checkLength, decodeFile, decodeSound, mixSound, rhythmFor } from './ses';
 import type { VideoFont } from './yazi';
 
 const HISTORY = 60;
 const SAME_STEP_MS = 700;
 
-/** Geri alınabilir kurgu; aynı `tag` ile peş peşe gelen değişiklikler (sürgü) tek adımdır. */
+/** Geri alınabilir kurgu; aynı `tag` ile peş peşe gelen değişiklikler (sürgü) tek adımdır, `join` önceki adıma katar. */
 export function usePlan(first: () => Plan) {
   const [state, setState] = useState(() => ({ past: [] as Plan[], now: first(), future: [] as Plan[] }));
   const last = useRef({ tag: '', at: 0 });
-  const change = useCallback((next: (p: Plan) => Plan, tag = '') => {
+  const change = useCallback((next: (p: Plan) => Plan, tag = '', join = false) => {
     const at = Date.now();
-    const merge = Boolean(tag) && last.current.tag === tag && at - last.current.at < SAME_STEP_MS;
+    const merge = join || Boolean(tag) && last.current.tag === tag && at - last.current.at < SAME_STEP_MS;
     last.current = { tag, at };
     setState((s) => {
       const now = next(s.now);
       if (now === s.now) return s;
-      return { past: merge ? s.past : [...s.past, s.now].slice(-HISTORY), now, future: [] };
+      return { past: merge && s.past.length ? s.past : [...s.past, s.now].slice(-HISTORY), now, future: [] };
     });
   }, []);
   const undo = useCallback(() => { last.current.tag = ''; setState((s) => (s.past.length ? { past: s.past.slice(0, -1), now: s.past[s.past.length - 1], future: [s.now, ...s.future] } : s)); }, []);
@@ -103,7 +103,7 @@ export function useMusic(plan: Plan, tracks: Track[]) {
   /** Cihazdan seçilen ses; dosya hiçbir yere gönderilmez. */
   const addFile = useCallback(async (key: string, file: File) => {
     await checkLength(file);
-    const made = decodeSound(await file.arrayBuffer());
+    const made = decodeFile(file);
     const s = await made;
     cache.current.set(key, made);
     return s.buffer.duration;
