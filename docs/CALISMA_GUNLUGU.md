@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Video stüdyosu yayına alındı
+
+**Ne / nasıl:** PR 184 ana sürüme girdi; `~/kartabaski-yayinla.sh` ile sunucuda yayınlandı. 16 Aralık'taki hediyelik değişiklikleri (PR 182, 183) de aynı yayınla çıktı; hediyelik bölümü kapalı kaldı, sepetteki hediye notu alanı ise herkese açık. İlk deneme `npm ci` sırasında ağ kopmasıyla durdu (canlı etkilenmedi), ikincisi tamamlandı. Geri dönüş imajı: `onceki-20261223-011413`.
+
+**Yayın öncesi inceleme düzeltmeleri:** Açılamayan fotoğraf (ör. HEIC) uyarısı, hazır fotoğrafın şablondaki boş yere girmesi, yalnız arka yüz doluyken uyarı, telefonda sayfa kayması, yüklenemeyen parça için "Yeniden dene".
+
+**Doğrulama:** 1200 Jest testi, tür denetimi, ESLint, derleme. Canlıda başlıca sayfalar açılıyor; 360 px'te tasarım ekranından müşteri videosu açılıp oynatıldı; `/hediyelik` 404, öneri listesi boş.
+
+**Açık:** Canlı panelde giriş yapılmadığı için `/admin/video` canlıda denenmedi (kaydetme, WhatsApp ile gönderme, sosyal medyada paylaşma dahil). Video indirme canlıda, iPhone / Safari ve gerçek telefonda denenmedi.
+
 ## 23 Aralık 2026: Video stüdyosu 2 (müşteri tasarımları, ritim kurgusu, kupa değiştirme)
 
 **Neden:** Sahibi siparişlerdeki müşteri tasarımlarının stüdyoya çekilmesini ve videonun müşteriye gönderilebilmesini, eklenen müziğe göre kendiliğinden kurulan videoyu, daha çok şablonu, daha kullanışlı bir video sayfasını ve tasarım ekranında başka kupaya geçmeyi istedi.
