@@ -21,10 +21,11 @@ const RULES: [Occasion, RegExp][] = [
 ];
 const TEMPLATE_FOR: Record<Occasion, string[]> = {
   genel: ['kar-ta', 'buyuk-lansman', 'ritim-dansi', 'hizli-kesim', 'renk-gecidi', 'seksenler', 'surpriz',
-    'agir-cekim', 'uzay-yolculugu', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'ikiz-dans', 'tribun-dalgasi', 'film-fragmani', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf'],
+    'agir-cekim', 'uzay-yolculugu', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'ikiz-dans', 'tribun-dalgasi', 'film-fragmani', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf',
+    'orkestra', 'ses-tablosu', 'dj-gecesi', 'davulcu', 'canli-ekolayzer', 'dans-pisti', 'stadyum', 'kivilcim', 'nota-yagmuru'],
   hediye: ['kar-ta', 'surpriz', 'ritim-dansi', 'buyuk-lansman', 'agir-cekim', 'film-fragmani', 'son-dakika', 'ikiz-dans', 'geri-sayim', 'cizgi-roman'],
-  dogum: ['dogum-gunu', 'surpriz', 'geri-sayim', 'cizgi-roman'], sevgi: ['sevgiliye', 'yil-donumu', 'film-fragmani'], aile: ['kar-ta', 'ritim-dansi', 'surpriz', 'agir-cekim', 'film-fragmani'],
-  is: ['kurumsal', 'buyuk-lansman', 'vitrin-turu', 'agir-cekim'], kahve: ['kahve-molasi', 'ritim-dansi', 'gunaydin', 'pazartesi', 'caz-gecesi'], taraftar: ['taraftar', 'hizli-kesim', 'tribun-dalgasi', 'geri-sayim'],
+  dogum: ['dogum-gunu', 'surpriz', 'geri-sayim', 'cizgi-roman'], sevgi: ['kalp-atisi', 'muzik-kutusu', 'sevgiliye', 'yil-donumu', 'film-fragmani'], aile: ['kar-ta', 'ritim-dansi', 'surpriz', 'agir-cekim', 'film-fragmani'],
+  is: ['kurumsal', 'buyuk-lansman', 'vitrin-turu', 'agir-cekim'], kahve: ['mutfak-orkestrasi', 'kahve-molasi', 'ritim-dansi', 'gunaydin', 'pazartesi', 'caz-gecesi'], taraftar: ['taraftar', 'hizli-kesim', 'tribun-dalgasi', 'geri-sayim'],
 };
 
 const low = (s: string) => s.toLocaleLowerCase('tr-TR');

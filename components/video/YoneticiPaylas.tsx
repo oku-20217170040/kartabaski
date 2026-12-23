@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { uploadVideoFile } from '@/app/admin/sosyal-medya/paylas/video-yukle';
 import { createVideoUploadAction } from '@/lib/actions-social-broadcast';
 import { saveVideoAction } from '@/lib/actions-video';
@@ -11,21 +11,29 @@ import { ICheck, ILink, IMegaphone, ISave } from '@/components/tasarim/ikonlar';
 import type { Recording } from './kayit';
 import { waVideoLink } from './wa';
 
-/** Bitmiş videoyu kaydeder; kaydedilince müşteriye gönderme ve sosyal medya düğmeleri açılır. */
+const PERMISSION = 'Bu bir müşterinin tasarımı. Sosyal medyada paylaşmak için kendisinden izin aldınız mı?';
+
+/** Bitmiş video tek düğmeyle Hızlı Paylaşım'a hazır gider (yayın onayı oradadır) ya da kaydedilip müşteriye gönderilir. */
 export default function YoneticiPaylas({ recording, title, phone, order, onSaved }: { recording: Recording; title: string; phone?: string; order?: string; onSaved?: () => void }) {
+  const router = useRouter();
   const [saved, setSaved] = useState<SavedVideo | null>(null);
   const [part, setPart] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const save = async () => {
+  const share = (token: string) => router.push(`/admin/sosyal-medya/paylas?video=${token}`);
+  const save = async (then?: 'paylas') => {
+    if (then && order && !window.confirm(PERMISSION)) return;
+    if (then && saved) { share(saved.token); return; }
     setError(''); setPart(0);
     try {
       const webm = recording.type === 'video/webm';
       const file = new File([recording.blob], `${videoFileName(title)}.${webm ? 'webm' : 'mp4'}`, { type: recording.type });
       const video = await uploadVideoFile(await createVideoUploadAction(), file, setPart);
-      setSaved(await saveVideoAction({ title, video, webm, order }));
+      const next = await saveVideoAction({ title, video, webm, order });
+      setSaved(next);
       onSaved?.();
+      if (then) share(next.token);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Video kaydedilemedi.');
     } finally { setPart(null); }
@@ -34,9 +42,13 @@ export default function YoneticiPaylas({ recording, title, phone, order, onSaved
   if (!saved) {
     return (
       <div className="vid-field">
-        <button type="button" className="btn btn-secondary btn-block" disabled={part !== null} onClick={() => void save()}>
-          <ISave size={20} /> {part === null ? 'Kaydet, sonra gönder ya da paylaş' : `Kaydediliyor… %${part}`}
-        </button>
+        {part !== null ? <p className="std-sub" role="status">Video kaydediliyor… %{part}</p> : (
+          <div className="vid-done">
+            <button type="button" className="btn btn-primary" onClick={() => void save('paylas')}><IMegaphone size={20} /> Hızlı Paylaşım’a gönder</button>
+            <button type="button" className="btn btn-secondary" onClick={() => void save()}><ISave size={20} /> {phone ? 'Kaydet, müşteriye gönder' : 'Kaydet'}</button>
+          </div>
+        )}
+        <p className="std-note">Hızlı Paylaşım’da hesapları ve metni seçip yayını siz onaylarsınız.</p>
         {error && <p className="std-error" role="alert">{error}</p>}
       </div>
     );
@@ -49,7 +61,7 @@ export default function YoneticiPaylas({ recording, title, phone, order, onSaved
         <button type="button" className="btn btn-secondary" onClick={() => { navigator.clipboard.writeText(videoPageUrl(saved.token)).then(() => setCopied(true), () => setError('Bağlantı kopyalanamadı.')); }}>
           {copied ? <ICheck size={20} /> : <ILink size={20} />} {copied ? 'Kopyalandı' : 'Bağlantıyı kopyala'}
         </button>
-        <Link className="btn btn-secondary" href={`/admin/sosyal-medya/paylas?video=${saved.token}`} target="_blank"><IMegaphone size={20} /> Sosyal medyada paylaş</Link>
+        <button type="button" className="btn btn-primary" onClick={() => void save('paylas')}><IMegaphone size={20} /> Hızlı Paylaşım’a gönder</button>
       </div>
       {order && <p className="std-note">Bu bir müşterinin tasarımıdır; video, siparişin fotoğraflarıyla birlikte silinir. Sosyal medyada paylaşmadan önce kendisinden izin alın.</p>}
       {error && <p className="std-error" role="alert">{error}</p>}

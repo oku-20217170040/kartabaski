@@ -10,10 +10,12 @@ import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { Mug, buildMug } from '@/components/mug3d/kupa';
 import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
 import { CAST, LightId, Plan, sceneText } from '@/lib/video/model';
-import { Rhythm, beatAt, steadyRhythm } from '@/lib/video/ritim';
+import { Beat, Rhythm, beatAt, flow, steadyRhythm } from '@/lib/video/ritim';
 import { Slot, slotAt, timeline } from '@/lib/video/zaman';
 import { Frame, poseOf } from '@/lib/video/hareket';
-import { Paint, drawBackground, drawParticles, noise } from './zemin';
+import { isRhythmPlan } from '@/lib/video/ritim-kurgu';
+import { conduct, isTimed } from '@/lib/video/orkestra';
+import { Paint, drawBackground, drawBurst, drawParticles, noise } from './zemin';
 import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable } from './yazi';
 import { SIGN_COLORS, isSign } from '@/lib/video/imza';
 
@@ -143,11 +145,13 @@ export function createEngine() {
     return list[nth];
   };
 
-  const light = (id: LightId, a: string, b: string, dark = 0) => {
+  const light = (id: LightId, a: string, b: string, dark = 0, beat: Beat | null = null, power = 0) => {
     const l = LIGHTING[id];
-    scene.environmentIntensity = l.env * (1 - dark * 0.97);
-    if (keyLight) { keyLight.intensity = l.key * (1 - dark); keyLight.color.set(l.color); }
-    rims.forEach((r, i) => { r.intensity = l.rim + dark * 34; r.color.set(id === 'sicak' ? '#FFB45E' : i ? b : a); });
+    // Işıkçı da orkestrada: davulda parlar, susunca kısılır, zilde kenar ışığı çakar.
+    const live = beat ? 1 + power * (0.4 * beat.bass.k + 0.3 * beat.drop - 0.42 * beat.quiet - 0.25 * beat.tension) : 1;
+    scene.environmentIntensity = l.env * (1 - dark * 0.97) * (0.4 + 0.6 * live);
+    if (keyLight) { keyLight.intensity = l.key * (1 - dark) * live; keyLight.color.set(l.color); }
+    rims.forEach((r, i) => { r.intensity = l.rim + dark * 34 + (beat ? power * 15 * (i ? beat.high.k : beat.mid.k) : 0); r.color.set(id === 'sicak' ? '#FFB45E' : i ? b : a); });
   };
 
   const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number) => {
@@ -172,6 +176,7 @@ export function createEngine() {
       c.root.scale.setScalar(a.scale);
       c.tilt.rotation.set(a.rx, 0, a.rz);
       c.turn.position.y = -middle;
+      c.turn.scale.set(a.sx ?? 1, a.sy ?? 1, a.sx ?? 1);
       c.turn.rotation.y = a.turn;
       const lift = a.y + middle * (1 - a.scale);
       const dark = 0.62 * Math.max(0, 1 - Math.max(0, lift) * 1.3) * Math.max(0, 1 - Math.abs(a.rz) * 1.4) * (a.y < -0.05 ? 0 : 1);
@@ -229,7 +234,7 @@ export function createEngine() {
     const b = flip ? plan.background.a : plan.background.b;
     const ink = readable(plan.ink, a);
     const sign = isSign(slot.scene);
-    const paint: Paint = { ctx, w, h, t, beat, power: plan.power, a, b, accent: plan.accent };
+    const paint: Paint = { ctx, w, h, t, beat, rhythm, seconds: plan.seconds, power: plan.power, a, b, accent: plan.accent };
 
     // Geçiş, sınırın iki yanına yayılır.
     const next = cut.slots[slot.index + 1];
@@ -262,10 +267,14 @@ export function createEngine() {
 
     if (sign) drawSignField(ctx, w, h, sec);
     else drawBackground(plan.background.kind, paint, mugs[0]!.prints.front.sheet);
+    if (!bare && !sign) drawBurst(paint);
     const text = bare ? '' : sceneText(slot.scene, plan.name);
     // Hook ve yakın çekim yazıları vurgu renginde kutudadır: kupanın üstüne gelse de okunur.
     const close = slot.scene.place !== 'arka' && (slot.scene.move === 'detay' || slot.scene.move === 'kesit');
-    const boxed = plan.textStyle === 'kutu' || slot.scene.hook || close;
+    // Hareketli desenin üstünde düz yazı okunmaz; sesten türeyen renkte ses çubukları da yazıya değebilir.
+    const ground = plan.background.kind;
+    const busy = plan.textStyle === 'duz' && (ground === 'tablo' || ground === 'pist' || (isRhythmPlan(plan) && (ground === 'ses' || ground === 'iz' || ground === 'ekolayzer')));
+    const boxed = plan.textStyle === 'kutu' || slot.scene.hook || close || busy;
     const words = () => {
       const run = textRun(cut, slot);
       drawText(ctx, w, h, cut.font, {
@@ -280,12 +289,16 @@ export function createEngine() {
     const { size3d } = mugs[0]!;
     const cast = CAST[slot.scene.move];
     const first = beatAt(rhythm, slot.from + 0.03).index;
-    const frame = poseOf(slot.scene.move, {
-      p: Math.min(1, sec / len), sec, len, beat, count: beat.index - first, power: plan.power, back: Boolean(source.back),
+    // Hareketin saati sesin saatidir: ses coşunca hızlanır, susunca kupa nefesini tutar.
+    const p = Math.min(1, sec / len);
+    const own = sign || isTimed(slot.scene.move) ? p : p + (flow(rhythm, slot.from, slot.to, t) - p) * plan.power * 0.9;
+    const pose = poseOf(slot.scene.move, {
+      p: own, sec: own * len, len, beat, at: (dt) => beatAt(rhythm, Math.max(0, t + dt)), count: beat.index - first, power: plan.power, back: Boolean(source.back),
       mugs: cast?.count ?? 1, aspect, half: size3d.right, height: size3d.top,
     });
+    const frame = sign ? pose : conduct(pose, beat, plan.power, slot.scene.move);
     if (cast?.from === 'ayni') frame.actors.forEach((x) => { x.mug = 0; });
-    if (sign) light('studyo', plan.accent, b); else light(plan.light, plan.accent, b, frame.dark);
+    if (sign) light('studyo', plan.accent, b); else light(plan.light, plan.accent, b, frame.dark, beat, plan.power);
     // Yazıya yer açılır: üstteyse kupa aşağı, alttaysa yukarı kayar.
     const place = text ? slot.scene.place : null;
     const wide = aspect > 0.75;

@@ -67,6 +67,17 @@
 .vid-wave rect { fill: var(--line-strong); }
 .vid-wave rect.is-on { fill: var(--brand); }
 .vid-wave i { position: absolute; top: 0; bottom: 0; border: 3px solid var(--ink); border-radius: var(--radius); }
+.vid-pair .vid-mic { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.vid-pair .vid-mic.is-on { border-color: var(--red); background: var(--red); color: var(--paper); }
+.vid-mic-error { grid-column: 1 / -1; margin: 0; }
+/* Kupanın duyduğu davul, ezgi ve zil vuruşları. */
+.vid-lanes { display: grid; gap: 3px; }
+.vid-lanes div { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 8px; }
+.vid-lanes b { font-size: 12.5px; font-weight: 750; }
+.vid-lanes svg { display: block; width: 100%; height: 22px; background: var(--paper-2); }
+.vid-lanes div:nth-child(1) rect { fill: var(--red); }
+.vid-lanes div:nth-child(2) rect { fill: var(--brand); }
+.vid-lanes div:nth-child(3) rect { fill: var(--orange); }
 .vid-tracks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .vid-tracks li { display: flex; align-items: center; min-width: 0; }
 .vid-tracks li > button:first-child { display: grid; flex: 1; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 0 10px 0 0; border: 2px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }

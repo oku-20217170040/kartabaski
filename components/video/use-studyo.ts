@@ -6,7 +6,7 @@ import { fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
 import type { Plan } from '@/lib/video/model';
 import { bestStart } from '@/lib/video/ritim';
 import type { Track } from '@/lib/video/muzikler';
-import { LOCAL_TRACK } from '@/lib/video/kayitli';
+import { isLocalTrack } from '@/lib/video/kayitli';
 import { Cut, Engine, MugSource, createEngine, makeCut } from './motor';
 import { RATE, Sound, checkLength, decodeFile, decodeSound, mixSound, rhythmFor } from './ses';
 import type { VideoFont } from './yazi';
@@ -67,12 +67,14 @@ export function useEngine(source: MugSource, plan: Plan) {
   return { engine, ready: version > 0, version, error };
 }
 
-/** Çözülmüş parça onlarca MB tutar: son üçü kalır. Cihazdan eklenen dosya yeniden indirilemez, hep kalır. */
+/** Çözülmüş parça onlarca MB tutar: hazır müziklerin ve cihazdan eklenenlerin son üçü kalır. */
 function keep(cache: Map<string, Promise<Sound>>, id: string, job: Promise<Sound>) {
   cache.delete(id);
   cache.set(id, job);
-  const old = Array.from(cache.keys()).filter((k) => k !== LOCAL_TRACK);
-  old.slice(0, Math.max(0, old.length - 3)).forEach((k) => cache.delete(k));
+  [true, false].forEach((local) => {
+    const old = Array.from(cache.keys()).filter((k) => isLocalTrack(k) === local);
+    old.slice(0, Math.max(0, old.length - 3)).forEach((k) => cache.delete(k));
+  });
 }
 
 export function useMusic(plan: Plan, tracks: Track[]) {
@@ -101,9 +103,9 @@ export function useMusic(plan: Plan, tracks: Track[]) {
   }, [id, url]);
 
   /** Cihazdan seçilen ses; dosya hiçbir yere gönderilmez. */
-  const addFile = useCallback(async (key: string, file: File) => {
-    await checkLength(file);
-    const made = decodeFile(file);
+  const addFile = useCallback(async (key: string, file: File, recorded = false) => {
+    if (!recorded) await checkLength(file);
+    const made = decodeFile(file, recorded);
     const s = await made;
     cache.current.set(key, made);
     return s.buffer.duration;
@@ -146,6 +148,8 @@ export function usePlayer({ cut, sound, start, draw, ready }: PlayerOptions) {
   const { seconds } = cut.plan;
   const length = useRef(seconds);
   length.current = seconds;
+  // Durduğu yer kısalan videonun dışında kalmasın.
+  if (!clock.current.on && clock.current.from >= seconds) clock.current.from = seconds - 0.01;
 
   const time = useCallback(() => {
     const c = clock.current;

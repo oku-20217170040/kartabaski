@@ -1,11 +1,13 @@
-// "Müziğe göre kur": videonun sahnelerini parçanın kendisinden çıkarır (saf, testli).
+// Sesten video: sahneler, hareketler, renkler ve zemin sesin kendisinden türer (saf, testli). Aynı ses aynı videoyu verir;
+// her yeni deneme aynı sesin başka bir yorumudur. Müzik, konuşma, gülme, ortam sesi, tek bir alkış: hepsinin kendi dili vardır.
 // Sakin yerde kupa süzülür, müzik yükselince hızlanır, patladığı anda sahne de patlar; her kesim bir vuruşa oturur.
 import type { BackgroundId, MoveId, ParticleId, Plan, Scene, TextAnimId, TransitionId } from './model';
 import { MAX_SCENES, newSceneId } from './model';
-import { ENV_RATE, Rhythm, bestStart, loopRhythm, sliceRhythm } from './ritim';
+import { ENV_RATE, Rhythm, SoundKind, bestStart, isFree, loopRhythm, sliceRhythm } from './ritim';
+import { SIGN_SECONDS } from './imza';
 import { HOOK_SECONDS, timeline } from './zaman';
-import { hookOf, hookScene } from './hook';
-import { PALETTES, pick, signOff } from './sablonlar';
+import { HOOKS, hookOf, hookScene } from './hook';
+import { TEMPLATES, pick, signOff } from './sablonlar';
 import { paletteFor } from './oto';
 
 /** Ritimle kurulan videonun şablon kimliği: müzik değişince kurgu da yenilenir. */
@@ -38,7 +40,14 @@ export function punch(r: Rhythm): number {
   return n ? s / n : 0;
 }
 
+/** Panelde sesin adı. */
+export const KINDS: Record<SoundKind, string> = { muzik: 'müzik', melodi: 'serbest ezgi', konusma: 'konuşma ya da kesik ses', ortam: 'süren ses', efekt: 'kısa ses' };
+export const soundName = (r: Rhythm) => (r.kind === 'muzik' ? `${MOODS[moodOf(r)]} müzik` : `${KINDS[r.kind].charAt(0).toLocaleUpperCase('tr-TR')}${KINDS[r.kind].slice(1)}`);
+
 export function moodOf(r: Rhythm): Mood {
+  if (r.kind === 'ortam') return 'sakin';
+  if (r.kind === 'konusma') return 'akici';
+  if (r.kind === 'efekt') return 'hareketli';
   const score = 0.45 * clamp((r.bpm - 68) / 62) + 0.3 * mean(r, 0, r.seconds) + 1.1 * clamp(punch(r), 0, 0.35);
   return score < 0.34 ? 'sakin' : score < 0.5 ? 'akici' : score < 0.66 ? 'hareketli' : 'coskulu';
 }
@@ -95,18 +104,69 @@ export function sections(r: Rhythm, from: number, to: number, mood: Mood = moodO
 }
 
 const MOVES_FOR: Record<Level | 'drop', MoveId[]> = {
-  0: ['salinim', 'havada', 'detay', 'kapak', 'tepeden', 'dolly', 'yarim', 'yorunge', 'rampa', 'sarkac'],
-  1: ['adim', 'donus', 'yukselis', 'savrul', 'nabiz', 'rampa', 'yorunge', 'basamak', 'ikili', 'gecit', 'sarkac', 'belir'],
-  2: ['dans', 'zipla', 'kesit', 'basamak', 'ayna', 'dalgalan', 'kalabalik', 'adim', 'halka', 'sarmal', 'yagmur'],
-  drop: ['patlama', 'carpma', 'firil', 'yuvarlan', 'yagmur'],
+  0: ['sutun', 'plak', 'salinim', 'havada', 'detay', 'kapak', 'tepeden', 'dolly', 'yarim', 'yorunge', 'rampa', 'sarkac'],
+  1: ['orkestra', 'sutun', 'davul', 'plak', 'adim', 'donus', 'yukselis', 'savrul', 'nabiz', 'rampa', 'yorunge', 'basamak', 'ikili', 'gecit', 'sarkac', 'belir'],
+  2: ['davul', 'orkestra', 'yanki', 'plak', 'sutun', 'dans', 'zipla', 'kesit', 'basamak', 'ayna', 'dalgalan', 'kalabalik', 'adim', 'halka', 'sarmal', 'yagmur'],
+  drop: ['patlama', 'carpma', 'firil', 'yuvarlan', 'yagmur', 'orkestra'],
 };
 /** Bitmesi zaman isteyen hareketler kısa sahneye konmaz. */
-const LEAST: Partial<Record<MoveId, number>> = { gecit: 2.6, halka: 2.2, sarmal: 2, yarim: 2.4, donus: 2, belir: 2.2, tepeden: 1.8, rampa: 1.8, dalgalan: 2, kalabalik: 1.5 };
+const LEAST: Partial<Record<MoveId, number>> = { gecit: 2.6, halka: 2.2, sarmal: 2, yarim: 2.4, donus: 2, belir: 2.2, tepeden: 1.8, rampa: 1.8, dalgalan: 2, kalabalik: 1.5, orkestra: 1.6, sutun: 1.8 };
 const CUTS: Record<Level | 'drop', TransitionId[]> = { 0: ['karart', 'daire', 'kesme'], 1: ['silme', 'daire', 'kaydir', 'kesme'], 2: ['kesme', 'zoom', 'kaydir', 'kesme'], drop: ['flas'] };
-const ANIMS: Record<Mood, TextAnimId[]> = { sakin: ['kay', 'sabit'], akici: ['kay', 'kelime'], hareketli: ['kelime', 'zipla'], coskulu: ['zipla', 'buyu'] };
-const GROUNDS: Record<Mood, BackgroundId[]> = { sakin: ['bokeh', 'dalga', 'isik', 'film'], akici: ['dalga', 'isik', 'spot', 'serit'], hareketli: ['serit', 'halka', 'nokta', 'ekolayzer', 'spot'], coskulu: ['ekolayzer', 'gunes', 'patlak', 'uzay', 'halka', 'spot'] };
-const DUST: Record<Mood, ParticleId[]> = { sakin: ['sim', 'yok', 'sim'], akici: ['yok', 'sim'], hareketli: ['yok', 'yildiz', 'konfeti'], coskulu: ['konfeti', 'yildiz', 'yok'] };
+const ANIMS: Record<Mood, TextAnimId[]> = { sakin: ['kay', 'ses'], akici: ['ses', 'kelime'], hareketli: ['ses', 'zipla'], coskulu: ['ses', 'zipla', 'buyu'] };
+const GROUNDS: Record<Mood, BackgroundId[]> = { sakin: ['iz', 'ses', 'bokeh', 'dalga'], akici: ['iz', 'ses', 'sok', 'tablo'], hareketli: ['sok', 'tablo', 'pist', 'ekolayzer', 'ses', 'iz'], coskulu: ['pist', 'sok', 'ekolayzer', 'tablo', 'iz', 'ses'] };
+const DUST: Record<Mood, ParticleId[]> = { sakin: ['nota', 'sim'], akici: ['nota', 'yok'], hareketli: ['kivilcim', 'nota', 'yok'], coskulu: ['kivilcim', 'konfeti', 'kivilcim'] };
 const OPENING: Record<Mood, MoveId[]> = { sakin: ['siluet', 'detay'], akici: ['siluet', 'savrul'], hareketli: ['carpma', 'firil'], coskulu: ['carpma', 'patlama', 'yagmur'] };
+
+/** Müzik olmayan seslerin kendi dili. */
+interface Style { moves: MoveId[]; opening: MoveId[]; grounds: BackgroundId[]; dust: ParticleId[]; anims: TextAnimId[]; says: string[]; power: number }
+const STYLE: Partial<Record<SoundKind, Style>> = {
+  melodi: { moves: ['orkestra', 'sutun', 'plak', 'sarkac', 'havada', 'yorunge', 'halka', 'sarmal', 'donus'], opening: ['siluet', 'savrul'], grounds: ['iz', 'ses', 'dalga', 'bokeh'], dust: ['nota', 'nota', 'sim'], anims: ['ses', 'kay'], says: ['Bu ezgi sizin', 'Kulak verin'], power: 0.9 },
+  konusma: { moves: ['konusan', 'konusan', 'yanki', 'davul', 'detay', 'yorunge', 'salinim', 'dolly', 'sutun'], opening: ['detay', 'siluet', 'dolly'], grounds: ['ses', 'iz', 'sok', 'tablo'], dust: ['yok', 'yok', 'kivilcim'], anims: ['ses', 'daktilo', 'kelime'], says: ['Bu kupa konuşuyor', 'Bir sözüm var', 'Sesi açın, dinleyin'], power: 1 },
+  ortam: { moves: ['havada', 'yorunge', 'sarkac', 'dolly', 'detay', 'salinim', 'halka', 'tepeden'], opening: ['siluet', 'detay'], grounds: ['ses', 'dalga', 'bokeh', 'iz'], dust: ['sim', 'yok'], anims: ['kay', 'sabit'], says: ['Bir dakika durun', 'Kulak verin'], power: 0.8 },
+  efekt: { moves: ['davul', 'yanki', 'kesit', 'basamak', 'zipla', 'sutun', 'dalgalan', 'ayna'], opening: ['carpma', 'patlama', 'firil'], grounds: ['sok', 'tablo', 'pist', 'patlak'], dust: ['kivilcim', 'konfeti'], anims: ['zipla', 'ses', 'buyu'], says: ['Bunu duydunuz mu?', 'O ses neydi?'], power: 1 },
+};
+const SAYS: Record<Mood, string[]> = { sakin: ['Kulak verin', 'Bir nefeslik şarkı'], akici: ['Sesi açın', 'Bu ezgi sizin'], hareketli: ['Sesi açın', 'Ritmi kupa tutuyor'], coskulu: ['Sesi sonuna kadar açın', 'Kupa ritmi yakaladı', 'Bas geliyor, tutunun'] };
+/** Kullanıcının kendi yazmadığı açılışlar: sese uygun olanla değişebilir. */
+const STOCK = new Set([...HOOKS.map((h) => h.text), ...TEMPLATES.flatMap((t) => t.plan.scenes.filter((s) => s.hook).map((s) => s.text)), ...Object.values(STYLE).flatMap((s) => s.says), ...Object.values(SAYS).flat()]);
+
+/** Tohumlu rastgelelik: aynı sesin aynı denemesi hep aynı videodur. */
+export function seeded(key: number, attempt: number): () => number {
+  let s = (key ^ Math.imul(attempt + 1, 0x9e3779b1)) >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function hslHex(h: number, s: number, l: number): string {
+  const f = (n: number) => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return `#${[f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+/** WCAG bağıl parlaklığı. */
+const shine = (hex: string) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => { const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255; return sum + k * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); }, 0);
+
+/** Sesin rengi: pes ses mor ve mavi, tiz ses sarı ve turuncu; güçlü ses doygun, sakin ses yumuşaktır. */
+export function soundPalette(r: Rhythm, mood: Mood, random: () => number) {
+  const loud = mood === 'coskulu' || mood === 'hareketli';
+  let hue = (262 + r.tone * 210 + (r.key % 70) - 35 + random() * 80 - 40 + 360) % 360;
+  // Koyu sarı ve zeytin kirli görünür: turuncuya ya da yeşile kayar.
+  if (hue > 40 && hue < 105) hue = hue < 72 ? 22 : 145;
+  const bright = !loud && r.kind !== 'ortam' && random() < 0.4;
+  const s = loud ? 0.72 : 0.46;
+  let l = bright ? 0.78 : loud ? 0.34 : 0.24;
+  let a = hslHex(hue, s, l);
+  // Yazı her renkte okunur: koyu zemin yeterince koyu, açık zemin yeterince açıktır.
+  while (bright ? shine(a) < 0.45 : shine(a) > 0.13) { l += bright ? 0.02 : -0.02; a = hslHex(hue, s, l); }
+  const b = hslHex((hue + (hue > 15 && hue < 45 ? 345 : 18)) % 360, s, bright ? l - 0.1 : l + 0.12);
+  const far = (hue + 150 + random() * 60) % 360;
+  let k = bright ? 0.42 : 0.6; let accent = hslHex(far, 0.86, k);
+  while (bright ? shine(accent) > 0.12 : shine(accent) < 0.4) { k += bright ? -0.02 : 0.02; accent = hslHex(far, 0.86, k); }
+  return { a, b, ink: bright ? '#121214' : '#FFFFFF', accent };
+}
+
+/** Sese yakışan süre: kısa kayıt ve söz baştan sona duyulur, uzun parçada seçili süre kalır. */
+export function fitSeconds(r: Rhythm, now: number, max: number): number {
+  if (r.seconds < 5) return Math.min(max, Math.max(8, Math.min(12, Math.ceil(r.seconds * 3))));
+  if (r.kind === 'muzik') return r.seconds >= now ? now : Math.max(6, Math.floor(r.seconds));
+  return r.seconds <= max ? Math.min(max, Math.ceil(r.seconds + SIGN_SECONDS)) : Math.max(now, Math.min(max, 20));
+}
 
 export interface RhythmInput {
   /** Tasarımın baskın rengi (yoksa null). */
@@ -126,8 +186,10 @@ export function rhythmPlan(current: Plan, whole: Rhythm, input: RhythmInput, ran
   const start = Math.min(last, now.music.start ?? bestStart(whole, seconds));
   const r = sliceRhythm(loopRhythm(whole, start + seconds), start, seconds);
   const mood = moodOf(r);
-  const opening = hookOf(now);
-  const hook = hookScene(pick(OPENING[mood], random), opening?.text || 'Sesi açın', mood === 'sakin' ? 'kay' : 'buyu');
+  const style = STYLE[r.kind];
+  const said = hookOf(now)?.text;
+  const text = !said || STOCK.has(said) ? pick(style?.says ?? SAYS[mood], random) : said;
+  const hook = hookScene(pick(style?.opening ?? OPENING[mood], random), text, mood === 'sakin' ? 'kay' : 'buyu');
 
   // Hook ve imzanın sınırlarını zaman çizelgesi koyar: aynı kural burada da çalıştırılır.
   const probe = { id: 'x', move: 'donus', beats: 8, transition: 'kesme', text: '', place: 'ust', anim: 'kelime' } as Scene;
@@ -145,24 +207,28 @@ export function rhythmPlan(current: Plan, whole: Rhythm, input: RhythmInput, ran
   const scenes = parts.map((s, i): Scene => {
     const kind = s.drop ? 'drop' : s.level;
     const len = s.to - s.from;
-    const fits = MOVES_FOR[kind].filter((m) => len >= (LEAST[m] ?? 0) && !(single && m === 'gecit'));
+    const list = style && !s.drop ? style.moves : MOVES_FOR[kind];
+    const fits = list.filter((m) => len >= (LEAST[m] ?? 0) && !(single && m === 'gecit'));
     const fresh = fits.filter((m) => !used.slice(-Math.max(3, fits.length - 2)).includes(m));
     // Son sahnede kupa düzgün görünür.
-    const move = i === parts.length - 1 && !s.drop ? pick<MoveId>(mood === 'coskulu' ? ['dans', 'nabiz'] : ['kapak', 'salinim'], random) : pick<MoveId>(fresh.length ? fresh : fits.length ? fits : ['kapak'], random);
+    const move = i === parts.length - 1 && !s.drop ? pick<MoveId>(r.kind === 'konusma' ? ['konusan'] : mood === 'coskulu' ? ['dans', 'davul'] : r.kind === 'efekt' ? ['davul', 'nabiz'] : ['kapak', 'salinim', 'plak'], random) : pick<MoveId>(fresh.length ? fresh : fits.length ? fits : ['kapak'], random);
     used.push(move);
     const share = (i ? len : s.to - nominal) / beat;
-    return { id: newSceneId(), move, beats: Math.min(16, Math.max(1, share)), transition: i ? pick(CUTS[kind], random) : s.drop ? 'flas' : 'kesme', text: words[i], place: 'ust', anim: pick(ANIMS[mood], random) };
+    return { id: newSceneId(), move, beats: Math.min(16, Math.max(1, share)), transition: i ? pick(CUTS[kind], random) : s.drop ? 'flas' : 'kesme', text: words[i], place: 'ust', anim: pick(style?.anims ?? ANIMS[mood], random) };
   });
 
-  const p = input.color ? paletteFor(input.color) : pick(PALETTES, random);
+  // Renk çoğu denemede sesten, arada bir tasarımın kendi renginden gelir.
+  const p = input.color && random() < 0.25 ? paletteFor(input.color) : soundPalette(r, mood, random);
+  const ground = pick(style?.grounds ?? GROUNDS[mood], random);
   const loud = mood === 'coskulu' || mood === 'hareketli';
   return {
     ...now, template: RHYTHM_TEMPLATE, scenes: [hook, ...scenes],
-    background: { kind: pick(GROUNDS[mood], random), a: p.a, b: p.b, swap: mood === 'coskulu' && random() < 0.4 },
-    ink: p.ink, accent: p.accent, particles: pick(DUST[mood], random),
+    background: { kind: ground, a: p.a, b: p.b, swap: mood === 'coskulu' && ground !== 'tablo' && random() < 0.4 },
+    ink: p.ink, accent: p.accent, particles: pick(style?.dust ?? DUST[mood], random),
     light: mood === 'sakin' ? 'sicak' : 'studyo',
     effects: { zoom: loud, shake: mood === 'coskulu', flash: mood === 'coskulu', vignette: mood === 'sakin' },
-    power: { sakin: 0.4, akici: 0.6, hareketli: 0.85, coskulu: 1 }[mood],
+    music: isFree(r) ? { ...now.music, sfx: false } : now.music,
+    power: style?.power ?? { sakin: 0.75, akici: 0.85, hareketli: 1, coskulu: 1 }[mood],
   };
 }
 

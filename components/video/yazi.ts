@@ -122,7 +122,7 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, fo
     const lw = ctx.measureText(line).width;
     const y = (i - (lines.length - 1) / 2) * gap + size * 0.34;
     lineBoxes.push({ x: -lw / 2, y, w: lw });
-    const letters = job.anim === 'zipla' && !font.script;
+    const letters = (job.anim === 'zipla' || job.anim === 'ses') && !font.script;
     const parts = letters ? Array.from(line) : line.split(' ');
     let used = '';
     parts.forEach((s) => {
@@ -165,17 +165,20 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, fo
     if (job.anim === 'buyu') { const k = Math.max(0.01, outBack(e)); ctx.scale(k, k); }
     lines.forEach((line, i) => paint(line, lineBoxes[i].x, lineBoxes[i].y));
   } else {
-    const letters = job.anim === 'zipla';
+    const letters = job.anim === 'zipla' || job.anim === 'ses';
+    const sung = job.anim === 'ses';
     const step = Math.min(letters ? 0.05 : 0.17, (letters ? 0.9 : 1) / Math.max(1, order));
     for (const p of pieces) {
       const e = Math.min(1, Math.max(0, (t - p.order * step) / 0.34));
       if (e <= 0) continue;
       const k = outBack(e);
-      const live = letters ? Math.sin(Math.min(Math.PI, Math.max(0, job.beat.phase * Math.PI * 1.6 - p.order * 0.18))) * size * 0.07 * job.power : 0;
+      // "Sesle oynayan": her harf bir bandın sesiyle uzar.
+      const tone = sung ? (job.beat.bands[p.order % job.beat.bands.length] ?? 0) * job.power : 0;
+      const live = sung ? tone * size * 0.1 : letters ? Math.sin(Math.min(Math.PI, Math.max(0, job.beat.phase * Math.PI * 1.6 - p.order * 0.18))) * size * 0.07 * job.power : 0;
       ctx.save();
       ctx.globalAlpha *= Math.min(1, e * 3);
       ctx.translate(p.x + p.w / 2, p.y - size * 0.34 + (1 - k) * size * 0.5 - live);
-      ctx.scale(Math.max(0.01, k), Math.max(0.01, k));
+      ctx.scale(Math.max(0.01, k), Math.max(0.01, k * (1 + 0.26 * tone)));
       paint(p.s, -p.w / 2, size * 0.34);
       ctx.restore();
     }

@@ -2,6 +2,25 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Videoda kupa sesi oynuyor, her sesten video türüyor (yayında değil)
+
+**Neden:** Sahibi kupanın eklenen müzikle "bir orkestranın parçaları gibi" birebir uyumunu, herhangi bir sesten kendiliğinden video türetilmesini, daha çok şablon ve biten videonun Hızlı Paylaşım'a tek adımda gitmesini istedi.
+
+**Ne:**
+- Ses çözümlemesi (`lib/video/ritim.ts`) tempo ızgarası yerine gerçek davul, ezgi ve zil vuruşlarını, beş ses bandını, sessizliği ve patlamayı bulur; sesi ayırır: müzik, serbest ezgi, konuşma, süren ses, kısa ses.
+- Orkestra katmanı (`lib/video/orkestra.ts`): her harekette kupa davulda ezilip yaylanır, ezgide yana yatar; kamera ve ışık eşlik eder; ses susunca hareket yavaşlar (`flow`).
+- Yeni hareketler: davul, orkestra, sütun, plak, konuşan, yankı. Zeminler: ses, iz, sok, pist, tablo. Parçacıklar: nota, kıvılcım. Yazı canlandırması: ses.
+- Sesten video (`ritim-kurgu.ts`): sahne, renk, zemin, açılış sözü ve süre sesten türer. Tohum sesin parmak izidir: aynı ses hep aynı ilk videoyu verir, "Aynı sesten yenisini türet" yenisini. Kullanıcının kendi açılış sözü korunur.
+- Mikrofonla kayıt (`SesKaydi.tsx`, en çok 28 sn; cihazdan çıkmaz). `next.config.js` mikrofona kendi alan adımızda izin verir; gizlilik sayfası güncellendi. Müzik panelinde "Kupanın duyduğu" vuruş çizelgesi.
+- 16 yeni şablon, "Sesle oynayan" süzgeci (toplam 55).
+- Panelde biten videoda "Hızlı Paylaşım'a gönder": kaydeder ve videoyu o sayfada hazır açar. Hesap seçimi ve yayın onayı orada kalır; müşteri tasarımında önce izin sorulur.
+
+**Bağımsız inceleme (9 bulgu, düzeltildi):** izin beklerken çift dokunuşta mikrofonun açık kalması; pistin saniyede üçten çok parlayabilmesi (`bigHits`); sık ezgide kupanın sıçraması; yazının ses çubuklarına değmesi; geri alınca önceki sesin dönmemesi (dosya kimlikleri artık ayrı: `dosya-1`, `dosya-2`); kayıt sırasında değişen ayarın yok sayılması; önceki denemenin sonrakine sızması; tabloda ilk lekelerin silinmesi; panelden çıkınca kaydın kaybolması. Denemede ayrıca ikinci dosya eklenince ilk sesin kullanılması bulundu ve düzeltildi.
+
+**Doğrulama:** 1245 Jest testi (vuruş hizası, ses türleri, belirlenimcilik, sıçrama ve parlama sınırı dahil), tür denetimi, ESLint, derleme. Üretim derlemesinde tarayıcıda: davul, konuşma, alkış, yağmur ve sessiz dosya eklendi; ilk dördünden ayrı videolar (14, 16, 8, 15 sn) türedi, sessiz dosya uyarı verdi. Kareler tek tek bakıldı: kupa davulun çözümlenen anında (3,31 / 3,61 / 4,81. sn) yere iniyor. 16 yeni şablonun hepsi görüldü; 360 px'te müzik paneli taşmıyor; 1080×1920 MP4 üretildi, ses ve görüntü aynı uzunlukta.
+
+**Açık:** Gerçek telefonda ve gerçek mikrofonla denenmedi (kayıt, tarayıcıda taklit mikrofonla denendi). "Hızlı Paylaşım'a gönder" gerçek yüklemeyle denenmedi (canlı veritabanına deneme kaydı yazmamak için; akış birim testli).
+
 ## 23 Aralık 2026: Video stüdyosu paneli telefonda yeniden düzenlendi (yayında değil)
 
 **Neden:** Sahibi panelin telefonda kullanışsız, müşteri ekranının ise çok kullanışlı olduğunu söyledi. Panel uzun bir formdu: düzenlerken kupa görünmüyor, şablon kutusu sayfa içinde ayrıca kayıyordu.

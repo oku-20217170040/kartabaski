@@ -63,7 +63,7 @@ export default function VideoAdminPage() {
                   <div className="vs-actions">
                     <a className="btn btn-secondary btn-sm" href={waVideoLink(v.token)} target="_blank" rel="noopener noreferrer"><IconWhatsApp size={18} /> Gönder</a>
                     <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copy(v.token)}><IconLink size={18} /> Bağlantı</button>
-                    <Link className="btn btn-secondary btn-sm" href={`/admin/sosyal-medya/paylas?video=${v.token}`}><IconMegaphone size={18} /> Paylaş</Link>
+                    <Link className="btn btn-secondary btn-sm" href={`/admin/sosyal-medya/paylas?video=${v.token}`}><IconMegaphone size={18} /> Hızlı Paylaşım</Link>
                     <button type="button" className="btn btn-secondary btn-sm" onClick={() => void remove(v.token, v.title)} aria-label={`${v.title} videosunu sil`}><IconTrash size={18} /></button>
                   </div>
                 </div>

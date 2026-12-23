@@ -18,6 +18,7 @@ export const MOVES = {
   ikili: 'Ön ve arka yan yana', gecit: 'Renk geçidi', halka: 'Dönen halka', kalabalik: 'Kupa duvarı', kule: 'Üst üste kule',
   rampa: 'Ağır çekim', sarkac: 'Sarkaç', yorunge: 'Kamera turu', basamak: 'Vuruşla yaklaşma',
   ayna: 'İkiz dans', dalgalan: 'Meksika dalgası', sarmal: 'Sarmal', yagmur: 'Kupa yağmuru',
+  davul: 'Her vuruşta iniş', orkestra: 'Kupa orkestrası', sutun: 'Kupa ekolayzeri', plak: 'DJ plağı', konusan: 'Konuşan kupa', yanki: 'Yankı',
   carpma: 'Ekrana çarpma', siluet: 'Karanlıktan çıkış', patlama: 'Kupa patlaması', imza: 'KAR-TA imzası',
 } as const;
 export type MoveId = keyof typeof MOVES;
@@ -28,18 +29,20 @@ export const CAST: Partial<Record<MoveId, { count: number; from: 'renk' | 'ayni'
   ikili: { count: 2, from: 'ayni' }, gecit: { count: 5, from: 'renk' }, halka: { count: 5, from: 'renk' },
   kalabalik: { count: 6, from: 'renk' }, kule: { count: 3, from: 'renk' },
   ayna: { count: 2, from: 'ayni' }, dalgalan: { count: 5, from: 'renk' }, sarmal: { count: 6, from: 'renk' }, yagmur: { count: 6, from: 'renk' },
+  orkestra: { count: 5, from: 'renk' }, sutun: { count: 5, from: 'renk' }, yanki: { count: 4, from: 'ayni' },
   patlama: { count: 6, from: 'renk' }, imza: { count: 2, from: 'ayni' },
 };
 
 export const BACKGROUNDS = {
   duz: 'Düz renk', isik: 'Sahne ışığı', gunes: 'Güneş ışınları', serit: 'Şeritler', nokta: 'Noktalar', halka: 'Halkalar',
   dalga: 'Dalgalar', ekolayzer: 'Ses çubukları', izgara: 'Retro ufuk', kare: 'Dama', bokeh: 'Işık topları',
-  spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman', foto: 'Tasarımın kendisi',
+  spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman',
+  ses: 'Ses dalgası', iz: 'Sesin izi', sok: 'Vuruş halkaları', pist: 'Dans pisti', tablo: 'Sesin tablosu', foto: 'Tasarımın kendisi',
 } as const;
 export type BackgroundId = keyof typeof BACKGROUNDS;
 
 export const PARTICLES = {
-  yok: 'Yok', konfeti: 'Konfeti', kalp: 'Kalpler', yildiz: 'Yıldızlar', kar: 'Kar', balon: 'Balonlar', cekirdek: 'Kahve çekirdeği', sim: 'Işıltı', yaprak: 'Yapraklar',
+  yok: 'Yok', konfeti: 'Konfeti', kalp: 'Kalpler', yildiz: 'Yıldızlar', kar: 'Kar', balon: 'Balonlar', cekirdek: 'Kahve çekirdeği', sim: 'Işıltı', yaprak: 'Yapraklar', nota: 'Notalar', kivilcim: 'Kıvılcım',
 } as const;
 export type ParticleId = keyof typeof PARTICLES;
 
@@ -49,7 +52,7 @@ export const TRANSITIONS = {
 export type TransitionId = keyof typeof TRANSITIONS;
 
 export const TEXT_ANIMS = {
-  kelime: 'Kelime kelime', daktilo: 'Daktilo', kay: 'Alttan kayma', zipla: 'Zıplayan harfler', buyu: 'Büyüyerek', sabit: 'Yumuşak',
+  kelime: 'Kelime kelime', daktilo: 'Daktilo', kay: 'Alttan kayma', zipla: 'Zıplayan harfler', buyu: 'Büyüyerek', ses: 'Sesle oynayan', sabit: 'Yumuşak',
 } as const;
 export type TextAnimId = keyof typeof TEXT_ANIMS;
 

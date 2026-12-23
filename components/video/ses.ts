@@ -31,8 +31,8 @@ export async function checkLength(file: File): Promise<void> {
 }
 
 /** Videonun ses parçasını çözer; tarayıcı parça parça okuyamıyorsa dosyanın tamamı denenir. */
-export async function decodeFile(file: File): Promise<Sound> {
-  if (!isVideoFile(file)) return decodeSound(await file.arrayBuffer());
+export async function decodeFile(file: File, recorded = false): Promise<Sound> {
+  if (recorded || !isVideoFile(file)) return decodeSound(await file.arrayBuffer(), recorded);
   const { ALL_FORMATS, AudioBufferSink, BlobSource, Input } = await import('mediabunny');
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
   try {
@@ -51,17 +51,47 @@ export async function decodeFile(file: File): Promise<Sound> {
   } finally { input.dispose(); }
 }
 
-export async function decodeSound(bytes: ArrayBuffer): Promise<Sound> {
-  return measured(await new OfflineAudioContext(2, 1, RATE).decodeAudioData(bytes));
+export async function decodeSound(bytes: ArrayBuffer, recorded = false): Promise<Sound> {
+  return measured(await new OfflineAudioContext(2, 1, RATE).decodeAudioData(bytes), recorded);
 }
 
-async function measured(buffer: AudioBuffer): Promise<Sound> {
-  if (buffer.duration < 1) throw new Error('Bu ses dosyası çok kısa.');
+/** Bundan kısa ses (alkış, "hop", kapı gıcırtısı) aralıklı tekrarlansın diye sonuna sessizlik eklenir. */
+const SHORT = 1.6;
+
+/** Mikrofon kaydı: baştaki ve sondaki sessizlik atılır, kısık ses yükseltilir. */
+function tidy(buffer: AudioBuffer): AudioBuffer {
+  const data = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+  let top = 0;
+  data.forEach((d) => { for (let i = 0; i < d.length; i += 1) top = Math.max(top, Math.abs(d[i])); });
+  if (top < 0.004) return buffer;
+  const loud = (i: number) => data.some((d) => Math.abs(d[i]) > top * 0.06);
+  let a = 0; let b = buffer.length - 1;
+  while (a < b && !loud(a)) a += 1;
+  while (b > a && !loud(b)) b -= 1;
+  a = Math.max(0, a - Math.round(buffer.sampleRate * 0.12)); b = Math.min(buffer.length, b + Math.round(buffer.sampleRate * 0.35));
+  const out = new AudioBuffer({ length: Math.max(1, b - a), numberOfChannels: data.length, sampleRate: buffer.sampleRate });
+  const gain = Math.min(12, 0.9 / top);
+  data.forEach((d, c) => out.copyToChannel(d.slice(a, b).map((v) => v * gain), c));
+  return out;
+}
+
+function padded(buffer: AudioBuffer): AudioBuffer {
+  if (buffer.duration >= SHORT) return buffer;
+  const out = new AudioBuffer({ length: Math.ceil(SHORT * buffer.sampleRate), numberOfChannels: buffer.numberOfChannels, sampleRate: buffer.sampleRate });
+  for (let c = 0; c < buffer.numberOfChannels; c += 1) out.copyToChannel(buffer.getChannelData(c), c);
+  return out;
+}
+
+async function measured(raw: AudioBuffer, recorded = false): Promise<Sound> {
+  if (raw.duration < 0.08) throw new Error('Bu ses dosyası çok kısa.');
+  const buffer = padded(recorded ? tidy(raw) : raw);
   if (buffer.duration > MAX_TRACK_SECONDS) throw new Error(TOO_LONG);
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
   // Ağır hesaptan önce ekran bir kez yenilensin.
   await new Promise((ok) => { setTimeout(ok, 0); });
-  return { buffer, rhythm: analyze(downmix(channels, 4), RATE / 4) };
+  const rhythm = analyze(downmix(channels, 4), RATE / 4);
+  if (rhythm.level < 0.0008) throw new Error('Bu seste duyulan bir şey yok. Mikrofona biraz daha yakın deneyin.');
+  return { buffer, rhythm };
 }
 
 /** Videoya düşen bölümün ritmi (zamanlar videonun başından). */
@@ -116,7 +146,9 @@ export async function mixSound(sound: Sound | null, o: { start: number; seconds:
   const ctx = new OfflineAudioContext(2, Math.ceil(o.seconds * RATE), RATE);
   if (sound && o.volume > 0) {
     const src = ctx.createBufferSource();
-    src.buffer = sound.buffer; src.loop = true;
+    src.buffer = sound.buffer;
+    // Ses imzaya kadar yetiyorsa baştan başlamaz: söz bitince video da biter.
+    src.loop = sound.buffer.duration < (o.sign ?? o.seconds) - 0.4;
     const gain = ctx.createGain();
     const fade = Math.min(1.1, o.seconds * 0.12);
     gain.gain.setValueAtTime(0, 0);
