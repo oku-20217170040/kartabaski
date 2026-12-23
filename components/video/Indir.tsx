@@ -100,7 +100,7 @@ export default function Indir({ engine, cut, plan, change, title, admin, audio, 
             <video src={done.url} controls playsInline autoPlay loop muted style={{ aspectRatio: `${done.r.width} / ${done.r.height}` }} />
             <p className="std-note">{done.r.seconds} saniye · {done.r.width} × {done.r.height} · {megabytes(done.r.blob.size)}</p>
             <div className="vid-done">
-              <a className="btn btn-primary" href={done.url} download={done.file.name}><IDownload size={20} /> İndir</a>
+              <a className={`btn ${admin ? 'btn-secondary' : 'btn-primary'}`} href={done.url} download={done.file.name}><IDownload size={20} /> İndir</a>
               {canShare && <button type="button" className="btn btn-secondary" onClick={() => { navigator.share({ files: [done.file] }).catch(() => undefined); }}><IShare size={20} /> Paylaş</button>}
             </div>
             {extra?.(done.r)}

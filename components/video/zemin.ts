@@ -1,6 +1,6 @@
 // Videonun zeminleri ve uçuşan parçacıkları: aynı an her zaman aynı kareyi verir (önizleme = indirilen dosya).
 import type { BackgroundId, ParticleId } from '@/lib/video/model';
-import type { Beat } from '@/lib/video/ritim';
+import { BANDS, Beat, Hit, Rhythm, bigHits, meanOf, topHits } from '@/lib/video/ritim';
 
 export interface Paint {
   ctx: CanvasRenderingContext2D;
@@ -8,9 +8,23 @@ export interface Paint {
   /** Videonun saniyesi. */
   t: number;
   beat: Beat;
+  rhythm: Rhythm;
+  /** Videonun uzunluğu (saniye). */
+  seconds: number;
   power: number;
   a: string; b: string;
   accent: string;
+}
+
+/** `t` anından önceki `span` saniyede duyulan vuruşlar, eskiden yeniye; `i` vuruşun sırasıdır. */
+function heard(r: Rhythm, t: number, span: number, voices: Hit['voice'][]): { h: Hit; i: number; age: number }[] {
+  const out: { h: Hit; i: number; age: number }[] = [];
+  for (let i = 0; i < r.hits.length; i += 1) {
+    const h = r.hits[i];
+    if (h.t > t) break;
+    if (t - h.t <= span && voices.includes(h.voice)) out.push({ h, i, age: t - h.t });
+  }
+  return out;
 }
 
 const TAU = Math.PI * 2;
@@ -73,13 +87,67 @@ const DRAW: Record<BackgroundId, (p: Paint, art: CanvasImageSource | null) => vo
       ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
     }
   },
-  ekolayzer: ({ ctx, w, h, t, b, beat, power }) => {
+  ekolayzer: ({ ctx, w, h, t, b, beat, power, rhythm }) => {
+    // Ortada pes, kenarda tiz; her çubuk kendi bandının sesiyle uzar, ses kenarlara doğru yayılır.
     const n = w > h ? 28 : 16; const s = w / n; ctx.fillStyle = b;
     for (let i = 0; i < n; i += 1) {
-      const c = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.1;
-      const v = c * (0.12 + 0.5 * beat.energy * power * (0.45 + 0.55 * Math.abs(Math.sin(t * (3.1 + noise(i) * 4) + i))) + 0.22 * beat.pulse * power * noise(i + 9));
+      const far = Math.abs((i + 0.5) / n - 0.5) * 2; const at = far * (BANDS - 1); const k = Math.floor(at);
+      const e = Math.max(0, t - far * 0.09) * 60; const level = (band: number) => rhythm.bands[Math.min(BANDS - 1, band)]?.[Math.min(rhythm.energy.length - 1, Math.round(e))] ?? 0;
+      const v = (1 - 0.45 * far) * (0.1 + (0.15 + 0.62 * power) * (level(k) * (1 - at + k) + level(k + 1) * (at - k)) * (0.8 + 0.2 * noise(i)) + 0.08 * beat.pulse * power);
       ctx.fillRect(i * s + s * 0.14, h / 2 - (h * v) / 2, s * 0.72, h * v);
     }
+  },
+  ses: ({ ctx, w, h, t, b, accent, power, rhythm }) => {
+    // Sesin kendi dalgası akar: çalınan kısım vurgu renginde geride kalır, gelecek olan karşıdan gelir.
+    const n = w > h ? 90 : 54; const s = w / n; const span = 2.6; const step = span / n; const first = Math.floor((t - span / 2) / step);
+    for (let k = 0; k <= n + 1; k += 1) {
+      const at = (first + k) * step; const x = ((at - t) / span + 0.5) * w; const v = at < 0 ? 0.02 : Math.max(0.02, meanOf(rhythm.energy, at, at + step));
+      const near = Math.exp(-(((x - w / 2) / (w * 0.16)) ** 2)); const y = h * (0.05 + 0.4 * power) * v * (0.75 + 0.35 * near);
+      ctx.fillStyle = at <= t ? accent : b; ctx.fillRect(x + s * 0.16, h * 0.5 - y / 2 - s * 0.3, s * 0.68, y + s * 0.6);
+    }
+  },
+  iz: ({ ctx, w, h, t, b, accent, beat, power, rhythm, seconds }) => {
+    // Bütün videonun sesi kupanın çevresinde bir halkadır: her sesin halkası başka görünür, çalındıkça dolar.
+    const n = 132; const m = Math.min(w, h); const r = m * (0.36 + 0.012 * beat.pulse * power); const now = t / seconds;
+    ctx.translate(w / 2, h * 0.52); ctx.lineCap = 'round'; ctx.lineWidth = m * 0.0095;
+    for (let i = 0; i < n; i += 1) {
+      const p = i / n; const a = p * TAU - Math.PI / 2; const v = meanOf(rhythm.energy, p * seconds, (p + 1 / n) * seconds); const close = Math.exp(-((((p - now) * n) / 2.5) ** 2));
+      const reach = r + m * (0.012 + 0.12 * v + 0.07 * close * beat.energy); ctx.strokeStyle = p <= now ? accent : b;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(Math.cos(a) * reach, Math.sin(a) * reach); ctx.stroke();
+    }
+  },
+  sok: ({ ctx, w, h, t, b, accent, beat, power, rhythm }) => {
+    // Her davul vuruşu kupadan yayılan bir halkadır; ezgi ince, davul kalın halka bırakır.
+    const max = Math.hypot(w, h) * 0.62; ctx.translate(w / 2, h * 0.52);
+    const glow = max * (0.3 + 0.07 * beat.pulse * power); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(0, 0, glow, 0, TAU); ctx.fill();
+    heard(rhythm, t, 1.5, [0, 1]).forEach(({ h: x, age }) => {
+      const e = 1 - (1 - age / 1.5) ** 2; ctx.strokeStyle = alpha(x.voice ? b : accent, (1 - age / 1.5) * (x.voice ? 0.8 : 0.95));
+      ctx.lineWidth = Math.max(1, max * (x.voice ? 0.02 : 0.07) * x.power * (1 - age / 1.5)); ctx.beginPath(); ctx.arc(0, 0, glow * 0.8 + e * max, 0, TAU); ctx.stroke();
+    });
+  },
+  pist: ({ ctx, w, h, t, a, b, accent, power, rhythm }) => {
+    // Işıklı dans pisti: vuruş karoları yakar, sönerken yenileri yanar. Göz güvenliği için sık vuruşlar yalnız birkaç karo yakar.
+    const s = Math.min(w, h) / 6; const cols = Math.ceil(w / s); const rows = Math.ceil(h / s); const lit = heard(rhythm, t, 0.9, [0, 1, 2]); const big = bigHits(rhythm);
+    for (let y = 0; y < rows; y += 1) for (let x = 0; x < cols; x += 1) {
+      const id = y * 31 + x; let v = 0; let c = b;
+      lit.forEach(({ h: hit, i, age }) => { if (noise(id * 1.7 + i * 13.3) < (big.has(i) ? 0.8 : 0.96)) return; const k = hit.power * Math.exp(-age * 4); if (k > v) { v = k; c = hit.voice === 1 ? accent : hit.voice ? mix(b, '#FFFFFF', 0.55) : b; } });
+      ctx.fillStyle = mix(a, c, Math.min(1, 0.1 + 0.9 * v * (0.4 + 0.6 * power))); ctx.fillRect(x * s + s * 0.04, y * s + s * 0.04, s * 0.92, s * 0.92);
+    }
+  },
+  tablo: ({ ctx, w, h, t, a, b, accent, rhythm }) => {
+    // Ses resim yapar: her vuruş bir boya lekesi bırakır, video bitince o sese ait tek bir tablo kalır.
+    const m = Math.min(w, h); const inks = [b, accent, mix(b, accent, 0.5), mix(b, '#FFFFFF', 0.35), mix(accent, a, 0.35)];
+    const kept = topHits(rhythm, 150);
+    heard(rhythm, t, 999, [0, 1, 2]).forEach(({ h: x, i, age }) => {
+      if (!kept.has(i)) return;
+      const e = Math.min(1, age / 0.14); const size = m * (x.voice === 0 ? 0.13 : x.voice === 1 ? 0.075 : 0.03) * (0.45 + 0.75 * x.power) * (1 - (1 - e) ** 3);
+      // Pes sesler aşağıya, tizler yukarıya düşer.
+      const px = w * (0.04 + 0.92 * noise(i * 3.1 + 5)); const py = h * (x.voice === 0 ? 0.5 + 0.48 * noise(i + 17) : x.voice === 1 ? 0.2 + 0.7 * noise(i + 17) : 0.03 + 0.9 * noise(i + 17));
+      ctx.fillStyle = inks[Math.floor(noise(i + 3) * inks.length)]; ctx.beginPath();
+      for (let k = 0; k < 26; k += 1) { const n = (k / 26) * TAU; const r = size * (0.78 + 0.3 * noise(i * 7 + k)); ctx.lineTo(px + Math.cos(n) * r, py + Math.sin(n) * r); }
+      ctx.closePath(); ctx.fill();
+      for (let k = 0; k < 5; k += 1) { const n = noise(i * 11 + k) * TAU; const d = size * (1.2 + 0.9 * noise(i * 5 + k)) * e; const r = size * 0.16 * noise(i * 9 + k); ctx.beginPath(); ctx.arc(px + Math.cos(n) * d, py + Math.sin(n) * d, r, 0, TAU); ctx.fill(); }
+    });
   },
   izgara: ({ ctx, w, h, t, a, b, accent, beat, power }) => {
     const y0 = h * 0.6; const r = Math.min(w, h) * 0.36;
@@ -174,7 +242,7 @@ export function drawBackground(kind: BackgroundId, p: Paint, art: CanvasImageSou
 const PARTY = ['#FFC51B', '#1D47C4', '#CF3128', '#55AE58', '#F26A1B', '#F5A9B8'];
 
 /** Bir parçacığın biçimi: merkezde, `s` yarı boyunda çizilir. */
-const SHAPE: Record<Exclude<ParticleId, 'yok'>, (ctx: CanvasRenderingContext2D, s: number, i: number, p: Paint) => void> = {
+const SHAPE: Record<Exclude<ParticleId, 'yok' | 'nota' | 'kivilcim'>, (ctx: CanvasRenderingContext2D, s: number, i: number, p: Paint) => void> = {
   konfeti: (ctx, s, i, p) => { ctx.fillStyle = [...PARTY, p.accent][i % 7]; ctx.scale(1, Math.cos(p.t * 5 + i)); if (i % 3) ctx.fillRect(-s * 0.5, -s * 0.9, s, s * 1.8); else { ctx.beginPath(); ctx.arc(0, 0, s * 0.7, 0, TAU); ctx.fill(); } },
   kalp: (ctx, s, i, p) => {
     ctx.fillStyle = i % 3 ? '#E5384F' : p.accent; ctx.beginPath(); ctx.moveTo(0, s);
@@ -211,11 +279,51 @@ const SHAPE: Record<Exclude<ParticleId, 'yok'>, (ctx: CanvasRenderingContext2D, 
   },
 };
 
+/** Yalnız ses çıkınca doğan parçacıklar: susulan yerde hiçbir şey uçmaz. */
+const BORN: Record<'nota' | 'kivilcim', (p: Paint, front: boolean) => void> = {
+  nota: ({ ctx, w, h, t, accent, b, rhythm }, front) => {
+    const m = Math.min(w, h);
+    heard(rhythm, t, 2.4, [1, 2]).forEach(({ h: x, i, age }) => {
+      if ((i % 3 === 0) !== front) return;
+      const s = m * (front ? 0.034 : 0.026) * (0.6 + 0.7 * x.power); const side = i % 2 ? 1 : -1; const k = age / 2.4;
+      ctx.save(); ctx.globalAlpha = Math.min(1, age * 12) * Math.min(1, (1 - k) * 3);
+      ctx.translate(w / 2 + side * m * (0.3 + 0.16 * noise(i) + 0.07 * Math.sin(age * 4 + i)), h * (0.62 - 0.42 * k - 0.1 * noise(i + 4))); ctx.rotate(0.22 * Math.sin(age * 5 + i));
+      ctx.fillStyle = i % 2 ? accent : mix(b, '#FFFFFF', 0.5); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = s * 0.24;
+      const two = x.voice === 1 && i % 4 < 2; const gap = s * 1.7;
+      for (let n = 0; n < (two ? 2 : 1); n += 1) { ctx.beginPath(); ctx.ellipse(n * gap, 0, s * 0.62, s * 0.45, -0.35, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(n * gap + s * 0.5, 0); ctx.lineTo(n * gap + s * 0.5, -s * 2.1); ctx.stroke(); }
+      ctx.beginPath(); if (two) { ctx.lineWidth = s * 0.42; ctx.moveTo(s * 0.4, -s * 2); ctx.lineTo(gap + s * 0.6, -s * 2); } else { ctx.moveTo(s * 0.5, -s * 2.1); ctx.quadraticCurveTo(s * 1.5, -s * 1.5, s * 0.95, -s * 0.8); }
+      ctx.stroke(); ctx.restore();
+    });
+  },
+  kivilcim: ({ ctx, w, h, t, accent, b, rhythm }, front) => {
+    if (front) return;
+    const m = Math.min(w, h); ctx.save(); ctx.lineCap = 'round';
+    heard(rhythm, t, 0.85, [0, 1]).forEach(({ h: x, i, age }) => {
+      const n = Math.round((x.voice ? 8 : 16) * x.power) + 3; const k = age / 0.85;
+      for (let q = 0; q < n; q += 1) {
+        const a = noise(i * 17 + q) * TAU; const v = m * (0.5 + 0.7 * noise(i * 13 + q)) * x.power; const at = (s: number) => [w / 2 + Math.cos(a) * (m * 0.2 + v * s), h * 0.52 + Math.sin(a) * (m * 0.2 + v * s) + m * 0.9 * s * s];
+        const [x0, y0] = at(Math.max(0, age - 0.05)); const [x1, y1] = at(age);
+        ctx.strokeStyle = alpha(q % 3 ? accent : mix(b, '#FFFFFF', 0.6), 1 - k); ctx.lineWidth = m * 0.009 * (1 - 0.6 * k); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  },
+};
+
+/** Sesin patladığı an: zemini ne olursa olsun kupadan bir ışık halkası yayılır. */
+export function drawBurst({ ctx, w, h, beat, accent, power }: Paint) {
+  if (beat.drop < 0.05) return;
+  const e = 1 - beat.drop; const r = Math.hypot(w, h) * 0.6 * (1 - (1 - e) ** 2);
+  ctx.save(); ctx.strokeStyle = alpha(accent, beat.drop * power); ctx.lineWidth = Math.min(w, h) * 0.16 * beat.drop;
+  ctx.beginPath(); ctx.arc(w / 2, h * 0.52, r, 0, TAU); ctx.stroke(); ctx.restore();
+}
+
 const RISING = new Set<ParticleId>(['balon', 'kalp']);
 
 /** `front`: kupanın önünden geçen az sayıda büyük parça; değilse arkadaki küçükler. */
 export function drawParticles(kind: ParticleId, p: Paint, front: boolean) {
   if (kind === 'yok') return;
+  if (kind === 'nota' || kind === 'kivilcim') { BORN[kind](p, front); return; }
   const { ctx, w, h, t, beat, power } = p;
   const m = Math.min(w, h);
   const count = kind === 'balon' ? (front ? 3 : 9) : front ? 9 : 34;

@@ -16,7 +16,8 @@ const club = song(128, 60, () => 0.6, 0.4);
 const rising = song(116, 40, (t) => (t % 20 < 9 ? 0.15 : 0.75), 0.2);
 let seed = 1;
 const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const plan = TEMPLATES[0].plan;
+/** Açılış sözünü kullanıcının yazdığı kurgu. */
+const plan = { ...TEMPLATES[0].plan, scenes: TEMPLATES[0].plan.scenes.map((s) => (s.hook ? { ...s, text: 'Benim sözüm' } : s)) };
 
 describe('müziğe göre kurma', () => {
   it('parçanın havasını ayırır', () => { expect(moodOf(calm)).toBe('sakin'); expect(moodOf(club)).toBe('coskulu'); });

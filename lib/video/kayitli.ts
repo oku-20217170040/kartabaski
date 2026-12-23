@@ -12,6 +12,8 @@ export const MAX_OWN_TRACKS = 40;
 export const MAX_OWN_TEMPLATES = 40;
 /** Cihazdan seçilen, sunucuya gitmeyen ses. */
 export const LOCAL_TRACK = 'dosya';
+/** Her eklenen dosyanın kimliği ayrıdır (dosya-1, dosya-2): geri alınca önceki ses de döner. */
+export const isLocalTrack = (id: string | null) => Boolean(id?.startsWith(`${LOCAL_TRACK}-`));
 
 export interface OwnTrack { id: string; ad: string; publicId: string; sure: number }
 export interface OwnTemplate { id: string; label: string; plan: Plan }

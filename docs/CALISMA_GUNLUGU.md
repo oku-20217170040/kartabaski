@@ -2,6 +2,44 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Videoda kupa sesi oynuyor, her sesten video türüyor (yayında değil)
+
+**Neden:** Sahibi kupanın eklenen müzikle "bir orkestranın parçaları gibi" birebir uyumunu, herhangi bir sesten kendiliğinden video türetilmesini, daha çok şablon ve biten videonun Hızlı Paylaşım'a tek adımda gitmesini istedi.
+
+**Ne:**
+- Ses çözümlemesi (`lib/video/ritim.ts`) tempo ızgarası yerine gerçek davul, ezgi ve zil vuruşlarını, beş ses bandını, sessizliği ve patlamayı bulur; sesi ayırır: müzik, serbest ezgi, konuşma, süren ses, kısa ses.
+- Orkestra katmanı (`lib/video/orkestra.ts`): her harekette kupa davulda ezilip yaylanır, ezgide yana yatar; kamera ve ışık eşlik eder; ses susunca hareket yavaşlar (`flow`).
+- Yeni hareketler: davul, orkestra, sütun, plak, konuşan, yankı. Zeminler: ses, iz, sok, pist, tablo. Parçacıklar: nota, kıvılcım. Yazı canlandırması: ses.
+- Sesten video (`ritim-kurgu.ts`): sahne, renk, zemin, açılış sözü ve süre sesten türer. Tohum sesin parmak izidir: aynı ses hep aynı ilk videoyu verir, "Aynı sesten yenisini türet" yenisini. Kullanıcının kendi açılış sözü korunur.
+- Mikrofonla kayıt (`SesKaydi.tsx`, en çok 28 sn; cihazdan çıkmaz). `next.config.js` mikrofona kendi alan adımızda izin verir; gizlilik sayfası güncellendi. Müzik panelinde "Kupanın duyduğu" vuruş çizelgesi.
+- 16 yeni şablon, "Sesle oynayan" süzgeci (toplam 55).
+- Panelde biten videoda "Hızlı Paylaşım'a gönder": kaydeder ve videoyu o sayfada hazır açar. Hesap seçimi ve yayın onayı orada kalır; müşteri tasarımında önce izin sorulur.
+
+**Bağımsız inceleme (9 bulgu, düzeltildi):** izin beklerken çift dokunuşta mikrofonun açık kalması; pistin saniyede üçten çok parlayabilmesi (`bigHits`); sık ezgide kupanın sıçraması; yazının ses çubuklarına değmesi; geri alınca önceki sesin dönmemesi (dosya kimlikleri artık ayrı: `dosya-1`, `dosya-2`); kayıt sırasında değişen ayarın yok sayılması; önceki denemenin sonrakine sızması; tabloda ilk lekelerin silinmesi; panelden çıkınca kaydın kaybolması. Denemede ayrıca ikinci dosya eklenince ilk sesin kullanılması bulundu ve düzeltildi.
+
+**Doğrulama:** 1245 Jest testi (vuruş hizası, ses türleri, belirlenimcilik, sıçrama ve parlama sınırı dahil), tür denetimi, ESLint, derleme. Üretim derlemesinde tarayıcıda: davul, konuşma, alkış, yağmur ve sessiz dosya eklendi; ilk dördünden ayrı videolar (14, 16, 8, 15 sn) türedi, sessiz dosya uyarı verdi. Kareler tek tek bakıldı: kupa davulun çözümlenen anında (3,31 / 3,61 / 4,81. sn) yere iniyor. 16 yeni şablonun hepsi görüldü; 360 px'te müzik paneli taşmıyor; 1080×1920 MP4 üretildi, ses ve görüntü aynı uzunlukta.
+
+**Açık:** Gerçek telefonda ve gerçek mikrofonla denenmedi (kayıt, tarayıcıda taklit mikrofonla denendi). "Hızlı Paylaşım'a gönder" gerçek yüklemeyle denenmedi (canlı veritabanına deneme kaydı yazmamak için; akış birim testli).
+
+## 23 Aralık 2026: Video stüdyosu paneli telefonda yeniden düzenlendi (yayında değil)
+
+**Neden:** Sahibi panelin telefonda kullanışsız, müşteri ekranının ise çok kullanışlı olduğunu söyledi. Panel uzun bir formdu: düzenlerken kupa görünmüyor, şablon kutusu sayfa içinde ayrıca kayıyordu.
+
+**Ne (sayfa ≤860 px, stüdyo <900 px; masaüstü yerleşimi aynı):**
+- `/admin/video`: "Yeni video" / "Kayıtlı videolar" sekmesi, üstte "Kendiniz tasarlayın", altta iki sütun müşteri tasarımları.
+- "Kendiniz tasarlayın" müşterinin tasarım ekranını açar (`/tasarla/[slug]?video=1`): aynı araçlar, sepet yerine "Videoyu yap", geri düğmesi panele döner. Adres parametresi yalnız sunucuda doğrulanan yönetici oturumunda geçerlidir.
+- Müşteri tasarımına dokununca tam ekran kupa: altta renk ve kupa çeşidi, üstte "Videoyu yap" (oto video).
+- Stüdyoda alt çubukta Şablonlar, Müzik, Yazı, Hook ve "Daha fazla" (Sahneler, Zemin, Efekt, Kupa, Boyut). Zaman çizelgesi yalnız Sahneler'de ve panel kapalıyken görünür; önizleme büyüdü.
+- Müzik (panel ve müşteri, her ekranda): sahibinin isteğiyle YouTube anlatımı kalktı. "Müzik ekle" (yalnız ses türü istenir, telefon kendi müzik / dosya seçicisini açar) ve "Videodan ses al"; müziği olmayana Mixkit bağlantısı (üyelik istemez; lisansı sosyal medya videosu ve reklama izin verir, TV, oyun ve müziği tek başına dağıtmaya vermez).
+
+**Nasıl:** `YeniVideo.tsx` (`TamEkran`), `VideoStudyosu.tsx` (`MAIN`, `compact`), `DesignEditor.tsx` (`forVideo`; taslağı `video:` önekiyle ayrı saklanır).
+
+**Bağımsız inceleme (5 bulgu, düzeltildi):** telefon yan çevrilince stüdyo baştan kuruluyordu; masaüstündeki tasarım ekranı bağlantısı paneldeki tasarımı kaybettiriyordu (yine yeni sekmede); kısa telefonda müşteri paneli büyümüştü; 3B açılamazsa düğme sessiz kalıyordu; video taslağı sipariş taslağının üzerine yazılıyordu.
+
+**Doğrulama:** 1200 Jest testi, ESLint, derleme. Tarayıcıda 360×720: siparişten ve kendi tasarımından (iki yüz) videoya kadar, bütün araç panelleri taşmasız; 1280×800'de sayfa ve stüdyo eskisi gibi. Üretim derlemesinde: deneme ses dosyası eklenince ritmi okunup video ona göre kuruldu, yan çevirince kurgu korundu.
+
+**Açık:** Gerçek telefonda denenmedi. Kaydetme, gönderme ve paylaşma bu turda denenmedi (o bölümler değişmedi).
+
 ## 23 Aralık 2026: Video stüdyosu yayına alındı
 
 **Ne / nasıl:** PR 184 ana sürüme girdi; `~/kartabaski-yayinla.sh` ile sunucuda yayınlandı. 16 Aralık'taki hediyelik değişiklikleri (PR 182, 183) de aynı yayınla çıktı; hediyelik bölümü kapalı kaldı, sepetteki hediye notu alanı ise herkese açık. İlk deneme `npm ci` sırasında ağ kopmasıyla durdu (canlı etkilenmedi), ikincisi tamamlandı. Geri dönüş imajı: `onceki-20261223-011413`.

@@ -34,10 +34,11 @@
 .vid-auto:disabled { opacity: .55; cursor: default; }
 .vid-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .vid-pair .std-more { justify-content: center; min-width: 0; min-height: 48px; margin: 0; padding-inline: 8px; font-size: 14px; text-align: left; }
-.vid-help { font-size: 13.5px; line-height: 1.45; }
-.vid-help summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.vid-help ul { display: grid; gap: 6px; margin: 6px 0 0; padding-left: 18px; }
-.vid-help a { font-weight: 700; color: var(--brand); }
+.vid-pair .vid-auto { grid-column: 1 / -1; }
+/* "Daha fazla": telefonda kalan araçlar büyük kutularla. */
+.vid-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vid-more button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 14px; cursor: pointer; }
+.vid-more b { font-weight: 750; }
 .vid-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px 8px; align-items: start; }
 .vid-template { position: relative; min-width: 0; }
 .vid-template > button:first-child, .vid-moves button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; width: 100%; min-width: 0; padding: 3px; border: 2px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: center; cursor: pointer; }
@@ -56,6 +57,8 @@
 .vid-actions { display: flex; gap: 6px; }
 
 /* ── Müzik ── */
+.vid-pair .vid-file { display: flex; align-items: center; gap: 8px; }
+.vid-link { display: inline-block; padding-block: 12px; margin-block: -12px; font-weight: 700; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .vid-file { position: relative; cursor: pointer; }
 .vid-file:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
 .vid-file.is-busy { opacity: .6; cursor: progress; }
@@ -64,6 +67,17 @@
 .vid-wave rect { fill: var(--line-strong); }
 .vid-wave rect.is-on { fill: var(--brand); }
 .vid-wave i { position: absolute; top: 0; bottom: 0; border: 3px solid var(--ink); border-radius: var(--radius); }
+.vid-pair .vid-mic { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.vid-pair .vid-mic.is-on { border-color: var(--red); background: var(--red); color: var(--paper); }
+.vid-mic-error { grid-column: 1 / -1; margin: 0; }
+/* Kupanın duyduğu davul, ezgi ve zil vuruşları. */
+.vid-lanes { display: grid; gap: 3px; }
+.vid-lanes div { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 8px; }
+.vid-lanes b { font-size: 12.5px; font-weight: 750; }
+.vid-lanes svg { display: block; width: 100%; height: 22px; background: var(--paper-2); }
+.vid-lanes div:nth-child(1) rect { fill: var(--red); }
+.vid-lanes div:nth-child(2) rect { fill: var(--brand); }
+.vid-lanes div:nth-child(3) rect { fill: var(--orange); }
 .vid-tracks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .vid-tracks li { display: flex; align-items: center; min-width: 0; }
 .vid-tracks li > button:first-child { display: grid; flex: 1; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 0 10px 0 0; border: 2px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
@@ -116,6 +130,13 @@
 @media (max-width: 899px) {
   .vid .std-panel { max-height: 48vh; max-height: 48dvh; }
   .vid-templates { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
+  .vid-pair.has-auto { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vid-pair.has-auto > .btn, .vid-pair.has-auto > .std-more { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; padding: 6px 4px; font-size: 13.5px; font-weight: 800; line-height: 1.15; text-align: center; }
+  .vid-pair.has-auto .vid-auto span { display: block; }
+  .vid-pair.has-auto .vid-auto b { font-size: inherit; }
+  .vid-pair.has-auto .vid-auto small { display: none; }
+  /* Hareketler yana kayan iki sıra: sahne ayarları altta kaybolmaz. */
+  .vid-moves { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 76px; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
 }
 
 .vid .btn svg { flex: none; }
@@ -124,4 +145,7 @@
 /* Kısa telefon: panel alçalır, video görünür kalır. */
 @media (max-width: 899px) and (max-height: 720px) {
   .vid .std-panel { max-height: 40vh; max-height: 40dvh; }
+}
+@media (max-width: 899px) and (min-height: 661px) and (max-height: 720px) {
+  .vid.is-admin .std-panel { max-height: 48vh; max-height: 48dvh; }
 }

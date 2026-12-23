@@ -178,15 +178,81 @@ const LIST: Recipe[] = [
     id: 'sonsuz-donus', sign: false, label: 'Sonsuz Dönüş', seconds: 8, music: 'dancing', font: 'duz', bg: ['halka', '#F26A1B', '#F58540'], ink: '#FFFFFF', accent: '#121214', power: 0.6,
     rows: [['donus', 8, 'kesme', '{ad}', 'ust', 'sabit']],
   },
+  // ── Sesi oynayan şablonlar: hangi ses eklenirse onu çalar, çizer, konuşur ──
+  {
+    id: 'orkestra', hook: ['siluet', 'Sesi açın, konser başlıyor'], label: 'Kupa Orkestrası', seconds: 15, music: 'swingin-richards', font: 'limelight', bg: ['spot', '#3A0F1C', '#CF3128'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'nota', light: 'sicak', fx: 'z', power: 1,
+    rows: [['orkestra', 6, 'daire', 'Bu gece sahnede', 'ust', 'ses'], ['davul', 4, 'silme', '{ad}', 'ust', 'ses'], ['orkestra', 6, 'zoom', 'Her kupa bir çalgı', 'ust', 'ses'], ['plak', 4, 'daire']],
+  },
+  {
+    id: 'ses-tablosu', hook: ['carpma', 'Bu resmi ses çizdi'], label: 'Sesin Tablosu', seconds: 15, music: 'make-funk', font: 'archivo-black', bg: ['tablo', '#FFFFFF', '#1D47C4'], ink: '#121214', accent: '#FFC51B', textStyle: 'kutu', power: 1,
+    rows: [['davul', 5, 'kesme', 'Her vuruş bir leke', 'ust', 'ses'], ['yorunge', 5, 'kesme'], ['yanki', 5, 'kesme', '{ad}', 'ust', 'ses'], ['nabiz', 4, 'kesme', 'Bir daha aynısı olmaz', 'ust', 'ses']],
+  },
+  {
+    id: 'dj-gecesi', hook: ['firil', 'DJ kabininde bir kupa'], label: 'DJ Gecesi', seconds: 14, music: 'we-used-to-dance', font: 'bungee', bg: ['pist', '#14102E', '#E83E8C'], ink: '#FFFFFF', accent: '#9ED0E6', light: 'gece', textStyle: 'kutu', fx: 'z', power: 1, textSize: 0.8,
+    rows: [['plak', 6, 'zoom', 'Plak dönüyor', 'ust', 'ses'], ['sutun', 5, 'flas', '{ad}', 'ust', 'ses'], ['plak', 4, 'zoom'], ['yanki', 5, 'flas', 'Bir tur daha', 'ust', 'ses']],
+  },
+  {
+    id: 'konusan-kupa', hook: ['detay', 'Bu kupa konuşuyor'], label: 'Konuşan Kupa', seconds: 14, music: 'ragtime-getdown', font: 'baloo-2', bg: ['ses', '#F5A9B8', '#FFFFFF'], ink: '#1B2257', accent: '#CF3128', power: 1,
+    rows: [['konusan', 6, 'daire', 'Bir sözüm var', 'ust', 'daktilo'], ['detay', 3, 'kesme'], ['konusan', 6, 'kaydir', '{ad}', 'ust', 'ses'], ['salinim', 3, 'daire', 'Dinlediniz mi?', 'ust', 'ses']],
+  },
+  {
+    id: 'davulcu', hook: ['carpma', 'Ritmi kupa tutuyor'], label: 'Davulcu', seconds: 13, music: 'never-giving-up', font: 'anton', bg: ['sok', '#CF3128', '#8E1B22'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'kivilcim', fx: 'zs', power: 1, textStyle: 'golge',
+    rows: [['davul', 6, 'flas', 'Dinleyin', 'ust', 'ses'], ['yanki', 4, 'zoom', '{ad}', 'ust', 'ses'], ['davul', 6, 'flas', 'Bas, vur, dön', 'ust', 'ses']],
+  },
+  {
+    id: 'canli-ekolayzer', hook: ['yagmur', 'Müziği gözünüzle görün'], label: 'Kupa Ekolayzeri', seconds: 14, music: 'retro-synths', font: 'audiowide', bg: ['ekolayzer', '#0E1230', '#2B58DA'], ink: '#FFFFFF', accent: '#55AE58', light: 'gece', fx: 'z', power: 1, textSize: 0.8,
+    rows: [['sutun', 7, 'zoom', 'Pes solda, tiz sağda', 'ust', 'ses'], ['davul', 4, 'silme', '{ad}', 'ust', 'ses'], ['sutun', 6, 'zoom', 'Hepsi bu şarkı', 'ust', 'ses']],
+  },
+  {
+    id: 'sesin-izi', hook: ['siluet', 'Bu halka bir ses'], label: 'Sesin İzi', seconds: 16, music: 'drifting-piano', font: 'montserrat', bg: ['iz', '#17493C', '#55AE58'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'nota', light: 'sicak', power: 0.9, textSize: 0.85,
+    rows: [['havada', 6, 'karart', 'Her sesin izi başka', 'ust', 'kay'], ['donus', 5, 'kesme'], ['plak', 5, 'kesme', '{ad}', 'ust', 'ses'], ['kapak', 5, 'karart', 'Bu da sizinki', 'ust', 'kay']],
+  },
+  {
+    id: 'yanki-vadisi', hook: ['dolly', 'Bir ses, dört kupa'], label: 'Yankı', seconds: 14, music: 'day-dreams', font: 'righteous', bg: ['halka', '#26307A', '#1B2257'], ink: '#FFFFFF', accent: '#F26A1B', particles: 'sim', fx: 'z', power: 1,
+    rows: [['yanki', 6, 'zoom', 'Merhaba', 'ust', 'ses'], ['ayna', 5, 'daire', 'merhaba, merhaba', 'ust', 'ses'], ['yanki', 6, 'zoom', '{ad}', 'ust', 'ses']],
+  },
+  {
+    id: 'dans-pisti', hook: ['patlama', 'Pist sizin'], label: 'Işıklı Pist', seconds: 14, music: 'love-love-love', font: 'bungee', bg: ['pist', '#5B2A86', '#FFC51B'], ink: '#FFFFFF', accent: '#1D8C7E', particles: 'konfeti', textStyle: 'kutu', fx: 'z', power: 1, textSize: 0.8,
+    rows: [['dans', 5, 'kaydir', 'Herkes sahneye', 'ust', 'ses'], ['orkestra', 5, 'zoom'], ['dalgalan', 5, 'kaydir', '{ad}', 'ust', 'ses'], ['davul', 4, 'flas', 'Durmak yok', 'ust', 'ses']],
+  },
+  {
+    id: 'nota-yagmuru', hook: ['yagmur', 'Hava bugün müzikli'], label: 'Nota Yağmuru', seconds: 15, music: 'good-vibes', font: 'grandstander', bg: ['dalga', '#9ED0E6', '#1D47C4'], ink: '#1B2257', accent: '#CF3128', particles: 'nota', power: 0.95,
+    rows: [['sarkac', 5, 'daire', 'Şemsiye gerekmez', 'ust', 'ses'], ['orkestra', 6, 'daire', '{ad}', 'ust', 'ses'], ['havada', 5, 'daire', 'Mırıldanmak serbest', 'ust', 'ses']],
+  },
+  {
+    id: 'kalp-atisi', hook: ['siluet', 'Duyuyor musun?'], label: 'Kalp Atışı', seconds: 15, music: 'spring-at-last', font: 'pacifico', bg: ['sok', '#7A1330', '#A3203F'], ink: '#FFFFFF', accent: '#F5A9B8', particles: 'kalp', light: 'sicak', power: 0.95,
+    rows: [['nabiz', 6, 'karart', 'Senin için atıyor', 'ust', 'kay'], ['davul', 5, 'daire', '{ad}', 'ust', 'kay'], ['detay', 4, 'karart'], ['nabiz', 5, 'karart', 'Hep aynı ritimde', 'ust', 'kay']],
+  },
+  {
+    id: 'muzik-kutusu', hook: ['tepeden', 'Kapağı açın'], label: 'Müzik Kutusu', seconds: 16, music: 'first-snow', font: 'dancing-script', bg: ['bokeh', '#1B4D5C', '#9ED0E6'], ink: '#FFFFFF', accent: '#F5A9B8', particles: 'nota', light: 'sicak', power: 0.85, textSize: 1.15,
+    rows: [['donus', 7, 'karart', 'Bir hatıra çalıyor', 'ust', 'kay'], ['plak', 5, 'daire', '{ad}', 'ust', 'kay'], ['halka', 6, 'karart', 'Hiç susmasın', 'ust', 'kay']],
+  },
+  {
+    id: 'kivilcim', hook: ['carpma', 'Dikkat, elektrikli'], label: 'Kıvılcım', seconds: 13, music: 'dancing', font: 'bebas-neue', bg: ['isik', '#121214', '#7B2A0E'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'kivilcim', light: 'gece', fx: 'zs', power: 1, textSize: 1.1,
+    rows: [['davul', 5, 'flas', 'HER VURUŞTA', 'ust', 'ses'], ['firil', 3, 'kesme'], ['yanki', 5, 'zoom', '{ad}', 'ust', 'ses'], ['basamak', 4, 'flas', 'BİR KIVILCIM', 'ust', 'ses']],
+  },
+  {
+    id: 'sesli-mesaj', hook: ['firil', 'Yeni sesli mesaj'], label: 'Sesli Mesaj', seconds: 15, music: 'unwind', font: 'duz', bg: ['ses', '#0F5C4C', '#CFEBDD'], ink: '#FFFFFF', accent: '#FFC51B', power: 1, textSize: 0.85,
+    rows: [['konusan', 6, 'kaydir', 'Dinlemek için dokunun', 'ust', 'daktilo'], ['konusan', 6, 'kesme', '{ad}', 'ust', 'ses'], ['kapak', 4, 'daire', 'Cevabı bu kupada', 'ust', 'kay']],
+  },
+  {
+    id: 'stadyum', hook: ['patlama', 'Işıklar, ses, KUPA'], label: 'Stadyum Konseri', seconds: 15, music: 'never-giving-up', font: 'alfa-slab-one', bg: ['uzay', '#1C1040', '#F26A1B'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'kivilcim', light: 'gece', fx: 'zf', power: 1, textSize: 0.9,
+    rows: [['orkestra', 5, 'flas', 'Sahne sizin', 'ust', 'ses'], ['dalgalan', 5, 'silme', '{ad}', 'ust', 'ses'], ['sutun', 5, 'flas'], ['davul', 4, 'zoom', 'Son şarkı değil', 'ust', 'ses']],
+  },
+  {
+    id: 'mutfak-orkestrasi', hook: ['yuvarlan', 'Tık, şangır, fokur'], label: 'Mutfak Orkestrası', seconds: 14, music: 'sunny-afternoon', font: 'luckiest-guy', bg: ['tablo', '#FFE9A8', '#F26A1B'], ink: '#121214', accent: '#55AE58', particles: 'cekirdek', textStyle: 'kutu', light: 'sicak', power: 1,
+    rows: [['davul', 5, 'kaydir', 'Kaşık davulda', 'ust', 'ses'], ['orkestra', 6, 'kaydir', 'Fincan solist', 'ust', 'ses'], ['zipla', 4, 'daire', '{ad}', 'ust', 'ses']],
+  },
 ];
 
 /** Şablon panelindeki süzgeç. */
-export const TEMPLATE_GROUPS = { hareketli: 'Hareketli', eglenceli: 'Eğlenceli', duygusal: 'Duygusal', ozel: 'Özel gün', sinema: 'Sinema', sade: 'Sade ve iş' } as const;
+export const TEMPLATE_GROUPS = { sesli: 'Sesle oynayan', hareketli: 'Hareketli', eglenceli: 'Eğlenceli', duygusal: 'Duygusal', ozel: 'Özel gün', sinema: 'Sinema', sade: 'Sade ve iş' } as const;
 export type TemplateGroup = keyof typeof TEMPLATE_GROUPS;
 const GROUP_IDS: Record<TemplateGroup, string[]> = {
-  hareketli: ['kar-ta', 'ritim-dansi', 'renk-gecidi', 'hizli-kesim', 'taraftar', 'ikiz-dans', 'tribun-dalgasi', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf'],
-  eglenceli: ['surpriz', 'atari', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'pazartesi', 'dostuma', 'gunaydin'],
-  duygusal: ['sevgiliye', 'anneme', 'babama', 'yil-donumu', 'ogretmenime', 'hos-geldin-bebek'],
+  sesli: ['orkestra', 'ses-tablosu', 'dj-gecesi', 'konusan-kupa', 'davulcu', 'canli-ekolayzer', 'sesin-izi', 'yanki-vadisi', 'dans-pisti', 'nota-yagmuru', 'kalp-atisi', 'muzik-kutusu', 'kivilcim', 'sesli-mesaj', 'stadyum', 'mutfak-orkestrasi'],
+  hareketli: ['orkestra', 'davulcu', 'dj-gecesi', 'dans-pisti', 'stadyum', 'kar-ta', 'ritim-dansi', 'renk-gecidi', 'hizli-kesim', 'taraftar', 'ikiz-dans', 'tribun-dalgasi', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf'],
+  eglenceli: ['konusan-kupa', 'mutfak-orkestrasi', 'ses-tablosu', 'surpriz', 'atari', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'pazartesi', 'dostuma', 'gunaydin'],
+  duygusal: ['kalp-atisi', 'muzik-kutusu', 'sesli-mesaj', 'sevgiliye', 'anneme', 'babama', 'yil-donumu', 'ogretmenime', 'hos-geldin-bebek'],
   ozel: ['dogum-gunu', 'mezuniyet', 'yil-donumu', 'hos-geldin-bebek', 'ogretmenime', 'anneme', 'babama', 'sevgiliye', 'kis'],
   sinema: ['buyuk-lansman', 'agir-cekim', 'uzay-yolculugu', 'film-fragmani', 'caz-gecesi', 'seksenler'],
   sade: ['sade-studyo', 'vitrin-turu', 'kurumsal', 'kahve-molasi', 'sonsuz-donus'],

@@ -1,7 +1,7 @@
 // Kupa ve kamera hareketleri: her biri "sahnenin şu anında kupa nerede" sorusunu yanıtlar (saf, testli).
 // Birim: gövde çapı 1. `turn` π iken ön yüz karşıdadır, 0 iken arka yüz (components/mug3d/scene.ts).
 import type { MoveId } from './model';
-import type { Beat } from './ritim';
+import type { Beat, Voice } from './ritim';
 import { CLINK } from './imza';
 
 export interface Actor {
@@ -12,6 +12,8 @@ export interface Actor {
   /** Öne eğilme ve yana yatma (kupanın ortası etrafında). */
   rx: number; rz: number;
   scale: number;
+  /** Tabanından ezilme / uzama (yoksa 1): en ve boy. */
+  sx?: number; sy?: number;
 }
 
 export interface Camera {
@@ -52,6 +54,8 @@ export interface MoveContext {
   aspect: number;
   /** Kulp dahil yarı genişlik ve boy. */
   half: number; height: number;
+  /** Sesin `dt` saniye önceki / sonraki hali. */
+  at?: (dt: number) => Beat;
 }
 
 export const FRONT = Math.PI;
@@ -80,6 +84,16 @@ const one = (a: Partial<Actor>, c: Partial<Camera> = {}, print = 1): Frame => ({
 
 /** Vuruştan vuruşa hareketin sınırı: tempo yüksekse çok hızlı savrulmasın. */
 const hop = (c: MoveContext) => Math.sin(Math.PI * c.beat.phase) * (0.35 + 0.65 * c.beat.energy);
+const clampOne = (v: number) => Math.max(-1, Math.min(1, v));
+/** Sesin vurduğu anda yere değen sıçrama (0–1): uzun aralıkta kupa bekler, vuruşa yetişecek kadar önce kalkar. */
+export function leap(v: Voice): number {
+  const gap = v.since + v.next; const air = Math.min(0.62, gap);
+  if (v.next >= air || air < 0.08) return 0;
+  const u = 1 - v.next / air;
+  return 4 * u * (1 - u) * Math.min(1, air / 0.45) * (0.35 + 0.65 * v.nextPower);
+}
+/** Vuruşta ezilip yaylanarak toparlanma: 1 → 0 çevresinde salınır. */
+export const spring = (v: Voice) => (v.since > 1 ? 0 : v.power * Math.exp(-v.since * 8) * Math.cos(v.since * 21));
 const swing = (count: number) => (count % 2 ? 1 : -1);
 
 const MOVE: Record<Exclude<MoveId, keyof typeof HOOK_MOVE>, (c: MoveContext) => Frame> = {
@@ -268,6 +282,62 @@ const MOVE: Record<Exclude<MoveId, keyof typeof HOOK_MOVE>, (c: MoveContext) => 
         return actor({ mug: i, x: Math.sin(a) * radius * e, z: Math.cos(a) * radius * e, y: ((i - mid) * rise - 0.3 * height) * e, turn: FRONT + Math.sin(a) * 0.8, scale: 0.35 + 0.5 * e });
       }),
       camera: camera({ tilt: 0.16, halfWidth: radius * 0.72 + half * 0.7, halfHeight: mid * rise + height * 0.95, fov: 28, zoom: lerp(0.98, 1.06, p) }),
+      print: 1,
+    };
+  },
+  davul: (c) => {
+    // Kupa davulcudur: her gerçek vuruşta yere iner, ezilir ve yeniden kalkar; ezgi vurunca yana yatar.
+    const { bass, mid } = c.beat; const up = leap(bass); const press = spring(bass) * c.power;
+    return one({ y: 0.46 * up * c.power, sy: 1 - 0.2 * press + 0.07 * up, sx: 1 + 0.12 * press, rz: 0.17 * mid.s * c.power, turn: FRONT + 0.42 * swing(bass.i) * (1 - 2 * Math.exp(-bass.since * 9)) }, { tilt: 0.14, zoom: 0.92 + 0.05 * bass.k * c.power, y: 0.14 });
+  },
+  orkestra: (c) => {
+    // Beş kupa beş çalgıdır: ortadaki davulu, yanındakiler ezgiyi, uçtakiler zili çalar.
+    const tall = c.aspect < 0.9; const { bass, mid, high } = c.beat; const w = c.half;
+    const seats: [x: number, y: number, z: number, v: Voice, scale: number][] = tall
+      ? [[0, -0.62, 0.7, bass, 1.12], [-w * 0.8, 0.42, -0.3, mid, 0.86], [w * 0.8, 0.42, -0.3, mid, 0.86], [-w * 0.72, 1.42, -1, high, 0.74], [w * 0.72, 1.42, -1, high, 0.74]].map(([a, b, z, v, s]) => [a, (b as number) * c.height, z, v, s] as [number, number, number, Voice, number])
+      : [[0, 0, 0.7, bass, 1.12], [-w * 1.5, 0.08, -0.1, mid, 0.92], [w * 1.5, 0.08, -0.1, mid, 0.92], [-w * 2.75, 0.2, -0.8, high, 0.84], [w * 2.75, 0.2, -0.8, high, 0.84]];
+    return {
+      actors: seats.map(([x, y, z, v, scale], i) => {
+        const side = i % 2 ? 1 : -1; const press = spring(v) * c.power;
+        return actor({ mug: i, x, y: y + (i ? 0.34 : 0.42) * leap(v) * c.power, z, scale, sy: 1 - 0.17 * press, sx: 1 + 0.1 * press, rz: (i ? 0.2 * side * v.k : 0.12 * v.s) * c.power, turn: FRONT + (i ? -0.22 * side : 0) + 0.3 * v.s });
+      }),
+      camera: camera({ tilt: 0.14, y: tall ? 0.42 * c.height : 0.1, halfWidth: tall ? w * 1.75 : w * 3.4, halfHeight: tall ? c.height * 1.75 : c.height * 0.95, zoom: 1 + 0.03 * bass.k * c.power, roll: 0.025 * bass.s * c.power }),
+      print: 1,
+    };
+  },
+  sutun: (c) => {
+    // Kupaların boyu bantların gücüdür: soldan sağa pesten tize.
+    const tall = c.aspect < 0.9; const list = tall ? [0, 2, 4] : [0, 1, 2, 3, 4]; const mid = (list.length - 1) / 2; const step = c.half * (tall ? 1.04 : 1.5);
+    return {
+      actors: list.map((band, i) => {
+        const v = c.beat.bands[band] ?? 0; const e = outBack(seg(c.p, i * 0.03, 0.2 + i * 0.03));
+        return actor({ mug: i, x: (i - mid) * step, z: tall && i === mid ? 0.9 : 0, y: (v * 1.25 * (0.35 + 0.65 * c.power) - 0.5) * c.height * e - (1 - e) * c.height * 3, sy: 0.94 + 0.14 * v, sx: 1.03 - 0.05 * v, turn: FRONT - (i - mid) * 0.16 + 0.12 * Math.sin(c.sec * 1.2 + i) });
+      }),
+      camera: camera({ tilt: 0.08, halfWidth: mid * step + c.half * (tall ? 0.8 : 1.02), halfHeight: c.height * 1.05, y: 0.06 }),
+      print: 1,
+    };
+  },
+  plak: (c) => {
+    // Plak gibi döner; ezgi vurunca DJ plağı geri çeker.
+    const { bass, mid } = c.beat; 
+    return one({ turn: FRONT + 0.75 * Math.sin(c.sec * 1.7) - 0.85 * mid.s * c.power, y: 0.05 * bass.k, sy: 1 - 0.1 * spring(bass) * c.power, sx: 1 + 0.06 * spring(bass) * c.power }, { tilt: 0.5 - 0.1 * bass.k, zoom: 1.04 + 0.07 * bass.k * c.power, roll: 0.09 * mid.s * c.power });
+  },
+  konusan: (c) => {
+    // Kupa sesi kendi söylüyormuş gibi uzar, her hecede başını sallar, susunca durur.
+    const { energy, mid, bass } = c.beat; const open = energy * c.power; const who = clampOne(mid.s + 0.6 * bass.s);
+    // Dört hecede bir başka yana bakar.
+    const n = Math.max(0, c.count); const to = (k: number) => [0, 0.42, -0.42][Math.floor(Math.max(0, k) / 4) % 3];
+    return one({ sy: 0.95 + 0.24 * open, sx: 1.02 - 0.08 * open, y: 0.05 * open, rx: -0.13 * open + 0.07 * Math.max(mid.k, bass.k), rz: 0.09 * who * c.power, turn: FRONT + lerp(to(n - 1), to(n), smooth(c.beat.phase)) + 0.12 * who }, { tilt: 0.12, zoom: lerp(1, 1.12, c.p) + 0.03 * open });
+  },
+  yanki: (c) => {
+    // Arkadaki kopyalar sesi biraz geç duyar: hareket yankılanır.
+    const { mugs } = c; const wide = c.aspect < 0.9 ? 0.2 : 0.42;
+    return {
+      actors: Array.from({ length: mugs }, (_, i) => {
+        const b = c.at?.(-0.13 * i) ?? c.beat; const press = spring(b.bass) * c.power; const side = i % 2 ? 1 : -1; const row = Math.ceil(i / 2);
+        return actor({ mug: i, x: side * row * wide * (0.7 + 0.9 * b.energy), y: 0.4 * leap(b.bass) * c.power + row * 0.3, z: -0.75 * i, scale: 1 - 0.07 * i, sy: 1 - 0.16 * press, sx: 1 + 0.1 * press, rz: 0.2 * b.mid.s * c.power - side * row * 0.07, turn: FRONT + 0.3 * b.bass.s });
+      }),
+      camera: camera({ tilt: 0.1, y: 0.16, halfWidth: c.half * (c.aspect < 0.9 ? 1.2 : 1.6), halfHeight: c.height * 0.86, zoom: 1 + 0.03 * c.beat.bass.k }),
       print: 1,
     };
   },

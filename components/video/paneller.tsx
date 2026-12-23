@@ -8,17 +8,18 @@ import {
 } from '@/lib/video/model';
 import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
 import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, inGroup } from '@/lib/video/sablonlar';
-import { MOODS, isRhythmPlan, moodOf } from '@/lib/video/ritim-kurgu';
+import { isRhythmPlan, soundName } from '@/lib/video/ritim-kurgu';
 import { HOOKS, Hook, applyHook, hookOf } from '@/lib/video/hook';
-import { beatAt, steadyRhythm } from '@/lib/video/ritim';
+import { Rhythm, beatAt, steadyRhythm } from '@/lib/video/ritim';
 import {
-  ICheck, IClose, ICopy, IDown, IMusic, IPlus, ISave, IShuffle, ITrash, IUp, IUpload, IWand,
+  ICheck, IClose, ICopy, IDown, IFilm, IMusic, IPlus, ISave, IShuffle, ITrash, IUp, IWand,
 } from '@/components/tasarim/ikonlar';
 import { Cut, Engine, makeCut } from './motor';
 import { Sound, peaks } from './ses';
 import { drawBackground, drawParticles } from './zemin';
 import { videoFont } from './use-studyo';
 import Kare from './Kare';
+import SesKaydi from './SesKaydi';
 
 export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
 interface Base { plan: Plan; change: Change }
@@ -75,13 +76,13 @@ export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, o
   }), [list, plan.ratio, plan.name]);
   return (
     <>
-      {onAuto && (
-        <button type="button" className="btn btn-primary btn-block vid-auto" onClick={onAuto}>
-          <IWand size={22} /> <span><b>Oto video</b><small>Hook, müzik ve renkleri tasarıma göre seçer. Her basışta yenisini kurar.</small></span>
-        </button>
-      )}
-      <div className="vid-pair">
-        <button type="button" className="std-more" onClick={onRhythm}><IMusic size={20} /> Müziğe göre kur</button>
+      <div className={`vid-pair${onAuto ? ' has-auto' : ''}`}>
+        {onAuto && (
+          <button type="button" className="btn btn-primary btn-block vid-auto" onClick={onAuto}>
+            <IWand size={22} /> <span><b>Oto video</b><small>Hook, müzik ve renkleri tasarıma göre seçer. Her basışta yenisini kurar.</small></span>
+          </button>
+        )}
+        <button type="button" className="std-more" onClick={onRhythm}><IMusic size={20} /> Sesten video</button>
         <button type="button" className="std-more" onClick={onSurprise}><IShuffle size={20} /> Sürpriz yap</button>
       </div>
       <div className="std-chips" role="group" aria-label="Şablon türü">
@@ -182,12 +183,36 @@ function Dalga({ sound, start, seconds, onStart }: { sound: Sound; start: number
   );
 }
 
+const LANES = ['Davul', 'Ezgi', 'Zil'];
+/** Kupanın duyduğu vuruşlar: videodaki her hareketin karşılığı burada görünür. */
+function Duyulan({ rhythm }: { rhythm: Rhythm }) {
+  const lanes = useMemo(() => LANES.map((name, voice) => ({ name, hits: rhythm.hits.filter((h) => h.voice === voice && h.t < rhythm.seconds) })), [rhythm]);
+  if (!rhythm.hits.length) return null;
+  return (
+    <div className="vid-field">
+      <span className="std-sub">Kupanın duyduğu</span>
+      <div className="vid-lanes">
+        {lanes.map(({ name, hits }) => (
+          <div key={name}>
+            <b>{name}</b>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label={`${name}: ${hits.length} vuruş`}>
+              {hits.map((h) => <rect key={h.t} x={(h.t / rhythm.seconds) * 100} y={10 - 10 * h.power} width={0.55} height={10 * h.power} />)}
+            </svg>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface MusicProps extends Base {
+  /** Videoya düşen bölümün ritmi. */
+  rhythm: Rhythm; onRecorded: (f: File) => void; onRecording: (on: boolean) => void;
   tracks: Track[]; sound: Sound | null; loading: boolean; error: string; start: number;
   onFile: (f: File) => void; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
 }
 
-export function MuzikPaneli({ plan, change, tracks, sound, loading, error, start, onFile, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
+export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
   const now = tracks.find((t) => t.id === plan.music.id);
   const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi'>('hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
@@ -198,28 +223,27 @@ export function MuzikPaneli({ plan, change, tracks, sound, loading, error, start
       <button type="button" className="btn btn-primary btn-block vid-auto" disabled={!sound} onClick={onRhythm}>
         <IWand size={22} />
         <span>
-          <b>{isRhythmPlan(plan) ? 'Başka bir kurgu dene' : 'Videoyu müziğe göre kur'}</b>
-          <small>{sound ? `${MOODS[moodOf(sound.rhythm)]} · dakikada ${Math.round(sound.rhythm.bpm)} vuruş. Sahneler ve hareketler bu müzikten çıkar.` : loading ? 'Müzik dinleniyor…' : 'Önce bir müzik seçin ya da ekleyin.'}</small>
+          <b>{isRhythmPlan(plan) ? 'Aynı sesten yenisini türet' : 'Sesten video türet'}</b>
+          <small>{sound ? `Duyulan: ${soundName(sound.rhythm)}${sound.rhythm.kind === 'muzik' ? `, dakikada ${Math.round(sound.rhythm.bpm)} vuruş` : ''}. Hareket, renk ve sahneler bu sesten çıkar.` : loading ? 'Ses dinleniyor…' : 'Önce bir ses ekleyin, kaydedin ya da müzik seçin.'}</small>
         </span>
       </button>
-      <label className={`std-more vid-row vid-file${adding ? ' is-busy' : ''}`}>
-        <IUpload size={20} /> {adding ? 'Müzik hazırlanıyor…' : 'Kendi müziğinizi ekleyin'}
-        <input type="file" className="sr-only" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.mp4,.mov,.webm" disabled={adding} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
-      </label>
-      <p className="std-note">Müzik dosyası ya da telefonunuzdaki bir video olabilir; videonun yalnız sesi alınır.</p>
-      <Check label="Eklediğim müziğe göre video yeniden kurulsun" value={follow} onChange={onFollow} />
-      <details className="vid-help">
-        <summary>YouTube’daki bir müziği kullanmak istiyorum</summary>
-        <p>YouTube, bağlantıdan ses alınmasına izin vermiyor; bu yüzden link yapıştırarak müzik eklenemiyor. Şu yollar açık:</p>
-        <ul>
-          <li>Şarkının dosyası sizdeyse yukarıdan ekleyin.</li>
-          <li><a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noopener noreferrer">YouTube Ses Kitaplığı</a>’ndan ücretsiz bir parça indirip ekleyin (YouTube hesabı ister).</li>
-          <li>Videoyu müziksiz indirin, şarkıyı Instagram ya da TikTok’ta paylaşırken oradan ekleyin.</li>
-        </ul>
-      </details>
+      <div className="vid-pair">
+        {([['Ses ya da müzik ekle', 'audio/*', <IMusic key="m" size={20} />], ['Videodan ses al', 'video/*', <IFilm key="f" size={20} />]] as const).map(([label, accept, icon]) => (
+          <label key={accept} className={`std-more vid-file${adding ? ' is-busy' : ''}`}>
+            {icon} {adding ? 'Hazırlanıyor…' : label}
+            <input type="file" className="sr-only" accept={accept} disabled={adding} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+          </label>
+        ))}
+        <SesKaydi busy={adding} onState={onRecording} onDone={onRecorded} />
+      </div>
+      <p className="std-note">
+        Her ses olur: şarkı, sözünüz, bir kahkaha, kaşık sesi. Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.
+      </p>
+      <Check label="Eklediğim sesten video kendiliğinden türesin" value={follow} onChange={onFollow} />
       {onKeep && <button type="button" className="std-chip vid-row" disabled={Boolean(keeping)} onClick={onKeep}><ISave size={20} /> {keeping || 'Müziği kitaplığa kaydet'}</button>}
       {error && <p className="std-error" role="alert">{error}</p>}
       {sound && <Dalga sound={sound} start={start} seconds={plan.seconds} onStart={(s) => set({ start: s }, 'baslangic')} />}
+      {sound && <Duyulan rhythm={rhythm} />}
       <div className="std-chips" role="group" aria-label="Müzik türü">
         {([['hepsi', 'Hepsi'], ...(own ? [['kendi', 'Eklediklerim'] as const] : []), ...entries(MUSIC_MOODS)] as [typeof mood, string][]).map(([id, name]) => (
           <button key={id} type="button" className="std-chip" aria-pressed={mood === id} onClick={() => setMood(id)}>{name}</button>
@@ -423,14 +447,14 @@ export function SahnePaneli({ plan, change, engine, version, selected, onSelect 
 
 // ── Zemin ve efektler ──────────────────────────────────────────────────────
 
-const STILL = beatAt(steadyRhythm(4), 1.1);
+const STILL = { rhythm: steadyRhythm(4), beat: beatAt(steadyRhythm(4), 1.1) };
 function Desen({ plan, kind, particles }: { plan: Plan; kind: BackgroundId; particles?: ParticleId }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { a, b } = plan.background;
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    const p = { ctx, w: 144, h: 144, t: 1.3, beat: STILL, power: 0.7, a, b, accent: plan.accent };
+    const p = { ctx, w: 144, h: 144, t: 1.3, ...STILL, seconds: 4, power: 0.7, a, b, accent: plan.accent };
     drawBackground(kind, p, null);
     if (particles) { ctx.save(); ctx.translate(72, 72); ctx.scale(2, 2); ctx.translate(-72, -72); drawParticles(particles, p, false); ctx.restore(); }
   }, [a, b, plan.accent, kind, particles]);
