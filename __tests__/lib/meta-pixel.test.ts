@@ -38,6 +38,7 @@ describe('Meta Pixel kodu', () => {
     ['yönetim sayfası', { path: '/admin/login' }],
     ['sipariş sayfası', { path: '/siparis/abc123' }],
     ['yorum sayfası', { path: '/yorum/abc123' }],
+    ['müşteriye gönderilen video', { path: '/video/abc123' }],
     ['paylaşım bağlantısı', { path: '/tasarla/luks-kupa', search: '?paylasim=abc123' }],
   ])('yüklenmez: %s', (_ad, secenek) => {
     expect(run(secenek)).toEqual({ loaded: [], events: [] });

@@ -25,6 +25,20 @@ export function mugVolume(id: keyof typeof MUG_MODELS): number {
   return size ? size.diameter ** 2 * size.height : 8 ** 2 * 7.5;
 }
 
+/** Tasarım ekranındaki "Kupa çeşidi" listesi. */
+export interface MugChoice { slug: string; title: string; model: keyof typeof MUG_MODELS; image: string; price: string; colors: string[] }
+
+/** Üç boyutlu modeli olan bütün satıştaki kupalar, küçükten büyüğe. */
+export function mugChoices(products: Product[]): MugChoice[] {
+  return products.filter(getActive).flatMap((p): MugChoice[] => {
+    const model = mugModelFor(getTitle(p));
+    return model ? [{
+      slug: getSlug(p), title: displayTitle(getTitle(p)), model: model.id as MugChoice['model'], image: p.images?.[0] ?? '',
+      price: formatPriceRange(getPriceMin(p), 0), colors: (p.colors ?? []).map((c) => c.name).filter(Boolean),
+    }] : [];
+  }).sort((a, b) => mugVolume(a.model) - mugVolume(b.model));
+}
+
 export function heroKupalar(products: Product[], standard: DiscountTier[]): HeroKupa[] {
   const seen = new Set<string>();
   const list = products.filter(getActive).flatMap((p): HeroKupa[] => {

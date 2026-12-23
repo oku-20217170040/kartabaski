@@ -16,7 +16,7 @@ import {
 import {
   IconDashboard, IconGift, IconBox, IconPalette, IconLogout, IconClose, IconChart, IconWallet, IconCog, IconSparkles,
   IconCart, IconMessage, IconMegaphone, IconPen, IconGlobe, IconInstagram, IconFacebook, IconThreads,
-  IconTelegram, IconPinterest, IconTikTok, IconSearch, IconExternal, IconMenu,
+  IconTelegram, IconPinterest, IconTikTok, IconSearch, IconExternal, IconMenu, IconVideo,
 } from '@/components/admin/icons';
 import './admin.css';
 import './mobile.css';
@@ -25,7 +25,7 @@ const ICONS: Record<AdminIconKey, (p: { size?: number }) => JSX.Element> = {
   dashboard: IconDashboard, chart: IconChart, wallet: IconWallet, box: IconBox, palette: IconPalette, cog: IconCog,
   sparkles: IconSparkles, gift: IconGift, cart: IconCart, message: IconMessage, megaphone: IconMegaphone, pen: IconPen, globe: IconGlobe,
   instagram: IconInstagram, facebook: IconFacebook, threads: IconThreads, telegram: IconTelegram,
-  pinterest: IconPinterest, tiktok: IconTikTok,
+  pinterest: IconPinterest, tiktok: IconTikTok, video: IconVideo,
 };
 
 const SOCIAL_SUB_LINKS = SOCIAL_LINKS.filter((l) => l.href !== '/admin/sosyal-medya');

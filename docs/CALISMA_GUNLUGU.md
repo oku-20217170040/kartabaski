@@ -2,6 +2,39 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 23 Aralık 2026: Video stüdyosu 2 (müşteri tasarımları, ritim kurgusu, kupa değiştirme)
+
+**Neden:** Sahibi siparişlerdeki müşteri tasarımlarının stüdyoya çekilmesini ve videonun müşteriye gönderilebilmesini, eklenen müziğe göre kendiliğinden kurulan videoyu, daha çok şablonu, daha kullanışlı bir video sayfasını ve tasarım ekranında başka kupaya geçmeyi istedi.
+
+**Ne:**
+- `/admin/video`: "Müşteri tasarımları" (arama, küçük resim, eski siparişler) ve "Kendi tasarımım"; ikincisinde ön ve arka yüz ayrı hazırlanır (ön yüz arkaya kopyalanabilir) ve müşterinin gördüğü şablon galerisinin aynısı (`SablonPaneli`) kullanılır, şablonun yazıları orada değiştirilir; canlı 3B önizleme, "Oto video" / "Kendim yapayım". Siparişten gelen videoda WhatsApp mesajı o müşteri için hazır gelir, gönderen yöneticidir.
+- Sipariş ayrıntısında "Bu tasarımdan video yap" kartın üstünde; tasarım PDF ise dosya tarayıcıda açılıp kupaya giydirilir.
+- "Müziğe göre kur": sahne, hareket ve uzunluk müziğin vuruş ve enerjisinden çıkar; panelde ve müşteride var, kendi müziğini ekleyince kendiliğinden çalışır (kapatılabilir). Müzik yerine video dosyası da seçilir, yalnız sesi alınır.
+- 20 yeni şablon (39), 8 hareket, 5 zemin, 5 hook; şablonlarda tür süzgeci.
+- `/tasarla` Kupa panelinde "Kupa çeşidi": dokununca tasarım (iki yüz, fotoğraflar, adet, not) o kupaya geçer.
+
+**Nasıl:** `lib/video/ritim-kurgu.ts` (saf, testli), `app/admin/video/YeniVideo.tsx`, `useOrderDesign.ts` (çizim, yoksa PDF, yoksa seçilen görsel), kupa geçişi `lib/tasarim/devir.ts` ile. Yazı rengi artık WCAG kontrastıyla seçilir (`readable`).
+
+**YouTube bağlantısı eklenmedi:** Bağlantıdan ses indirmek YouTube koşullarına ve telife aykırı, sunucudan da engelleniyor. Müzik panelinde yasal yollar anlatılır (dosya ekleme, YouTube Ses Kitaplığı, müziksiz indirip uygulamada ekleme).
+
+**Doğrulama:** 1189 test, tip denetimi, ESLint ve `next build` temiz. Tarayıcıda (masaüstü, 360 px): yeni şablon ve hareketler kare kare, gerçek siparişten oto video, müzik ve video dosyasından ses, geniş PDF'in ön / arka yüze bölünmesi, kupa değiştirme, geri al. Bağımsız denetimin 8 bulgusu düzeltildi: tasarım yüklenmeden kupa değiştirilemez (sepetteki satır boşalıyordu); fotoğrafı silinmiş ya da yüklenemeyen siparişten eksik video yapılmaz; seçilen görsel başka siparişe düşmez; geri al ve şablon seçimi bekleyen ritim kurgusunu iptal eder; saklama süresi dolan siparişin videosu kaydedilmez.
+
+**Açık kalanlar:** Canlı veriye yazmamak için videoyu kaydetme ve WhatsApp ile gönderme uçtan uca denenmedi. Gerçek telefon ve iPhone / Safari denenmedi. PDF örnek dosyayla denendi. Yayına alınmadı.
+
+## 23 Aralık 2026: Video stüdyosu (hook, oto mod, KAR-TA imzası)
+
+**Neden:** Sahibi her kupa tasarımının müzikli bir lansman videosuna dönüşmesini istedi: panelde tam stüdyo (indir, müşteriye gönder, sosyal medyada paylaş), müşteride basit bir düğme. Sonra eklendi: videolar hook ile açılsın, oto mod olsun, akılda kalan bir imzamız olsun.
+
+**Ne:** Panelde `/admin/video` ve sipariş ayrıntısında "Video yap"; `/tasarla` ekranında "Video". 19 hazır lansman, 28 kupa hareketi, 17 hazır müzik, kendi müziğini ekleme, 4 oran, zemin / ışık / yazı / efekt ayarları, geri al. Filigran ve imza panelde ayrı ayrı kapanır; müşteride hep açıktır. Kaydedilen video `/video/[token]` bağlantısıyla WhatsApp'tan gönderilir ya da Hızlı Paylaşım'a hazır gelir.
+
+**Nasıl:** Video sunucuda değil tarayıcıda üretilir (three.js + WebCodecs, `mediabunny`; yoksa MediaRecorder), maliyeti yoktur. Önizleme, küçük resim ve dosya aynı `engine.render(tuval, kurgu, saniye)` işlevinden çıkar. Müziğin vuruşları tarayıcıda bulunur (`ritim.ts`); sahne geçişleri ölçü başına, hareketler vuruşa oturur. Hook ilk 2 saniyedir. İmza (`imza.ts`): iki kupa tokuşur, iki nota (KAR, TA), altında kartabaski.com; ilk nota videonun başında da hafifçe duyulur. Oto mod (`oto.ts`) tasarımdaki yazıdan konuyu ve ismi, baskıdan rengi okur; dış yapay zekâ kullanmaz.
+
+**Müzik lisansı:** Yalnız CC0 (HoliznaCC0, Free Music Archive); kaynak ve lisans `lib/video/muzikler.json`, hazırlama `tools/muzik-hazirla.mjs`. Listelerdeki ünlü şarkılar telifli olduğu için konmadı.
+
+**Doğrulama:** 1152 test, tip denetimi, ESLint ve `next build` temiz. Tarayıcıda bütün şablon, hook ve hareketler dört oranda kare kare görüldü; 360×640 görünümde müşteri MP4'ü üretildi (14 sn, 1080×1920, H.264 + AAC, 30 kare/sn, filigran ve imza var), panel videosu kendi müziğiyle ve filigransız üretildi. Bağımsız kod denetiminin 15 bulgusu düzeltildi: gizli video bağlantısı istatistik ve reklam ölçümüne gitmez; siparişten yapılan video, siparişin fotoğraflarıyla birlikte silinir (`order` alanı, `deleteOrderVideos`); Cloudinary dosyası silinemezse kayıt kalır; WhatsApp numarası ülke koduyla açılır.
+
+**Açık kalanlar:** Canlı veritabanına yazmamak için videoyu kaydetme, müşteri bağlantısı ve sosyal medyaya devretme gerçek kayıtla denenmedi; panel sayfası girişli denenmedi. iPhone / Safari ve gerçek telefon denenmedi. Müşteri filigranı arayüzden kapanmaz, fakat video tarayıcıda üretildiği için teknik bilgisi olan biri aşabilir. Yayına alınmadı: sahibinin onayı bekleniyor.
+
 ## 16 Aralık 2026: Hediyelik sitenin parçası oldu; hediye notu ve paketi
 
 **Neden:** Sahibi hediyeliklerin sitenin dışında ayrı bir köşe gibi değil, parçası gibi durmasını istedi ve kararları bize bıraktı.

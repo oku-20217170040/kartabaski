@@ -7,7 +7,8 @@ import { heroKupalar } from './hero-kupalar';
 import { kisMevsimi } from './kis-satiri';
 import { getActive, getPriceMax, getPriceMin } from './product-utils';
 
-const getProducts = unstable_cache(() => getProductsServer(), ['products'], { tags: ['products'], revalidate: 3600 });
+/** Önbellekteki ürünler (`products` etiketi). */
+export const getProducts = unstable_cache(() => getProductsServer(), ['products'], { tags: ['products'], revalidate: 3600 });
 
 /** Açılış ekranının verisi (ana sayfa ve önizleme ortak). */
 export async function loadHeroData() {

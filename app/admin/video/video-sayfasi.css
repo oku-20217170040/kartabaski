@@ -1,0 +1,74 @@
+/* Video Stüdyosu sayfası (.vs- öneki) */
+.vs-new { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 20px; }
+.vs-pick, .vs-side { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-width: 0; }
+.vs-pick .adm-seg { margin: 0; }
+.vs-faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vs-faces button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 6px 8px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: left; cursor: pointer; }
+.vs-faces button:hover { border-color: var(--ink); }
+.vs-faces button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vs-faces svg { flex: none; }
+.vs-faces small { display: block; font-size: 12.5px; font-weight: 550; opacity: .75; }
+.vs-file.is-off { opacity: .5; cursor: default; }
+.vs-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.vs-tools .btn { flex: 1 1 auto; min-height: 46px; padding-inline: 12px; justify-content: center; }
+.vs-texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+.vs-texts label { display: block; min-width: 0; }
+.vs-texts .form-input { width: 100%; min-height: 46px; resize: vertical; }
+.vs-templates { display: flex; flex-direction: column; gap: 12px; max-height: min(640px, 74vh); overflow-y: auto; padding: 12px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.vs-templates .std-strip { grid-auto-columns: min(46%, 176px); }
+.vs-templates .std-cards { grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); }
+.vs-templates > * { flex: none; min-width: 0; }
+.vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.vs-grid.is-orders { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+.vs-grid.is-mugs { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: 340px; overflow-y: auto; }
+.vs-grid > button, .vs-grid > label { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 4px; min-width: 0; padding: 6px 6px 8px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; cursor: pointer; }
+.vs-grid > button:hover { border-color: var(--ink); }
+.vs-grid > button[aria-pressed="true"], .vs-grid > label.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper-2); }
+.vs-grid > button:disabled { opacity: .5; cursor: default; }
+.vs-grid > label { position: relative; border-style: dashed; border-color: var(--line-strong); }
+.vs-grid > label:focus-within, .vs-file:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.vs-grid img, .vs-grid svg, .vs-grid em { width: 100%; height: 88px; }
+.vs-grid svg { padding: 28px 0; }
+.vs-grid img { object-fit: contain; }
+.vs-grid.is-orders img, .vs-grid.is-orders em { height: 112px; background: var(--paper-2); }
+.vs-grid em { display: grid; place-items: center; padding: 6px; overflow: hidden; font-size: 15px; font-style: normal; overflow-wrap: anywhere; }
+.vs-grid span, .vs-grid small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.vs-grid small { font-size: 12px; font-weight: 550; color: var(--ink-3); white-space: nowrap; }
+.vs-search { position: relative; display: block; }
+.vs-search svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.vs-search .form-input { width: 100%; padding-left: 42px; }
+.vs-preview { position: relative; height: 260px; background: var(--paper-2); border-radius: var(--radius); overflow: hidden; }
+.vs-preview > * { width: 100%; height: 100%; }
+.vs-hint { margin: 0; font-size: 14px; font-weight: 650; }
+.vs-file { position: relative; justify-content: center; cursor: pointer; }
+.vs-mug { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vs-mug b { min-width: 0; font-size: 16px; font-weight: 800; }
+.vs-mug .btn { flex: none; min-height: 44px; }
+.vs-colors { display: flex; flex-wrap: wrap; }
+.vs-colors button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.vs-colors i { width: 28px; height: 28px; border: 2px solid var(--line-strong); border-radius: 50%; }
+.vs-colors button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink); }
+.vs-go .btn { min-height: 52px; padding-inline: 10px; gap: 8px; justify-content: center; }
+.vs-go .btn svg { flex: none; }
+@media (min-width: 861px) {
+  .vs-new { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
+  .vs-side { position: sticky; top: 16px; }
+  .vs-preview { height: 340px; }
+  .vs-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+/* Telefonda önce liste gelir; tasarım seçilince kupa listenin üstünde görünür. Düğmeler altta sabittir. */
+@media (max-width: 860px) {
+  .vs-new { scroll-margin-top: 72px; }
+  .vs-side { order: -1; }
+  .vs-new.is-empty .vs-side { order: 1; }
+  .vs-new.is-empty .vs-side > :not(.vs-go) { display: none; }
+  .vs-preview { height: 220px; }
+}
+.vs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.vs-list li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+.vs-poster { display: block; height: 150px; background: var(--paper-2); }
+.vs-poster img { width: 100%; height: 100%; object-fit: cover; }
+.vs-list b, .vs-list small { display: block; overflow-wrap: anywhere; }
+.vs-list small { color: var(--ink-3); }
+.vs-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vs-actions .btn { min-height: 44px; }

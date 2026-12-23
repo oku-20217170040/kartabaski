@@ -207,7 +207,7 @@ export default function SiparisDetayPage({ params }: { params: { token: string }
         <section className="sip-lines sip-panel-baski" aria-label="Baskı bilgileri">
           {order.photosDeletedAt && <p className="adm-page-sub">Saklama süresi dolduğu için fotoğraflar silindi.</p>}
           {order.items.map((item, n) => (
-            <PrintCard key={`${item.productId}-${n}`} token={order.token} code={orderNo(order)} index={n} item={item} />
+            <PrintCard key={`${item.productId}-${n}`} token={order.token} code={orderNo(order)} index={n} item={item} phone={order.phone} />
           ))}
         </section>
       </div>

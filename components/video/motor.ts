@@ -1,0 +1,380 @@
+/**
+ * Video motoru: kurgunun `t` anındaki karesini verilen tuvale çizer. Önizleme, küçük resimler ve indirilen
+ * dosya aynı işlevi kullanır; bu yüzden ekranda ne görünüyorsa dosyada da odur.
+ * Sıra: zemin → arkadaki yazı → saydam WebGL kupalar → parçacıklar → yazı → geçiş → filigran.
+ */
+import * as THREE from 'three';
+import type { MugModel } from '@/lib/mug3d';
+import { mugPalette } from '@/lib/mug3d';
+import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
+import { Mug, buildMug } from '@/components/mug3d/kupa';
+import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
+import { CAST, LightId, Plan, sceneText } from '@/lib/video/model';
+import { Rhythm, beatAt, steadyRhythm } from '@/lib/video/ritim';
+import { Slot, slotAt, timeline } from '@/lib/video/zaman';
+import { Frame, poseOf } from '@/lib/video/hareket';
+import { Paint, drawBackground, drawParticles, noise } from './zemin';
+import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable } from './yazi';
+import { SIGN_COLORS, isSign } from '@/lib/video/imza';
+
+export interface MugSource {
+  model: MugModel;
+  color?: string;
+  /** Ürünün satıştaki renkleri (renk geçidi, halka, duvar). */
+  colors?: string[];
+  front: PrintContent;
+  /** Arka yüzde tasarım yoksa boş bırakılır. */
+  back?: PrintContent | null;
+}
+
+/** Çizime hazır kurgu. */
+export interface Cut { plan: Plan; rhythm: Rhythm; slots: Slot[]; font: VideoFont }
+
+export const makeCut = (plan: Plan, rhythm: Rhythm | null, font: VideoFont): Cut => {
+  const r = rhythm ?? steadyRhythm(plan.seconds);
+  return { plan, rhythm: r, slots: timeline(plan, r), font };
+};
+
+const SHEET = 1024;
+const VARIANT_SHEET = 640;
+const MAX_COLORS = 6;
+const LIGHTING: Record<LightId, { env: number; key: number; color: number; rim: number }> = {
+  studyo: { env: 1, key: 1.15, color: 0xfff4e4, rim: 0 },
+  sicak: { env: 0.86, key: 2, color: 0xffd9a8, rim: 4 },
+  gece: { env: 0.42, key: 0.7, color: 0xdfe6ff, rim: 26 },
+};
+
+interface Copy { root: THREE.Group; tilt: THREE.Group; turn: THREE.Object3D; shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> }
+
+export function createEngine() {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1);
+  renderer.setScissorTest(true);
+  const camera = new THREE.PerspectiveCamera(18, 1, 0.05, 120);
+  const scene = new THREE.Scene();
+  let unlight: (() => void) | null = null;
+  let studioKind: MugModel['studio'] | null = null;
+  let keyLight: THREE.DirectionalLight | null = null;
+  const rims = [-1, 1].map((side) => {
+    const light = new THREE.PointLight(0xffffff, 0, 0, 1.6);
+    light.position.set(side * 1.9, 1.1, -0.7);
+    scene.add(light);
+    return light;
+  });
+  const shade = shadowTexture();
+  // Kupa kadrajın dışındayken hiçbir şey çizilmezse tarayıcı tuvalde önceki kareyi bırakıyor; görünmez bir çizim bunu önler.
+  const touch = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  touch.frustumCulled = false;
+  scene.add(touch);
+
+  let model: MugModel | null = null;
+  let source: MugSource | null = null;
+  let colors: string[] = [];
+  /** Renk sırasına göre kurulmuş kupalar ve sahnedeki kopyaları. */
+  let mugs: (Mug | undefined)[] = [];
+  let copies: Copy[][] = [];
+  /** Kulbu yüklenmekte olan kupalar; hazır olunca `mugs`a girer. */
+  let pending = new Map<number, Promise<void>>();
+  let round = 0;
+  let job = 0;
+  let dead = false;
+
+  const clear = () => {
+    copies.flat().forEach((c) => {
+      scene.remove(c.root, c.shadow);
+      c.shadow.geometry.dispose(); c.shadow.material.dispose();
+    });
+    mugs.forEach((m) => m?.dispose());
+    mugs = []; copies = []; pending = new Map(); round += 1;
+  };
+
+  const paintMug = (mug: Mug, color: string) => {
+    if (!source) return;
+    const palette = mugPalette(source.model, color);
+    mug.setColors(palette);
+    for (const side of ['front', 'back'] as const) {
+      const content = side === 'front' ? source.front : source.back;
+      const print = mug.prints[side];
+      print.mesh.visible = Boolean(content);
+      if (!content) continue;
+      drawPrint(print.sheet, { ...content, base: palette.body });
+      print.texture.needsUpdate = true;
+    }
+  };
+  const fontsReady = async () => {
+    if (!source) return;
+    await Promise.all([source.front, source.back].map((c) => c && new Promise<void>((ok) => { whenFontReady(c.font, c.text, ok); })));
+  };
+
+  const need = async (index: number) => {
+    if (!model || mugs[index]) return;
+    const waiting = pending.get(index);
+    if (waiting) { await waiting; return; }
+    const mug = buildMug(model, renderer.capabilities.getMaxAnisotropy(), index ? VARIANT_SHEET : SHEET);
+    const mine = round;
+    // Kupa kulbuyla birlikte sahneye girer: yarım kupanın kopyası kulpsuz kalırdı.
+    const work = mug.ready.catch(() => undefined).then(() => {
+      if (dead || mine !== round || colors[index] === undefined) { mug.dispose(); if (mine === round) pending.delete(index); return; }
+      paintMug(mug, colors[index]);
+      copies[index] = [];
+      mugs[index] = mug;
+      pending.delete(index);
+    });
+    pending.set(index, work);
+    await work;
+  };
+
+  const copy = (index: number, nth: number): Copy => {
+    const list = copies[index];
+    while (list.length <= nth) {
+      const mug = mugs[index]!;
+      const turn = list.length ? mug.mug.clone(true) : mug.mug;
+      const tilt = new THREE.Group();
+      tilt.rotation.order = 'ZXY';
+      tilt.add(turn);
+      const root = new THREE.Group();
+      root.add(tilt);
+      const foot = Math.max(1.5, mug.size3d.left * 2.2);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(foot, foot), new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      scene.add(root, shadow);
+      list.push({ root, tilt, turn, shadow });
+    }
+    return list[nth];
+  };
+
+  const light = (id: LightId, a: string, b: string, dark = 0) => {
+    const l = LIGHTING[id];
+    scene.environmentIntensity = l.env * (1 - dark * 0.97);
+    if (keyLight) { keyLight.intensity = l.key * (1 - dark); keyLight.color.set(l.color); }
+    rims.forEach((r, i) => { r.intensity = l.rim + dark * 34; r.color.set(id === 'sicak' ? '#FFB45E' : i ? b : a); });
+  };
+
+  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number) => {
+    const size = renderer.getSize(new THREE.Vector2());
+    if (size.x < w || size.y < h) renderer.setSize(Math.max(size.x, w), Math.max(size.y, h), false);
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    copies.flat().forEach((c) => { c.root.visible = false; c.shadow.visible = false; });
+
+    const { top, right } = mugs[0]!.size3d;
+    const middle = top * (model!.saucer ? 0.36 : 0.47);
+    const used = new Map<number, number>();
+    for (const a of frame.actors) {
+      // Kurulmamış renk varsa ilk kupayla sürdürülür.
+      const want = a.mug % Math.max(1, colors.length);
+      const index = mugs[want] ? want : 0;
+      const nth = used.get(index) ?? 0;
+      used.set(index, nth + 1);
+      const c = copy(index, nth);
+      c.root.visible = true;
+      c.root.position.set(a.x, middle + a.y, a.z);
+      c.root.scale.setScalar(a.scale);
+      c.tilt.rotation.set(a.rx, 0, a.rz);
+      c.turn.position.y = -middle;
+      c.turn.rotation.y = a.turn;
+      const lift = a.y + middle * (1 - a.scale);
+      const dark = 0.62 * Math.max(0, 1 - Math.max(0, lift) * 1.3) * Math.max(0, 1 - Math.abs(a.rz) * 1.4) * (a.y < -0.05 ? 0 : 1);
+      c.shadow.visible = dark > 0.02;
+      c.shadow.material.opacity = dark;
+      c.shadow.position.set(a.x, -0.004, a.z);
+      c.shadow.scale.setScalar(a.scale * (1 + Math.max(0, lift) * 0.5));
+    }
+    mugs.forEach((m) => {
+      if (!m) return;
+      m.applyHeat(model!.finish === 'magic' ? frame.print : 1);
+      if (model!.finish !== 'magic') (['front', 'back'] as const).forEach((s) => { (m.prints[s].mesh.material as THREE.MeshPhysicalMaterial).opacity = frame.print; });
+    });
+
+    const cam = frame.camera;
+    camera.fov = cam.fov;
+    camera.aspect = w / h;
+    const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const halfHeight = cam.halfHeight ?? Math.max(0.56, top * 0.6 + (model!.saucer ? 0.2 : 0.1));
+    const halfWidth = cam.halfWidth ?? Math.max(0.72, right * 1.08, top * 0.45);
+    const distance = Math.max(halfHeight / (t * room), halfWidth / (t * camera.aspect)) / cam.zoom;
+    const x = cam.x; const y = middle + cam.y;
+    camera.position.set(x, y + Math.sin(cam.tilt) * distance, Math.cos(cam.tilt) * distance);
+    camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0);
+    camera.lookAt(x, y, 0);
+    camera.setViewOffset(w, h, 0, -shift * h, w, h);
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  };
+
+  /** Aynı yazı art arda sahnelerde sürüyorsa baştan oynatılmaz. */
+  const textRun = (cut: Cut, slot: Slot) => {
+    const same = (i: number) => {
+      const s = cut.slots[i]?.scene;
+      return s && s.text === slot.scene.text && s.place === slot.scene.place;
+    };
+    let a = slot.index; let b = slot.index;
+    while (same(a - 1)) a -= 1;
+    while (same(b + 1)) b += 1;
+    return { from: cut.slots[a].from, to: b === cut.slots.length - 1 ? Infinity : cut.slots[b].to };
+  };
+
+  /** `bare`: küçük resim (yazı, geçiş ve filigran yok). */
+  const render = (canvas: HTMLCanvasElement, cut: Cut, time: number, bare = false) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx || dead || !model || !source || !mugs[0]) return;
+    const { plan, rhythm } = cut;
+    const w = canvas.width; const h = canvas.height;
+    const t = Math.min(Math.max(0, time), plan.seconds - 1e-4);
+    const slot = slotAt(cut.slots, t);
+    const beat = beatAt(rhythm, t);
+    const sec = t - slot.from; const len = slot.to - slot.from;
+    const flip = plan.background.swap && slot.index % 2 === 1;
+    const a = flip ? plan.background.b : plan.background.a;
+    const b = flip ? plan.background.a : plan.background.b;
+    const ink = readable(plan.ink, a);
+    const sign = isSign(slot.scene);
+    const paint: Paint = { ctx, w, h, t, beat, power: plan.power, a, b, accent: plan.accent };
+
+    // Geçiş, sınırın iki yanına yayılır.
+    const next = cut.slots[slot.index + 1];
+    const entering = slot.index > 0 && sec < slot.to - t;
+    const wipe = sign || (next && isSign(next.scene) && !entering) ? SIGN_COLORS.sun : plan.accent;
+    const kind = bare ? 'kesme' : entering ? slot.scene.transition : next?.scene.transition ?? 'kesme';
+    const other = entering ? cut.slots[slot.index - 1] : next;
+    const reach = other ? Math.min(0.3, 0.45 * len, 0.45 * (other.to - other.from)) : 0;
+    /** -1 → 0 sınırdan önce, 0 → 1 sınırdan sonra; dışında null. */
+    const gap = entering ? sec : t - slot.to;
+    const cross = reach && kind !== 'kesme' && Math.abs(gap) < reach ? gap / reach : null;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.save();
+    if (cross !== null && kind === 'kaydir') {
+      ctx.fillStyle = wipe; ctx.fillRect(0, 0, w, h);
+      ctx.translate((cross < 0 ? -((1 + cross) ** 3) : (1 - cross) ** 3) * w, 0);
+    }
+    let k = 1;
+    if (plan.effects.zoom && !sign) k += 0.03 * beat.pulse * plan.power;
+    if (plan.effects.shake) k += 0.03;
+    if (cross !== null && kind === 'zoom') k *= 1 + 0.7 * (1 - Math.abs(cross)) ** 2;
+    if (k !== 1 && !bare) {
+      const push = plan.effects.shake ? beat.pulse * plan.power * Math.min(w, h) * 0.014 : 0;
+      ctx.translate(w / 2 + push * (noise(Math.floor(t * 30)) * 2 - 1), h / 2 + push * (noise(Math.floor(t * 30) + 99) * 2 - 1));
+      ctx.scale(k, k);
+      ctx.translate(-w / 2, -h / 2);
+    }
+
+    if (sign) drawSignField(ctx, w, h, sec);
+    else drawBackground(plan.background.kind, paint, mugs[0]!.prints.front.sheet);
+    const text = bare ? '' : sceneText(slot.scene, plan.name);
+    // Hook ve yakın çekim yazıları vurgu renginde kutudadır: kupanın üstüne gelse de okunur.
+    const close = slot.scene.place !== 'arka' && (slot.scene.move === 'detay' || slot.scene.move === 'kesit');
+    const boxed = plan.textStyle === 'kutu' || slot.scene.hook || close;
+    const words = () => {
+      const run = textRun(cut, slot);
+      drawText(ctx, w, h, cut.font, {
+        text, place: slot.scene.place, anim: slot.scene.anim, style: boxed ? 'kutu' : plan.textStyle, size: plan.textSize,
+        ink: boxed ? readable(plan.ink, plan.accent) : ink, accent: plan.accent, since: t - run.from + (slot.scene.hook && !run.from ? 0.3 : 0), left: run.to - t, beat, power: plan.power,
+      });
+    };
+    if (text && slot.scene.place === 'arka') words();
+    if (!bare && !sign) drawParticles(plan.particles, paint, false);
+
+    const aspect = w / h;
+    const { size3d } = mugs[0]!;
+    const cast = CAST[slot.scene.move];
+    const first = beatAt(rhythm, slot.from + 0.03).index;
+    const frame = poseOf(slot.scene.move, {
+      p: Math.min(1, sec / len), sec, len, beat, count: beat.index - first, power: plan.power, back: Boolean(source.back),
+      mugs: cast?.count ?? 1, aspect, half: size3d.right, height: size3d.top,
+    });
+    if (cast?.from === 'ayni') frame.actors.forEach((x) => { x.mug = 0; });
+    if (sign) light('studyo', plan.accent, b); else light(plan.light, plan.accent, b, frame.dark);
+    // Yazıya yer açılır: üstteyse kupa aşağı, alttaysa yukarı kayar.
+    const place = text ? slot.scene.place : null;
+    const wide = aspect > 0.75;
+    const shift = sign ? 0.07 : place === 'dev' ? (wide ? 0.13 : 0.1) : place === 'ust' ? (wide ? 0.085 : 0.035) : place === 'alt' ? (wide ? -0.085 : -0.05) : 0;
+    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92);
+    const gl = renderer.domElement;
+    ctx.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
+
+    if (!bare && !sign) drawParticles(plan.particles, paint, true);
+    if (sign) drawSignText(ctx, w, h, sec);
+    if (text && slot.scene.place !== 'arka') words();
+    ctx.restore();
+    if (bare) return;
+
+    if (plan.effects.vignette && !sign) {
+      const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.hypot(w, h) * 0.56);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+    if (plan.effects.flash && !sign) {
+      // Yalnız ölçü başında ve hafif: hızlı yanıp sönme göz yorar.
+      const bar = rhythm.bars.filter((x) => x <= t).pop();
+      if (bar !== undefined) { ctx.fillStyle = `rgba(255,255,255,${0.2 * plan.power * Math.exp(-(t - bar) * 8)})`; ctx.fillRect(0, 0, w, h); }
+    }
+    if (cross !== null) {
+      const near = 1 - Math.abs(cross);
+      if (kind === 'flas' && cross >= 0) { ctx.fillStyle = `rgba(255,255,255,${0.8 * near ** 2})`; ctx.fillRect(0, 0, w, h); }
+      if (kind === 'karart') { ctx.fillStyle = `rgba(0,0,0,${near})`; ctx.fillRect(0, 0, w, h); }
+      if (kind === 'silme') {
+        ctx.fillStyle = wipe;
+        const x = Math.sign(cross) * Math.abs(cross) ** 1.6 * w * 1.2;
+        ctx.beginPath(); ctx.moveTo(x - w * 0.14, 0); ctx.lineTo(x + w * 1.14, 0); ctx.lineTo(x + w * 1.02, h); ctx.lineTo(x - w * 0.02 - w * 0.14, h); ctx.closePath(); ctx.fill();
+      }
+      if (kind === 'daire') {
+        const r = Math.hypot(w, h) / 2;
+        ctx.fillStyle = wipe; ctx.beginPath();
+        if (cross < 0) ctx.arc(w / 2, h / 2, r * (1 + cross), 0, Math.PI * 2);
+        else { ctx.rect(0, 0, w, h); ctx.arc(w / 2, h / 2, r * cross, 0, Math.PI * 2, true); }
+        ctx.fill();
+      }
+    }
+    // İmzada site adı zaten iri yazılıdır.
+    if (plan.watermark.on && !sign) drawWatermark(ctx, w, h, plan.watermark.place);
+  };
+
+  return {
+    /** Kupayı kurar ya da (aynı ürünse) yalnız baskısını ve rengini yeniler. */
+    async load(next: MugSource): Promise<void> {
+      const current = ++job;
+      const color = next.color || next.model.defaultColor || '';
+      const rest = next.model.finish === 'magic' ? [] : (next.colors ?? []).filter((c) => c !== color);
+      const list = [color, ...rest].slice(0, MAX_COLORS);
+      const same = model === next.model;
+      source = next;
+      if (!same) {
+        clear();
+        model = next.model;
+        if (studioKind !== (next.model.studio ?? undefined) || !unlight) {
+          unlight?.();
+          if (keyLight) scene.remove(keyLight);
+          unlight = lightStudio(renderer, scene, next.model.studio);
+          studioKind = next.model.studio;
+          keyLight = scene.children.find((o): o is THREE.DirectionalLight => o instanceof THREE.DirectionalLight) ?? null;
+        }
+      }
+      colors = list;
+      await fontsReady();
+      if (current !== job || dead) return;
+      mugs.forEach((m, i) => { if (m && colors[i] !== undefined) paintMug(m, colors[i]); });
+      await need(0);
+    },
+    /** Kurgudaki çok kupalı hareketlerin renklerini hazırlar. */
+    async prepare(plan: Pick<Plan, 'scenes'>): Promise<boolean> {
+      const count = Math.max(1, ...plan.scenes.map((s) => { const c = CAST[s.move]; return c?.from === 'renk' ? c.count : 1; }));
+      let added = false;
+      for (let i = 1; i < Math.min(count, colors.length); i += 1) {
+        if (dead) return false;
+        if (!mugs[i]) { added = true; await need(i); }
+      }
+      return added;
+    },
+    render,
+    /** Ön yüz baskısının tuvali (oto mod baskın rengi buradan okur). */
+    sheet: () => mugs[0]?.prints.front.sheet ?? null,
+    dispose() {
+      dead = true; job += 1;
+      clear(); unlight?.(); shade.dispose(); touch.geometry.dispose(); touch.material.dispose(); renderer.dispose(); renderer.forceContextLoss();
+    },
+  };
+}
+
+export type Engine = ReturnType<typeof createEngine>;

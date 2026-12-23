@@ -32,6 +32,7 @@ import {
   PHOTO_TTL_MS, Proof, Shipping, UPLOAD_TTL_MS, appendImage, canAddImage, canReplyProof, makeOrderCode, orderImageIds, orderPdfIds, uploadsComplete,
 } from './siparis-types';
 import type { TalepStatus } from './talep-status';
+import { deleteOrderVideos } from './video-admin';
 
 // Firestore kuralları bu koleksiyona istemciden erişime izin vermez; yalnızca Admin SDK kullanır.
 const COL = 'siparis_talepleri';
@@ -280,6 +281,7 @@ export async function completeOrder(token: string): Promise<{ order: OrderReques
 export async function deleteOrderRequest(token: string): Promise<void> {
   const order = await getOrderRequest(token);
   if (!order) return;
+  await deleteOrderVideos(token);
   await deletePrivate(orderImageIds(order));
   await deletePrivate(orderPdfIds(order), 'raw');
   await ref(token).delete();
@@ -293,6 +295,15 @@ export async function listOrderRequests(): Promise<OrderRequest[]> {
     .map((d) => parse(d.id, d.data()))
     .filter((o): o is OrderRequest => o !== null && o.status !== 'yukleniyor')
     .map(ensureCode));
+}
+
+/** Video stüdyosundaki sipariş seçimi: `before` anından eski `count` sipariş (kota için küçük sayfalar). */
+export async function listOrderPage(before: number | null, count = 18): Promise<{ orders: OrderRequest[]; next: number | null }> {
+  const newest = adminDb.collection(COL).orderBy('createdAt', 'desc');
+  const snap = await (before ? newest.startAfter(before) : newest).limit(count).get();
+  const orders = snap.docs.map((d) => parse(d.id, d.data())).filter((o): o is OrderRequest => o !== null);
+  const last = Number(snap.docs[snap.docs.length - 1]?.data().createdAt);
+  return { orders: orders.filter((o) => o.status !== 'yukleniyor'), next: snap.size === count && last ? last : null };
 }
 
 export async function countNewOrderRequests(): Promise<number> {
@@ -458,6 +469,8 @@ export async function cleanupOrderRequests(limit = 20): Promise<{ abandoned: num
   for (const d of stale) {
     const order = parse(d.id, d.data());
     if (!order) continue;
+    // Videosu silinemeyen sipariş işaretlenmez, bir sonraki temizlikte yeniden denenir.
+    try { await deleteOrderVideos(d.id); } catch (e) { console.warn('[siparis] video silinemedi', e); continue; }
     await deletePrivate(orderImageIds(order));
     await deletePrivate(orderPdfIds(order), 'raw');
     const items = (d.data().items as Record<string, unknown>[]).map(({ preview: _p, ...i }) => ({

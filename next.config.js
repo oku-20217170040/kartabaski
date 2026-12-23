@@ -35,7 +35,7 @@ const nextConfig = {
       },
       // Adresi gizli sayfalardan çıkışta yol gönderilmez: sonraki sayfadaki Pixel yönlendiren adresi okur.
       // Aynı başlık iki kez eşleşirse sonraki geçerlidir.
-      ...['/siparis/:path*', '/yorum/:path*'].map((source) => ({
+      ...['/siparis/:path*', '/yorum/:path*', '/video/:path*'].map((source) => ({
         source,
         headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
       })),

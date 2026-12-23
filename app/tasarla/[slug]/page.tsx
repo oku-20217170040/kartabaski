@@ -11,6 +11,8 @@ import { SHARE_TOKEN_RE } from '@/lib/paylasim-turleri';
 import DesignEditor from './DesignEditor';
 import { getStandardTiers } from '@/lib/indirim-ayar';
 import { tiersFor } from '@/lib/indirim';
+import { getProducts } from '@/lib/hero-veri';
+import { mugChoices } from '@/lib/hero-kupalar';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,12 +42,19 @@ async function findProduct(slug: string): Promise<Product | null> {
 const shortId = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : undefined);
 
 export default async function TasarlaPage({ params, searchParams }: Props) {
-  const [product, designs, popular, standard] = await Promise.all([findProduct(params.slug), readyTemplates(), popularTemplates(), getStandardTiers()]);
+  const [product, designs, popular, standard, all] = await Promise.all([
+    findProduct(params.slug), readyTemplates(), popularTemplates(), getStandardTiers(),
+    // Kupa listesi gelmezse yalnız kupa değiştirme bölümü görünmez.
+    getProducts().catch(() => []),
+  ]);
   if (!product || !getActive(product)) notFound();
 
   return (
     <main id="icerik">
       <DesignEditor
+        // Başka kupaya geçince ekran baştan kurulur, tasarım devirle gelir.
+        key={params.slug}
+        mugs={mugChoices(all)}
         // Firestore tarih nesneleri istemciye düz veri olarak geçsin.
         product={JSON.parse(JSON.stringify({ ...product, discountTiers: tiersFor(product, standard) }))}
         initialColor={searchParams.renk}

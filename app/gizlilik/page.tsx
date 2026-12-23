@@ -67,8 +67,10 @@ export default function GizlilikPage() {
             <h2>Ne kadar saklıyoruz?</h2>
             <ul>
               <li>Sipariş oluşturulana kadar fotoğraflarınız yalnızca kendi cihazınızda durur.</li>
+              <li>Tasarım ekranında yaptığınız video ve eklediğiniz müzik de cihazınızda işlenir, sunucuya gönderilmez.</li>
               <li>Yüklemesi yarım kalan siparişler 1 gün sonra silinir.</li>
               <li>Tamamlanan ya da iptal edilen siparişlerin fotoğrafları ve ödeme dekontları 30 gün sonra silinir.</li>
+              <li>Tasarımınızdan sizin için video hazırlarsak yalnız bağlantısını bilen izleyebilir; fotoğraflarınızla birlikte silinir.</li>
               <li>Sipariş ve muhasebe bilgileri yasal saklama süreleri boyunca tutulabilir.</li>
             </ul>
             <h2>Haklarınız</h2>

@@ -91,6 +91,9 @@
 .prn-proof img { display: block; width: min(100%, 560px); height: auto; background: var(--paper-2); border-radius: var(--radius); }
 .prn-proof-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .prn-proof .btn { min-height: 44px; }
+.prn-video { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.prn-video .btn { position: relative; min-height: 48px; }
+.prn-video small { flex: 1 1 200px; color: var(--ink-3); font-size: 13px; }
 .prn-3d { display: grid; justify-items: center; min-width: 0; }
 .prn-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .admin-layout .prn-side h3 { margin: 6px 0 0; padding: 12px 0 0; border-top: 3px solid var(--ink); font-size: 17px; font-weight: 800; }

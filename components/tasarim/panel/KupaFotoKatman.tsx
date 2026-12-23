@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReadyDesign } from '@/lib/cart-types';
+import type { MugChoice } from '@/lib/hero-kupalar';
+import { cloudinaryThumb } from '@/lib/format';
 import { cartImageSrc } from '@/lib/cart-products';
 import type { Photo } from '@/lib/tasarim/belge';
 import { Collage } from '@/lib/tasarim/kolaj';
@@ -11,6 +13,14 @@ import Kucuk, { useThumbSources } from '../Kucuk';
 import { IBehind, IClose, IFront, ITrash, IUpload, MugGlyph } from '../ikonlar';
 
 interface MugProps {
+  mugs: MugChoice[];
+  /** Tasarım yüklenirken ya da kaydedilirken kupa değişmez. */
+  wait: boolean;
+  slug: string;
+  /** Tasarımla birlikte başka kupaya geçer. */
+  onMug: (mug: MugChoice) => void;
+  /** Geçilen kupa (hazırlanırken). */
+  going: string;
   colors: { name: string; hex: string; soldOut?: boolean }[];
   color: string;
   onColor: (name: string) => void;
@@ -21,7 +31,7 @@ interface MugProps {
 }
 
 /** Kupa rengi yuvarlaklarla, tek / iki yüz kupa çizimiyle seçilir. */
-export function KupaPaneli({ colors, color, onColor, twoSided, onSides, ready, onRemoveReady }: MugProps) {
+export function KupaPaneli({ mugs, slug, onMug, going, wait, colors, color, onColor, twoSided, onSides, ready, onRemoveReady }: MugProps) {
   const same = (a: string, b: string) => a.toLocaleLowerCase('tr-TR') === b.toLocaleLowerCase('tr-TR');
   return (
     <>
@@ -58,6 +68,25 @@ export function KupaPaneli({ colors, color, onColor, twoSided, onSides, ready, o
             <b>{ready.name}</b>
             <button type="button" className="std-icon-btn is-boxed" onClick={onRemoveReady} aria-label="Hazır deseni kaldır"><IClose /></button>
           </div>
+        </>
+      )}
+
+      {mugs.length > 1 && (
+        <>
+          <h3 className="std-sub">Kupa çeşidi</h3>
+          <div className="std-mugs" role="group" aria-label="Kupa çeşidi">
+            {mugs.map((m) => (
+              <button key={m.slug} type="button" aria-pressed={m.slug === slug} aria-busy={going === m.slug || undefined} disabled={wait || Boolean(going)} onClick={() => { if (m.slug !== slug) onMug(m); }}>
+                {m.image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={cloudinaryThumb(m.image)} alt="" loading="lazy" />
+                  : <MugGlyph face="front" size={52} />}
+                <span>{m.title}</span>
+                <small>{going === m.slug ? 'Geçiliyor…' : m.price}</small>
+              </button>
+            ))}
+          </div>
+          <p className="std-note">Başka kupaya dokunun: yazılarınız ve fotoğraflarınız onunla birlikte gelir.</p>
         </>
       )}
     </>

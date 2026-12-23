@@ -1,16 +1,17 @@
-// Ana sayfa vitrinindeki yazı ve fotoğrafın tasarım ekranına aktarılması (testli).
+// Tasarımın ekranlar arasında taşınması: ana sayfa vitrininden ya da başka bir kupanın tasarım ekranından (testli).
 // Bilgi sekmede bir kez okunmak üzere durur; fotoğrafın kendisi IndexedDB'dedir.
 import type { DesignSide } from '../cart-types';
 import { Placement, clampPlacement } from '../photo-layout';
 import { DecoratedStyle, isDecorated, styleLayers } from '../vitrin-stil';
 import { Layer, parseLayers } from './model';
+import { type DraftSide, parseSide as parseDraftSide } from './taslak';
 
 const KEY = 'kartabaski-vitrin-devir';
 export const HANDOFF_TTL_MS = 10 * 60_000;
 const FILE_ID = /^[A-Za-z0-9-]{1,64}$/;
 
-/** Vitrin penceresinde yerleştirilen bir yüz. */
-export interface HandSide { photos: string[]; layers: Layer[] }
+/** Yerleştirilmiş bir yüz; kupa değiştirilince hazır desen ve boş fotoğraf yerleri de gelir. */
+export interface HandSide extends Pick<DraftSide, 'ready' | 'slots'> { photos: string[]; layers: Layer[] }
 
 export interface Handoff {
   slug: string;
@@ -22,6 +23,8 @@ export interface Handoff {
   photo?: string;
   placement?: Placement;
   removeBg?: boolean;
+  /** Başka bir kupadan geçildiyse: adet ve not da taşınır. */
+  moved?: { qty: number; note: string; needsDesign: boolean; inCart: boolean };
   /** Fotoğraf cihaza yazılamadı: ekran yeniden ister. */
   photoLost?: boolean;
   at: number;
@@ -32,7 +35,8 @@ function parseSide(input: unknown): HandSide | undefined {
   const layers = parseLayers(d?.layers);
   if (!layers || !Array.isArray(d?.photos)) return undefined;
   if (!d.photos.every((p): p is string => typeof p === 'string' && FILE_ID.test(p))) return undefined;
-  return { photos: d.photos.slice(0, 8), layers };
+  const { ready, slots } = parseDraftSide(input);
+  return { photos: d.photos.slice(0, 8), layers, ...(ready ? { ready } : {}), ...(slots ? { slots } : {}) };
 }
 
 /** Bu kupaya ait, yeni ve içi dolu bir aktarım varsa döner. */
@@ -46,9 +50,10 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
     const given = d.sides as { front?: unknown; back?: unknown } | undefined;
     const front = parseSide(given?.front);
     const back = parseSide(given?.back);
-    const sides = front && (front.layers.length || back?.layers.length) ? { front, ...(back ? { back } : {}) } : undefined;
-    if (!text && !photo && !sides && d.photoLost !== true) return null;
+    const sides = front && (front.layers.length || front.slots || back?.layers.length) ? { front, ...(back ? { back } : {}) } : undefined;
     const p = d.placement as Placement | undefined;
+    const m = d.moved && typeof d.moved === 'object' ? d.moved as NonNullable<Handoff['moved']> : undefined;
+    if (!text && !photo && !sides && !m && d.photoLost !== true) return null;
     const placed = p && [p.x, p.y, p.scale, p.rotate].every((n) => Number.isFinite(n));
     return {
       slug,
@@ -57,6 +62,7 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
       ...(!photo && !sides && text && isDecorated(d.style) ? { style: d.style } : {}),
       ...(sides ? { sides } : {}),
       ...(photo ? { photo, ...(placed ? { placement: clampPlacement(p) } : {}), ...(d.removeBg === true ? { removeBg: true } : {}) } : {}),
+      ...(m ? { moved: { qty: Number(m.qty) || 1, note: String(m.note ?? ''), needsDesign: m.needsDesign === true, inCart: m.inCart === true } } : {}),
       ...(d.photoLost === true ? { photoLost: true } : {}),
       at: d.at,
     };
@@ -66,7 +72,7 @@ export function parseHandoff(raw: string | null, slug: string, now = Date.now())
 }
 
 /** Tasarım ekranının beklediği yüz kaydı. */
-export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg'> => (h.sides
+export const handoffSide = (h: Handoff): Pick<DesignSide, 'photos' | 'layers' | 'text' | 'font' | 'placement' | 'removeBg' | 'ready'> => (h.sides
   ? h.sides.front
   : h.style
   ? { photos: [], layers: styleLayers(h.style, h.text) }
