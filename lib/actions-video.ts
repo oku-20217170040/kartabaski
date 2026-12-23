@@ -1,6 +1,7 @@
 'use server';
 
 import { requireAdmin } from './require-admin';
+import { popularTemplates } from './sablon-populer';
 import { readyTemplates, type ReadyTemplate } from './hazir-tasarimlar';
 import { getProducts } from './hero-veri';
 import { heroKupalar } from './hero-kupalar';
@@ -15,7 +16,7 @@ import {
 } from './video-admin';
 
 export interface VideoMug { slug: string; title: string; model: MugModelId; colors: string[]; image: string }
-export interface VideoPageData { mugs: VideoMug[]; designs: ReadyTemplate[]; videos: SavedVideo[] }
+export interface VideoPageData { mugs: VideoMug[]; designs: ReadyTemplate[]; popular: string[]; videos: SavedVideo[] }
 
 /** Video yapılabilecek bir sipariş satırı. */
 export interface OrderDesign { token: string; no: string; name: string; phone: string; createdAt: number; line: number; item: OrderLine; /** Fotoğrafı ya da PDF'i artık yok (saklama süresi doldu). */ gone: boolean }
@@ -34,10 +35,11 @@ export async function listOrderDesignsAction(before: number | null): Promise<{ d
 
 export async function getVideoPageAction(): Promise<VideoPageData> {
   await requireAdmin();
-  const [products, designs, videos] = await Promise.all([getProducts(), readyTemplates(), listVideos()]);
+  const [products, designs, popular, videos] = await Promise.all([getProducts(), readyTemplates(), popularTemplates(), listVideos()]);
   return {
     mugs: heroKupalar(products, []).map((k) => ({ slug: k.slug, title: k.title, model: k.model, colors: k.colors, image: k.product.images?.[0] ?? '' })),
     designs,
+    popular,
     videos,
   };
 }

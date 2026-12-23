@@ -11,6 +11,7 @@ import { VideoPageData, deleteVideoAction, getVideoPageAction, listVideosAction 
 import { formatDuration, videoPosterUrl } from '@/lib/social-video-utils';
 import { savedVideoUrl, videoPageUrl } from '@/lib/video/kayitli';
 import YeniVideo from './YeniVideo';
+import '@/components/tasarim/studyo.css';
 import './video-sayfasi.css';
 
 export default function VideoAdminPage() {

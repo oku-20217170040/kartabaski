@@ -7,7 +7,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **Neden:** Sahibi siparişlerdeki müşteri tasarımlarının stüdyoya çekilmesini ve videonun müşteriye gönderilebilmesini, eklenen müziğe göre kendiliğinden kurulan videoyu, daha çok şablonu, daha kullanışlı bir video sayfasını ve tasarım ekranında başka kupaya geçmeyi istedi.
 
 **Ne:**
-- `/admin/video`: "Müşteri tasarımları" (arama, küçük resim, eski siparişler) ve "Kendi tasarımım"; canlı 3B önizleme, "Oto video" / "Kendim yapayım". Siparişten gelen videoda WhatsApp mesajı o müşteri için hazır gelir, gönderen yöneticidir.
+- `/admin/video`: "Müşteri tasarımları" (arama, küçük resim, eski siparişler) ve "Kendi tasarımım"; ikincisinde ön ve arka yüz ayrı hazırlanır (ön yüz arkaya kopyalanabilir) ve müşterinin gördüğü şablon galerisinin aynısı (`SablonPaneli`) kullanılır, şablonun yazıları orada değiştirilir; canlı 3B önizleme, "Oto video" / "Kendim yapayım". Siparişten gelen videoda WhatsApp mesajı o müşteri için hazır gelir, gönderen yöneticidir.
 - Sipariş ayrıntısında "Bu tasarımdan video yap" kartın üstünde; tasarım PDF ise dosya tarayıcıda açılıp kupaya giydirilir.
 - "Müziğe göre kur": sahne, hareket ve uzunluk müziğin vuruş ve enerjisinden çıkar; panelde ve müşteride var, kendi müziğini ekleyince kendiliğinden çalışır (kapatılabilir). Müzik yerine video dosyası da seçilir, yalnız sesi alınır.
 - 20 yeni şablon (39), 8 hareket, 5 zemin, 5 hook; şablonlarda tür süzgeci.
