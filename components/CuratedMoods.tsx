@@ -8,6 +8,11 @@ export interface CuratedMoodsProps {
   activeMood: MoodId | null;
   totalActiveCount: number;
   onSelectMood: (mood: MoodId | null) => void;
+  title: string;
+  /** Başlığın altındaki Tümü / Kupalar / Hediyelikler seçimi. */
+  children?: React.ReactNode;
+  /** Yalnız hediyelik gösterilirken kupa koleksiyonları gizlenir. */
+  hideTabs?: boolean;
 }
 
 /** Katalog başlığı ve koleksiyon sekmeleri. */
@@ -16,15 +21,20 @@ export function CuratedMoods({
   activeMood,
   totalActiveCount,
   onSelectMood,
+  title,
+  children,
+  hideTabs = false,
 }: CuratedMoodsProps) {
   return (
     <>
       <div className="catalog-head">
-        <h2 id="urunler-baslik" className="h2">Hangi kupaya basalım?</h2>
+        <h2 id="urunler-baslik" className="h2">{title}</h2>
         <Link href="/kategoriler" className="text-link">Kategorilere göre bakın</Link>
       </div>
 
-      <div className="mood-tabs" role="group" aria-label="Koleksiyonlar">
+      {children}
+
+      {!hideTabs && <div className="mood-tabs" role="group" aria-label="Koleksiyonlar">
         <button type="button" className="mood-tab" aria-pressed={activeMood === null} onClick={() => onSelectMood(null)}>
           Hepsi <sup>{totalActiveCount}</sup>
         </button>
@@ -39,7 +49,7 @@ export function CuratedMoods({
             {m.title} <sup>{m.count}</sup>
           </button>
         ))}
-      </div>
+      </div>}
     </>
   );
 }

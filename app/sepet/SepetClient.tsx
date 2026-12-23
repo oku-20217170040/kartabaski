@@ -58,7 +58,7 @@ function designSummary(item: CartItem): string[] {
   return parts.length || item.pdfs?.length ? parts : ['Tasarım eklenmedi'];
 }
 
-export default function SepetClient({ freeOver }: { freeOver: number }) {
+export default function SepetClient({ freeOver, giftWrap }: { freeOver: number; giftWrap: boolean }) {
   const router = useRouter();
   const { items, ready, save, remove, setQty } = useCart();
   const [info, setInfo] = useState<CartProductInfo[]>([]);
@@ -335,6 +335,18 @@ export default function SepetClient({ freeOver }: { freeOver: number }) {
 
           <label className="cart-label" htmlFor="c-note">Sipariş notu <span>(isteğe bağlı)</span></label>
           <textarea id="c-note" className="cart-input" rows={3} maxLength={500} placeholder="Teslim tarihi, özel isteğiniz vb." value={form.note} onChange={(e) => set('note', e.target.value)} />
+
+          <fieldset className="cart-gift">
+            <legend>Hediye mi gönderiyorsunuz?</legend>
+            {giftWrap && (
+              <label className="cart-consent">
+                <input type="checkbox" checked={form.giftWrap} onChange={(e) => patch({ giftWrap: e.target.checked })} />
+                <span>Hediye paketi yapın (ücretsiz)</span>
+              </label>
+            )}
+            <label className="cart-label" htmlFor="c-gift">Hediye notu <span>(isteğe bağlı, pakete kart olarak koyarız)</span></label>
+            <textarea id="c-gift" className="cart-input" rows={2} maxLength={200} placeholder="İyi ki varsın…" value={form.giftNote} onChange={(e) => set('giftNote', e.target.value)} />
+          </fieldset>
 
           <label className="cart-consent">
             <input id="c-kvkk" type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />

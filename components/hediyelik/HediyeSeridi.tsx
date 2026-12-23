@@ -1,24 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import SepeteEkle from './SepeteEkle';
-import { giftHref, giftProductId, type GiftSuggestion } from '@/lib/hediyelik';
+import { useHediyeler } from './useHediyeler';
+import { giftHref, giftProductId } from '@/lib/hediyelik';
 import { useCart } from '@/lib/cart-context';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 
 /** Hediyelik önerisi: sayfa önbelleğini bozmamak için tarayıcıda yüklenir; ürün yoksa hiç görünmez. */
-export default function HediyeSeridi({ title = 'Yanına bir hediyelik ekleyin', hideInCart = false }: { title?: string; hideInCart?: boolean }) {
-  const [gifts, setGifts] = useState<GiftSuggestion[]>([]);
+export default function HediyeSeridi({ title = 'Yanına bir hediyelik ekleyin', hideInCart = false, exclude }: { title?: string; hideInCart?: boolean; exclude?: string }) {
+  const gifts = useHediyeler();
   const { items } = useCart();
-  useEffect(() => {
-    fetch('/api/hediyelik/oneri')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setGifts(d?.gifts ?? []))
-      .catch(() => {});
-  }, []);
-  const shown = gifts.filter((g) => !hideInCart || !items.some((i) => i.productId === giftProductId(g.id))).slice(0, 4);
+  const shown = gifts.filter((g) => g.id !== exclude && (!hideInCart || !items.some((i) => i.productId === giftProductId(g.id)))).slice(0, 4);
   if (!shown.length) return null;
   return (
     <section className="hediye-serit" aria-label={title}>

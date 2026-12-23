@@ -35,6 +35,45 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Açık kalanlar:** Canlı veritabanına yazmamak için videoyu kaydetme, müşteri bağlantısı ve sosyal medyaya devretme gerçek kayıtla denenmedi; panel sayfası girişli denenmedi. iPhone / Safari ve gerçek telefon denenmedi. Müşteri filigranı arayüzden kapanmaz, fakat video tarayıcıda üretildiği için teknik bilgisi olan biri aşabilir. Yayına alınmadı: sahibinin onayı bekleniyor.
 
+## 16 Aralık 2026: Hediyelik sitenin parçası oldu; hediye notu ve paketi
+
+**Neden:** Sahibi hediyeliklerin sitenin dışında ayrı bir köşe gibi değil, parçası gibi durmasını istedi ve kararları bize bıraktı.
+
+**Ne / nasıl:** Ana listede kupalarla birlikte (her üç kupadan sonra bir hediyelik) ve "Tümü / Kupalar / Hediyelikler" seçimi; kategorilerde karo; kupa sayfasında "Yanına ekleyin" satırları (eski alt şeritler kalktı); hediyelik sayfasında kupalar ve diğer hediyelikler. Sepette hediye notu (herkese açık) ve ücretsiz hediye paketi (Panel > İndirim ve Kâr'dan açılana kadar görünmez). Not ve paket siparişe, Telegram kartına ve Makine işine yazılır. Hazır set yapılmadı: set fiyatı sahibinin kararı.
+
+**Doğrulama:** Jest, tür denetimi (uygulama dosyaları), derleme; örnek ürünlerle yerelde 375 px ekranda ana liste, kupa sayfası, hediyelik sayfası ve sepete bakıldı; bağımsız alt ajan incelemesi ve bulgularının düzeltilmesi (düzeltmeler ikinci kez incelenmedi). Deneme siparişi oluşturulmadı.
+
+**Açık:** Paket malzemesi hazır olunca seçenek panelden açılacak. "Son eklenenler" sıralaması hediyelikleri tarihe göre dizmiyor. Hediyelik bölümü hâlâ kapalı ve mal alınmadı.
+
+## 16 Aralık 2026: Hediyelik rakip araştırması (kod değişmedi)
+
+**Neden:** Sahibi hazır hediyelikte rakiplerin nerede, nasıl sattığını ve sitelerinin nasıl olduğunu sordu (ilk soru kupayı da kapsıyordu; asıl sorulan hediyelik).
+
+**Ne / nasıl:** Rakip siteleri telefon genişliğinde açılıp ekran görüntüsü ve metni alındı; Trendyol'da ürün bazında arama yapıldı. Rapor özel sayfa olarak yayınlandı: https://claude.ai/artifact/RVT7cLC5MYW9HWVRHEac4r (karşılaştırma tabloları, artı/eksi, sıralı öneriler, sonda kısa kupa eki).
+
+**Başlıca sonuç:** Rakipler tek ürün yerine kutu ve set satıyor, hediye notu/paketi sunuyor. Bizde eksik olanlar: alınmış stok, hazır set, not/paket seçeneği, kendi fotoğraflarımız, kart ödemesi.
+
+**Doğrulama:** Ayrı bir alt ajan sayıları kaydedilen sayfalar ve canlı aramayla karşılaştırdı; bulduğu hatalar düzeltildi (düzeltilmiş hali ikinci kez denetlenmedi). Bizim hediyelik sayfaları açılmadı, koddan okundu.
+
+**Açık:** Öneriler için karar sahibinde. Araştırmada fark edilen: `app/layout.tsx` yapısal verisinde kartla ödeme varmış gibi yazıyor (düzeltilmedi).
+
+## 15 Aralık 2026: Hediyelik yönetimi panele taşındı, deneme tarayıcısına 3B açılış
+
+**Ek (aynı gün):** Açılıştaki üç nesne gerçek zamanlı üç boyuttan çıkarılıp Blender Cycles ile fotogerçekçi çevirmeli karelere çevrildi (`tools/hediye-model/render.py`, çalıştırma satırı dosya başında): cam kubbeli kar küresi (gerçek kırılma), altın kutuda balmumu mum (tarçın, yıldız anason, portakal dilimi), gerçek tüylü kapibara peluş. Her tür 32 kare, 640 px, `public/hediye/<tür>/NN.webp`. Oynatıcı `components/hero/HediyeSahne.tsx`: sürükleyince kareler arasında döner; mum alevi ışıması ve küredeki düşen kar tarayıcıda çizilir (konumlar `hediye-meta.ts`, `HEDIYE_META=1` ile üretilir). Bilgisayarda ekran kartı hızlandırması yok, tam render yaklaşık bir saat sürer. Eski GLB/üç.js nesneleri kaldırıldı.
+
+**Ek (kesintisiz dönüş):** Oynatıcı komşu iki kareyi karıştırarak akıcı döner (adım adım değil); kar küresi ve mum yavaşça tam tur, peluş iki yana sallanır. Mumda kapak ve süsler kutunun etrafına alındı, dönüş tam kutu ekseninde; kar küresinde yalnız içindeki manzara döner (kaide, cam ve zemin sabit, `render.py` içinde). Peluş ve mum oynatıcıda yakınlaştırılır (`GIFT_ZOOM`). Yarım kalan render için `HEDIYE_START=<kare>` ortam değişkeni eklendi. Doğrulama: tarayıcıda üç nesne de her ölçümde farklı kare çiziyor, kenarda kesik yok. Açık kalan: telefon genişliğinde ve gerçek yönetici girişiyle denenmedi.
+
+**Neden:** Sahibi hediyelik yönetiminin panelin içinde (yalnız gizli bağlantıyı açan tarayıcıda) olmasını, telefonda ve masaüstünde kolay kullanılmasını ve ana sayfada sitenin yalnız kupa satmadığının anlaşılmasını istedi.
+
+**Ne / nasıl:**
+- Yan menüde Katalog grubunda Stok'un altına "Hediyelik" (Deneme) bağlantısı; yalnız `karta-deneme-gorunum` çerezi olan tarayıcıda görünür (`adminGroupsFor`, `lib/admin-nav.ts`). Sayfa `/admin/hediyelik` sunucuda `isTrial()` ile ayrıca korunur (çerez yetki vermez); eski `/deneme/panel` oraya yönlenir.
+- Sayfa yeniden yapıldı: bölümü açıp kapatan anahtar, özet kutuları (ürün, satışta, planlanan alım, ortalama kâr payı), arama ve süzgeçler (Hepsi / Satışta / Satışta değil / Az kalan), masaüstünde satır, telefonda kart; satırdan tek dokunuşla "Satışta" anahtarı (`setGiftActiveAction`); düzenleme masaüstünde sağdan çekmece, telefonda alttan açılan sayfa, kâr canlı hesaplanır, kaydet düğmesi sabit, fotoğrafta "kapak yap". Kurallar `lib/hediyelik-panel.ts` (testli), stil `app/admin/hediyelik.css`.
+- Ana sayfa: deneme çerezli tarayıcıda hero'nun yerine "seçmeli sahne" geçer (`components/hero/DenemeHero*.tsx`): kupa, kar küresi, mum, peluş çipleri; ortadaki nesne three.js ile döner, parmakla çevrilir. Kar küresi, mum ve peluş kodla üretilmiş basit biçimlerdir (`components/mug3d/hediye-nesneler.ts`; Blender bu oturumda bağlanmadı, ileride Blender modelleriyle değiştirilebilir). Çipler `/api/hediyelik/oneri` verisinden ad kuralıyla seçilir (`lib/hediyelik-vitrin.ts`). Herkes için sayfa aynı ve önbellekli kalır; değişim tarayıcıda çerezle olur. Altta "aşağıda kupalar" şeridi aynı.
+
+**Doğrulama:** Jest 1088 geçti (yeni testler: kâr payı, özet, arama, süzgeç, menü, çip seçimi); lint temiz; geçici örnek verili sayfalarla 360×640'ta ve masaüstünde hero (dört çip, taşma yok, tek ekrana sığıyor) ve panel (kart, anahtar, alttan açılan düzenleme, masaüstü çekmece) ekranda görüldü. Gerçek veriyle, gerçek giriş ve kayıtla deneme yayından sonra yapılmadı.
+
+**Açık:** Gerçek giriş yapılmış panelde kayıt, silme ve fotoğraf yükleme canlıda denenmeli. Nesneler basit; Blender modelleri ve ürün fotoğrafı kalitesi sonra. Hediyelik bölümü hâlâ kapalı.
+
 ## 15 Aralık 2026: Hediyelik ayrı deneme alanına alındı
 
 **Neden:** Sahibi, hediyelikle ilgili her şeyin gerçek yönetim panelinden ve müşteri sitesinden ayrı, özel bağlantıyla denenmesini istedi.

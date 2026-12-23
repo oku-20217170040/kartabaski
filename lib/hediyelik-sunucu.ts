@@ -83,3 +83,8 @@ export async function saveGift(input: GiftInput, id?: string): Promise<string> {
 export async function deleteGift(id: string): Promise<void> {
   await col().doc(id).delete();
 }
+
+/** Listeden tek dokunuşla satışa alma ya da çekme; diğer alanlara dokunmaz. */
+export async function setGiftActive(id: string, active: boolean): Promise<void> {
+  await col().doc(id).update({ active, updatedAt: Date.now() });
+}

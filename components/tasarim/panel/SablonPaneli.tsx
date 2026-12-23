@@ -119,11 +119,15 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
     ...TEMPLATE_GROUPS,
   ];
 
+  const first = useRef(true);
   useEffect(() => {
+    // Açılışta sayfa kaymasın; yalnız grup ya da arama değişince başa dönülür.
+    if (first.current) { first.current = false; return; }
     setCount(PAGE);
     top.current?.scrollIntoView({ block: 'nearest' });
   }, [group, query]);
   useEffect(() => {
+    if (!group) return;
     groups.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [group]);
   useEffect(() => { if (seenMore) setCount((c) => c + PAGE); }, [seenMore]);

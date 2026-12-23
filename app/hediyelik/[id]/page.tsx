@@ -6,6 +6,11 @@ import Footer from '@/components/Footer';
 import SepeteEkle from '@/components/hediyelik/SepeteEkle';
 import Galeri from '@/components/hediyelik/Galeri';
 import KargoTarihi from '@/components/KargoTarihi';
+import HediyeSeridi from '@/components/hediyelik/HediyeSeridi';
+import ProductCard from '@/components/ProductCard';
+import { unstable_cache } from 'next/cache';
+import { getProductsServer } from '@/lib/products-server';
+import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
 import { WhatsAppIcon } from '@/components/icons';
 import { WHATSAPP_BASE } from '@/lib/constants';
 import { SITE_URL } from '@/lib/site';
@@ -14,6 +19,8 @@ import { getGiftsOpen, giftsVisible, readGifts } from '@/lib/hediyelik-sunucu';
 import { formatPriceRange } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
+
+const getProducts = unstable_cache(() => getProductsServer(), ['products'], { tags: ['products'], revalidate: 3600 });
 
 interface Props { params: { id: string } }
 
@@ -36,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function HediyelikUrunPage({ params }: Props) {
   const gift = await load(params.id);
   if (!gift) notFound();
+  const mugs = (await getProducts().catch(() => [])).filter(getActive).sort(byFeaturedThenNewest).slice(0, 4);
   const ask = `${WHATSAPP_BASE}?text=${encodeURIComponent(`Merhaba, bu hediyelik hakkında bilgi almak istiyorum: ${gift.title}\n${SITE_URL}${giftHref(gift.id)}`)}`;
   return (
     <>
@@ -63,7 +71,14 @@ export default async function HediyelikUrunPage({ params }: Props) {
               <p className="pdp-short">Teslimden itibaren 14 gün içinde cayabilirsiniz. <Link href="/kullanim-sartlari">Koşullar</Link></p>
             </div>
           </div>
+          {mugs.length > 0 && (
+            <section className="section-tight" aria-labelledby="yanina-kupa">
+              <h2 id="yanina-kupa" className="h3">Yanına bir kupa, adınıza özel</h2>
+              <div className="product-grid">{mugs.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+            </section>
+          )}
         </div>
+        <HediyeSeridi title="Diğer hediyelikler" exclude={gift.id} />
       </main>
       <Footer />
     </>

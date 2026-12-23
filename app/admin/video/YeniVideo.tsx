@@ -13,7 +13,8 @@ import { newId } from '@/lib/cart-files';
 import { SIDES, SIDE_LABELS, type SideId } from '@/lib/design-sides';
 import { MugGlyph } from '@/components/tasarim/ikonlar';
 import { MAX_LINE_PHOTOS, lineFiles, orderImageUrl } from '@/lib/siparis-types';
-import { cloudinaryThumb, displayTitle } from '@/lib/format';
+import { isUsableImage } from '@/lib/siparis-client';
+import { cloudinaryThumb, cloudinaryUrl, displayTitle } from '@/lib/format';
 import type { ReadyTemplate } from '@/lib/hazir-tasarim-turleri';
 import { readyAsTemplate } from '@/lib/hazir-tasarim-turleri';
 import { MUG_MODELS, mugModelFor, mugPalette, printSize, swatchColor } from '@/lib/mug3d';
@@ -54,6 +55,8 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
   // Kendi tasarımı: iki yüz ayrı düzenlenir; önizlemede hangi yüz görünüyorsa o düzenlenir.
   const [sides, setSides] = useState<Record<SideId, Side>>(() => ({ front: emptySide(), back: emptySide() }));
   const [name, setName] = useState('');
+  const [problem, setProblem] = useState('');
+  const [adding, setAdding] = useState(false);
   const side = sides[view];
   const setSide = (next: Side | ((s: Side) => Side)) => setSides((all) => ({ ...all, [view]: typeof next === 'function' ? next(all[view]) : next }));
 
@@ -74,7 +77,8 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
 
   const isOrder = from === 'siparis';
   const has = isOrder ? Boolean(chosen) && order.has : !isEmptySide(sides.front) || !isEmptySide(sides.back);
-  const loading = isOrder ? Boolean(chosen) && order.loading : ownFront.loading || ownBack.loading;
+  const loading = isOrder ? Boolean(chosen) && order.loading : adding || ownFront.loading || ownBack.loading;
+  const missing = !isOrder && !loading && (ownFront.failed || ownBack.failed);
   const front = isOrder ? order.front : ownFront.content;
   const back = isOrder ? (chosen ? order.back : null) : isEmptySide(sides.back) ? null : ownBack.content;
 
@@ -84,16 +88,35 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
     if (window.matchMedia('(max-width: 860px)').matches) requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
   };
   const pickTemplate = (t: Template, ready?: Side['ready']) => setSide((s) => ({ ...s, ready, ...applyTemplate(s.layers, t, s.photos.length, name) }));
+  const room = MAX_LINE_PHOTOS - side.photos.length;
+  const upload = async (picked: File[]) => {
+    if (!picked.length) return;
+    setProblem(''); setAdding(true);
+    const usable = await Promise.all(picked.map((f) => isUsableImage(f).catch(() => false)));
+    setAdding(false);
+    const rejected = picked.filter((_, i) => !usable[i]).map((f) => f.name);
+    const files = picked.filter((_, i) => usable[i]);
+    if (rejected.length) setProblem(`Açılamayan dosya eklenmedi: ${rejected.join(', ')}. JPG veya PNG deneyin.`);
+    else if (files.length > room) setProblem(`En fazla ${MAX_LINE_PHOTOS} fotoğraf eklenebilir.`);
+    const photos = files.slice(0, Math.max(0, room)).map((blob) => ({ uid: newId(), blob, url: URL.createObjectURL(blob) }));
+    if (!photos.length) return;
+    setSide((s) => (photos.length === 1 && isEmptySide(s) && !s.slots?.length && !s.photos.length ? { ...s, photos, layers: insertPhotoLayer([], photoLayer(0)) } : addPhotos(s, photos, sheet)));
+  };
+  /** Hazır fotoğraf, tasarım ekranındaki gibi yüklenen fotoğraf sayılır: şablonun boş yerine girer. */
+  const addReadyPhoto = async (d: ReadyTemplate) => {
+    setProblem(''); setAdding(true);
+    try {
+      const res = await fetch(cloudinaryUrl(d.image, 'f_jpg,q_90,w_2400,c_limit'));
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      await upload([new File([blob], `${d.name || 'hazir-foto'}.jpg`, { type: blob.type || 'image/jpeg' })]);
+    } catch { setProblem('Hazır fotoğraf eklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'); } finally { setAdding(false); }
+  };
   const pickDesign = (d: ReadyTemplate) => {
     const ready = { id: d.id, name: d.name, image: d.image };
     if (d.kind === 'sablon') pickTemplate(readyAsTemplate(d), d.image ? ready : undefined);
+    else if (d.kind === 'foto') void addReadyPhoto(d);
     else setSide((s) => applyReady(s, ready));
-  };
-  const room = MAX_LINE_PHOTOS - side.photos.length;
-  const upload = (files: FileList | null) => {
-    const photos = Array.from(files ?? []).slice(0, room).map((blob) => ({ uid: newId(), blob, url: URL.createObjectURL(blob) }));
-    if (!photos.length) return;
-    setSide((s) => (photos.length === 1 && isEmptySide(s) && !s.slots?.length && !s.photos.length ? { ...s, photos, layers: insertPhotoLayer([], photoLayer(0)) } : addPhotos(s, photos, sheet)));
   };
   const texts = side.layers.filter((l): l is TextLayer => l.kind === 'text');
   const free = texts.find((l) => l.id === OWN_TEXT);
@@ -107,7 +130,7 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
   const slots = side.slots?.length ?? 0;
   const hint = isOrder
     ? !chosen ? 'Listeden bir müşteri tasarımı seçin.' : loading ? (order.fromPdf ? 'PDF kupaya giydiriliyor…' : 'Tasarım yükleniyor…') : order.error || (has ? '' : 'Bu siparişte hazır tasarım yok; bir görsel seçin.')
-    : loading ? 'Tasarım yükleniyor…' : has ? (slots ? 'Şablonda boş fotoğraf yeri var; fotoğraf eklemezseniz videoda boş kalır.' : '') : 'Şablon seçin, fotoğraf ekleyin ya da yazı yazın.';
+    : loading ? 'Tasarım yükleniyor…' : has ? (slots ? 'Şablonda boş fotoğraf yeri var; fotoğraf eklemezseniz videoda boş kalır.' : isEmptySide(sides.front) ? 'Ön yüz boş: video boş kupayla başlar.' : '') : 'Şablon seçin, fotoğraf ekleyin ya da yazı yazın.';
 
   return (
     <section ref={top} className={`card adm-card-pad vs-new has-savebar${isOrder && !chosen ? ' is-empty' : ''}`} aria-label="Yeni video">
@@ -127,13 +150,17 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
             </div>
             <div className="vs-tools">
             <label className={`btn btn-secondary vs-file${room > 0 ? '' : ' is-off'}`}><IconUpload size={20} /> {slots ? `Fotoğraf ekleyin (${slots} boş yer)` : 'Fotoğraf ekleyin'}
-              <input type="file" accept="image/*" multiple className="sr-only" disabled={room <= 0} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={room <= 0} onChange={(e) => { void upload(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
             </label>
             {view === 'back' && !isEmptySide(sides.front) && (
               <button type="button" className="btn btn-secondary" onClick={() => setSide(sides.front)}>Ön yüzün aynısını koy</button>
             )}
             {!isEmptySide(side) && <button type="button" className="btn btn-secondary" onClick={() => setSide(emptySide())}>{view === 'back' ? 'Arka yüzü temizle' : 'Ön yüzü temizle'}</button>}
             </div>
+            {problem && <p className="adm-alert" role="alert">{problem}</p>}
+            {missing && (
+              <p className="adm-alert" role="alert">Tasarımın bir parçası yüklenemedi; videoda eksik görünür. <button type="button" className="btn btn-secondary btn-sm" onClick={() => { ownFront.retry(); ownBack.retry(); }}>Yeniden dene</button></p>
+            )}
             <div className="vs-texts">
               {texts.filter((l) => l.id !== OWN_TEXT).map((l, i) => (
                 <label key={l.id}><span className="sr-only">{`Şablondaki ${i + 1}. yazı`}</span>

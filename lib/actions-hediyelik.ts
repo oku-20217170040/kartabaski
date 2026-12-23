@@ -6,7 +6,7 @@ import { readCosts, writeCosts } from './indirim-ayar';
 import { readStock } from './stok-sunucu';
 import { TEK } from './stok';
 import { GiftInputSchema, giftProductId, type Gift } from './hediyelik';
-import { deleteGift, listGifts, readGiftsOpen, saveGift, writeGiftsOpen } from './hediyelik-sunucu';
+import { deleteGift, listGifts, readGiftsOpen, saveGift, setGiftActive, writeGiftsOpen } from './hediyelik-sunucu';
 
 export interface GiftPage { open: boolean; gifts: (Gift & { cost?: number; adet?: number })[] }
 
@@ -42,6 +42,13 @@ export async function saveGiftAction(input: unknown, cost: number, id?: string):
   await writeCosts(costs);
   changed();
   return {};
+}
+
+export async function setGiftActiveAction(id: string, active: boolean): Promise<void> {
+  await requireAdmin();
+  if (!ID.test(id)) throw new Error('Ürün bulunamadı.');
+  await setGiftActive(id, active === true);
+  changed();
 }
 
 export async function deleteGiftAction(id: string): Promise<void> {

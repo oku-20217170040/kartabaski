@@ -11,6 +11,9 @@ export function StokProvider({ value, children }: { value: SoldOut; children: Re
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+/** Bütün tükenenler: listeyi kesmeden önce elemek için. */
+export const useTumTukenen = (): SoldOut => useContext(Ctx);
+
 /** Ürünün tükenen renk anahtarları (yoksa her rengi satışta). */
 export const useTukenen = (productId: string | undefined): string[] | undefined => {
   const all = useContext(Ctx);

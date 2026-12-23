@@ -9,7 +9,7 @@ import { lineKey } from '@/lib/cart';
 import { GIFT_CATEGORY, GIFT_SLUG_PREFIX, giftProductId, type Gift } from '@/lib/hediyelik';
 
 // Yalnız sepete gereken alanlar alınır: istemciye giden veriye tedarik notu girmez.
-export default function SepeteEkle({ gift }: { gift: Pick<Gift, 'id' | 'title' | 'price' | 'images' | 'active'> }) {
+export default function SepeteEkle({ gift, kucuk = false }: { gift: Pick<Gift, 'id' | 'title' | 'price' | 'images' | 'active'>; kucuk?: boolean }) {
   const { save, items } = useCart();
   const [added, setAdded] = useState(false);
   const productId = giftProductId(gift.id);
@@ -24,6 +24,15 @@ export default function SepeteEkle({ gift }: { gift: Pick<Gift, 'id' | 'title' |
     });
     setAdded(true);
   };
+
+  if (kucuk) {
+    const inCart = items.some((i) => i.productId === productId);
+    return (
+      <button type="button" className={`btn ${inCart ? 'btn-primary' : 'btn-outline'}`} onClick={add} disabled={soldOut || !gift.active || inCart} aria-label={inCart ? `${gift.title} sepete eklendi` : `${gift.title} sepete ekle`}>
+        {added || inCart ? 'Eklendi' : 'Ekle'}
+      </button>
+    );
+  }
 
   if (soldOut || !gift.active) {
     return <button type="button" className="btn btn-primary btn-block" disabled>{soldOut ? 'Tükendi' : 'Satışta değil'}</button>;

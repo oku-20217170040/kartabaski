@@ -7,6 +7,7 @@ import { cloudinaryUrl } from '@/lib/format';
 import { getActive, getCategory } from '@/lib/product-utils';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import HediyelikKarosu from '@/components/hediyelik/HediyelikKarosu';
 
 export const metadata: Metadata = {
   title: 'Kategoriler',
@@ -73,6 +74,7 @@ export default async function KategorilerPage() {
                     <span>{g.count} ürün</span>
                   </Link>
                 ))}
+                <HediyelikKarosu />
               </div>
             )}
           </div>
