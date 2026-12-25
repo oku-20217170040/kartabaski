@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: Yayında paket indirme dayanıklı
+
+**Neden:** Docker derleme önbelleği temizlendikten sonraki iki yayın, sunucu paketleri baştan indirirken `ECONNRESET` ile durdu. Canlı site eski sürümde kesintisiz çalıştı.
+
+**Ne:** `Dockerfile` içindeki `npm ci` adımı aynı anda en çok dört indirme yapar, inenleri derleme önbelleğinde saklar ve kesilirse en çok dört kez kaldığı yerden dener.
+
+**Doğrulama:** Yalnız bu adım sunucuda, canlıya dokunmadan derlendi: 51 saniyede geçti.
+
+**Açık:** Önbellek yeniden silinirse ilk yayın yine uzun sürer.
+
 ## 25 Aralık 2026: Dini şablonlar baştan, masaüstünde 3B, sade ekranlar, sunucu temizliği
 
 **Neden:** Sahibi dini şablonları beğenmedi; kitleye uyan açılış cümleleri, günlük hayattan paylaşımlar ve tutulan müzikler istedi. Masaüstünde kupayı üç boyutlu göremiyordu. Ekranların mobilde ve masaüstünde daha açık olmasını, sunucuda canlı site ve Demo 3 dışındaki sürümlerin silinmesini istedi.
