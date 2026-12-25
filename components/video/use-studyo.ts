@@ -3,7 +3,8 @@
 // Stüdyonun durumu: kurgu ve geçmişi, müzik, oynatıcı ve üretim.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
-import type { Plan } from '@/lib/video/model';
+import { ARABIC_FONTS } from '@/lib/tasarim/yazi-dosya';
+import { type Plan, isArabic } from '@/lib/video/model';
 import { bestStart } from '@/lib/video/ritim';
 import type { Track } from '@/lib/video/muzikler';
 import { isLocalTrack } from '@/lib/video/kayitli';
@@ -33,10 +34,14 @@ export function usePlan(first: () => Plan) {
   return { plan: state.now, change, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
 }
 
-export const videoFont = (id: string): VideoFont => ({ ...fontSpec(id), script: fontInfo(id).k === 'h' });
+/** Arapça harfi olmayan tiplerde ayet ve dualar bununla yazılır. */
+const ARABIC_FALLBACK = 'amiri';
+export const videoFont = (id: string): VideoFont => ({ ...fontSpec(id), script: fontInfo(id).k === 'h', ...(ARABIC_FONTS.has(id) ? {} : { arabic: fontSpec(ARABIC_FALLBACK) }) });
 
 /** Yazı tipi inmezse yedek tiple sürer. */
-export const readyFont = (id: string) => loadFont(id).catch(() => undefined);
+const ready = (id: string) => loadFont(id).catch(() => undefined);
+const fontsOf = (plan: Pick<Plan, 'font' | 'scenes'>) => [plan.font, ...(!ARABIC_FONTS.has(plan.font) && plan.scenes.some((s) => isArabic(s.text)) ? [ARABIC_FALLBACK] : [])];
+export const readyFont = (plan: Pick<Plan, 'font' | 'scenes'>) => Promise.all(fontsOf(plan).map(ready));
 
 export function useEngine(source: MugSource, plan: Plan) {
   const [engine, setEngine] = useState<Engine | null>(null);
@@ -117,7 +122,8 @@ export function useMusic(plan: Plan, tracks: Track[]) {
 /** Kurguyu müzikle birleştirip çizilebilir hale getirir. */
 export function useCut(plan: Plan, sound: Sound | null) {
   const [fontTick, setFontTick] = useState(0);
-  useEffect(() => { let alive = true; void readyFont(plan.font).then(() => { if (alive) setFontTick((n) => n + 1); }); return () => { alive = false; }; }, [plan.font]);
+  const fonts = fontsOf(plan).join(' ');
+  useEffect(() => { let alive = true; void Promise.all(fonts.split(' ').map(ready)).then(() => { if (alive) setFontTick((n) => n + 1); }); return () => { alive = false; }; }, [fonts]);
   const start = useMemo(() => {
     if (!sound) return 0;
     const last = Math.max(0, sound.buffer.duration - plan.seconds);

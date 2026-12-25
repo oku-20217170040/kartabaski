@@ -14,7 +14,7 @@ import { waVideoLink } from './wa';
 const PERMISSION = 'Bu bir müşterinin tasarımı. Sosyal medyada paylaşmak için kendisinden izin aldınız mı?';
 
 /** Bitmiş video tek düğmeyle Hızlı Paylaşım'a hazır gider (yayın onayı oradadır) ya da kaydedilip müşteriye gönderilir. */
-export default function YoneticiPaylas({ recording, title, phone, order, onSaved }: { recording: Recording; title: string; phone?: string; order?: string; onSaved?: () => void }) {
+export default function YoneticiPaylas({ recording, title, caption, phone, order, onSaved }: { recording: Recording; title: string; /** Dini içerikte gönderinin altına yazılacak hazır metin. */ caption?: string; phone?: string; order?: string; onSaved?: () => void }) {
   const router = useRouter();
   const [saved, setSaved] = useState<SavedVideo | null>(null);
   const [part, setPart] = useState<number | null>(null);
@@ -30,7 +30,7 @@ export default function YoneticiPaylas({ recording, title, phone, order, onSaved
       const webm = recording.type === 'video/webm';
       const file = new File([recording.blob], `${videoFileName(title)}.${webm ? 'webm' : 'mp4'}`, { type: recording.type });
       const video = await uploadVideoFile(await createVideoUploadAction(), file, setPart);
-      const next = await saveVideoAction({ title, video, webm, order });
+      const next = await saveVideoAction({ title, video, webm, order, caption });
       setSaved(next);
       onSaved?.();
       if (then) share(next.token);

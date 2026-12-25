@@ -149,3 +149,28 @@
 @media (max-width: 899px) and (min-height: 661px) and (max-height: 720px) {
   .vid.is-admin .std-panel { max-height: 48vh; max-height: 48dvh; }
 }
+
+/* ── Dini içerik ── */
+.vid-soz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; background: var(--paper-2); }
+.vid-soz > b { font-size: 16px; font-weight: 850; }
+.vid-soz p { margin: 0; font-size: 14.5px; line-height: 1.4; }
+.vid-soz p[lang="ar"] { font-family: 'kt-amiri', 'Noto Naskh Arabic', 'Times New Roman', serif; font-size: 21px; line-height: 1.8; }
+.vid-soz small { font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+.vid-soz .vid-actions { flex-wrap: wrap; margin-top: 4px; }
+.vid-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.vid-days button { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 0 8px; min-height: 58px; padding: 8px 10px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.vid-days button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vid-days b { font-size: 14px; font-weight: 800; line-height: 1.2; }
+.vid-days small { grid-column: 2; font-size: 12px; font-weight: 600; }
+.vid-find { position: relative; display: block; }
+.vid-find svg { position: absolute; top: 14px; left: 12px; pointer-events: none; }
+.vid-find .std-input { padding-left: 40px; }
+.vid-sozler { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vid-sozler button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; min-height: 44px; padding: 10px 12px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.vid-sozler button[aria-pressed="true"] { border-color: var(--ink); background: var(--paper-2); }
+.vid-sozler b { font-size: 14.5px; font-weight: 800; }
+.vid-sozler span { font-size: 13.5px; line-height: 1.35; }
+.vid-sozler small { font-size: 12px; font-weight: 650; color: var(--ink-3); }
+.vid-tracks [data-mood="tabiat"] i { background: var(--navy); color: var(--paper); }
+.vid-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vid-soz p, .vid-sozler span { white-space: pre-line; }

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FEATURED, fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
 import {
-  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MAX_VIDEO_TEXT, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
-  Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, newSceneId,
+  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
+  Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, maxText, newSceneId,
 } from '@/lib/video/model';
 import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
 import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, inGroup } from '@/lib/video/sablonlar';
@@ -123,7 +123,7 @@ export function HookPaneli({ plan, change, engine, version, onPlay }: Base & { e
   return (
     <>
       <label className="vid-field"><span className="std-sub">İlk saniyede okunan yazı</span>
-        <input className="std-input" value={now?.text ?? ''} maxLength={MAX_VIDEO_TEXT} placeholder="Ör. Durun, buna bakın" onChange={(e) => set({ move: now?.move ?? 'carpma', text: e.target.value }, 'hook')} />
+        <input className="std-input" value={now?.text ?? ''} maxLength={maxText(now?.text ?? '')} placeholder="Ör. Durun, buna bakın" onChange={(e) => set({ move: now?.move ?? 'carpma', text: e.target.value }, 'hook')} />
         <small className="std-note">Kısa tutun: 2–5 kelime, kaydıran parmağı durdurur.</small>
       </label>
       {now && (
@@ -268,7 +268,7 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
       <p className="std-note">
         {now?.tur === 'kendi'
           ? 'Eklediğiniz müziği yalnız kullanma hakkınız varsa paylaşın; sosyal medya telifli müzikli videoları kapatabilir.'
-          : 'Hazır müzikler kamu malıdır (CC0): sosyal medyada serbestçe kullanılır.'}
+          : 'Hazır müzikler kamu malı (CC0) ya da kendi üretimimizdir: sosyal medyada serbestçe kullanılır.'}
       </p>
     </>
   );
@@ -337,7 +337,7 @@ export function YaziPaneli({ plan, change, full }: Base & { full: boolean }) {
       <div className="vid-field">
         <span className="std-sub">Videodaki yazılar</span>
         {runs.map((r, i) => (r.text || full || textOf(r.ids[0]) ? (
-          <input key={r.ids[0]} className="std-input" value={textOf(r.ids[0])} maxLength={MAX_VIDEO_TEXT} aria-label={opening && !i ? 'Açılış yazısı' : `${i + 1}. yazı`} placeholder="Yazı yok" onChange={(e) => setText(r.ids, e.target.value)} />
+          <input key={r.ids[0]} className="std-input" value={textOf(r.ids[0])} maxLength={maxText(textOf(r.ids[0]))} aria-label={opening && !i ? 'Açılış yazısı' : `${i + 1}. yazı`} placeholder="Yazı yok" onChange={(e) => setText(r.ids, e.target.value)} />
         ) : null))}
         {named && <small className="std-note">{'{ad}'} yerine yukarıdaki isim gelir. Kutuyu boşaltırsanız yazı çıkmaz.</small>}
       </div>
@@ -433,7 +433,7 @@ export function SahnePaneli({ plan, change, engine, version, selected, onSelect 
       <Slider label="Sahnenin uzunluğu" value={scene.beats} min={1} max={16} step={1} show={`${scene.beats}`} onChange={(beats) => edit({ beats }, 'boy')} />
       {index > 0 && <Segment label="Bu sahneye geçiş" options={TRANSITIONS} value={scene.transition} onChange={(transition) => edit({ transition })} />}
       <label className="vid-field"><span className="std-sub">Sahnenin yazısı</span>
-        <input className="std-input" value={scene.text} maxLength={MAX_VIDEO_TEXT} placeholder="Yazı yok" onChange={(e) => edit({ text: e.target.value }, 'yazi')} />
+        <input className="std-input" value={scene.text} maxLength={maxText(scene.text)} placeholder="Yazı yok" onChange={(e) => edit({ text: e.target.value }, 'yazi')} />
       </label>
       {scene.text && (
         <>

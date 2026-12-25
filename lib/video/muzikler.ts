@@ -1,8 +1,8 @@
-// Hazır müzikler: hepsi CC0 (kamu malı); kaynakları `muzikler.json` içinde, dosyaları `public/muzik` altında
-// (`tools/muzik-hazirla.mjs` üretir).
+// Hazır müzikler: hepsi CC0 (kamu malı) ya da kendi üretimimiz; kaynakları `muzikler.json` içinde, dosyaları `public/muzik` altında
+// (`tools/muzik-hazirla.mjs` ve `tools/tabiat-sesi.mjs` üretir).
 import list from './muzikler.json';
 
-export const MUSIC_MOODS = { enerjik: 'Enerjik', neseli: 'Neşeli', retro: 'Retro', sakin: 'Sakin', duygusal: 'Duygusal' } as const;
+export const MUSIC_MOODS = { enerjik: 'Enerjik', neseli: 'Neşeli', retro: 'Retro', sakin: 'Sakin', duygusal: 'Duygusal', tabiat: 'Tabiat ve bendir' } as const;
 export type MusicMood = keyof typeof MUSIC_MOODS;
 
 export interface Track {

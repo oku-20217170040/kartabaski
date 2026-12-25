@@ -198,6 +198,7 @@ export default function SocialBroadcastPage() {
       setImageIds([]);
       setVideo({ ...found.video, coverAt });
       setCoverShown(coverAt);
+      if (found.caption) { setMainCaption(found.caption); if (found.caption.length <= 500) setShortCaption(found.caption); }
     }, (e) => toast.error(errorMessage(e, 'Video yüklenemedi.')));
   }, [toast]);
 
