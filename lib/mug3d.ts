@@ -5,14 +5,14 @@
 
 export type MugModelId =
   | 'luks' | 'kahve' | 'latte' | 'pro' | 'seramik' | 'buyuk' | 'sihirli' | 'tabakli' | 'porselen' | 'motto' | 'afilli'
-  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye' | 'elite' | 'termos' | 'kalp';
+  | 'elegance' | 'bella' | 'takim' | 'set' | 'halka' | 'karizma' | 'emaye' | 'elite' | 'termos' | 'kalp' | 'kalpbuyuk' | 'cam';
 
 /**
  * Rengin nereye gittiği: `handle` kulp, `band` alt bant ve kulbun altı, `accent` kulp ve iç yüzey,
  * `saucer` tabak, `set` kulp ve tabak, `plain` renksiz, `magic` sıcakken beyaza dönen siyah,
- * `sleeve` alttaki silikon kılıf ve kapak.
+ * `sleeve` alttaki silikon kılıf ve kapak, `glass` saydam cam (components/mug3d/cam.ts).
  */
-export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'set' | 'plain' | 'magic' | 'sleeve';
+export type Finish = 'handle' | 'band' | 'accent' | 'saucer' | 'set' | 'plain' | 'magic' | 'sleeve' | 'glass';
 
 /** Kulbun bir parçası: orta çizgi (x: eksenden uzaklık, y: yükseklik) boyunca boru. */
 export interface Tube {
@@ -253,6 +253,47 @@ function kalp(): MugModel {
     [[970, 656], [935, 650]], [[972, 680], [928, 680]], [[968, 702], [928, 702]],
   ]);
   return model('kalp', 'magic', m, [{ ...handle, radius: k.r(17), depth: 1.0 }], { print: area(m.height, 0.12, 0.12) });
+}
+
+/**
+ * Kalp Kulplu Büyük Kupa: Büyük Beyaz Kupa'nın gövdesi, kulbu yan yatmış kalın kalp. Üst kol gövdeden yatay çıkıp
+ * küçük bir lobla çentiğe iner, çentikten sonra büyük lob dışa döner ve incelmeden alttaki çapraz kolla gövdeye gelir.
+ * Kenar çiftleri (dış / iç) 1080×1080 ürün fotoğrafından (wuvegqxux1uq2zxfiete, kulp solda): gövde 337–911 px,
+ * ağız / taban merkezi 193 / 868 px. Çentikte kesit yelpaze gibi açılır: dış uçlar çentiğin dibinde toplanır.
+ */
+function kalpbuyuk(): MugModel {
+  const m = measure(337, 911, 193, 868);
+  const k = trace(337, 911, 193, 868, m.height);
+  const handle = k.outline([
+    [[352, 284], [352, 380]], [[340, 289], [340, 371]], [[329, 294.5], [329, 361]], [[310.2, 295.3], [310.1, 357.7]],
+    [[274.4, 300.4], [290.2, 355.7]], [[238.4, 317.8], [273.3, 361.6]], [[214.4, 346.5], [257.5, 375.6]],
+    [[198.5, 373], [245.5, 396.7]], [[189, 385], [237.5, 427]], [[183, 389.5], [234, 448]], [[178.5, 391.5], [221, 462]],
+    [[175, 391], [203, 458]], [[171.5, 390], [184.6, 451.7]], [[163, 387.5], [160, 442.6]], [[138.7, 384.3], [137.5, 437.6]],
+    [[104.1, 384.3], [116.9, 440.6]], [[69.3, 395.4], [98.7, 446.6]], [[42.4, 417], [81.7, 459.6]], [[19.5, 446.6], [70.7, 474.9]],
+    [[8.4, 482.3], [64.8, 493.7]], [[7.4, 520.3], [63.7, 511.4]], [[13.3, 551], [68.6, 535.4]], [[26.3, 581.2], [77.6, 556.3]],
+    [[45.3, 610.4], [89.6, 573.3]], [[66.6, 633.5], [105.6, 591.6]], [[90.1, 651.6], [125.7, 608.4]], [[117.5, 668.9], [145.3, 620.3]],
+    [[142.8, 681.7], [168.5, 635.1]], [[170.8, 693.6], [191.2, 645.5]], [[198.9, 702.6], [215.6, 654.4]], [[226.8, 710.7], [241.3, 660.5]],
+    [[256.4, 718.5], [264.5, 666.4]], [[283.8, 724.5], [292.4, 668.5]], [[312.9, 731.6], [317.9, 671.3]], [[334, 736], [336, 669.5]],
+    [[345, 742], [345, 664]], [[356, 748], [356, 656]],
+  ]);
+  return model('kalpbuyuk', 'plain', m, [{ ...handle, radius: k.r(27), depth: 1.02 }], { print: area(m.height, 0.12, 0.12), studio: 'porcelain' });
+}
+
+/**
+ * Şeffaf Cam Kupa: kalın tabanlı düz cam silindir, D biçiminde dolu cam kulp. Kenar çiftleri (dış / iç) 500×500 yandan
+ * çekilmiş ürün fotoğrafından (dianlbuq0prp0gkibb2h, kulp sağda): gövde 71–353 px, ağız / taban merkezi 81 / 415 px.
+ */
+function cam(): MugModel {
+  const m = measure(71, 353, 81, 415);
+  const k = trace(71, 353, 81, 415, m.height);
+  const handle = k.outline([
+    [[344, 126], [344, 188]], [[351, 129], [351, 182]], [[359, 131.5], [359, 173]], [[373, 132.5], [371, 168]], [[391, 132], [390, 169]],
+    [[406, 135], [402, 173.5]], [[421, 145], [412, 180.5]], [[437, 160], [422, 191.5]], [[450, 180], [431, 206]], [[461, 203], [437, 221]],
+    [[470, 228], [441, 240]], [[474.5, 255], [442, 258]], [[474, 283], [440, 277]], [[468, 306], [434, 297]], [[457, 329], [425, 316]],
+    [[442, 350], [413, 331]], [[424, 368], [400, 339]], [[402, 377.5], [386, 341]], [[379, 379.5], [373, 336]], [[361, 380], [360, 330]],
+    [[351, 382], [351, 324]], [[344, 384], [344, 318]],
+  ]);
+  return model('cam', 'glass', m, [{ ...handle, radius: k.r(17), depth: 1.12, from: 0.085, to: 0.085 }], { print: area(m.height, 0.12, 0.12) });
 }
 
 function tabakli(): MugModel {
@@ -515,6 +556,8 @@ export const REAL_SIZES: Partial<Record<MugModelId, RealSize>> = {
   emaye: { height: 8, diameter: 9, print: { width: 20, height: 5 }, source: 'Teknofinal Siyah Enamel Kupa SKUPA40SI' },
   elite: { height: 9.5, diameter: 8, print: { width: 20, height: 6 }, source: 'katalog: Elite Kupa açıklaması' },
   kalp: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'Teknofinal Siyah Sihirli Parlak Porselen Kupa (Sihirli Kupa ile aynı gövde)' },
+  kalpbuyuk: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'katalog: Kalp Kulplu Büyük Kupa açıklaması' },
+  cam: { height: 9.5, diameter: 8, print: { width: 20, height: 8.5 }, source: 'katalog: Şeffaf Cam Kupa açıklaması' },
   termos: { height: 15, diameter: 8, print: { width: 25.5, height: 6 }, source: 'katalog: Seramik Termos Tipi Kupa açıklaması' },
 };
 
@@ -563,7 +606,7 @@ const MEASURED: Record<MugModelId, MugModel> = {
   luks, kahve: kahve(), latte: latte(), pro: pro(), seramik: seramik(), buyuk: buyuk(), sihirli: sihirli(),
   tabakli: tabakli(), porselen: porselen(), motto: motto(), afilli: afilli(),
   elegance: elegance(), bella: bella(), takim: takim(), set: set(), halka: halka(), karizma: karizma(), emaye: emaye(),
-  elite: elite(), termos: termos(), kalp: kalp(),
+  elite: elite(), termos: termos(), kalp: kalp(), kalpbuyuk: kalpbuyuk(), cam: cam(),
 };
 
 export const MUG_MODELS = Object.fromEntries(
@@ -576,6 +619,8 @@ const NAMES: [string, MugModelId][] = [
   ['pro kupa', 'pro'],
   ['seramik kahve fincani', 'seramik'],
   ['kalp kulplu sihirli kupa', 'kalp'],
+  ['kalp kulplu buyuk kupa', 'kalpbuyuk'],
+  ['seffaf cam kupa', 'cam'],
   ['sihirli kupa', 'sihirli'],
   ['tabakli kahve fincani', 'tabakli'],
   ['porselen kahve fincani', 'porselen'],
@@ -625,10 +670,13 @@ export const READY_PLACEMENT = { x: 0, y: 0, scale: 0.8, rotate: 0 };
 /** Sihirli Kupa'nın soğukken dış rengi. */
 export const MAGIC_COLD = '#161618';
 
-export interface MugColors { body: string; inner: string; handle: string; band: string; saucer: string }
+export interface MugColors { body: string; inner: string; handle: string; band: string; saucer: string; /** Gövde saydam: baskının zemini boyanmaz. */ clear?: boolean }
 
 const CREAM = { body: '#EFEADF', inner: '#E6DECD' };
 const WHITE = { body: '#E9ECEE', inner: '#E2E6E8' };
+
+/** Camın düz tahtada görünen açık tonu. */
+const GLASS = { body: '#EEF3F3', inner: '#EEF3F3' };
 
 const all = (c: { body: string; inner: string }): MugColors => ({ ...c, handle: c.body, band: c.body, saucer: c.body });
 
@@ -640,8 +688,12 @@ export function swatchColor(m: MugModel | null, name: string): string {
   return m?.colors[key] ?? PORCELAIN[key] ?? CREAMWARE[key] ?? '#FFFFFF';
 }
 
+/** Üç boyutlu baskının zemini: seramikte kupanın rengi (baskı üstüne çoğaltılır), camda saydam. */
+export const printGround = (c: MugColors) => (c.clear ? undefined : c.body);
+
 /** Katalogdaki renk adından kupa renkleri; bilinmeyen ve "Beyaz" düz beyazdır. */
 export function mugPalette(m: MugModel, color?: string): MugColors {
+  if (m.finish === 'glass') return { ...all(GLASS), clear: true };
   const key = (color || m.defaultColor || '').trim().toLocaleLowerCase('tr-TR');
   if (key === 'transparan') return { ...all(CREAM), handle: '#F4F1E9' };
   const hex = m.colors[key];

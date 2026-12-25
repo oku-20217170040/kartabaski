@@ -3,7 +3,7 @@
 // Çalıştırma (ffmpeg gerekir): node tools/muzik-hazirla.mjs [indirilen mp3 klasörü]
 // Kaynak: HoliznaCC0, Free Music Archive. Lisans her albüm sayfasında CC0 1.0 olarak doğrulandı (Aralık 2026).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyze, bestStart } from '../lib/video/ritim.ts';
 
@@ -56,4 +56,6 @@ for (const [id, ad, tur, dosya, sayfa, asil] of LIST) {
   out.push({ id, ad, tur, bpm: rhythm.bpm, sure: Math.floor(length), asil, kaynak: FMA + sayfa, lisans: 'CC0 1.0' });
   console.log(id, rhythm.bpm, `${start.toFixed(1)}s`, `${loud} LUFS`, `${Math.round(statSync(file).size / 1024)} KB`);
 }
-writeFileSync('lib/video/muzikler.json', `${JSON.stringify(out, null, 1)}\n`);
+// Tabiat seslerini `tabiat-sesi.mjs` yazar; burada yerinde kalır.
+const nature = JSON.parse(readFileSync('lib/video/muzikler.json', 'utf8')).filter((t) => t.tur === 'tabiat');
+writeFileSync('lib/video/muzikler.json', `${JSON.stringify([...out, ...nature], null, 1)}\n`);

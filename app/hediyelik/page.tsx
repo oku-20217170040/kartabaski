@@ -26,7 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HediyelikPage() {
   if (!(await giftsVisible())) notFound();
   const [open, all, soldOut] = await Promise.all([getGiftsOpen(), listGifts(), getSoldOut()]);
-  const gifts = all.filter((g) => g.active);
+  const out = (id: string) => productSoldOut([], soldOut[giftProductId(id)]);
+  const active = all.filter((g) => g.active);
+  const gifts = [...active.filter((g) => !out(g.id)), ...active.filter((g) => out(g.id))];
   return (
     <>
       <Navbar />
@@ -46,7 +48,7 @@ export default async function HediyelikPage() {
                       {g.images[0]
                         ? <Image src={cloudinaryUrl(g.images[0], 'f_auto,q_auto,w_720,h_720,c_fill,g_auto')} alt={g.title} fill sizes="(max-width: 960px) 50vw, 320px" />
                         : <span className="product-card-noimg">Görsel hazırlanıyor</span>}
-                      {productSoldOut([], soldOut[giftProductId(g.id)]) && <span className="product-card-tukendi">Tükendi</span>}
+                      {out(g.id) && <span className="product-card-tukendi">Tükendi</span>}
                     </div>
                     <div className="product-card-body">
                       <h2 className="product-card-title">{g.title}</h2>

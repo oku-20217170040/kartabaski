@@ -8,6 +8,7 @@ import { ORDER_TOKEN_RE } from './siparis-types';
 import {
   MAX_OWN_TEMPLATES, MAX_OWN_TRACKS, MUSIC_FOLDER, MUSIC_FORMATS, MUSIC_ID_RE, OwnTemplateSchema, OwnTrackSchema, SavedVideo, VIDEO_TOKEN_RE,
   VideoLibrary, parseLibrary,
+  MAX_CAPTION,
 } from './video/kayitli';
 
 const libraryDoc = () => adminDb.collection('settings').doc('video');
@@ -90,10 +91,11 @@ async function destroyVideo(publicId: string): Promise<boolean> {
 function parseVideo(token: string, raw: FirebaseFirestore.DocumentData | undefined): SavedVideo | null {
   const video = sanitizeBroadcastVideo(raw?.video);
   if (!raw || !video) return null;
-  return { token, title: String(raw.title ?? '').slice(0, 80), video, ...(raw.webm ? { webm: true } : {}), ...(raw.order ? { order: String(raw.order) } : {}), createdAt: Number(raw.createdAt) || 0 };
+  return { token, title: String(raw.title ?? '').slice(0, 80), video, ...(raw.webm ? { webm: true } : {}), ...(raw.order ? { order: String(raw.order) } : {}), ...(raw.caption ? { caption: String(raw.caption).slice(0, MAX_CAPTION) } : {}), createdAt: Number(raw.createdAt) || 0 };
 }
 
-export async function saveVideo(input: { title: string; video: unknown; webm?: boolean; order?: string }): Promise<SavedVideo> {
+export async function saveVideo(input: { title: string; video: unknown; webm?: boolean; order?: string; caption?: string }): Promise<SavedVideo> {
+  const caption = typeof input.caption === 'string' ? input.caption.trim().slice(0, MAX_CAPTION) : '';
   const video = sanitizeBroadcastVideo(input.video);
   if (!video) throw new Error('Video bilgisi geçersiz.');
   // Fotoğrafları silinen siparişin videosunu bir daha kimse silmez; bu yüzden kaydedilmez.
@@ -102,7 +104,7 @@ export async function saveVideo(input: { title: string; video: unknown; webm?: b
     if (!order.exists || order.data()?.photosDeletedAt) throw new Error('Bu siparişin saklama süresi doldu, videosu kaydedilmez. Videoyu indirip gönderebilirsiniz.');
   }
   const token = crypto.randomBytes(16).toString('base64url');
-  const doc = { title: String(input.title ?? '').trim().slice(0, 80), video, ...(input.webm ? { webm: true } : {}), ...(input.order && ORDER_TOKEN_RE.test(input.order) ? { order: input.order } : {}), createdAt: Date.now() };
+  const doc = { title: String(input.title ?? '').trim().slice(0, 80), video, ...(input.webm ? { webm: true } : {}), ...(input.order && ORDER_TOKEN_RE.test(input.order) ? { order: input.order } : {}), ...(caption ? { caption } : {}), createdAt: Date.now() };
   await videos().doc(token).set(doc);
   return { token, ...doc };
 }

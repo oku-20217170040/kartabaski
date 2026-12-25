@@ -6,6 +6,7 @@ import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, applyTemplate, inG
 import { TRACKS } from '@/lib/video/muzikler';
 import { HOOKS, applyHook, hookOf } from '@/lib/video/hook';
 import { SIGN_SECONDS, isSign } from '@/lib/video/imza';
+import { isDini } from '@/lib/video/dini';
 import { autoPlan, nameIn, occasionOf, paletteFor, vividColor } from '@/lib/video/oto';
 import { parseLibrary, videoFileName } from '@/lib/video/kayitli';
 import { waVideoLink } from '@/components/video/wa';
@@ -34,8 +35,9 @@ describe('hazır lansmanlar', () => {
     const groups = Object.keys(TEMPLATE_GROUPS) as TemplateGroup[];
     TEMPLATES.forEach((t) => expect([t.id, groups.some((g) => inGroup(t.id, g))]).toEqual([t.id, true]));
   });
-  it('biri dışında hepsi hook ile açılır ve imzayla kapanır', () => {
-    const without = TEMPLATES.filter((t) => !hookOf(t.plan) || !t.plan.sign).map((t) => t.id);
+  it('biri dışında hepsi hook ile açılır ve imzayla kapanır (dini görünümler imzasızdır)', () => {
+    expect(TEMPLATES.every((t) => !isDini(t.plan) || hookOf(t.plan))).toBe(true);
+    const without = TEMPLATES.filter((t) => !isDini(t.plan)).filter((t) => !hookOf(t.plan) || !t.plan.sign).map((t) => t.id);
     expect(without).toEqual(['sonsuz-donus']);
   });
   it('şablon değişince ad, boyut ve filigran korunur', () => {

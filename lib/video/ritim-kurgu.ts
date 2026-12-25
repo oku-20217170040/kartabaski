@@ -222,7 +222,7 @@ export function rhythmPlan(current: Plan, whole: Rhythm, input: RhythmInput, ran
   const ground = pick(style?.grounds ?? GROUNDS[mood], random);
   const loud = mood === 'coskulu' || mood === 'hareketli';
   return {
-    ...now, template: RHYTHM_TEMPLATE, scenes: [hook, ...scenes],
+    ...now, soz: undefined, template: RHYTHM_TEMPLATE, scenes: [hook, ...scenes],
     background: { kind: ground, a: p.a, b: p.b, swap: mood === 'coskulu' && ground !== 'tablo' && random() < 0.4 },
     ink: p.ink, accent: p.accent, particles: pick(style?.dust ?? DUST[mood], random),
     light: mood === 'sakin' ? 'sicak' : 'studyo',

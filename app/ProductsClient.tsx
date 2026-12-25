@@ -7,6 +7,9 @@ import ProductCard from '@/components/ProductCard';
 import CuratedMoods from '@/components/CuratedMoods';
 import StudioPromoCard from '@/components/StudioPromoCard';
 import HediyeKarti from '@/components/hediyelik/HediyeKarti';
+import { useTumTukenen } from '@/components/StokProvider';
+import { productSoldOut } from '@/lib/stok';
+import { giftProductId } from '@/lib/hediyelik';
 import { useHediyeler } from '@/components/hediyelik/useHediyeler';
 import { mixList } from '@/lib/hediyelik-liste';
 import { SearchIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
@@ -60,6 +63,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
   const activeMood: MoodId | null = isValidMoodId(paramMood) ? paramMood : null;
 
   const gifts = useHediyeler();
+  const gone = useTumTukenen();
   const rawTur = params.get('tur');
   const tur: Tur = gifts.length && (rawTur === 'kupa' || rawTur === 'hediyelik') ? rawTur : '';
 
@@ -93,12 +97,16 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
   const list = useMemo(() => {
     const q = normalize(search);
     const hediye = tur === 'kupa' || category || activeMood ? [] : gifts.filter((g) => !q || normalize(`${g.title} hediyelik`).includes(q));
-    return mixList(
-      tur === 'hediyelik' ? [] : filtered.map((p) => ({ tip: 'kupa' as const, price: getPriceMin(p), p })),
-      hediye.map((g) => ({ tip: 'hediye' as const, price: g.price, g })),
+    // Tükenen ürün, hangi sıralama seçilirse seçilsin satıştakilerin arkasında durur.
+    const mugOut = (p: Product) => productSoldOut((p.colors ?? []).map((c) => c.name), gone[p.id]);
+    const giftOut = (g: (typeof gifts)[number]) => productSoldOut([], gone[giftProductId(g.id)]);
+    const group = (out: boolean) => mixList(
+      tur === 'hediyelik' ? [] : filtered.filter((p) => mugOut(p) === out).map((p) => ({ tip: 'kupa' as const, price: getPriceMin(p), p })),
+      hediye.filter((g) => giftOut(g) === out).map((g) => ({ tip: 'hediye' as const, price: g.price, g })),
       sort === 'price_asc' ? 1 : sort === 'price_desc' ? -1 : 0,
     );
-  }, [filtered, gifts, tur, category, activeMood, search, sort]);
+    return [...group(false), ...group(true)];
+  }, [filtered, gifts, gone, tur, category, activeMood, search, sort]);
 
   useEffect(() => { setPage(1); }, [activeMood, category, search, sort, tur]);
 

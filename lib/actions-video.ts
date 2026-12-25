@@ -72,7 +72,7 @@ export async function removeVideoTemplateAction(id: string): Promise<VideoLibrar
   await requireAdmin();
   return removeTemplate(String(id));
 }
-export async function saveVideoAction(input: { title: string; video: unknown; webm?: boolean; order?: string }): Promise<SavedVideo> {
+export async function saveVideoAction(input: { title: string; video: unknown; webm?: boolean; order?: string; caption?: string }): Promise<SavedVideo> {
   await requireAdmin();
   return saveVideo(input);
 }

@@ -2,6 +2,26 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: Dini video içeriği, cam ve kalp kulplu büyük kupa modelleri, tükenenler sonda
+
+**Neden:** Sahibi video stüdyosunda geniş bir dini içerik tabanı, KB-22 ve KB-23 için ayrıntılı 3B model, tükenen kupaların listede sona alınması, otomasyonların denetimi ve internetten kolay müzik ekleme istedi.
+
+**Ne:**
+- **Dini içerik** (`/admin/video` stüdyosunda "Dini" sekmesi): 25 konuda 218 söz (ayet, hadis, dua, zikir, esmâ, mesaj), 28 görünüm, 2027 mübarek gün takvimi, arama, "Kime, ne için?" seçimi, kopyalanabilen paylaşım metni. Oto video dini tasarımı tanır. Yeni zeminler: girih, hilal, cami, kandil, kemer, çini, nur. Beş ses: yağmur ve dere (Wikimedia Commons, CC0), kuş, gece esintisi ve bendir (kendi üretimimiz).
+- **Kupalar:** Şeffaf Cam Kupa (`cam`, gerçek saydam gövde) ve Kalp Kulplu Büyük Kupa (`kalpbuyuk`); kulplar fotoğraftan izlenip Blender'da kuruldu. Tasarım ekranı, ana sayfa hero'ları, video stüdyosu ve sipariş ayrıntısı kullanır.
+- **Stok sırası:** `soldOutLast`: ana sayfa, hero'lar, tasarımdaki kupa seçimi, benzer ürünler, kurumsal ve hediyelik sayfaları. "Boy" hero'su boy sırasını korur.
+- **Bağlantıyla müzik:** Mixkit ve Pixabay düğmeleri, bağlantı kutusu (ses dosyası, Drive, Dropbox, Commons). Sunucu yalnız izinli sitelere gider. YouTube ve indirme siteleri bilerek kapalıdır (telif ve zararlı reklam).
+
+**Nasıl:** Arapça metinler mushaf metninden programla kesildi; 119 ayet kesiti yeniden karşılaştırıldı ve özetle kilitlendi. Hadisler derlemelerdeki numaralarıyla karşılaştırıldı.
+
+**Bağımsız inceleme (düzeltilenler):** ayet, hadis, hastalık ve taziye metinlerinin altındaki satış çağrısı kaldırıldı; iki kudsî hadis böyle adlandırıldı; Asr 3 ve iftar duasının anlatımı düzeltildi; on ayetin Arapçası Türkçesi kadar uzatıldı; "Sesten video" dini kurguyu bozmaz; oto mod kişi adı olan Ramazan ve Cuma'yı dini saymaz; kaydedilen dini şablon dini kalır; geçersiz bir gün etiketi düzeltildi ve teste bağlandı.
+
+**Otomasyon denetimi (yalnız bakıldı):** zamanlayıcı ve gece yedeği düzenli. Instagram, Facebook ve Threads otomasyonu Meta geliştirici hesabındaki kısıtlama nedeniyle 2 Aralık'tan beri kapalı. Telegram, Pinterest ve TikTok çalışıyor. Blog planı 27 Aralık'tan sonra seyrekleşiyor. Paylaşım sistemi önizleme kipinde. Sunucu diski %86.
+
+**Doğrulama:** 1558 Jest testi, tür denetimi, ESLint (0 hata) ve üretim derlemesi geçti. Yerelde tarayıcıda: 28 görünüm tek tek görüldü; dikey, kare ve yatay boyut; 720×1280 MP4 üretildi ve kareleri incelendi; 360 px'te taşma yok; tükenen 8 kupa listenin sonunda; bağlantıyla Mixkit, Pixabay ve Commons dosyası alındı (giriş denetimi çıkarılmış geçici kopyayla), oturumsuz istek reddedildi. Yedekte bu iki kupadan eski sipariş yok, baskı alanı değişikliği kimseyi etkilemez.
+
+**Açık:** Canlı panelde (giriş yapılmış) kaydetme, Hızlı Paylaşım'a gönderme ve bağlantıyla müzik denenmedi. Gerçek telefonda denenmedi. 2028 dini takvimi yayımlanınca eklenecek. Cam kupada tasarımın beyaz yerleri opak beyaz görünür. Sunucu diskinin temizliği ve Meta kısıtlaması sahibini bekliyor.
+
 ## 23 Aralık 2026: Sesten video ve telefon paneli yayına alındı
 
 **Ne / nasıl:** Sahibinin onayıyla PR 186 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki iki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261223-024449`.

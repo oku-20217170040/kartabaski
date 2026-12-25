@@ -32,7 +32,7 @@ export default function Kare({ engine, cut, at, width, height, bare, version }: 
     if (!seen || live) return;
     let alive = true;
     const paint = () => enqueue(() => { if (alive && canvas.current) engine.render(canvas.current, cut, at, bare); });
-    if (bare) paint(); else void readyFont(cut.plan.font).then(() => { if (alive) paint(); });
+    if (bare) paint(); else void readyFont(cut.plan).then(() => { if (alive) paint(); });
     return () => { alive = false; };
   }, [engine, cut, at, bare, seen, live, version]);
 

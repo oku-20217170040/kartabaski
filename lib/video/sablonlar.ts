@@ -5,6 +5,7 @@ import type {
 import { newSceneId } from './model';
 import { hookScene } from './hook';
 import { SIGN_COLORS } from './imza';
+import { DINI_IDS, carrySoz, diniTemplates, isDini } from './dini';
 
 type Row = [move: MoveId, beats: number, transition?: TransitionId, text?: string, place?: TextPlace, anim?: TextAnimId];
 export interface Look {
@@ -246,7 +247,7 @@ const LIST: Recipe[] = [
 ];
 
 /** Şablon panelindeki süzgeç. */
-export const TEMPLATE_GROUPS = { sesli: 'Sesle oynayan', hareketli: 'Hareketli', eglenceli: 'Eğlenceli', duygusal: 'Duygusal', ozel: 'Özel gün', sinema: 'Sinema', sade: 'Sade ve iş' } as const;
+export const TEMPLATE_GROUPS = { sesli: 'Sesle oynayan', hareketli: 'Hareketli', eglenceli: 'Eğlenceli', duygusal: 'Duygusal', ozel: 'Özel gün', sinema: 'Sinema', sade: 'Sade ve iş', dini: 'Dini' } as const;
 export type TemplateGroup = keyof typeof TEMPLATE_GROUPS;
 const GROUP_IDS: Record<TemplateGroup, string[]> = {
   sesli: ['orkestra', 'ses-tablosu', 'dj-gecesi', 'konusan-kupa', 'davulcu', 'canli-ekolayzer', 'sesin-izi', 'yanki-vadisi', 'dans-pisti', 'nota-yagmuru', 'kalp-atisi', 'muzik-kutusu', 'kivilcim', 'sesli-mesaj', 'stadyum', 'mutfak-orkestrasi'],
@@ -256,6 +257,7 @@ const GROUP_IDS: Record<TemplateGroup, string[]> = {
   ozel: ['dogum-gunu', 'mezuniyet', 'yil-donumu', 'hos-geldin-bebek', 'ogretmenime', 'anneme', 'babama', 'sevgiliye', 'kis'],
   sinema: ['buyuk-lansman', 'agir-cekim', 'uzay-yolculugu', 'film-fragmani', 'caz-gecesi', 'seksenler'],
   sade: ['sade-studyo', 'vitrin-turu', 'kurumsal', 'kahve-molasi', 'sonsuz-donus'],
+  dini: DINI_IDS,
 };
 export const inGroup = (id: string, group: TemplateGroup) => GROUP_IDS[group].includes(id);
 
@@ -263,7 +265,7 @@ export interface VideoTemplate { id: string; label: string; plan: Plan; /** Yön
 
 const scene = ([move, beats, transition = 'kesme', text = '', place = 'ust', anim = 'kelime']: Row, i: number): Scene => ({ id: `s${i + 1}`, move, beats, transition, text, place, anim });
 
-export const TEMPLATES: VideoTemplate[] = LIST.map((r) => ({
+export const TEMPLATES: VideoTemplate[] = [...LIST.map((r): VideoTemplate => ({
   id: r.id,
   label: r.label,
   plan: {
@@ -277,15 +279,16 @@ export const TEMPLATES: VideoTemplate[] = LIST.map((r) => ({
     music: { id: r.music, start: null, volume: 1, sfx: Boolean(r.sfx) },
     watermark: { on: true, place: 'alt' },
   },
-}));
+})), ...diniTemplates()];
 
 /** İmzayı kullanıcı mı kapattı? Kendisi imzasız olan şablon (Sonsuz Dönüş) sayılmaz. */
 export const signOff = (now: Plan) => !now.sign && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
 
 /** Şablona geçerken kullanıcının kendi seçimleri (ad, boyut, filigran, istenirse müzik) korunur. */
 export function applyTemplate(t: VideoTemplate, now: Plan | null, keepMusic = false): Plan {
-  const plan: Plan = { ...t.plan, scenes: t.plan.scenes.map((s) => ({ ...s, id: newSceneId() })) };
-  if (!now) return plan;
+  const fresh: Plan = { ...t.plan, scenes: t.plan.scenes.map((s) => ({ ...s, id: newSceneId() })) };
+  if (!now) return fresh;
+  const plan = carrySoz(fresh, now);
   // İmzayı kullanıcı kapattıysa kapalı kalır; şablonun kendisi imzasızsa sonrakine taşınmaz.
   const turnedOff = signOff(now);
   return { ...plan, name: now.name, ratio: now.ratio, watermark: now.watermark, sign: plan.sign && !turnedOff, music: keepMusic ? now.music : plan.music };
@@ -311,9 +314,10 @@ export const PALETTES: { a: string; b: string; ink: string; accent: string }[] =
 
 export const pick = <T,>(list: T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length];
 
-/** "Sürpriz yap": başka bir şablon, yarı yarıya başka renkler ve aynı türden başka bir müzik. */
+/** "Sürpriz yap": başka bir şablon, yarı yarıya başka renkler ve aynı türden başka bir müzik. Dini görünümler yalnız kendi aralarında gezilir. */
 export function surprise(now: Plan, musicOf: (id: string | null) => string[], random: () => number = Math.random): Plan {
-  const plan = applyTemplate(pick(TEMPLATES.filter((t) => t.id !== now.template), random), now);
+  const plan = applyTemplate(pick(TEMPLATES.filter((t) => t.id !== now.template && isDini(t.plan) === isDini(now)), random), now);
+  if (isDini(plan)) return plan;
   if (random() < 0.5) {
     const p = pick(PALETTES, random);
     plan.background = { ...plan.background, a: p.a, b: p.b };

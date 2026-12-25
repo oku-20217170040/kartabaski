@@ -6,6 +6,7 @@ import { displayTitle, formatPriceRange } from './format';
 import { getActive, getPriceMax, getPriceMin, getSlug, getTitle } from './product-utils';
 import { tiersFor, type DiscountTier } from './indirim';
 import { HERO_PRODUCT_SLUG } from './vitrin';
+import { type SoldOut, soldOutLast } from './stok';
 
 /** Açılışta seçili gelen renk renklilerden olsun; komşu kupalar sırayla farklı renk alır. */
 const LIKED = ['mavi', 'kırmızı', 'turuncu', 'yeşil', 'lacivert', 'pembe', 'sarı', 'koyu yeşil'];
@@ -28,20 +29,26 @@ export function mugVolume(id: keyof typeof MUG_MODELS): number {
 /** Tasarım ekranındaki "Kupa çeşidi" listesi. */
 export interface MugChoice { slug: string; title: string; model: keyof typeof MUG_MODELS; image: string; price: string; colors: string[] }
 
-/** Üç boyutlu modeli olan bütün satıştaki kupalar, küçükten büyüğe. */
-export function mugChoices(products: Product[]): MugChoice[] {
-  return products.filter(getActive).flatMap((p): MugChoice[] => {
+/** Modeli olan ürünler küçükten büyüğe, tükenenler en sonda. */
+const bySize = (products: Product[], gone: SoldOut): Product[] => {
+  const volume = (p: Product) => { const m = mugModelFor(getTitle(p)); return m ? mugVolume(m.id) : 0; };
+  return soldOutLast(products.filter(getActive).sort((a, b) => volume(a) - volume(b)), gone);
+};
+
+/** Üç boyutlu modeli olan bütün satıştaki kupalar, küçükten büyüğe; tükenenler sonda. */
+export function mugChoices(products: Product[], gone: SoldOut = {}): MugChoice[] {
+  return bySize(products, gone).flatMap((p): MugChoice[] => {
     const model = mugModelFor(getTitle(p));
     return model ? [{
       slug: getSlug(p), title: displayTitle(getTitle(p)), model: model.id as MugChoice['model'], image: p.images?.[0] ?? '',
       price: formatPriceRange(getPriceMin(p), 0), colors: (p.colors ?? []).map((c) => c.name).filter(Boolean),
     }] : [];
-  }).sort((a, b) => mugVolume(a.model) - mugVolume(b.model));
+  });
 }
 
-export function heroKupalar(products: Product[], standard: DiscountTier[]): HeroKupa[] {
+export function heroKupalar(products: Product[], standard: DiscountTier[], gone: SoldOut = {}): HeroKupa[] {
   const seen = new Set<string>();
-  const list = products.filter(getActive).flatMap((p): HeroKupa[] => {
+  const list = bySize(products, gone).flatMap((p): HeroKupa[] => {
     const model = mugModelFor(getTitle(p));
     if (!model || seen.has(model.id)) return [];
     seen.add(model.id);
@@ -61,7 +68,7 @@ export function heroKupalar(products: Product[], standard: DiscountTier[]): Hero
       colors,
       product: JSON.parse(JSON.stringify(slim)) as Product,
     }];
-  }).sort((a, b) => mugVolume(a.model) - mugVolume(b.model));
+  });
   // Açılışta ortada duran kupa mavi başlar.
   const middle = Math.max(0, list.findIndex((k) => k.slug === HERO_PRODUCT_SLUG));
   return list.map((k, i) => ({ ...k, colors: colouredFirst(k.colors, i - middle) }));

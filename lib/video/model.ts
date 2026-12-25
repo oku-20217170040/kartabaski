@@ -38,11 +38,13 @@ export const BACKGROUNDS = {
   dalga: 'Dalgalar', ekolayzer: 'Ses çubukları', izgara: 'Retro ufuk', kare: 'Dama', bokeh: 'Işık topları',
   spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman',
   ses: 'Ses dalgası', iz: 'Sesin izi', sok: 'Vuruş halkaları', pist: 'Dans pisti', tablo: 'Sesin tablosu', foto: 'Tasarımın kendisi',
+  girih: 'Geometrik bezeme', hilal: 'Hilal', cami: 'Cami silüeti', kandil: 'Kandiller', kemer: 'Mihrap kemeri', cini: 'Çini', nur: 'Nur',
 } as const;
 export type BackgroundId = keyof typeof BACKGROUNDS;
 
 export const PARTICLES = {
   yok: 'Yok', konfeti: 'Konfeti', kalp: 'Kalpler', yildiz: 'Yıldızlar', kar: 'Kar', balon: 'Balonlar', cekirdek: 'Kahve çekirdeği', sim: 'Işıltı', yaprak: 'Yapraklar', nota: 'Notalar', kivilcim: 'Kıvılcım',
+  hilal: 'Hilaller', kandil: 'Kandiller', yildiz8: 'Sekiz köşeli yıldız', gul: 'Gül yaprakları',
 } as const;
 export type ParticleId = keyof typeof PARTICLES;
 
@@ -72,6 +74,10 @@ export const MIN_SECONDS = 5;
 export const MAX_SECONDS = 60;
 export const MAX_SCENES = 16;
 export const MAX_VIDEO_TEXT = 80;
+/** Harekeler de harf sayıldığı için Arapça yazının sınırı daha geniştir. */
+const MAX_ARABIC_TEXT = 160;
+export const isArabic = (text: string) => /[\u0621-\u064A]/.test(text);
+export const maxText = (text: string) => (isArabic(text) ? MAX_ARABIC_TEXT : MAX_VIDEO_TEXT);
 export const WATERMARK = 'kartabaski.com';
 
 const keys = <T extends string>(o: Record<T, unknown>) => Object.keys(o) as [T, ...T[]];
@@ -85,7 +91,7 @@ export const SceneSchema = z.object({
   beats: z.number().min(1).max(16),
   transition: z.enum(keys(TRANSITIONS)),
   /** `{ad}` yerine videonun adı gelir. */
-  text: z.string().max(MAX_VIDEO_TEXT).default(''),
+  text: z.string().max(MAX_ARABIC_TEXT).default(''),
   place: z.enum(keys(TEXT_PLACES)).default('ust'),
   anim: z.enum(keys(TEXT_ANIMS)).default('kelime'),
   /** Açılış sahnesi (hook): başta durduğu sürece uzunluğu sabittir. */
@@ -98,6 +104,8 @@ export const PlanSchema = z.object({
   template: z.string().regex(/^[a-z0-9-]{1,40}$/),
   ratio: z.enum(keys(RATIOS)),
   seconds: z.number().min(MIN_SECONDS).max(MAX_SECONDS),
+  /** Dini içerik kitaplığından seçilen sözün kimliği (paylaşım metni buradan bulunur). */
+  soz: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   /** Yazılardaki `{ad}`. */
   name: z.string().max(40).default(''),
   scenes: z.array(SceneSchema).min(1).max(MAX_SCENES),

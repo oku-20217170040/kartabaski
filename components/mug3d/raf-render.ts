@@ -3,7 +3,7 @@
  * 2D tuvaline kopyalar. Böylece onlarca kupa tek sayfada durur, kaydırma tarayıcının kendi kaydırmasıdır.
  */
 import * as THREE from 'three';
-import { MUG_MODELS, MugModelId, mugPalette, realFrameCm } from '@/lib/mug3d';
+import { MUG_MODELS, MugModelId, mugPalette, printGround, realFrameCm } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { buildMug } from './kupa';
 import { lightStudio } from './studyo';
@@ -60,7 +60,7 @@ export function createStudio() {
         return new Promise((resolve) => {
           const paint = () => {
             if (current === job) {
-              drawPrint(built.prints.front.sheet, { ...print, base: palette.body });
+              drawPrint(built.prints.front.sheet, { ...print, base: printGround(palette) });
               built.prints.front.texture.needsUpdate = true;
             }
             resolve();
@@ -90,7 +90,7 @@ export function createStudio() {
       built.lid.rotation.y = parts.spin;
     }
     // Gölge kupa yere indikçe belirir.
-    (built.shadow.material as THREE.MeshBasicMaterial).opacity = 0.6 * Math.max(0, 1 - lift * 2.5);
+    (built.shadow.material as THREE.MeshBasicMaterial).opacity = 0.6 * built.shadowPower * Math.max(0, 1 - lift * 2.5);
     built.shadow.visible = lift < 0.4;
     built.applyHeat(pose.heat ?? 1);
 

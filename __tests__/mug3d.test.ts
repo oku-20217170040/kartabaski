@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { MUG_MODELS, REAL_SIZES, fitToSize, handleFile, mugModelFor, mugPalette, printSize } from '@/lib/mug3d';
+import { MUG_MODELS, REAL_SIZES, fitToSize, handleFile, mugModelFor, mugPalette, printGround, printSize } from '@/lib/mug3d';
 import { printWidthMm } from '@/lib/tasarim/netlik';
 import { contentBounds } from '@/lib/trim';
 
@@ -12,6 +12,8 @@ describe('mugModelFor', () => {
     ['Seramik Kahve Fincanı - Kişiye Özel Baskı', 'seramik'],
     ['Sihirli Kupa', 'sihirli'],
     ['Kalp Kulplu Sihirli Kupa', 'kalp'],
+    ['KALP KULPLU BÜYÜK KUPA', 'kalpbuyuk'],
+    ['ŞEFFAF CAM KUPA', 'cam'],
     ['TABAKLI KAHVE FİNCANI ', 'tabakli'],
     ['PORSELEN KAHVE FİNCANI ', 'porselen'],
     ['PORSELEN MOTTO FİNCAN', 'motto'],
@@ -130,6 +132,15 @@ describe('gerçek ölçüler', () => {
   });
 });
 
+describe('cam kupa', () => {
+  it('camda baskının zemini boyanmaz, seramikte kupanın rengidir', () => {
+    expect(printGround(mugPalette(MUG_MODELS.cam))).toBeUndefined();
+    expect(printGround(mugPalette(MUG_MODELS.cam, 'Transparan'))).toBeUndefined();
+    const white = mugPalette(MUG_MODELS.kalpbuyuk);
+    expect(printGround(white)).toBe(white.body);
+  });
+});
+
 describe('printSize', () => {
   it('yay uzunluğu ile yükseklik oranını korur', () => {
     const model = MUG_MODELS.luks;
@@ -162,6 +173,8 @@ describe('kayıtlı tasarımların baskı alanı', () => {
     ['elite', 0.75, 0.695, 2.5],
     ['termos', 0.75, 1.3825, 3.1875],
     ['kalp', 1.0625, 0.5938, 2.5],
+    ['kalpbuyuk', 1.0625, 0.5938, 2.5],
+    ['cam', 1.0625, 0.5938, 2.5],
   ] as const)('%s', (id, height, centerY, angle) => {
     const { print } = MUG_MODELS[id];
     expect(print.height).toBeCloseTo(height, 3);

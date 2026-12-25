@@ -85,6 +85,12 @@ export function productSoldOut(colors: string[], gone: string[] | undefined): bo
   return colors.length ? colors.every((c) => gone.includes(colorKey(c))) : gone.includes(TEK);
 }
 
+/** Tükenenler sona: iki grubun kendi içindeki sırası korunur. */
+export function soldOutLast<T extends { id: string; colors?: { name: string }[] | null }>(list: T[], gone: SoldOut): T[] {
+  const out = (p: T) => productSoldOut((p.colors ?? []).map((c) => c.name), gone[p.id]);
+  return [...list.filter((p) => !out(p)), ...list.filter(out)];
+}
+
 export const stockLabel = (soldOut: boolean): 'Stokta' | 'Tükendi' => (soldOut ? 'Tükendi' : 'Stokta');
 
 export type StockChange = 'ekle' | 'azalt' | 'say';

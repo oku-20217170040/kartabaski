@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FEATURED, fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
 import {
-  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MAX_VIDEO_TEXT, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
-  Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, newSceneId,
+  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
+  Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, maxText, newSceneId,
 } from '@/lib/video/model';
 import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
 import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, inGroup } from '@/lib/video/sablonlar';
@@ -19,6 +19,7 @@ import { Sound, peaks } from './ses';
 import { drawBackground, drawParticles } from './zemin';
 import { videoFont } from './use-studyo';
 import Kare from './Kare';
+import BaglantiylaEkle from './BaglantiylaEkle';
 import SesKaydi from './SesKaydi';
 
 export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
@@ -123,7 +124,7 @@ export function HookPaneli({ plan, change, engine, version, onPlay }: Base & { e
   return (
     <>
       <label className="vid-field"><span className="std-sub">İlk saniyede okunan yazı</span>
-        <input className="std-input" value={now?.text ?? ''} maxLength={MAX_VIDEO_TEXT} placeholder="Ör. Durun, buna bakın" onChange={(e) => set({ move: now?.move ?? 'carpma', text: e.target.value }, 'hook')} />
+        <input className="std-input" value={now?.text ?? ''} maxLength={maxText(now?.text ?? '')} placeholder="Ör. Durun, buna bakın" onChange={(e) => set({ move: now?.move ?? 'carpma', text: e.target.value }, 'hook')} />
         <small className="std-note">Kısa tutun: 2–5 kelime, kaydıran parmağı durdurur.</small>
       </label>
       {now && (
@@ -209,10 +210,10 @@ interface MusicProps extends Base {
   /** Videoya düşen bölümün ritmi. */
   rhythm: Rhythm; onRecorded: (f: File) => void; onRecording: (on: boolean) => void;
   tracks: Track[]; sound: Sound | null; loading: boolean; error: string; start: number;
-  onFile: (f: File) => void; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
+  onFile: (f: File) => void; /** Bağlantıyla ekleme (yalnız yönetici). */ link?: boolean; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
 }
 
-export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
+export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, link, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
   const now = tracks.find((t) => t.id === plan.music.id);
   const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi'>('hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
@@ -237,8 +238,9 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
         <SesKaydi busy={adding} onState={onRecording} onDone={onRecorded} />
       </div>
       <p className="std-note">
-        Her ses olur: şarkı, sözünüz, bir kahkaha, kaşık sesi. Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.
+        Her ses olur: şarkı, sözünüz, bir kahkaha, kaşık sesi.{!link && <> Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.</>}
       </p>
+      {link && <BaglantiylaEkle busy={adding} onFile={onFile} />}
       <Check label="Eklediğim sesten video kendiliğinden türesin" value={follow} onChange={onFollow} />
       {onKeep && <button type="button" className="std-chip vid-row" disabled={Boolean(keeping)} onClick={onKeep}><ISave size={20} /> {keeping || 'Müziği kitaplığa kaydet'}</button>}
       {error && <p className="std-error" role="alert">{error}</p>}
@@ -268,7 +270,7 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
       <p className="std-note">
         {now?.tur === 'kendi'
           ? 'Eklediğiniz müziği yalnız kullanma hakkınız varsa paylaşın; sosyal medya telifli müzikli videoları kapatabilir.'
-          : 'Hazır müzikler kamu malıdır (CC0): sosyal medyada serbestçe kullanılır.'}
+          : 'Hazır müzikler kamu malı (CC0) ya da kendi üretimimizdir: sosyal medyada serbestçe kullanılır.'}
       </p>
     </>
   );
@@ -337,7 +339,7 @@ export function YaziPaneli({ plan, change, full }: Base & { full: boolean }) {
       <div className="vid-field">
         <span className="std-sub">Videodaki yazılar</span>
         {runs.map((r, i) => (r.text || full || textOf(r.ids[0]) ? (
-          <input key={r.ids[0]} className="std-input" value={textOf(r.ids[0])} maxLength={MAX_VIDEO_TEXT} aria-label={opening && !i ? 'Açılış yazısı' : `${i + 1}. yazı`} placeholder="Yazı yok" onChange={(e) => setText(r.ids, e.target.value)} />
+          <input key={r.ids[0]} className="std-input" value={textOf(r.ids[0])} maxLength={maxText(textOf(r.ids[0]))} aria-label={opening && !i ? 'Açılış yazısı' : `${i + 1}. yazı`} placeholder="Yazı yok" onChange={(e) => setText(r.ids, e.target.value)} />
         ) : null))}
         {named && <small className="std-note">{'{ad}'} yerine yukarıdaki isim gelir. Kutuyu boşaltırsanız yazı çıkmaz.</small>}
       </div>
@@ -433,7 +435,7 @@ export function SahnePaneli({ plan, change, engine, version, selected, onSelect 
       <Slider label="Sahnenin uzunluğu" value={scene.beats} min={1} max={16} step={1} show={`${scene.beats}`} onChange={(beats) => edit({ beats }, 'boy')} />
       {index > 0 && <Segment label="Bu sahneye geçiş" options={TRANSITIONS} value={scene.transition} onChange={(transition) => edit({ transition })} />}
       <label className="vid-field"><span className="std-sub">Sahnenin yazısı</span>
-        <input className="std-input" value={scene.text} maxLength={MAX_VIDEO_TEXT} placeholder="Yazı yok" onChange={(e) => edit({ text: e.target.value }, 'yazi')} />
+        <input className="std-input" value={scene.text} maxLength={maxText(scene.text)} placeholder="Yazı yok" onChange={(e) => edit({ text: e.target.value }, 'yazi')} />
       </label>
       {scene.text && (
         <>

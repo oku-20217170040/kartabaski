@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '@/components/tasarim/studyo.css';
 import './video.css';
 import {
-  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
+  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMoon, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
@@ -14,6 +14,8 @@ import { MOVES, Plan, RATIOS } from '@/lib/video/model';
 import { TRACKS, Track } from '@/lib/video/muzikler';
 import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
+import { isDini, sozCaption, sozIn } from '@/lib/video/dini';
+import { SITE_URL } from '@/lib/site';
 import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
 import { LOCAL_TRACK, VideoLibrary, isLocalTrack, trackUrl } from '@/lib/video/kayitli';
@@ -25,10 +27,11 @@ import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPa
 import Indir from './Indir';
 import { uploadTrack } from './muzik-yukle';
 
+const DiniPaneli = dynamic(() => import('./DiniPaneli'), { ssr: false });
 const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false });
 
-type Tab = 'sablon' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
-const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
+type Tab = 'sablon' | 'dini' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
+const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
 /** Telefonda alt çubukta duranlar; ötekiler "Daha fazla" altındadır. */
 const MAIN: Tab[] = ['sablon', 'muzik', 'yazi', 'hook'];
 
@@ -79,8 +82,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const [color, setColor] = useState(first.color ?? '');
   const source = useMemo(() => ({ ...first, color }), [first, color]);
   const { plan: saved, change, undo, redo, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
-  // Müşterinin videosunda filigran ve imza kapatılamaz.
-  const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: true, watermark: { ...saved.watermark, on: true } }), [admin, saved]);
+  // Müşterinin videosunda filigran ve imza kapatılamaz; dini görünümde melodili imza hiç yoktur.
+  const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: !isDini(saved), watermark: { ...saved.watermark, on: true } }), [admin, saved]);
 
   const [library, setLibrary] = useState<VideoLibrary>({ muzikler: [], sablonlar: [] });
   const planRef = useRef(plan);
@@ -146,6 +149,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   /** Ses eklenmeden önceki süre ve geçiş sesi: başka bir ses gelince oradan ölçülür. */
   const before = useRef<{ seconds: number; sfx: boolean; to: number } | null>(null);
   const makeRhythm = useCallback((join = false, fit = false, again = false) => {
+    // Ayet, sesin ritmine göre bölünmez ve sarsılmaz: dini kurguda yalnız ses değişir.
+    if (isDini(planRef.current)) { setNotice('Dini videoda sahneler olduğu gibi kaldı, yalnız ses değişti.'); return; }
     if (!music.sound) return;
     const { rhythm } = music.sound; const input = { color: dominant(engine?.sheet() ?? null), colors: first.colors?.length ?? 0 };
     // Aynı ses aynı sırayla aynı videoları verir: ilk deneme hep o sesin kendi videosudur.
@@ -175,6 +180,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     return () => window.clearTimeout(t);
   }, [waiting, music.sound, makeRhythm, plan]);
   const askRhythm = () => {
+    if (isDini(plan)) { setTab('muzik'); setNotice('Dini videonun sahneleri sese göre değişmez. Sesini buradan seçebilirsiniz.'); return; }
     if (!plan.music.id) { setTab('muzik'); setNotice('Önce bir ses ekleyin, kaydedin ya da müzik seçin.'); return; }
     if (music.sound) { setWaiting(null); makeRhythm(false, false, isRhythmPlan(plan)); } else setWaiting({ key: rhythmKey(plan), join: false });
   };
@@ -197,6 +203,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const pickTemplate = (t: VideoTemplate) => { setWaiting(null); change((p) => applyTemplate(t, p, isLocalTrack(p.music.id))); setScene(0); void play(0); };
   const pickScene = (i: number) => { setScene(i); const s = cut.slots[Math.min(i, cut.slots.length - 1)]; if (s) seek(s.from + 0.01); };
 
+  const soz = sozIn(plan);
   const [recording, setRecording] = useState(false);
   const added = useRef(0);
   const [adding, setAdding] = useState(false);
@@ -215,7 +222,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       const track: Track = { id, ad: recorded ? (added.current > 1 ? `Ses kaydım ${added.current}` : 'Ses kaydım') : file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Müziğim', tur: 'kendi', sure, url: '' };
       setLocals((l) => [{ file, track, recorded }, ...l].slice(0, 3));
       change((p) => ({ ...p, music: { ...p.music, id, start: null } }));
-      if (byMusic) {
+      if (byMusic && !isDini(planRef.current)) {
         setWaiting({ key: rhythmKey({ music: { id, start: null }, seconds: planRef.current.seconds }), join: true, fit: true });
         setNotice('Video sesinizden türüyor. Önceki haline Geri al ile dönebilirsiniz.');
       }
@@ -247,7 +254,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const menu: MenuItem<Tab>[] = [
     { id: 'sablon', label: 'Şablonlar', icon: <ITemplates /> },
-    ...(admin ? [{ id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
+    ...(admin ? [{ id: 'dini' as const, label: 'Dini', icon: <IMoon /> }, { id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
     { id: 'muzik', label: 'Müzik', icon: <IMusic /> },
     { id: 'yazi', label: 'Yazı', icon: <IText /> },
     ...(admin ? [
@@ -275,13 +282,14 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         onRemove={admin ? (id) => { if (window.confirm('Bu şablon silinsin mi?')) void run(async () => setLibrary(await removeVideoTemplateAction(id)), 'Şablon silinemedi.'); } : undefined}
       />
     ),
+    dini: () => <DiniPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => { setWaiting(null); setScene(0); void play(0); }} />,
     hook: () => <HookPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => void play(0)} />,
     sahne: () => <SahnePaneli plan={plan} change={edit} engine={engine} version={version} selected={scene} onSelect={pickScene} />,
     muzik: () => (
       <MuzikPaneli
         rhythm={cut.rhythm} onRecorded={(f) => void addFile(f, true)} onRecording={(on) => { setRecording(on); if (on) pause(); }}
         plan={plan} change={follow} tracks={tracks} onRhythm={askRhythm} follow={byMusic} onFollow={setByMusic} sound={music.sound} loading={music.loading} error={music.error} start={start}
-        onFile={(f) => void addFile(f)} adding={adding} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
+        onFile={(f) => void addFile(f)} link={admin} adding={adding} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
         onRemove={admin ? (id) => { if (window.confirm('Bu müzik kitaplıktan silinsin mi? Onu kullanan kayıtlı şablonlar müziksiz kalır.')) void run(async () => setLibrary(await removeTrackAction(id)), 'Müzik silinemedi.'); } : undefined}
       />
     ),
@@ -347,8 +355,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       {making && engine && (
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
-          audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan.font)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} phone={phone} order={order} onSaved={onSaved} /> : undefined}
+          audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
+          extra={admin ? (r) => <YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /> : undefined}
         />
       )}
     </dialog>

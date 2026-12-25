@@ -1,8 +1,9 @@
 import { DEFAULT_HERO, HERO_VARIANTS, heroField, parseHero } from '@/lib/hero';
-import { colouredFirst, heroKupalar, mugVolume } from '@/lib/hero-kupalar';
+import { colouredFirst, heroKupalar, mugChoices, mugVolume } from '@/lib/hero-kupalar';
 import { coverPhoto } from '@/lib/tasarim/hareket';
 import { MUG_MODELS } from '@/lib/mug3d';
 import { silhouette } from '@/lib/siluet';
+import { TEK } from '@/lib/stok';
 import { HERO_MUGS } from '@/lib/vitrin';
 import type { Product } from '@/types';
 
@@ -40,6 +41,15 @@ describe('açılış ekranındaki kupalar', () => {
   it('küçükten büyüğe sıralanır', () => {
     const volumes = list.map((k) => mugVolume(k.model));
     expect(volumes).toEqual([...volumes].sort((a, b) => a - b));
+  });
+
+  it('tükenen kupa en sona gider, kalanlar küçükten büyüğe durur', () => {
+    const all = [product('Latte Fincanı'), product('Pro Kupa'), product('Sihirli Kupa')];
+    const gone = { 'Latte Fincanı': [TEK] };
+    const order = heroKupalar(all, [], gone).map((k) => k.title);
+    expect(order[2]).toBe('Latte Fincanı');
+    expect(mugChoices(all, gone).map((k) => k.title)).toEqual(order);
+    expect(heroKupalar(all, []).map((k) => k.title)[0]).toBe('Latte Fincanı');
   });
 
   it('sayfaya uzun alanlar gitmez', () => {

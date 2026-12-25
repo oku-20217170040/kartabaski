@@ -1,7 +1,7 @@
 // Hook: videonun ilk iki saniyesi. Kaydırmayı durduran hareket ve ilk kareden okunan iri yazı (saf, testli).
 import { MAX_SCENES, MoveId, Plan, Scene, TextAnimId, newSceneId } from './model';
 
-export type Occasion = 'genel' | 'hediye' | 'dogum' | 'sevgi' | 'aile' | 'is' | 'kahve' | 'taraftar';
+export type Occasion = 'genel' | 'hediye' | 'dogum' | 'sevgi' | 'aile' | 'is' | 'kahve' | 'taraftar' | 'dini';
 export interface Hook { id: string; move: MoveId; text: string; for: Occasion[]; anim?: TextAnimId }
 
 export const HOOKS: Hook[] = [
@@ -29,6 +29,12 @@ export const HOOKS: Hook[] = [
   { id: 'alarm', move: 'tepeden', text: 'Alarmı erteleyenlere', for: ['kahve'] },
   { id: 'gun', move: 'siluet', text: 'O günü hatırla', for: ['sevgi'] },
   { id: 'mac', move: 'carpma', text: 'Maça hazır mısınız?', for: ['taraftar'] },
+  { id: 'din-dur', move: 'kapak', text: 'Bir dakika durun', for: ['dini'], anim: 'sabit' },
+  { id: 'din-ayet', move: 'siluet', text: 'Bugünün sözü', for: ['dini'], anim: 'sabit' },
+  { id: 'din-amin', move: 'kapak', text: 'Sessizce okuyun', for: ['dini'], anim: 'sabit' },
+  { id: 'din-gonder', move: 'dolly', text: 'Birkaç saniye düşünün', for: ['dini'], anim: 'sabit' },
+  { id: 'din-kalp', move: 'siluet', text: 'Kalbiniz daraldıysa', for: ['dini'], anim: 'sabit' },
+  { id: 'din-cuma', move: 'tepeden', text: 'Hayırlı cumalar', for: ['dini'], anim: 'sabit' },
 ];
 
 export const hookOf = (plan: Pick<Plan, 'scenes'>): Scene | null => (plan.scenes[0]?.hook ? plan.scenes[0] : null);

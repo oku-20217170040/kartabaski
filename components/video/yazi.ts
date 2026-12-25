@@ -1,6 +1,7 @@
 // Videodaki yazılar: kutuya sığdırma, giriş / çıkış canlandırması ve filigran.
 import type { FontSpec } from '@/lib/tasarim/ciz';
 import { printedText } from '@/lib/tasarim/noktali-i';
+import { isArabic } from '@/lib/video/model';
 import type { Corner, TextAnimId, TextPlace, TextStyleId } from '@/lib/video/model';
 import { WATERMARK } from '@/lib/video/model';
 import { CLINK, SECOND, SIGN_COLORS } from '@/lib/video/imza';
@@ -10,6 +11,8 @@ import { out, outBack } from '@/lib/video/hareket';
 export interface VideoFont extends FontSpec {
   /** Bitişik el yazısı: harfler tek tek oynatılmaz. */
   script: boolean;
+  /** Arapça yazıların tipi; ailenin kendisinde Arapça harf varsa boştur. */
+  arabic?: FontSpec;
 }
 
 export interface TextJob {
@@ -63,8 +66,10 @@ function split(words: string[], count: number, width: (s: string) => number): st
 }
 
 const LINE = 1.12;
+/** Harekeler harfin üstüne ve altına taşar. */
+const ARABIC_LINE = 1.62;
 /** Kutuya sığan en büyük punto ve satırlar. */
-export function fitText(ctx: CanvasRenderingContext2D, text: string, font: FontSpec, boxW: number, boxH: number, maxLines: number, cap: number) {
+export function fitText(ctx: CanvasRenderingContext2D, text: string, font: FontSpec, boxW: number, boxH: number, maxLines: number, cap: number, leading = LINE) {
   const words = text.split(/\s+/).filter(Boolean);
   ctx.font = cssFont(font, 100);
   const width = (s: string) => ctx.measureText(s).width;
@@ -72,7 +77,7 @@ export function fitText(ctx: CanvasRenderingContext2D, text: string, font: FontS
   for (let n = 1; n <= Math.min(maxLines, words.length); n += 1) {
     const lines = split(words, n, width);
     const widest = Math.max(1, ...lines.map(width));
-    const size = Math.min(cap, (boxW / widest) * 100, boxH / (n * LINE));
+    const size = Math.min(cap, (boxW / widest) * 100, boxH / (n * leading));
     if (size > best.size + 0.5) best = { size, lines };
   }
   return best;
@@ -93,19 +98,23 @@ export function readable(ink: string, on: string): string {
   return contrast('#17171A', on) > contrast('#FFFFFF', on) ? '#17171A' : '#FFFFFF';
 }
 
-export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, font: VideoFont, job: TextJob) {
-  const text = printedText(job.text, font);
+export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, chosen: VideoFont, job: TextJob) {
+  const arabic = isArabic(job.text);
+  const font: VideoFont = arabic && chosen.arabic ? { ...chosen.arabic, script: true } : chosen;
+  const text = arabic ? job.text : printedText(job.text, font);
   if (!text) return;
   const box = textBox(job.place, w / h);
   const m = Math.min(w, h);
   const behind = job.place === 'arka';
   const cap = m * (behind ? 0.42 : job.place === 'orta' || job.place === 'dev' ? 0.17 : 0.145) * job.size;
-  const { size, lines } = fitText(ctx, text, font, w * box.w, h * box.h * Math.max(1, job.size), box.lines, cap);
+  const leading = arabic ? ARABIC_LINE : LINE;
+  const { size, lines } = fitText(ctx, text, font, w * box.w, h * box.h * Math.max(1, job.size), box.lines, cap, leading);
   if (!size) return;
 
   ctx.save();
   ctx.font = cssFont(font, size);
   ctx.textAlign = 'left';
+  ctx.direction = arabic ? 'rtl' : 'ltr';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
   // Çıkış: son anda hızla solar.
@@ -114,7 +123,7 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, fo
   ctx.translate(w / 2, h * box.y);
   ctx.scale(breathe, breathe);
 
-  const gap = size * LINE;
+  const gap = size * leading;
   const pieces: { s: string; x: number; y: number; w: number; order: number }[] = [];
   let order = 0;
   const lineBoxes: { x: number; y: number; w: number }[] = [];
@@ -122,12 +131,14 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, fo
     const lw = ctx.measureText(line).width;
     const y = (i - (lines.length - 1) / 2) * gap + size * 0.34;
     lineBoxes.push({ x: -lw / 2, y, w: lw });
-    const letters = (job.anim === 'zipla' || job.anim === 'ses') && !font.script;
+    const letters = (job.anim === 'zipla' || job.anim === 'ses') && !font.script && !arabic;
     const parts = letters ? Array.from(line) : line.split(' ');
     let used = '';
     parts.forEach((s) => {
-      const x = -lw / 2 + ctx.measureText(used).width;
-      if (s.trim()) { pieces.push({ s, x, y, w: ctx.measureText(s).width, order }); order += 1; }
+      const before = ctx.measureText(used).width; const own = ctx.measureText(s).width;
+      // Arapça sağdan sola dizilir.
+      const x = arabic ? lw / 2 - before - own : -lw / 2 + before;
+      if (s.trim()) { pieces.push({ s, x, y, w: own, order }); order += 1; }
       used += letters ? s : `${s} `;
     });
   });
@@ -146,11 +157,12 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, fo
     ctx.fillStyle = job.accent;
     lineBoxes.forEach((b, i) => {
       const e = out(Math.min(1, Math.max(0, (t - i * 0.08) / 0.3)));
-      ctx.fillRect(b.x - size * 0.22, b.y - size * 0.9, (b.w + size * 0.44) * e, size * 1.2);
+      const top = arabic ? 1.12 : 0.9; const tall = arabic ? 1.62 : 1.2;
+      ctx.fillRect(b.x - size * 0.22, b.y - size * top, (b.w + size * 0.44) * e, size * tall);
     });
   }
 
-  if (job.anim === 'daktilo') {
+  if (job.anim === 'daktilo' && !arabic) {
     const total = lines.reduce((n, l) => n + Array.from(l).length, 0);
     let show = Math.floor((t / Math.min(1.4, total * 0.055)) * total) + 1;
     lines.forEach((line, i) => {

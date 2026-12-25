@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { MugModel } from '@/lib/mug3d';
-import { mugPalette } from '@/lib/mug3d';
+import { mugPalette, printGround } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { Mug, buildMug } from '@/components/mug3d/kupa';
 import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
@@ -99,7 +99,7 @@ export function createEngine() {
       const print = mug.prints[side];
       print.mesh.visible = Boolean(content);
       if (!content) continue;
-      drawPrint(print.sheet, { ...content, base: palette.body });
+      drawPrint(print.sheet, { ...content, base: printGround(palette) });
       print.texture.needsUpdate = true;
     }
   };
@@ -178,17 +178,19 @@ export function createEngine() {
       c.turn.position.y = -middle;
       c.turn.scale.set(a.sx ?? 1, a.sy ?? 1, a.sx ?? 1);
       c.turn.rotation.y = a.turn;
+      // Saydam kupalar birbirinin arkasında kalınca bütün olarak arkadan öne çizilir.
+      if (model!.finish === 'glass') c.turn.traverse((o) => { if (o instanceof THREE.Group) o.renderOrder = 100 + Math.round(a.z * 20); });
       const lift = a.y + middle * (1 - a.scale);
       const dark = 0.62 * Math.max(0, 1 - Math.max(0, lift) * 1.3) * Math.max(0, 1 - Math.abs(a.rz) * 1.4) * (a.y < -0.05 ? 0 : 1);
       c.shadow.visible = dark > 0.02;
-      c.shadow.material.opacity = dark;
+      c.shadow.material.opacity = dark * mugs[index]!.shadowPower;
       c.shadow.position.set(a.x, -0.004, a.z);
       c.shadow.scale.setScalar(a.scale * (1 + Math.max(0, lift) * 0.5));
     }
     mugs.forEach((m) => {
       if (!m) return;
       m.applyHeat(model!.finish === 'magic' ? frame.print : 1);
-      if (model!.finish !== 'magic') (['front', 'back'] as const).forEach((s) => { (m.prints[s].mesh.material as THREE.MeshPhysicalMaterial).opacity = frame.print; });
+      if (model!.finish !== 'magic') m.fadePrint(frame.print);
     });
 
     const cam = frame.camera;

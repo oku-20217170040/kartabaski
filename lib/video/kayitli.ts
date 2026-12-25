@@ -27,8 +27,11 @@ export interface SavedVideo {
   webm?: boolean;
   /** Müşterinin siparişinden yapıldıysa siparişin anahtarı (yalnız panel görür). */
   order?: string;
+  /** Hızlı Paylaşım'a hazır giden gönderi metni. */
+  caption?: string;
   createdAt: number;
 }
+export const MAX_CAPTION = 1500;
 
 export const VIDEO_TOKEN_RE = /^[A-Za-z0-9_-]{16,40}$/;
 const ID_RE = /^[A-Za-z0-9_-]{1,60}$/;

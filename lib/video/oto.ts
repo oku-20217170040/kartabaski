@@ -1,6 +1,7 @@
 // Oto mod: tasarıma bakıp hook, şablon, renk, müzik ve ismi kendisi seçer (saf, testli).
 import type { Plan } from './model';
 import { HOOKS, Occasion, applyHook } from './hook';
+import { autoDini } from './dini';
 import { PALETTES, TEMPLATES, applyTemplate, pick } from './sablonlar';
 
 export interface AutoInput {
@@ -13,13 +14,14 @@ export interface AutoInput {
 
 const RULES: [Occasion, RegExp][] = [
   ['dogum', /doğum|doğdun|yaşın|yaşlar|happy b[iı]rthday/],
+  ['dini', /[\u0621-\u064A]|bismill|besmele|allah|elhamd|sübhan|estağf|rabbi|kandil|cumalar|bayramınız|bayramımız|umre|kâbe|tevekkül|inşirah|âmin|hadis-|(hoş geldin|şehr-i|mübarek|hayırlı|11 ayın sultanı) (ya )?(şehr-i )?(ramazan|cuma)|ramazan(-ı| ayı| şerif| bayramı|ınız|ımız)| (ayet|dua|duası|duam|namaz|sabır|şükür|nasip|kısmet|hacı|hadis|kur['’]?an(-ı)?|kur['’]?an['’]?(ı|da|la))( |$)/],
   ['sevgi', /sevgi|aşk|seviyorum|love|kalbim|eşim|karım|kocam|nişan|evlilik|yıldönümü|yıl dönümü/],
   ['aile', / (anne|anan|baba|dede|nine|abla|abi|teyze|halam|dayı|amca|kardeş|öğretmen)/],
   ['taraftar', / (şampiyon|taraftar|gol|maç|tribün|kaptan)/],
   ['is', / (ltd|a\.ş|şirket|holding|ofis|www\.|müdür|ekib|ekip)|\.com/],
   ['kahve', / (kahve|çay|coffee|latte|espresso|fincan|yudum|mola)/],
 ];
-const TEMPLATE_FOR: Record<Occasion, string[]> = {
+const TEMPLATE_FOR: Record<Exclude<Occasion, 'dini'>, string[]> = {
   genel: ['kar-ta', 'buyuk-lansman', 'ritim-dansi', 'hizli-kesim', 'renk-gecidi', 'seksenler', 'surpriz',
     'agir-cekim', 'uzay-yolculugu', 'cizgi-roman', 'son-dakika', 'kupa-yagmuru', 'ikiz-dans', 'tribun-dalgasi', 'film-fragmani', 'renk-sarmali', 'geri-sayim', 'disko', 'buyuk-harf',
     'orkestra', 'ses-tablosu', 'dj-gecesi', 'davulcu', 'canli-ekolayzer', 'dans-pisti', 'stadyum', 'kivilcim', 'nota-yagmuru'],
@@ -91,6 +93,7 @@ export function paletteFor(color: string) {
 export function autoPlan(input: AutoInput, now: Plan, musicOf: (id: string | null) => string[], random: () => number = Math.random): Plan {
   const occasion = occasionOf(input);
   const said = low(input.texts.join(' '));
+  if (occasion === 'dini') return autoDini(said, now, random);
   const choices = [...TEMPLATE_FOR[occasion], ...(occasion === 'aile' && /anne/.test(said) ? ['anneme'] : []), ...(occasion === 'aile' && /baba/.test(said) ? ['babama'] : []), ...(occasion === 'aile' && /öğretmen/.test(said) ? ['ogretmenime'] : [])];
   const fresh = choices.filter((id) => id !== now.template);
   const chosen = pick(fresh.length ? fresh : choices, random);

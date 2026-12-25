@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { MugColors, MugModel } from '@/lib/mug3d';
+import { printGround } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { DEFAULT_PLACEMENT } from '@/lib/photo-layout';
 import { SideId } from '@/lib/design-sides';
@@ -77,6 +78,7 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
 
   useImperativeHandle(ref, () => ({ snapshot: (bg, two, scale) => scene?.snapshot(bg, two, scale) ?? Promise.resolve(null) }), [scene]);
 
+  const ground = printGround(colors);
   useEffect(() => { scene?.setColors(colors); }, [scene, colors]);
   useEffect(() => { scene?.setCold(cold); }, [scene, cold]);
   useEffect(() => { setCold(false); }, [model]);
@@ -86,13 +88,13 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
     let cancelled = false;
     const paint = () => {
       if (cancelled) return;
-      drawPrint(scene.sheets.front, { text, font, photo, placement, layers, assets, base: colors.body });
+      drawPrint(scene.sheets.front, { text, font, photo, placement, layers, assets, base: ground });
       scene.printChanged('front');
     };
     // Katmanlı tasarımda yazı tipleri `assets` ile gelir.
     if (layers) paint(); else whenFontReady(font, text, paint);
     return () => { cancelled = true; };
-  }, [scene, text, font, photo, placement, layers, assets, colors.body]);
+  }, [scene, text, font, photo, placement, layers, assets, ground]);
 
   const hasBack = Boolean(back);
   const backText = back?.text ?? '';
@@ -109,13 +111,13 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
     const paint = () => {
       if (cancelled) return;
       drawPrint(scene.sheets.back, {
-        text: backText, font: backFont, photo: backPhoto, placement: backPlacement, layers: backLayers, assets: backAssets, base: colors.body,
+        text: backText, font: backFont, photo: backPhoto, placement: backPlacement, layers: backLayers, assets: backAssets, base: ground,
       });
       scene.printChanged('back');
     };
     if (backLayers) paint(); else whenFontReady(backFont, backText, paint);
     return () => { cancelled = true; };
-  }, [scene, hasBack, backText, backFont, backPhoto, backPlacement, backLayers, backAssets, colors.body]);
+  }, [scene, hasBack, backText, backFont, backPhoto, backPlacement, backLayers, backAssets, ground]);
 
   // Baskıdaki bir öğe tutulursa dokunma sayfayı kaydırmasın.
   const grabbing = useRef<{ pointer: number; side: SideId } | null>(null);

@@ -168,5 +168,51 @@
   "asil": "2 (jazz)",
   "kaynak": "https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/2-jazz",
   "lisans": "CC0 1.0"
+ },
+ {
+  "id": "yagmur",
+  "ad": "Yağmur",
+  "tur": "tabiat",
+  "sure": 60,
+  "asil": "Light Rain Distant Thunder July 5th 2016",
+  "kaynak": "https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav",
+  "lisans": "CC0 1.0"
+ },
+ {
+  "id": "su-sesi",
+  "ad": "Dere",
+  "tur": "tabiat",
+  "sure": 60,
+  "asil": "433589 jackthemurray stream-river-water-up-close",
+  "kaynak": "https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav",
+  "lisans": "CC0 1.0"
+ },
+ {
+  "id": "kus-sesleri",
+  "ad": "Kuş sesleri",
+  "tur": "tabiat",
+  "sure": 60,
+  "asil": "Kuş sesleri",
+  "kaynak": "tools/tabiat-sesi.mjs",
+  "lisans": "Kendi üretimimiz"
+ },
+ {
+  "id": "gece-ruzgari",
+  "ad": "Gece esintisi",
+  "tur": "tabiat",
+  "sure": 60,
+  "asil": "Gece esintisi",
+  "kaynak": "tools/tabiat-sesi.mjs",
+  "lisans": "Kendi üretimimiz"
+ },
+ {
+  "id": "bendir",
+  "ad": "Bendir",
+  "tur": "tabiat",
+  "bpm": 60,
+  "sure": 60,
+  "asil": "Bendir",
+  "kaynak": "tools/tabiat-sesi.mjs",
+  "lisans": "Kendi üretimimiz"
  }
 ]
