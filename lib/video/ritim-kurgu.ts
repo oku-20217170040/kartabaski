@@ -5,7 +5,7 @@ import type { BackgroundId, MoveId, ParticleId, Plan, Scene, TextAnimId, Transit
 import { MAX_SCENES, newSceneId } from './model';
 import { ENV_RATE, Rhythm, SoundKind, bestStart, isFree, loopRhythm, sliceRhythm } from './ritim';
 import { SIGN_SECONDS } from './imza';
-import { HOOK_SECONDS, timeline } from './zaman';
+import { hookSeconds, timeline } from './zaman';
 import { HOOKS, hookOf, hookScene } from './hook';
 import { TEMPLATES, pick, signOff } from './sablonlar';
 import { paletteFor } from './oto';
@@ -198,8 +198,8 @@ export function rhythmPlan(current: Plan, whole: Rhythm, input: RhythmInput, ran
   const parts = sections(r, from, to, mood);
 
   const beat = 60 / r.bpm;
-  // Hook'un payı sabittir; ilk sahne, hook'un kaydığı kadar düzeltilir ki kalan kesimler tam yerine otursun.
-  const nominal = Math.min(HOOK_SECONDS, (now.sign ? to : seconds) * 0.28);
+  // Hook'un payı yazısının uzunluğundan gelir; ilk sahne, hook'un kaydığı kadar düzeltilir ki kalan kesimler tam yerine otursun.
+  const nominal = Math.min(hookSeconds(hook.text), (now.sign ? to : seconds) * 0.28);
   const used: MoveId[] = [hook.move];
   const single = (input.colors ?? 2) < 2;
   const lines = Array.from(new Set(now.scenes.filter((s) => !s.hook && s.text).map((s) => s.text)));

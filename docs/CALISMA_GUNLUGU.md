@@ -2,6 +2,24 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: Dini şablonlar baştan, masaüstünde 3B, sade ekranlar, sunucu temizliği
+
+**Neden:** Sahibi dini şablonları beğenmedi; kitleye uyan açılış cümleleri, günlük hayattan paylaşımlar ve tutulan müzikler istedi. Masaüstünde kupayı üç boyutlu göremiyordu. Ekranların mobilde ve masaüstünde daha açık olmasını, sunucuda canlı site ve Demo 3 dışındaki sürümlerin silinmesini istedi.
+
+**Ne:**
+- **Dini içerik:** "Hayattan" başlığıyla 57 yeni sahne (iftar sofrası, sahur, bayram, Cuma, anne baba); ayet ve hadislerin 138 açılış cümlesi yeniden yazıldı. 33 görünümün 21'i fotoğraf zeminli. Hayattan sahneler beyaz kutulu yazıyla gelir, ayetlerle karışmaz.
+- **Dini sekmesi:** metin listesi yerine resimli akış; her kare hazır videodur. Sekiz fotoğraflı başlık, gün ve konular tek düğmenin altında. Telefonda Dini alt menüye alındı.
+- **Ses:** gerçek duduk kaydından üç ses (yalın, yağmurlu, su sesli; Freesound, CC0). Çok tutulan ilahiler telifli olduğu için siteye yüklenmedi; adları Müzik panelinde, paylaşırken uygulamadan eklenir.
+- **Masaüstünde 3B:** tarayıcının grafik hızlandırması kapalıysa site düz fotoğrafa düşüyordu. Artık aynı kupa işlemciyle çizilir (`components/mug3d/yazilim.ts`) ve hızlandırmanın nasıl açılacağı gösterilir.
+- **Ekranlar:** tasarımda iki net alan ("Kupada görünümü", "Baskı alanı"), adı yazan düğmeler, boş tasarımda başlangıç düğmeleri, az sayıda şablon başlığı ve "Bütün başlıklar". Video stüdyosunda zaman çizelgesi sahnenin yazısını gösterir.
+- **Sunucu:** Demo 1 ve Demo 2 kapsayıcıları ve imajları, 36 eski geri dönüş imajı ve Docker derleme önbelleği silindi; disk %87'den %27'ye indi. Kaynak klasörleri ve veritabanı yedekleri duruyor.
+
+**Nasıl:** Açılış kalıpları için çok izlenen paylaşımların incelemeleri ve Ramazan paylaşımları okundu. Zemin fotoğrafları yapay zekâ ile üretildi; insan, yazı ve logo yok. Kiliseye benzeyen cami içi görseli kullanılmadı. Önce ney ve ud sesleri programla üretildi, yapay durduğu için bırakıldı.
+
+**Doğrulama:** 1627 Jest testi, tür denetimi, ESLint (0 hata) ve üretim derlemesi geçti. Yerelde tarayıcıda, geniş ekran ve 360 px: bütün görünümler görüldü, taşma yok. WebGL kapatılarak tasarım ekranı ve video stüdyosu denendi; 1080×1920 MP4 üretilip karelerine bakıldı. Bağımsız inceleme yapıldı: iddialı 18 açılış yazısı yumuşatıldı, zemin fotoğrafı inmeden video üretilmesi ve hızlandırmasız kare videonun bulanıklığı düzeltildi.
+
+**Açık:** Giriş yapılmış panelde ve gerçek telefonda denenmedi. Hızlandırma kapalıyken 13 saniyelik 1080p video yaklaşık iki dakikada çıkar.
+
 ## 25 Aralık 2026: Dini video içeriği ve yeni kupa modelleri yayına alındı
 
 **Ne / nasıl:** Sahibinin onayıyla PR 188 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261225-141957`.

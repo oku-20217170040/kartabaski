@@ -10,6 +10,7 @@ import type { Track } from '@/lib/video/muzikler';
 import { isLocalTrack } from '@/lib/video/kayitli';
 import { Cut, Engine, MugSource, createEngine, makeCut } from './motor';
 import { RATE, Sound, checkLength, decodeFile, decodeSound, mixSound, rhythmFor } from './ses';
+import { readyPhoto } from './resim';
 import type { VideoFont } from './yazi';
 
 const HISTORY = 60;
@@ -41,7 +42,8 @@ export const videoFont = (id: string): VideoFont => ({ ...fontSpec(id), script: 
 /** Yazı tipi inmezse yedek tiple sürer. */
 const ready = (id: string) => loadFont(id).catch(() => undefined);
 const fontsOf = (plan: Pick<Plan, 'font' | 'scenes'>) => [plan.font, ...(!ARABIC_FONTS.has(plan.font) && plan.scenes.some((s) => isArabic(s.text)) ? [ARABIC_FALLBACK] : [])];
-export const readyFont = (plan: Pick<Plan, 'font' | 'scenes'>) => Promise.all(fontsOf(plan).map(ready));
+/** Yazı tipleri ve varsa zemin fotoğrafı. */
+export const readyFont = (plan: Pick<Plan, 'font' | 'scenes' | 'background'>) => Promise.all([...fontsOf(plan).map(ready), readyPhoto(plan.background.kind)]);
 
 export function useEngine(source: MugSource, plan: Plan) {
   const [engine, setEngine] = useState<Engine | null>(null);
@@ -123,7 +125,8 @@ export function useMusic(plan: Plan, tracks: Track[]) {
 export function useCut(plan: Plan, sound: Sound | null) {
   const [fontTick, setFontTick] = useState(0);
   const fonts = fontsOf(plan).join(' ');
-  useEffect(() => { let alive = true; void Promise.all(fonts.split(' ').map(ready)).then(() => { if (alive) setFontTick((n) => n + 1); }); return () => { alive = false; }; }, [fonts]);
+  const ground = plan.background.kind;
+  useEffect(() => { let alive = true; void Promise.all([...fonts.split(' ').map(ready), readyPhoto(ground)]).then(() => { if (alive) setFontTick((n) => n + 1); }); return () => { alive = false; }; }, [fonts, ground]);
   const start = useMemo(() => {
     if (!sound) return 0;
     const last = Math.max(0, sound.buffer.duration - plan.seconds);

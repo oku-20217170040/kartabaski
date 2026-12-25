@@ -10,7 +10,7 @@ import {
 import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { swatchColor } from '@/lib/mug3d';
-import { MOVES, Plan, RATIOS } from '@/lib/video/model';
+import { MOVES, Plan, RATIOS, sceneText } from '@/lib/video/model';
 import { TRACKS, Track } from '@/lib/video/muzikler';
 import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
@@ -33,7 +33,7 @@ const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false })
 type Tab = 'sablon' | 'dini' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
 const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
 /** Telefonda alt çubukta duranlar; ötekiler "Daha fazla" altındadır. */
-const MAIN: Tab[] = ['sablon', 'muzik', 'yazi', 'hook'];
+const MAIN: Tab[] = ['sablon', 'muzik', 'yazi', 'dini'];
 
 /** Baskının baskın canlı rengi; tuval okunamazsa null. */
 function dominant(sheet: HTMLCanvasElement | null): string | null {
@@ -94,7 +94,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const [notice, setNotice] = useState('');
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(''), 5000);
+    const t = setTimeout(() => setNotice(''), Math.max(5000, notice.length * 75));
     return () => clearTimeout(t);
   }, [notice]);
   useEffect(() => {
@@ -108,6 +108,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const own = useMemo<VideoTemplate[]>(() => library.sablonlar.map((t) => ({ ...t, own: true, plan: { ...t.plan, template: t.id } })), [library.sablonlar]);
 
   const { engine, ready, version, error: engineError } = useEngine(source, plan);
+  useEffect(() => { if (engine?.slow) setNotice('Tarayıcınızın grafik hızlandırması kapalı: önizleme takılır, indirme uzun sürer. Chrome’da Ayarlar, Sistem bölümünden açabilirsiniz.'); }, [engine]);
   const music = useMusic(plan, tracks);
   const { cut, start, fontTick } = useCut(plan, music.sound);
 
@@ -313,9 +314,9 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           <button type="button" className="std-icon-btn" onClick={close} aria-label="Kapat" title="Kapat"><IClose /></button>
           <div className="std-title is-shown"><h1>Video</h1><p>{title}</p></div>
           <div className="std-top-actions">
-            <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); undo(); }} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /></button>
-            <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); redo(); }} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
-            <button type="button" className="std-buy" disabled={!ready || music.loading} onClick={() => { pause(); setMaking(true); }}><IDownload size={20} /> <span>{admin ? 'Bitir' : 'Videoyu indir'}</span></button>
+            <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); undo(); }} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /><span>Geri al</span></button>
+            <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); redo(); }} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /><span>Yinele</span></button>
+            <button type="button" className="std-buy" disabled={!ready || music.loading} onClick={() => { pause(); setMaking(true); }}><IDownload size={20} /> <span>{admin ? 'İndir, paylaş' : 'Videoyu indir'}</span></button>
           </div>
         </header>
 
@@ -343,7 +344,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
                 <button key={s.scene.id} type="button" style={{ flexGrow: s.to - s.from }} aria-pressed={(shown === 'sahne' && s.index === scene) || (shown === 'hook' && Boolean(s.scene.hook))} title={MOVES[s.scene.move]} onClick={() => {
                   // İmza sahne değildir: ayarı Efekt panelindedir.
                   if (isSign(s.scene)) { setTab('efekt'); seek(s.from + 0.01); } else { setTab(s.scene.hook ? 'hook' : 'sahne'); pickScene(s.index); }
-                }}>{isSign(s.scene) ? 'İmza' : s.scene.hook ? 'Hook' : s.index + 1}</button>
+                }}>{isSign(s.scene) ? 'İmza' : sceneText(s.scene, plan.name).trim() || (s.scene.hook ? 'Hook' : `Sahne ${s.index + 1}`)}</button>
               ))}
               {cut.rhythm.bars.map((b, i) => (b < plan.seconds ? <u key={i} style={{ left: `${(b / plan.seconds) * 100}%` }} aria-hidden="true" /> : null))}
               <i ref={head} aria-hidden="true" />

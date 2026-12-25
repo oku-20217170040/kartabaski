@@ -28,6 +28,8 @@ export interface TextJob {
   left: number;
   beat: Beat;
   power: number;
+  /** Fotoğraf üstündeki düz yazıya yumuşak gölge. */
+  soft?: boolean;
 }
 
 const cssFont = (f: FontSpec, px: number) => `${f.style === 'italic' ? 'italic ' : ''}${f.weight} ${px}px ${f.family}`;
@@ -145,6 +147,7 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, ch
 
   const t = job.since;
   const paint = (s: string, x: number, y: number) => {
+    if (job.soft) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = size * 0.32; }
     if (job.style === 'golge') { ctx.fillStyle = job.accent; ctx.fillText(s, x + size * 0.055, y + size * 0.055); }
     if (job.style === 'kontur') {
       ctx.strokeStyle = job.ink; ctx.lineWidth = Math.max(2, size * 0.045); ctx.strokeText(s, x, y);

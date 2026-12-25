@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FEATURED, fontInfo, fontSpec, loadFont } from '@/lib/tasarim/yazi-tipleri';
 import {
-  BACKGROUNDS, BackgroundId, CORNERS, LIGHTS, MAX_SCENES, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
+  BACKGROUNDS, BackgroundId, isPhoto, CORNERS, LIGHTS, MAX_SCENES, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
   Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, maxText, newSceneId,
 } from '@/lib/video/model';
-import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
+import { MUSIC_MOODS, MusicMood, SEVILEN_ILAHILER, Track } from '@/lib/video/muzikler';
 import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, inGroup } from '@/lib/video/sablonlar';
 import { isRhythmPlan, soundName } from '@/lib/video/ritim-kurgu';
 import { HOOKS, Hook, applyHook, hookOf } from '@/lib/video/hook';
@@ -17,6 +17,7 @@ import {
 import { Cut, Engine, makeCut } from './motor';
 import { Sound, peaks } from './ses';
 import { drawBackground, drawParticles } from './zemin';
+import { readyPhoto } from './resim';
 import { videoFont } from './use-studyo';
 import Kare from './Kare';
 import BaglantiylaEkle from './BaglantiylaEkle';
@@ -264,6 +265,15 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
           </li>
         ))}
       </ul>
+      {link && mood === 'manevi' && (
+        <div className="vid-field">
+          <span className="std-sub">Çok tutulan ilahiler</span>
+          <p className="std-note">Bunlar telifli kayıtlardır. Videoyu müziksiz kaydedin, paylaşırken Instagram ya da TikTok’un müzik listesinden ekleyin. İşletme hesabında bazı şarkılar listede çıkmayabilir.</p>
+          <div className="std-chips">
+            {SEVILEN_ILAHILER.map(({ ad, kim }) => <a key={ad} className="std-chip" href={`https://www.tiktok.com/search?q=${encodeURIComponent(`${ad} ${kim}`)}`} target="_blank" rel="noopener noreferrer"><IMusic size={20} /> {ad}</a>)}
+          </div>
+        </div>
+      )}
       <Slider label="Müzik sesi" value={plan.music.volume} min={0} max={1} step={0.05} show={percent(plan.music.volume)} onChange={(volume) => set({ volume }, 'ses')} />
       <Slider label="Kupa müziğe ne kadar uysun?" value={plan.power} min={0} max={1} step={0.05} show={percent(plan.power)} onChange={(power) => change((p) => ({ ...p, power }), 'guc')} />
       <Check label="Sahne geçişlerine ses efekti" value={plan.music.sfx} onChange={(sfx) => set({ sfx })} />
@@ -457,8 +467,11 @@ function Desen({ plan, kind, particles }: { plan: Plan; kind: BackgroundId; part
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     const p = { ctx, w: 144, h: 144, t: 1.3, ...STILL, seconds: 4, power: 0.7, a, b, accent: plan.accent };
+    let alive = true;
+    void readyPhoto(kind).then(() => { if (alive && isPhoto(kind)) drawBackground(kind, p, null); });
     drawBackground(kind, p, null);
     if (particles) { ctx.save(); ctx.translate(72, 72); ctx.scale(2, 2); ctx.translate(-72, -72); drawParticles(particles, p, false); ctx.restore(); }
+    return () => { alive = false; };
   }, [a, b, plan.accent, kind, particles]);
   return <span className="vid-kare" style={{ aspectRatio: '1' }}><canvas ref={ref} width={144} height={144} /></span>;
 }

@@ -214,5 +214,32 @@
   "asil": "Bendir",
   "kaynak": "tools/tabiat-sesi.mjs",
   "lisans": "Kendi üretimimiz"
+ },
+ {
+  "id": "duduk",
+  "ad": "Duduk",
+  "tur": "manevi",
+  "sure": 60,
+  "asil": "Duduk Armenian Sample Sound",
+  "kaynak": "https://freesound.org/s/352572/",
+  "lisans": "CC0 1.0"
+ },
+ {
+  "id": "duduk-yagmur",
+  "ad": "Duduk ve yağmur",
+  "tur": "manevi",
+  "sure": 60,
+  "asil": "Duduk Armenian Sample Sound",
+  "kaynak": "https://freesound.org/s/352572/",
+  "lisans": "CC0 1.0"
+ },
+ {
+  "id": "duduk-su",
+  "ad": "Duduk ve su sesi",
+  "tur": "manevi",
+  "sure": 60,
+  "asil": "Duduk Armenian Sample Sound",
+  "kaynak": "https://freesound.org/s/352572/",
+  "lisans": "CC0 1.0"
  }
 ]
