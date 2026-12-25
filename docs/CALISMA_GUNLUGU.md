@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: İlahi taslakları ve kaydırmalı stüdyo yayına alındı
+
+**Ne / nasıl:** Sahibinin onayıyla PR 192 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261225-191634`.
+
+**Doğrulama (canlı):** Başlıca sayfalar ve yeni zemin dosyası 200; `/admin/video` girişe yönlendiriyor, `/api/video-ses` oturumsuz 401 veriyor. 360 px'te tasarım ekranı ve müşteri video stüdyosu açılıyor; ilahiler ve taslak akışı müşteride görünmüyor, taşma ve konsol hatası yok.
+
+**Açık:** Kaydırmalı ekran ve ilahi listesi giriş yapılmış canlı panelde ve gerçek telefonda denenmedi.
+
 ## 25 Aralık 2026: İlahiye göre video taslakları, telefonda kaydırmalı stüdyo
 
 **Neden:** Sahibi çok kullanılan ilahi listesinin müzik panelinde, yalnız yöneticiye açık durmasını ve her şarkıya hızına uygun taslak istedi. Video stüdyosunun özellikle telefonda daha açık ve sade olmasını istedi.
@@ -16,7 +24,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** 1650 Jest testi, tür denetimi, ESLint ve üretim derlemesi geçti. Yerelde tarayıcıda 360, 390 ve 1366 px: akış, düzenleme, müzik paneli ve indirme denendi; 56 taslağın şarkının kendi havasındaki 28'ine kare kare bakıldı; 18 saniyelik MP4 üretildi. Müşteri ekranı değişmedi. Bağımsız incelemenin on bulgusu düzeltildi: telefon yan çevrilince kurgunun kaybolması, kare boyutun ezilmesi, ilahiden sonra kapanış imzasının düşmesi, Kâbe önünde dans hareketi, kapının yeri.
 
-**Açık:** Giriş yapılmış panelde ve gerçek telefonda denenmedi. Yayın için sahibinin onayı bekleniyor.
+**Açık:** Giriş yapılmış panelde ve gerçek telefonda denenmedi. Yayın kaydı yukarıda.
 
 ## 25 Aralık 2026: Yayında paket indirme dayanıklı
 
