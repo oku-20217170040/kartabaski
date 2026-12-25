@@ -2,6 +2,21 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: İlahilere nakarat dakikası
+
+**Neden:** Sahibi, elindeki 28 ilahi kaydının panele konmasını ve nakaratlara dikkat edilmesini istedi.
+
+**Ne:**
+- Her ilahide nakaratın dakikası var: listede, kaydırmalı akışta ve video indirilince çıkan notta yazar. Şarkı uygulamada oradan başlatılır.
+- Dört şarkının hızı düzeltildi (Hasbi Rabbi 102, Koy Bizi de Cennetine 106, Al Eline Kalemi 115, Düğünü Var 100); taslakları yeni hıza göre kurulur. Artık bütün hızlar ölçümdür, tahmini hız kalmadı.
+- **Ses dosyaları siteye konmadı:** kayıtlar telifli şarkıların izinsiz kopyalarıdır. Yalnız ölçülen sayılar kullanıldı.
+
+**Nasıl:** Ölçüm bilgisayarda yapıldı: en çok tekrar eden ve sesi en dolu bölüm aday seçildi, sonra yerel konuşma tanımayla şarkının adının geçtiği an arandı. 21 şarkı böyle doğrulandı; 7'si yalnız ölçüme dayanır ve panelde "tahminen" yazar (`nakarat`, `tahmini`, `lib/video/ilahiler.ts`).
+
+**Doğrulama:** 1651 Jest testi ve ESLint geçti; tür denetiminde uygulama kodunda hata yok. Yerelde 360 px'te akış, müzik paneli ve indirme notu görüldü, 720×1280 video üretildi.
+
+**Açık:** Nakaratlar kulakla dinlenmedi; uygulamadaki kayıt başka sürümse birkaç saniye kayabilir. Yayın için sahibinin onayı bekleniyor.
+
 ## 25 Aralık 2026: İlahi taslakları ve kaydırmalı stüdyo yayına alındı
 
 **Ne / nasıl:** Sahibinin onayıyla PR 192 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261225-191634`.

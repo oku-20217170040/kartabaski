@@ -1,6 +1,6 @@
 // Telefonda taslak seçme akışı: her karesi oynatılan hazır bir videodur, parmakla kaydırılır (saf, testli).
 import { AKIS, TURLER, wearSoz } from './dini';
-import { Hava, ILAHILER, Ilahi, ilahiPlan, ilahiPlanId } from './ilahiler';
+import { Hava, ILAHILER, Ilahi, ilahiPlan, ilahiPlanId, nakaratAt } from './ilahiler';
 import { isLocalTrack } from './kayitli';
 import type { Plan } from './model';
 import { TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, applyTemplate, inGroup } from './sablonlar';
@@ -17,7 +17,7 @@ export interface AkisKaresi {
 const { dini: _dini, ...REST } = TEMPLATE_GROUPS;
 export const AKIS_GRUPLARI: Record<Exclude<AkisGrubu, 'kendi'>, string> = { size: 'Size özel', ilahi: 'İlahiler', soz: 'Ayet, dua, söz', ...REST };
 
-export const ilahiAlt = (s: Ilahi) => `${s.kim}${s.bpm ? ` · ${s.bpm} vuruş/dk` : ''}`;
+export const ilahiAlt = (s: Ilahi) => `${s.kim} · nakarat ${nakaratAt(s)}`;
 /** Cihazdan eklenen ses taslak değişince de kalır. */
 const own = (now: Plan) => isLocalTrack(now.music.id);
 const withSound = (p: Plan, now: Plan): Plan => (own(now) ? { ...p, music: now.music } : p);

@@ -2,7 +2,7 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import { AKIS_GRUPLARI, AkisGrubu, akisKareleri } from '@/lib/video/akis';
 import { applySoz, isDini, sozOf, SOZLER, wearSoz } from '@/lib/video/dini';
-import { HAVALAR, Hava, ILAHILER, ILAHI_TEMPLATES, ilahiOf, ilahiPlan, tempoOf } from '@/lib/video/ilahiler';
+import { HAVALAR, Hava, ILAHILER, ILAHI_TEMPLATES, ilahiOf, ilahiPlan, nakaratAt } from '@/lib/video/ilahiler';
 import { applyHook } from '@/lib/video/hook';
 import { MAX_SECONDS, PlanSchema, isPhoto } from '@/lib/video/model';
 import { steadyRhythm } from '@/lib/video/ritim';
@@ -26,7 +26,7 @@ describe('ilahi taslakları', () => {
 
   it('kesimler şarkının ölçü başlarına oturur', () => {
     all.forEach(({ s, plan }) => {
-      const bar = 240 / tempoOf(s);
+      const bar = 240 / s.bpm;
       timeline(plan, steadyRhythm(plan.seconds, plan.tempo)).forEach((slot) => { const n = slot.from / bar; expect(Math.abs(n - Math.round(n)) * bar).toBeLessThan(0.06); });
     });
   });
@@ -40,6 +40,11 @@ describe('ilahi taslakları', () => {
         expect(mine.reduce((n, x) => n + x.to - x.from, 0)).toBeGreaterThanOrEqual(2.4);
       });
     });
+  });
+
+  it('her şarkının nakarat yeri vardır', () => {
+    ILAHILER.forEach((s) => { expect(s.nakarat).toBeGreaterThan(8); expect(nakaratAt(s)).toMatch(/^\d:[0-5]\d$/); });
+    expect(nakaratAt(ILAHILER.find((s) => s.id === 'dugunu-var')!)).toBe('1:25');
   });
 
   it('sarsıntı, flaş, melodili imza ve telifli ses yoktur', () => {
