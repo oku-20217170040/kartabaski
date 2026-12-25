@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ICheck, ICopy, ILink, IMusic, IUpload } from '@/components/tasarim/ikonlar';
 import { ilahiAlt } from '@/lib/video/akis';
-import { HAVALAR, Hava, ILAHILER, Ilahi, ilahiOf, ilahiPlan, ilahiPlanId, ilahiSearch } from '@/lib/video/ilahiler';
+import { HAVALAR, Hava, ILAHILER, Ilahi, ilahiOf, ilahiPlan, ilahiPlanId, ilahiSearch, nakaratAt } from '@/lib/video/ilahiler';
 import { Plan, RATIOS } from '@/lib/video/model';
 import type { VideoTemplate } from '@/lib/video/sablonlar';
 import { Engine, makeCut } from './motor';
@@ -33,7 +33,7 @@ export default function Ilahiler({ plan, engine, version, adding, onPick, onFile
   }) : []), [song, plan.ratio]);
   return (
     <div className="vid-field">
-      <p className="std-note">Taslaklar şarkının hızına göre kuruldu. Kayıtlar telifli olduğu için burada çalmaz, sesi paylaşırken eklersiniz.</p>
+      <p className="std-note">Taslaklar şarkının hızına göre kuruldu. Sesi paylaşırken uygulamadan ekleyin ve yazan nakarat dakikasından başlatın.</p>
       <ul className="vid-tracks vid-ilahi">
         {ILAHILER.map((s) => (
           <li key={s.id}>
@@ -53,6 +53,7 @@ export default function Ilahiler({ plan, engine, version, adding, onPick, onFile
                     </button>
                   ))}
                 </div>
+                <p className="std-note">Nakarat {s.tahmini ? 'tahminen ' : ''}{nakaratAt(s)} civarında, dakikada {s.bpm} vuruş.</p>
                 <div className="vid-actions">
                   <a className="std-chip" href={ilahiSearch(s)} target="_blank" rel="noopener noreferrer"><ILink size={20} /> TikTok’ta aç</a>
                   <label className={`std-chip vid-file${adding ? ' is-busy' : ''}`}><IUpload size={20} /> {adding ? 'Hazırlanıyor…' : 'Elimdeki kaydı ekle'}
@@ -73,7 +74,8 @@ export function SarkiNotu({ song }: { song: Ilahi }) {
   return (
     <div className="vid-soz">
       <b>Şimdi şarkıyı ekleyin: {song.ad}</b>
-      <p>Bu video sessizdir. İndirin, Instagram ya da TikTok’ta açın ve müzik listesinden şarkıyı seçin. Şarkının başlangıcını, ilk vuruş videonun başına gelecek şekilde kaydırın.</p>
+      <p>Bu video sessizdir. İndirin, Instagram ya da TikTok’ta açın ve müzik listesinden şarkıyı seçin.</p>
+      <p><b>Nakarat {song.tahmini ? 'tahminen ' : ''}{nakaratAt(song)} civarında başlar.</b> Şarkıyı oraya kaydırın; uygulamadaki kayıt farklıysa birkaç saniye oynayabilir.</p>
       <div className="vid-actions">
         <Kopyala text={nameOf(song)}>Şarkı adını kopyala</Kopyala>
         <a className="std-chip" href={ilahiSearch(song)} target="_blank" rel="noopener noreferrer"><ILink size={20} /> TikTok’ta aç</a>
