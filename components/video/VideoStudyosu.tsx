@@ -15,7 +15,7 @@ import { TRACKS, Track } from '@/lib/video/muzikler';
 import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
 import { isDini, sozCaption, sozIn } from '@/lib/video/dini';
-import { ilahiOf } from '@/lib/video/ilahiler';
+import { ILAHI_TRACKS, ilahiOf } from '@/lib/video/ilahiler';
 import { SITE_URL } from '@/lib/site';
 import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
@@ -106,8 +106,9 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const tracks = useMemo<Track[]>(() => [
     ...locals.map((l) => l.track),
     ...library.muzikler.map((t): Track => ({ id: t.id, ad: t.ad, tur: 'kendi', sure: t.sure, url: trackUrl(t.publicId) })),
+    ...(admin ? ILAHI_TRACKS : []),
     ...TRACKS,
-  ], [locals, library.muzikler]);
+  ], [admin, locals, library.muzikler]);
   const own = useMemo<VideoTemplate[]>(() => library.sablonlar.map((t) => ({ ...t, own: true, plan: { ...t.plan, template: t.id } })), [library.sablonlar]);
 
   const { engine, ready, version, error: engineError } = useEngine(source, plan);

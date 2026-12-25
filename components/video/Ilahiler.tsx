@@ -33,7 +33,7 @@ export default function Ilahiler({ plan, engine, version, adding, onPick, onFile
   }) : []), [song, plan.ratio]);
   return (
     <div className="vid-field">
-      <p className="std-note">Taslaklar şarkının hızına göre kuruldu. Sesi paylaşırken uygulamadan ekleyin ve yazan nakarat dakikasından başlatın.</p>
+      <p className="std-note">Taslaklar şarkının hızına göre kuruldu; her ilahinin sesi nakarat dakikasından başlayarak kendiliğinden eklenir.</p>
       <ul className="vid-tracks vid-ilahi">
         {ILAHILER.map((s) => (
           <li key={s.id}>

@@ -8,7 +8,7 @@ export type MusicMood = keyof typeof MUSIC_MOODS;
 export interface Track {
   id: string;
   ad: string;
-  tur: MusicMood | 'kendi';
+  tur: MusicMood | 'kendi' | 'ilahi';
   bpm?: number;
   /** Saniye. */
   sure: number;

@@ -2,7 +2,7 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import { AKIS_GRUPLARI, AkisGrubu, akisKareleri } from '@/lib/video/akis';
 import { applySoz, isDini, sozOf, SOZLER, wearSoz } from '@/lib/video/dini';
-import { HAVALAR, Hava, ILAHILER, ILAHI_TEMPLATES, ilahiOf, ilahiPlan, nakaratAt } from '@/lib/video/ilahiler';
+import { HAVALAR, Hava, ILAHILER, ILAHI_TEMPLATES, ILAHI_TRACKS, ilahiOf, ilahiPlan, ilahiTrackId, nakaratAt } from '@/lib/video/ilahiler';
 import { applyHook } from '@/lib/video/hook';
 import { MAX_SECONDS, PlanSchema, isPhoto } from '@/lib/video/model';
 import { steadyRhythm } from '@/lib/video/ritim';
@@ -47,13 +47,26 @@ describe('ilahi taslakları', () => {
     expect(nakaratAt(ILAHILER.find((s) => s.id === 'dugunu-var')!)).toBe('1:25');
   });
 
-  it('sarsıntı, flaş, melodili imza ve telifli ses yoktur', () => {
-    all.forEach(({ plan }) => {
+  it('sarsıntı, flaş ve melodili imza yoktur; her ilahinin MP3 sesi ve nakarat başlangıcı bağlıdır', () => {
+    all.forEach(({ s, plan }) => {
       expect(plan.effects.shake || plan.effects.flash || plan.sign).toBe(false);
       expect(plan.scenes.some((x) => x.transition === 'flas')).toBe(false);
-      expect(plan.music.id).toBeNull();
+      expect(plan.music.id).toBe(ilahiTrackId(s.id));
+      expect(plan.music.start).toBe(s.nakarat);
+      expect(s.nakarat).toBeLessThan(s.sure);
       expect(isDini(plan)).toBe(true);
     });
+    expect(ILAHI_TRACKS).toHaveLength(ILAHILER.length);
+    ILAHI_TRACKS.forEach((t, i) => {
+      expect(t.id).toBe(ilahiTrackId(ILAHILER[i].id));
+      expect(t.url).toBe(`/api/admin/ilahi-ses/${ILAHILER[i].id}`);
+    });
+    const audioDir = join(process.cwd(), 'data/ilahi-ses');
+    if (existsSync(audioDir)) {
+      ILAHILER.forEach((s) => {
+        expect(existsSync(join(audioDir, `${s.id}.mp3`))).toBe(true);
+      });
+    }
   });
 
   it('yazılar kısa, birbirinden farklı ve yazı tipi katalogdadır', () => {

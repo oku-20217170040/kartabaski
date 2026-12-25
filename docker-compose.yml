@@ -11,6 +11,8 @@ services:
     volumes:
       # Siparişte kullanılan yazı tipleri yeni sürümde de dursun.
       - yazi-tipleri:/app/.next/cache/yazi-tipleri
+      # Yönetici video stüdyosu ilahi MP3'leri (depoya girmez, sunucuda tutulur).
+      - ./data/ilahi-ses:/app/data/ilahi-ses:ro
     networks:
       - web
 

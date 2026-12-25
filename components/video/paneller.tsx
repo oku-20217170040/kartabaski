@@ -223,7 +223,7 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
   const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi' | 'ilahi'>(onSong && ilahiOf(plan) ? 'ilahi' : 'hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
   const own = tracks.some((t) => t.tur === 'kendi');
-  const shown = tracks.filter((t) => mood === 'hepsi' || t.tur === mood);
+  const shown = tracks.filter((t) => t.tur !== 'ilahi' && (mood === 'hepsi' || t.tur === mood));
   const tabs = onSong && (
     <div className="vid-iki" role="group" aria-label="Müzik kaynağı">
       <button type="button" aria-pressed={mood === 'ilahi'} onClick={() => setMood('ilahi')}>İlahiler</button>
@@ -271,7 +271,7 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
             <button type="button" aria-pressed={t.id === plan.music.id} data-mood={t.tur} onClick={() => set({ id: t.id, start: null })}>
               <i>{t.id === plan.music.id && !loading ? <ICheck size={20} /> : <IMusic size={20} />}</i>
               <b>{t.ad}</b>
-              <small>{t.id === plan.music.id && loading ? 'Yükleniyor…' : `${t.tur === 'kendi' ? 'Sizin' : MUSIC_MOODS[t.tur]} · ${clock(t.sure)}`}</small>
+              <small>{t.id === plan.music.id && loading ? 'Yükleniyor…' : `${t.tur === 'kendi' ? 'Sizin' : t.tur === 'ilahi' ? 'İlahi' : MUSIC_MOODS[t.tur]} · ${clock(t.sure)}`}</small>
             </button>
             {onRemove && t.id.startsWith('k-') && <button type="button" className="std-icon-btn" aria-label={`${t.ad} müziğini sil`} onClick={() => onRemove(t.id)}><ITrash size={20} /></button>}
           </li>
@@ -281,7 +281,7 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
       <Slider label="Kupa müziğe ne kadar uysun?" value={plan.power} min={0} max={1} step={0.05} show={percent(plan.power)} onChange={(power) => change((p) => ({ ...p, power }), 'guc')} />
       <Check label="Sahne geçişlerine ses efekti" value={plan.music.sfx} onChange={(sfx) => set({ sfx })} />
       <p className="std-note">
-        {now?.tur === 'kendi'
+        {now?.tur === 'kendi' || now?.tur === 'ilahi'
           ? 'Eklediğiniz müziği yalnız kullanma hakkınız varsa paylaşın; sosyal medya telifli müzikli videoları kapatabilir.'
           : 'Hazır müzikler kamu malı (CC0) ya da kendi üretimimizdir: sosyal medyada serbestçe kullanılır.'}
       </p>

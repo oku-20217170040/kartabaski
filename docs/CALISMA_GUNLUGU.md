@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: Yönetici video stüdyosuna 28 ilahi MP3 sesi eklendi
+
+**Neden:** Sahibi, elindeki 28 ilahi ses/video kaydının yönetici panelindeki video stüdyosunda ilgili ilahi taslaklarına yerleştirilmesini istedi (MP3 olanlar olduğu gibi, olmayanlar MP3'e dönüştürülerek).
+
+**Ne:**
+- 28 ilahinin ses dosyası `data/ilahi-ses/<id>.mp3` altına yerleştirildi (13 MP3 doğrudan kopyalandı, 15 M4A/MP4 dosyası `ffmpeg` ile MP3'e dönüştürüldü; toplam 246,5 MB).
+- Sesler `public/` yerine `data/ilahi-ses/` klasöründe tutulur ve yalnız yönetici oturumuyla (`getAdminSession()`) erişilen `GET /api/admin/ilahi-ses/[id]` üzerinden sunulur; müşteriler ve giriş yapmamış ziyaretçiler erişemez.
+- Her ilahi taslağı (`ilahiPlan`) artık kendi MP3 sesine (`ilahi-ses-<id>`) ve nakarat saniyesine (`start: s.nakarat`) bağlı açılır; önizleme ve indirilen MP4 bu sesle çıkar.
+- `Dockerfile` ve `docker-compose.yml` güncellendi: `data/ilahi-ses/` `.gitignore`'a alındı, depoya girmeden sunucuda `./data/ilahi-ses:/app/data/ilahi-ses:ro` hacmiyle konteynere bağlanır.
+
+**Nasıl:** `lib/video/ilahiler.ts` (`sure`, `ilahiTrackId`, `ilahiAudioUrl`, `ILAHI_TRACKS`, `ilahiPlan`), `lib/video/muzikler.ts` (`'ilahi'` türü), `app/api/admin/ilahi-ses/[id]/route.ts`, `components/video/VideoStudyosu.tsx`, `components/video/paneller.tsx`, `components/video/Ilahiler.tsx`, `.gitignore`, `Dockerfile`, `docker-compose.yml`, `__tests__/lib/video-ilahi.test.ts`.
+
+**Doğrulama:** Jest (106 paket / 1158 test) ve değişen dosyalarda ESLint geçti; 28/28 MP3 dosyasının varlığı ve `nakarat < sure` koşulu testle doğrulandı.
+
+**Açık:** `docker-compose.yml` değiştiği için canlıya alma elle (`git archive` + `docker compose up -d --build`) yapılır. Canlı panelde ve gerçek telefonda çalma/indirme henüz denenmedi.
+
 ## 26 Aralık 2026: İlahilere nakarat dakikası
 
 **Neden:** Sahibi, elindeki 28 ilahi kaydının panele konmasını ve nakaratlara dikkat edilmesini istedi.
