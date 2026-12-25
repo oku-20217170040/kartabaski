@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '@/components/tasarim/studyo.css';
 import './video.css';
 import {
-  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMoon, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ITemplates, IText, IUndo,
+  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMoon, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ISave, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
@@ -15,6 +15,7 @@ import { TRACKS, Track } from '@/lib/video/muzikler';
 import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
 import { isDini, sozCaption, sozIn } from '@/lib/video/dini';
+import { ilahiOf } from '@/lib/video/ilahiler';
 import { SITE_URL } from '@/lib/site';
 import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
@@ -25,15 +26,17 @@ import type { MugSource } from './motor';
 import { mixFor, readyFont, useCut, useEngine, useMusic, usePlan, usePlayer } from './use-studyo';
 import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPaneli, SahnePaneli, YaziPaneli, ZeminPaneli, clock } from './paneller';
 import Indir from './Indir';
+import Akis from './Akis';
+import { SarkiNotu } from './Ilahiler';
 import { uploadTrack } from './muzik-yukle';
 
 const DiniPaneli = dynamic(() => import('./DiniPaneli'), { ssr: false });
 const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false });
 
 type Tab = 'sablon' | 'dini' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
-const TITLES: Record<Tab, string> = { sablon: 'Hazır lansmanlar', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Zemin ve renkler', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
-/** Telefonda alt çubukta duranlar; ötekiler "Daha fazla" altındadır. */
-const MAIN: Tab[] = ['sablon', 'muzik', 'yazi', 'dini'];
+const TITLES: Record<Tab, string> = { sablon: 'Hazır taslaklar', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Görünüm', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
+/** Yöneticide görünen dört araç; ötekiler "Daha fazla" altındadır. */
+const MAIN: Tab[] = ['sablon', 'yazi', 'muzik', 'zemin'];
 
 /** Baskının baskın canlı rengi; tuval okunamazsa null. */
 function dominant(sheet: HTMLCanvasElement | null): string | null {
@@ -81,7 +84,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const [first] = useState(opened);
   const [color, setColor] = useState(first.color ?? '');
   const source = useMemo(() => ({ ...first, color }), [first, color]);
-  const { plan: saved, change, undo, redo, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
+  const { plan: saved, change, undo, redo, hold, peek, settle, back, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
   // Müşterinin videosunda filigran ve imza kapatılamaz; dini görünümde melodili imza hiç yoktur.
   const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: !isDini(saved), watermark: { ...saved.watermark, on: true } }), [admin, saved]);
 
@@ -189,22 +192,39 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   // İlk açılışta kendiliğinden oynar.
   const begun = useRef(false);
   const planned = useRef(false);
-  useEffect(() => { if (auto && ready && !planned.current) { planned.current = true; makeAuto(); } }, [auto, ready, makeAuto]);
+  // Telefonda oto videolar akışın ilk kareleridir.
+  useEffect(() => { if (auto && ready && desktop && !planned.current) { planned.current = true; makeAuto(); } }, [auto, ready, desktop, makeAuto]);
   useEffect(() => { if (ready && !music.loading && !begun.current) { begun.current = true; void play(0); } }, [ready, music.loading, play]);
   useEffect(() => {
     const d = dialog.current;
     if (d && !d.open) d.showModal?.();
   }, []);
 
-  const [tab, setTab] = useState<Tab | null>('sablon');
+  const [tab, setTab] = useState<Tab | null>(admin ? null : 'sablon');
   const [making, setMaking] = useState(false);
-  const dirty = canUndo;
+  // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer, sonra düzenler.
+  const [choosing, setChoosing] = useState(admin);
+  const [used, setUsed] = useState(false);
+  const feed = choosing && desktop === false;
+  /** Oto videolar stüdyo açık kaldıkça aynı kalır. */
+  const [seed] = useState(() => Date.now());
+  const autoOf = useCallback((n: number, now: Plan) => autoPlan({ ...contentOf(first), color: dominant(engine?.sheet() ?? null) }, now, musicOf, seeded(seed, n)), [first, engine, musicOf, seed]);
+  const showDraft = (next: Plan) => { setWaiting(null); planned.current = true; peek(next); setScene(0); void play(0); };
+  const openFeed = () => {
+    if (adding) { setNotice('Sesiniz hazırlanıyor, birazdan yeniden deneyin.'); return; }
+    hold(); setTab(null); setChoosing(true);
+  };
+  const leaveFeed = useCallback((same = false) => { if (same) back(); else settle(); setChoosing(false); setUsed(true); }, [back, settle]);
+  // Geniş ekranda akış yoktur: telefon yan çevrilirse ekrandaki taslak düzenlemeye geçer, geri dönünce kaybolmaz.
+  useEffect(() => { if (choosing && desktop) leaveFeed(); }, [choosing, desktop, leaveFeed]);
+  const dirty = feed ? used : canUndo;
   const close = () => { if (!dirty || window.confirm('Video stüdyosundan çıkılsın mı? Yaptığınız kurgu silinir.')) onClose(); };
 
   const pickTemplate = (t: VideoTemplate) => { setWaiting(null); change((p) => applyTemplate(t, p, isLocalTrack(p.music.id))); setScene(0); void play(0); };
   const pickScene = (i: number) => { setScene(i); const s = cut.slots[Math.min(i, cut.slots.length - 1)]; if (s) seek(s.from + 0.01); };
 
   const soz = sozIn(plan);
+  const song = ilahiOf(plan);
   const [recording, setRecording] = useState(false);
   const added = useRef(0);
   const [adding, setAdding] = useState(false);
@@ -254,19 +274,19 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   };
 
   const menu: MenuItem<Tab>[] = [
-    { id: 'sablon', label: 'Şablonlar', icon: <ITemplates /> },
-    ...(admin ? [{ id: 'dini' as const, label: 'Dini', icon: <IMoon /> }, { id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
+    { id: 'sablon', label: admin ? 'Taslaklar' : 'Şablonlar', icon: <ITemplates /> },
+    ...(admin ? [{ id: 'dini' as const, label: 'Ayet, dua', icon: <IMoon /> }, { id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
     { id: 'muzik', label: 'Müzik', icon: <IMusic /> },
     { id: 'yazi', label: 'Yazı', icon: <IText /> },
     ...(admin ? [
-      { id: 'zemin' as const, label: 'Zemin', icon: <IPalette /> },
+      { id: 'zemin' as const, label: 'Görünüm', icon: <IPalette /> },
       { id: 'efekt' as const, label: 'Efekt', icon: <IEffect /> },
       ...((first.colors?.length ?? 0) > 1 ? [{ id: 'kupa' as const, label: 'Kupa', icon: <IMug /> }] : []),
     ] : []),
     { id: 'boyut', label: 'Boyut', icon: <IRatio /> },
   ];
-  // Telefonda yöneticinin dokuz aracı sığmaz: dördü altta, kalanı büyük kutularla "Daha fazla" içinde.
-  const compact = admin && desktop === false;
+  // Yöneticinin on aracından dördü hep görünür, kalanı büyük kutularla "Daha fazla" içinde.
+  const compact = admin; const small = desktop === false;
   const rest = menu.filter((m) => !MAIN.includes(m.id));
   const rail = compact ? [...MAIN.map((id) => menu.find((m) => m.id === id)!), { id: 'daha' as const, label: 'Daha fazla', icon: <IDots /> }] : menu;
   const shown = tab === 'daha' && !compact ? 'sablon' : tab ?? (desktop ? 'sablon' : null);
@@ -290,7 +310,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       <MuzikPaneli
         rhythm={cut.rhythm} onRecorded={(f) => void addFile(f, true)} onRecording={(on) => { setRecording(on); if (on) pause(); }}
         plan={plan} change={follow} tracks={tracks} onRhythm={askRhythm} follow={byMusic} onFollow={setByMusic} sound={music.sound} loading={music.loading} error={music.error} start={start}
-        onFile={(f) => void addFile(f)} link={admin} adding={adding} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
+        onFile={(f) => void addFile(f)} link={admin} adding={adding} engine={engine} version={version} onSong={admin ? pickTemplate : undefined} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
         onRemove={admin ? (id) => { if (window.confirm('Bu müzik kitaplıktan silinsin mi? Onu kullanan kayıtlı şablonlar müziksiz kalır.')) void run(async () => setLibrary(await removeTrackAction(id)), 'Müzik silinemedi.'); } : undefined}
       />
     ),
@@ -299,15 +319,36 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     efekt: () => <EfektPaneli plan={plan} change={edit} />,
     kupa: () => <KupaPaneli swatches={(first.colors ?? []).map((name) => ({ name, hex: swatchColor(first.model, name) }))} color={color} onColor={setColor} />,
     daha: () => (
-      <div className="vid-more">
-        {rest.map((m) => <button key={m.id} type="button" onClick={() => setTab(m.id)}>{m.icon}<b>{m.label}</b></button>)}
-      </div>
+      <>
+        <div className="vid-more">
+          {rest.map((m) => <button key={m.id} type="button" onClick={() => setTab(m.id)}>{m.icon}<b>{m.label}</b></button>)}
+        </div>
+        <button type="button" className="std-more" onClick={saveTemplate}><ISave size={20} /> Bu videoyu taslak olarak kaydet</button>
+      </>
     ),
     boyut: () => <BoyutPaneli plan={plan} change={follow} max={admin ? 60 : 30} />,
   }[shown]() : null;
 
+  const toast = notice && (<div className="std-toasts"><p className="std-toast" role="status">{notice}<button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Kapat"><IClose size={18} /></button></p></div>);
+  const screen = engineError ? <p className="std-error" role="alert">{engineError}</p> : (
+    <button type="button" className="vid-screen" style={{ ['--oran' as string]: w / h }} onClick={() => (playing ? pause() : void play())} aria-label={playing ? 'Durdur' : 'Oynat'}>
+      <canvas ref={canvas} width={width} height={height} />
+      {!ready && <span className="vid-wait">Kupa hazırlanıyor…</span>}
+      {ready && !playing && <span className="vid-play"><IPlay size={34} /></span>}
+    </button>
+  );
+
   return (
     <dialog ref={dialog} className="vid-dialog" aria-label="Video stüdyosu" onCancel={(e) => { e.preventDefault(); if (!making) close(); }} onClose={(e) => { if (e.target !== e.currentTarget) return; if (!e.currentTarget.open) e.currentTarget.showModal?.(); if (making) setMaking(false); else close(); }}>
+      {feed ? (
+        <>
+          <Akis
+            engine={engine} version={version} ready={ready} plan={plan} edited={used} own={own} auto={autoOf} live={screen} onShow={showDraft}
+            onUse={(same) => { setTab(null); leaveFeed(same); }} onClose={close}
+          />
+          {engineError ? <p className="vid-sec-hata" role="alert">{engineError}</p> : toast}
+        </>
+      ) : (<>
       {/* Kayıt sürerken başka düğmeye basmak kaydı yarıda bırakmasın ya da müziği kayda karıştırmasın. */}
       <div onClickCapture={(e) => { if (recording && !(e.target as Element).closest('.vid-mic')) { e.preventDefault(); e.stopPropagation(); setNotice('Ses kaydı sürüyor. Önce kaydı bitirin.'); } }} className={`std vid${admin ? ' is-admin' : ''}${shown ? ' has-panel' : ''}`}>
         <header className="std-top">
@@ -320,25 +361,19 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           </div>
         </header>
 
-        <Menu items={rail} active={inRest ? 'daha' : shown} onPick={(id) => setTab((now) => (now === id && !desktop ? null : id))} label="Video araçları" />
-        {shown && <Panel title={TITLES[shown]} onBack={inRest ? () => setTab('daha') : undefined} onClose={() => setTab(null)}>{panel ?? <p className="std-note">Kupa hazırlanıyor…</p>}</Panel>}
+        <Menu items={rail} active={inRest ? 'daha' : shown} onPick={(id) => { if (id === 'sablon' && admin && small) openFeed(); else setTab((now) => (now === id && !desktop ? null : id)); }} label="Video araçları" />
+        {shown && <Panel title={shown === 'sablon' && !admin ? 'Hazır lansmanlar' : TITLES[shown]} onBack={inRest ? () => setTab('daha') : undefined} onClose={() => setTab(null)}>{panel ?? <p className="std-note">Kupa hazırlanıyor…</p>}</Panel>}
 
         <div className="std-work vid-work" data-font={fontTick}>
           <div className="vid-stage">
-            {engineError ? <p className="std-error" role="alert">{engineError}</p> : (
-              <button type="button" className="vid-screen" style={{ ['--oran' as string]: w / h }} onClick={() => (playing ? pause() : void play())} aria-label={playing ? 'Durdur' : 'Oynat'}>
-                <canvas ref={canvas} width={width} height={height} />
-                {!ready && <span className="vid-wait">Kupa hazırlanıyor…</span>}
-                {ready && !playing && <span className="vid-play"><IPlay size={34} /></span>}
-              </button>
-            )}
+            {screen}
           </div>
           <div className="vid-bar">
             <button type="button" className="std-icon-btn" onClick={() => (playing ? pause() : void play())} disabled={!ready} aria-label={playing ? 'Durdur' : 'Oynat'}>{playing ? <IPause /> : <IPlay />}</button>
             <input ref={range} type="range" min={0} max={plan.seconds} step={0.05} defaultValue={0} aria-label="Videonun yeri" onChange={(e) => seek(Number(e.target.value))} />
             <span ref={label} className="vid-time">0:00 / {clock(plan.seconds)}</span>
           </div>
-          {admin && (!compact || shown === null || shown === 'sahne') && (
+          {admin && (!small || shown === null || shown === 'sahne') && (
             <div className="vid-strip" role="group" aria-label="Zaman çizelgesi">
               {cut.slots.map((s) => (
                 <button key={s.scene.id} type="button" style={{ flexGrow: s.to - s.from }} aria-pressed={(shown === 'sahne' && s.index === scene) || (shown === 'hook' && Boolean(s.scene.hook))} title={MOVES[s.scene.move]} onClick={() => {
@@ -350,14 +385,15 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
               <i ref={head} aria-hidden="true" />
             </div>
           )}
-          {notice && <div className="std-toasts"><p className="std-toast" role="status">{notice}<button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Kapat"><IClose size={18} /></button></p></div>}
+          {toast}
         </div>
       </div>
+      </>)}
       {making && engine && (
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
           audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /> : undefined}
+          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
         />
       )}
     </dialog>

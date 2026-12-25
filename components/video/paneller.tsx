@@ -6,7 +6,7 @@ import {
   BACKGROUNDS, BackgroundId, isPhoto, CORNERS, LIGHTS, MAX_SCENES, MOVES, MOVE_IDS, MoveId, PARTICLES, ParticleId, Plan, RATIOS, RATIO_IDS,
   Scene, TEXT_ANIMS, TEXT_PLACES, TEXT_STYLES, TRANSITIONS, maxText, newSceneId,
 } from '@/lib/video/model';
-import { MUSIC_MOODS, MusicMood, SEVILEN_ILAHILER, Track } from '@/lib/video/muzikler';
+import { MUSIC_MOODS, MusicMood, Track } from '@/lib/video/muzikler';
 import { PALETTES, TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, inGroup } from '@/lib/video/sablonlar';
 import { isRhythmPlan, soundName } from '@/lib/video/ritim-kurgu';
 import { HOOKS, Hook, applyHook, hookOf } from '@/lib/video/hook';
@@ -22,6 +22,8 @@ import { videoFont } from './use-studyo';
 import Kare from './Kare';
 import BaglantiylaEkle from './BaglantiylaEkle';
 import SesKaydi from './SesKaydi';
+import Ilahiler from './Ilahiler';
+import { ILAHI_TEMPLATES, ilahiOf } from '@/lib/video/ilahiler';
 
 export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
 interface Base { plan: Plan; change: Change }
@@ -67,8 +69,8 @@ interface TemplateProps extends Base {
 export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, onAuto, onRhythm, onSave, onRemove }: TemplateProps) {
   const { w, h } = RATIOS[plan.ratio];
   const width = 220; const height = Math.round((width * h) / w);
-  const [group, setGroup] = useState<TemplateGroup | 'hepsi' | 'kendi'>('hepsi');
-  const list = useMemo(() => [...own, ...TEMPLATES].filter((t) => group === 'hepsi' || (group === 'kendi' ? t.own : inGroup(t.id, group))), [own, group]);
+  const [group, setGroup] = useState<TemplateGroup | 'hepsi' | 'kendi' | 'ilahi'>('hepsi');
+  const list = useMemo(() => (group === 'ilahi' ? ILAHI_TEMPLATES : [...own, ...TEMPLATES].filter((t) => group === 'hepsi' || (group === 'kendi' ? t.own : inGroup(t.id, group)))), [own, group]);
   const cuts = useMemo(() => list.map((t) => {
     const p: Plan = { ...t.plan, ratio: plan.ratio, name: plan.name, watermark: { ...t.plan.watermark, on: false } };
     const cut = makeCut(p, null, videoFont(p.font));
@@ -88,7 +90,7 @@ export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, o
         <button type="button" className="std-more" onClick={onSurprise}><IShuffle size={20} /> Sürpriz yap</button>
       </div>
       <div className="std-chips" role="group" aria-label="Şablon türü">
-        {([['hepsi', 'Hepsi'], ...(own.length ? [['kendi', 'Kaydettiklerim'] as const] : []), ...entries(TEMPLATE_GROUPS)] as [typeof group, string][]).map(([id, name]) => (
+        {([['hepsi', 'Hepsi'], ...(own.length ? [['kendi', 'Kaydettiklerim'] as const] : []), ...(onSave ? [['ilahi', 'İlahiye göre'] as const] : []), ...entries(TEMPLATE_GROUPS)] as [typeof group, string][]).map(([id, name]) => (
           <button key={id} type="button" className="std-chip" aria-pressed={group === id} onClick={() => setGroup(id)}>{name}</button>
         ))}
       </div>
@@ -212,16 +214,26 @@ interface MusicProps extends Base {
   rhythm: Rhythm; onRecorded: (f: File) => void; onRecording: (on: boolean) => void;
   tracks: Track[]; sound: Sound | null; loading: boolean; error: string; start: number;
   onFile: (f: File) => void; /** Bağlantıyla ekleme (yalnız yönetici). */ link?: boolean; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
+  /** Yalnız yönetici: çok dinlenen ilahiler ve taslakları. */
+  engine: Engine; version: number; onSong?: (t: VideoTemplate) => void;
 }
 
-export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, link, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
+export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, link, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove, engine, version, onSong }: MusicProps) {
   const now = tracks.find((t) => t.id === plan.music.id);
-  const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi'>('hepsi');
+  const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi' | 'ilahi'>(onSong && ilahiOf(plan) ? 'ilahi' : 'hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
   const own = tracks.some((t) => t.tur === 'kendi');
   const shown = tracks.filter((t) => mood === 'hepsi' || t.tur === mood);
+  const tabs = onSong && (
+    <div className="vid-iki" role="group" aria-label="Müzik kaynağı">
+      <button type="button" aria-pressed={mood === 'ilahi'} onClick={() => setMood('ilahi')}>İlahiler</button>
+      <button type="button" aria-pressed={mood !== 'ilahi'} onClick={() => setMood((m) => (m === 'ilahi' ? 'hepsi' : m))}>Müzik ve sesim</button>
+    </div>
+  );
+  if (mood === 'ilahi' && onSong) return <>{tabs}<Ilahiler plan={plan} engine={engine} version={version} adding={adding} onPick={onSong} onFile={onFile} />{error && <p className="std-error" role="alert">{error}</p>}</>;
   return (
     <>
+      {tabs}
       <button type="button" className="btn btn-primary btn-block vid-auto" disabled={!sound} onClick={onRhythm}>
         <IWand size={22} />
         <span>
@@ -265,15 +277,6 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
           </li>
         ))}
       </ul>
-      {link && mood === 'manevi' && (
-        <div className="vid-field">
-          <span className="std-sub">Çok tutulan ilahiler</span>
-          <p className="std-note">Bunlar telifli kayıtlardır. Videoyu müziksiz kaydedin, paylaşırken Instagram ya da TikTok’un müzik listesinden ekleyin. İşletme hesabında bazı şarkılar listede çıkmayabilir.</p>
-          <div className="std-chips">
-            {SEVILEN_ILAHILER.map(({ ad, kim }) => <a key={ad} className="std-chip" href={`https://www.tiktok.com/search?q=${encodeURIComponent(`${ad} ${kim}`)}`} target="_blank" rel="noopener noreferrer"><IMusic size={20} /> {ad}</a>)}
-          </div>
-        </div>
-      )}
       <Slider label="Müzik sesi" value={plan.music.volume} min={0} max={1} step={0.05} show={percent(plan.music.volume)} onChange={(volume) => set({ volume }, 'ses')} />
       <Slider label="Kupa müziğe ne kadar uysun?" value={plan.power} min={0} max={1} step={0.05} show={percent(plan.power)} onChange={(power) => change((p) => ({ ...p, power }), 'guc')} />
       <Check label="Sahne geçişlerine ses efekti" value={plan.music.sfx} onChange={(sfx) => set({ sfx })} />

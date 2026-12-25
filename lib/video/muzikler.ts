@@ -17,9 +17,3 @@ export interface Track {
 
 export const TRACKS: Track[] = list.map((t) => ({ id: t.id, ad: t.ad, tur: t.tur as MusicMood, bpm: t.bpm, sure: t.sure, url: `/muzik/${t.id}.m4a` }));
 export const CREDITS = list;
-
-/** Sosyal medyada çok kullanılan ilahiler. Kayıtlar telifli olduğu için sitede durmaz; paylaşırken uygulamanın kendi müzik listesinden eklenir. */
-export const SEVILEN_ILAHILER: { ad: string; kim: string }[] = [
-  { ad: 'Kabede Hacılar', kim: 'Abdurrahman Önül' }, { ad: 'Ey Sevgili', kim: 'Fadıl Aydın' }, { ad: 'Aşk Çek Gönlüm', kim: 'Fadıl Aydın' }, { ad: 'Kardan Aydınlık', kim: 'Teymullah' },
-  { ad: 'Sultanım', kim: 'Hasan Bayar' }, { ad: 'Nazar Eyle', kim: 'Hasan Bayar' }, { ad: 'Adı Güzel Kendi Güzel Muhammed', kim: 'Hasan Bayar' }, { ad: 'Seher Vakti Çıktık Yola', kim: 'ilahi' },
-];

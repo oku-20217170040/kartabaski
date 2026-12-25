@@ -113,6 +113,21 @@ const photo = (kind: PhotoId) => ({ ctx, w, h, t, seconds, a }: Paint) => {
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 };
 
+/** Kanat çırpan kuş sürüsü: `y` sürünün ortası, `spread` dağılımı, `size` boyu (oran). */
+function flock({ ctx, w, h, t, rhythm, power }: Paint, count: number, y: number, spread: number, color: string, size: number) {
+  const m = Math.min(w, h); const pace = (rhythm.bpm / 60) * (power > 0.4 ? 1 : 0.5);
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i += 1) {
+    const deep = 0.55 + 0.45 * noise(i + 8); const x = ((noise(i) * 1.3 + t * (0.03 + 0.022 * deep)) % 1.3 - 0.15) * w;
+    const cy = h * (y + spread * (noise(i + 5) - 0.3)) - x * 0.05 + Math.sin(t * 0.9 + i) * m * 0.012; const s = m * 0.034 * size * deep;
+    const f = Math.sin(t * pace * TAU + i * 2.1); const tip = -s * (0.25 + 0.75 * f);
+    ctx.save(); ctx.translate(x, cy); ctx.rotate(-0.1); ctx.globalAlpha = 0.5 + 0.5 * deep;
+    ctx.beginPath(); ctx.moveTo(-s * 0.75, s * 0.1); ctx.quadraticCurveTo(0, -s * 0.2, s * 0.62, -s * 0.08); ctx.quadraticCurveTo(s * 0.2, s * 0.24, -s * 0.75, s * 0.1); ctx.fill();
+    for (const k of [1, 0.72]) { ctx.beginPath(); ctx.moveTo(s * 0.25, -s * 0.04); ctx.quadraticCurveTo(s * 0.12 * k, tip * 0.7, -s * 0.45 * k, tip * 1.15 * k); ctx.quadraticCurveTo(-s * 0.2, tip * 0.3, -s * 0.22, s * 0.05); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+}
+
 const DRAW: Record<BackgroundId, (p: Paint, art: CanvasImageSource | null) => void> = {
   ...(Object.fromEntries((Object.keys(PHOTOS) as PhotoId[]).map((id) => [id, photo(id)])) as Record<PhotoId, ReturnType<typeof photo>>),
   duz: () => {},
@@ -409,6 +424,74 @@ const DRAW: Record<BackgroundId, (p: Paint, art: CanvasImageSource | null) => vo
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, n - half, n + half); ctx.closePath(); ctx.fill();
     }
     glow(ctx, x, y, h * 0.6, b, 0.8); glow(ctx, x, h * 0.55, Math.min(w, h) * 0.6, b, 0.45);
+  },
+  kabe: (p) => {
+    // Gece, boş mermer avlu ve Kâbe; insan çizilmez. Örtüsü yazının arkasına, altın kuşağı yazı ile kupanın arasına gelir.
+    const { ctx, w, h, t, a, b, accent, beat, power } = p; const m = Math.min(w, h); const tall = h > w * 1.2;
+    const base = h * (tall ? 0.5 : 0.62); const s = m * (tall ? 0.46 : 0.4); const x = w * (tall ? 0.46 : 0.82);
+    const sky = ctx.createLinearGradient(0, 0, 0, base); sky.addColorStop(0, a); sky.addColorStop(1, b); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, base + 1);
+    nightStars(p, 60, 0.4);
+    glow(ctx, x, base - s * 0.4, s * 2.6, accent, 0.3 + 0.05 * beat.pulse * power);
+    // Revak: ışıklı kemer dizisi ufukta.
+    const n = Math.ceil(w / (m * 0.075)); const step = w / n; const top = base - m * 0.075;
+    ctx.fillStyle = mix(b, '#FFFFFF', 0.22); ctx.fillRect(0, top, w, base - top);
+    for (let i = 0; i < n; i += 1) {
+      ctx.fillStyle = mix(accent, '#FFFFFF', 0.15 + 0.2 * noise(i) + 0.12 * Math.sin(t * 1.3 + i)); ctx.beginPath(); arch(ctx, (i + 0.5) * step, base, step * 0.3, m * 0.055, m * 0.028); ctx.closePath(); ctx.fill();
+    }
+    for (const k of [0.07, 0.93]) { ctx.fillStyle = mix(b, '#FFFFFF', 0.4); const u = m * 0.018; ctx.fillRect(w * k - u, base - m * 0.56, u * 2, m * 0.56); for (const q of [0.3, 0.46]) ctx.fillRect(w * k - u * 1.7, base - m * q, u * 3.4, u * 0.7); ctx.beginPath(); ctx.moveTo(w * k - u, base - m * 0.56); ctx.lineTo(w * k, base - m * 0.66); ctx.lineTo(w * k + u, base - m * 0.56); ctx.closePath(); ctx.fill(); }
+    const floor = ctx.createLinearGradient(0, base, 0, h); floor.addColorStop(0, mix(b, '#FFFFFF', 0.62)); floor.addColorStop(0.35, mix(b, '#FFFFFF', 0.2)); floor.addColorStop(1, mix(a, b, 0.5)); ctx.fillStyle = floor; ctx.fillRect(0, base, w, h - base);
+    // Mermer halkalar avluda.
+    ctx.strokeStyle = alpha('#FFFFFF', 0.22); ctx.lineWidth = m * 0.003;
+    for (let i = 1; i < 8; i += 1) { ctx.beginPath(); ctx.ellipse(x, base + s * 0.12, s * (0.6 + i * 0.4), s * (0.12 + i * 0.16), 0, 0, Math.PI); ctx.stroke(); }
+    // Kâbe: iki yüzü görünen küp, altın kuşak ve kapı.
+    const y = base + s * 0.12; const side = s * 0.34;
+    ctx.fillStyle = '#0B0B0D'; ctx.fillRect(x - s * 0.62, y - s * 1.12, s * 0.9, s * 1.12);
+    ctx.fillStyle = '#1B1B20'; ctx.beginPath(); ctx.moveTo(x + s * 0.28, y - s * 1.12); ctx.lineTo(x + s * 0.28 + side, y - s * 1.05); ctx.lineTo(x + s * 0.28 + side, y - s * 0.07); ctx.lineTo(x + s * 0.28, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = accent; ctx.fillRect(x - s * 0.62, y - s * 0.85, s * 0.9, s * 0.1);
+    ctx.beginPath(); ctx.moveTo(x + s * 0.28, y - s * 0.85); ctx.lineTo(x + s * 0.28 + side, y - s * 0.81); ctx.lineTo(x + s * 0.28 + side, y - s * 0.72); ctx.lineTo(x + s * 0.28, y - s * 0.75); ctx.closePath(); ctx.fill();
+    // Kapı, kapı yüzüne bakınca sol köşeye (Hacerülesved) yakındır.
+    ctx.fillRect(x - s * 0.46, y - s * 0.55, s * 0.17, s * 0.4);
+  },
+  kubbe: (p) => {
+    // Tan vakti Yeşil Kubbe ve minareler; kuşlar tempoyla kanat çırpar.
+    const { ctx, w, h, t, a, b, accent } = p; const m = Math.min(w, h); const tall = h > w * 1.2;
+    const base = h * (tall ? 0.45 : 0.72); const s = m * (tall ? 0.31 : 0.24); const x = w * (tall ? 0.24 : 0.2);
+    const sky = ctx.createLinearGradient(0, 0, 0, base); sky.addColorStop(0, a); sky.addColorStop(0.55, mix(a, b, 0.55)); sky.addColorStop(1, b); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    nightStars(p, 26, 0.25); glow(ctx, w * 0.62, base, m * 0.8, mix(b, '#FFF2D0', 0.6), 0.5);
+    flock(p, 7, 0.3, 0.12, mix(b, '#FFFFFF', 0.75), 0.9);
+    const wall = mix(b, '#2A2030', 0.55);
+    const tower = (cx: number, k: number, up: number) => {
+      const u = s * 0.085 * k; const y = base - s * up; ctx.fillStyle = mix(b, '#FFFFFF', 0.35);
+      ctx.fillRect(cx - u, y, u * 2, h - y); for (const q of [0.12, 0.5]) ctx.fillRect(cx - u * 1.7, y + s * q, u * 3.4, u * 0.8);
+      ctx.beginPath(); ctx.moveTo(cx - u, y); ctx.lineTo(cx, y - s * 0.36 * k); ctx.lineTo(cx + u, y); ctx.closePath(); ctx.fill();
+    };
+    tower(w * 0.9, 1, 1.75); tower(w * 0.72, 0.7, 1.05);
+    ctx.fillStyle = wall; ctx.fillRect(0, base, w, h - base);
+    for (let i = 0; i < 9; i += 1) { ctx.beginPath(); ctx.arc(w * (i + 0.5) / 9, base, w / 26, Math.PI, TAU); ctx.fill(); }
+    ctx.fillStyle = mix('#1F8A5B', wall, 0.25); ctx.fillRect(x - s * 0.56, base - s * 0.34, s * 1.12, s * 0.4);
+    const dome = ctx.createLinearGradient(x - s * 0.6, 0, x + s * 0.6, 0); dome.addColorStop(0, '#14694A'); dome.addColorStop(0.6, '#2FA873'); dome.addColorStop(1, '#1B7A55'); ctx.fillStyle = dome;
+    const y = base - s * 0.32; const r = s * 0.6; ctx.beginPath(); ctx.moveTo(x - r * 0.94, y); ctx.bezierCurveTo(x - r * 1.15, y - r * 0.8, x - r * 0.5, y - r * 1.12, x, y - r * 1.32); ctx.bezierCurveTo(x + r * 0.5, y - r * 1.12, x + r * 1.15, y - r * 0.8, x + r * 0.94, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = accent; ctx.fillRect(x - s * 0.012, y - r * 1.62, s * 0.024, r * 0.34); ctx.save(); ctx.translate(x, y - r * 1.72); ctx.rotate(-Math.PI / 2); ctx.beginPath(); crescent(ctx, 0, 0, s * 0.075); ctx.fill(); ctx.restore();
+    const shade = ctx.createLinearGradient(0, base, 0, h); shade.addColorStop(0, alpha(a, 0)); shade.addColorStop(1, alpha(a, 0.75)); ctx.fillStyle = shade; ctx.fillRect(0, base, w, h - base);
+    glow(ctx, x, y - r * 0.5, s * 1.3, '#FFFFFF', 0.08 + 0.04 * Math.sin(t * 0.9));
+  },
+  kuslar: (p) => {
+    const { ctx, w, h, t, a, b } = p; const m = Math.min(w, h);
+    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, a); sky.addColorStop(1, b); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i += 1) { const y = h * (0.3 + 0.75 * noise(i + 40)); const x = ((noise(i + 4) + t * 0.006 * (1 + noise(i))) % 1.4 - 0.2) * w; for (let k = 0; k < 4; k += 1) glow(ctx, x + (k - 1.5) * m * 0.13, y + noise(i * 4 + k) * m * 0.04, m * (0.13 + 0.07 * noise(i + k)), '#FFFFFF', 0.22); }
+    flock(p, 16, 0.3, 0.62, '#FFFFFF', 1.7);
+  },
+  isiklar: (p) => {
+    // Bahçe düğünü: sarkan ışık dizileri; ampuller sırayla vuruşta parlar.
+    const { ctx, w, h, t, a, b, accent, beat, power } = p; const m = Math.min(w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, alpha(b, 0)); g.addColorStop(1, alpha(b, 0.85)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 22; i += 1) { const x = noise(i + 9) * w; const y = h * (0.45 + 0.55 * noise(i + 77)); ctx.fillStyle = alpha(mix(accent, '#FFFFFF', 0.2), 0.07 + 0.06 * noise(i) + 0.03 * Math.sin(t * 1.1 + i)); ctx.beginPath(); ctx.arc(x, y, m * (0.03 + 0.06 * noise(i + 3)), 0, TAU); ctx.fill(); }
+    const rows: [number, number, number][] = [[0.0, 0.07, 0.07], [0.035, 0.33, 0.06], [0.36, 0.05, 0.09], [0.47, 0.56, 0.07]];
+    rows.forEach(([l, r, sag], k) => {
+      const swing = 0.008 * Math.sin(t * 0.8 + k * 2); const at = (q: number): [number, number] => [w * q, h * (l + (r - l) * q + (sag + swing) * 4 * q * (1 - q))];
+      ctx.strokeStyle = alpha(mix(a, '#000000', 0.4), 0.9); ctx.lineWidth = m * 0.004; ctx.beginPath(); for (let i = 0; i <= 30; i += 1) { const [x, y] = at(i / 30); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
+      for (let i = 0; i < 9; i += 1) { const [x, y] = at((i + 0.5) / 9); const on = (i + k + beat.index) % 3 === 0 ? 1 : 0.55; const lit = Math.min(1, on * (0.7 + 0.5 * beat.pulse * power)); const s = m * 0.017; glow(ctx, x, y + s, s * 5.5, accent, 0.5 * lit); ctx.fillStyle = mix(accent, '#FFFFFF', 0.45 + 0.45 * lit); ctx.beginPath(); ctx.arc(x, y + s, s, 0, TAU); ctx.fill(); }
+    });
   },
 };
 
