@@ -16,6 +16,8 @@
 .m3d.is-compact .m3d-buttons { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 .m3d.is-compact .m3d-buttons button { display: grid; place-items: center; width: 44px; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
 .m3d.is-compact .m3d-buttons button[aria-pressed="true"], .m3d.is-compact .m3d-buttons button:hover { background: var(--ink); color: var(--paper); }
+/* Düğme adları yalnız geniş ekrandaki stüdyoda yazılır (studyo.css). */
+.m3d-buttons button > span { display: none; }
 /* Alan alçaksa düğmeler iki sütuna iner; çok alçaksa gizlenir. */
 @container (max-height: 300px) {
   .m3d.is-compact .m3d-buttons { display: grid; grid-template-columns: repeat(2, 44px); }

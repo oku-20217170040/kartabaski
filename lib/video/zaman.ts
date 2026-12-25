@@ -9,6 +9,8 @@ export interface Slot { scene: Scene; index: number; from: number; to: number }
 export const MIN_SCENE = 0.4;
 /** Hook'un uzunluğu: kısa videoda kısalır, uzun videoda uzamaz. */
 export const HOOK_SECONDS = 2;
+/** Uzun hook okunacak kadar kalır. */
+export const hookSeconds = (text: string) => Math.min(3.6, Math.max(HOOK_SECONDS, 0.9 + text.length * 0.042));
 
 /** Sahneler ve istenmişse sonda KAR-TA imzası; imza da bir vuruşta başlar. */
 export function timeline(plan: Pick<Plan, 'scenes' | 'seconds'> & { sign?: boolean }, rhythm: Rhythm | null): Slot[] {
@@ -23,7 +25,7 @@ function spread(scenes: Scene[], seconds: number, rhythm: Rhythm | null): Slot[]
   const least = Math.min(MIN_SCENE, seconds / scenes.length);
   const beats = scenes.map((s) => s.beats);
   if (scenes[0].hook && scenes.length > 1) {
-    const share = Math.min(HOOK_SECONDS, seconds * 0.28) / seconds;
+    const share = Math.min(hookSeconds(scenes[0].text), seconds * 0.28) / seconds;
     beats[0] = (beats.slice(1).reduce((n, b) => n + b, 0) * share) / (1 - share);
   }
   const total = beats.reduce((n, b) => n + b, 0);

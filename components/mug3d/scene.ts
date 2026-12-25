@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { MugColors, MugModel } from '@/lib/mug3d';
 import { lightStudio } from './studyo';
 import { buildMug } from './kupa';
+import { makeRenderer, softwareOf } from './yazilim';
 import { SIDES, SIDE_LABELS, SideId } from '@/lib/design-sides';
 
 const FOV = 18;
@@ -24,10 +25,13 @@ export const VIEWS = {
 } satisfies Record<string, View>;
 
 export function createMugScene(host: HTMLElement, model: MugModel) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+  const renderer = makeRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   host.appendChild(renderer.domElement);
 
+  const soft = softwareOf(renderer);
+  // İşlemciyle çizerken ekran görüntüsü beklemeden net alınır.
+  const shoot = () => (soft ? soft.renderSharp(scene, camera) : renderer.render(scene, camera));
   const scene = new THREE.Scene();
   const unlight = lightStudio(renderer, scene, model.studio);
 
@@ -96,6 +100,8 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
     ready,
     sheets: { front: prints.front.sheet, back: prints.back.sheet },
     canvas: renderer.domElement,
+    /** Ekran kartı yok: hareket ağırlaşmasın diye kendi kendine dönmez. */
+    software: Boolean(soft),
     printChanged: (side: SideId) => { prints[side].texture.needsUpdate = true; request(); },
     /**
      * Ekran noktasının baskı alanındaki yeri (0–1, sol üstten). Nokta baskı alanında değilse
@@ -167,7 +173,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
         SIDES.forEach((side, i) => {
           place(VIEWS[side], 1);
           camera.updateMatrixWorld();
-          renderer.render(scene, camera);
+          shoot();
           // Kulp bir yana taşar: kesit, kupanın ekrandaki sınırlarına göre alınır.
           const edge = (x: number) => ((new THREE.Vector3(x, target.y, 0).project(camera).x + 1) / 2) * width;
           const a = edge(side === 'back' ? -size3d.left : -size3d.right);
@@ -182,7 +188,7 @@ export function createMugScene(host: HTMLElement, model: MugModel) {
         });
       } else {
         place(VIEWS.front, 1);
-        renderer.render(scene, camera);
+        shoot();
         ctx.drawImage(renderer.domElement, (out.width - width) / 2, (out.height - height) / 2);
       }
       applyHeat(heat);

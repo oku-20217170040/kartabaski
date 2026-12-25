@@ -61,6 +61,8 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
   const liked = useMemo(() => popular.flatMap((id) => templateById(id) ?? []), [popular]);
   const inGroup = (name: string) => (name === POPULAR ? liked : templatesIn(name));
   const [query, setQuery] = useState('');
+  /** Masaüstünde ilk iki sıra başlık görünür, kalanı düğmeyle açılır. */
+  const [allGroups, setAllGroups] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [more, seenMore] = useInView<HTMLButtonElement>(false);
   const top = useRef<HTMLDivElement>(null);
@@ -143,7 +145,7 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
           className="std-input std-name" value={name} maxLength={40} autoComplete="off" aria-label="İsminiz (şablonlarda görünür)"
           placeholder="İsim: Elif & Can" onChange={(e) => onName(e.target.value)}
         />
-        <div ref={groups} className="std-groups" role="group" aria-label="Şablon grubu">
+        <div ref={groups} className={`std-groups${allGroups ? ' is-all' : ''}`} role="group" aria-label="Şablon grubu">
           {group && (
             <button type="button" className="std-group" onClick={() => setGroup('')}><IBack size={28} />Hepsi</button>
           )}
@@ -155,6 +157,7 @@ export default function SablonPaneli({ side, sources, sheet, background, name, o
             </button>
           ))}
         </div>
+        <button type="button" className="std-groups-more" aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>{allGroups ? 'Daha az başlık' : `Bütün başlıklar (${chips.length})`}</button>
       </div>
       <div ref={top} />
       {list ? (

@@ -28,6 +28,8 @@ const HALF_VARY = 'varying float vAhead;\nvarying vec3 vLocal;\nvarying float vF
 
 /** Yüzeyin yalnız arkada ya da yalnız önde kalan yarısını çizer. */
 export function halfOnly<T extends THREE.Material>(material: T, half: Half, extra?: (shader: THREE.WebGLProgramParametersWithUniforms) => void): T {
+  // İşlemciyle çizen (`yazilim.ts`) hangi yarı olduğunu buradan okur.
+  material.userData.half = half;
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = HALF_VARY + shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${HALF_VERTEX}`);
     shader.fragmentShader = HALF_VARY + shader.fragmentShader.replace('#include <clipping_planes_fragment>',
@@ -51,6 +53,7 @@ export function glassMaterial(kind: GlassKind, half: Half, top: number, floor: n
     color: '#000000', roughness: 0.06, clearcoat: 0.5, clearcoatRoughness: 0.03, ior: 1.52,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
+  material.userData.glass = { kind, top, floor, clear: look.clear, edge: look.edge, power: look.power, tint: new THREE.Color(look.tint) };
   halfOnly(material, half, (shader) => {
     shader.uniforms.glassTint = { value: new THREE.Color(look.tint) };
     shader.uniforms.glassLook = { value: new THREE.Vector3(look.clear, look.edge, look.power) };

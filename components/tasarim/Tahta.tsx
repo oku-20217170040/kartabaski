@@ -21,6 +21,8 @@ interface Props {
   /** Çift tıklanan öğe (yazıyı değiştirmek için). */
   onEdit?: (id: string) => void;
   label: string;
+  /** Baskı alanı boşken gösterilen başlangıç düğmeleri. */
+  empty?: React.ReactNode;
   /** Baskı alanının üstünde duran ek öğeler (boş fotoğraf yerleri). */
   children?: React.ReactNode;
 }
@@ -42,7 +44,7 @@ interface Gesture {
 const TOUCH_SLACK = 22;
 
 /** Baskı alanının düz görünümü: katmanlar burada tutulup taşınır, büyütülür ve döndürülür. */
-export default function Tahta({ sheet, background, layers, assets, geometry, selected, onSelect, onChange, onRemove, onEdit, label, children }: Props) {
+export default function Tahta({ sheet, background, layers, assets, geometry, selected, onSelect, onChange, onRemove, onEdit, label, empty, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -217,7 +219,7 @@ export default function Tahta({ sheet, background, layers, assets, geometry, sel
           <button type="button" className="tst-handle is-remove" data-handle="remove" aria-label="Seçili öğeyi sil" onClick={() => onRemove(current.id)}><i>×</i></button>
         </div>
       )}
-      {!layers.length && !children && <p className="tst-empty">Tasarımınız burada</p>}
+      {!layers.length && !children && (empty ?? <p className="tst-empty">Tasarımınız burada</p>)}
     </div>
   );
 }

@@ -5,11 +5,12 @@
  */
 import * as THREE from 'three';
 import type { MugModel } from '@/lib/mug3d';
+import { makeRenderer, softwareOf } from '@/components/mug3d/yazilim';
 import { mugPalette, printGround } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { Mug, buildMug } from '@/components/mug3d/kupa';
 import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
-import { CAST, LightId, Plan, sceneText } from '@/lib/video/model';
+import { CAST, LightId, Plan, isPhoto, sceneText } from '@/lib/video/model';
 import { Beat, Rhythm, beatAt, flow, steadyRhythm } from '@/lib/video/ritim';
 import { Slot, slotAt, timeline } from '@/lib/video/zaman';
 import { Frame, poseOf } from '@/lib/video/hareket';
@@ -49,7 +50,9 @@ const LIGHTING: Record<LightId, { env: number; key: number; color: number; rim: 
 interface Copy { root: THREE.Group; tilt: THREE.Group; turn: THREE.Object3D; shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> }
 
 export function createEngine() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = makeRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const soft = softwareOf(renderer);
+  if (soft) soft.refine = false;
   renderer.setPixelRatio(1);
   renderer.setScissorTest(true);
   const camera = new THREE.PerspectiveCamera(18, 1, 0.05, 120);
@@ -281,7 +284,7 @@ export function createEngine() {
       const run = textRun(cut, slot);
       drawText(ctx, w, h, cut.font, {
         text, place: slot.scene.place, anim: slot.scene.anim, style: boxed ? 'kutu' : plan.textStyle, size: plan.textSize,
-        ink: boxed ? readable(plan.ink, plan.accent) : ink, accent: plan.accent, since: t - run.from + (slot.scene.hook && !run.from ? 0.3 : 0), left: run.to - t, beat, power: plan.power,
+        ink: boxed ? readable(plan.ink, plan.accent) : ink, accent: plan.accent, soft: !boxed && isPhoto(ground), since: t - run.from + (slot.scene.hook && !run.from ? 0.3 : 0), left: run.to - t, beat, power: plan.power,
       });
     };
     if (text && slot.scene.place === 'arka') words();
@@ -347,6 +350,10 @@ export function createEngine() {
   };
 
   return {
+    /** Tarayıcının grafik hızlandırması kapalı: kareler işlemcide çizilir. */
+    slow: Boolean(soft),
+    /** Dosyaya yazılan kareler önizleme hızına göre bulanıklaşmaz. */
+    exact(on: boolean) { if (soft) soft.exact = on; },
     /** Kupayı kurar ya da (aynı ürünse) yalnız baskısını ve rengini yeniler. */
     async load(next: MugSource): Promise<void> {
       const current = ++job;

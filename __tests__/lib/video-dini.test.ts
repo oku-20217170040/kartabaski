@@ -1,10 +1,13 @@
 import { PlanSchema, isArabic, maxText } from '@/lib/video/model';
-import { DINI_IDS, DURUMLAR, GORUNUMLER, KONULAR, SOZLER, SOZ_LIMITS, TURLER, applySoz, autoDini, dressSoz, fitsDay, isDini, looksFor, sozCaption, sozIn, sozOf, sozSearch } from '@/lib/video/dini';
+import { AKIS, BASLIKLAR, DINI_IDS, DURUMLAR, GORUNUMLER, KONULAR, SOZLER, SOZ_LIMITS, TURLER, applySoz, autoDini, dressSoz, fitsDay, isDini, looksFor, sozCaption, sozIn, sozOf, sozSearch, wearSoz } from '@/lib/video/dini';
 import { TAKVIM, upcoming } from '@/lib/video/dini-gunler';
 import { TEMPLATES, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { autoPlan, occasionOf } from '@/lib/video/oto';
 import { timeline } from '@/lib/video/zaman';
 import { MAX_CAPTION } from '@/lib/video/kayitli';
+import { TRACKS } from '@/lib/video/muzikler';
+import { isPhoto } from '@/lib/video/model';
+import { existsSync } from 'fs';
 import { SITE_URL } from '@/lib/site';
 import { createHash } from 'crypto';
 
@@ -52,6 +55,19 @@ describe('dini sözler', () => {
     expect(sold.length).toBeGreaterThan(0);
     sold.forEach((s) => expect(['ayet', 'hadis'].includes(s.tur) && s.konu !== 'hediye' || s.konu === 'sifa' || Boolean(s.gun?.includes('taziye'))).toBe(false));
   });
+  it('hayattan sahneler ayet ya da hadis gibi görünmez', () => {
+    const daily = SOZLER.filter((s) => s.tur === 'gunluk');
+    expect(daily.length).toBeGreaterThanOrEqual(50);
+    daily.forEach((s) => {
+      expect(s).toMatchObject({ konu: 'hayat' }); expect(s.kaynak).toBeUndefined(); expect(s.ar).toBeUndefined();
+      expect(looksFor(s).every((g) => g.gunluk)).toBe(true);
+    });
+    SOZLER.filter((s) => s.tur !== 'gunluk').forEach((s) => expect(looksFor(s).some((g) => g.gunluk)).toBe(false));
+  });
+  it('açılış yazıları birbirini tekrar etmez', () => {
+    const hooks = SOZLER.map((s) => s.hook);
+    expect(hooks.filter((h, i) => hooks.indexOf(h) !== i)).toEqual([]);
+  });
   it('arama Türkçe harfe takılmaz', () => {
     expect(sozSearch('SABIR').length).toBeGreaterThan(0);
     expect(sozSearch('insirah').length).toBeGreaterThan(0);
@@ -70,6 +86,20 @@ describe('dini görünümler', () => {
       expect(sozOf(g.soz)).not.toBeNull();
       expect(plan).toMatchObject({ sign: false, effects: { shake: false, flash: false, zoom: false }, music: { sfx: false }, soz: g.soz });
     });
+  });
+  it('her görünümün müziği ve fotoğrafı vardır; akışta görünen kare seçilince gelir', () => {
+    GORUNUMLER.forEach((g) => {
+      expect([g.id, TRACKS.some((t) => t.id === g.music && existsSync(`public${t.url}`))]).toEqual([g.id, true]);
+      if (isPhoto(g.bg[0])) expect([g.id, existsSync(`public/video-zemin/${g.bg[0].slice(2)}.webp`)]).toEqual([g.id, true]);
+    });
+    expect(AKIS.length).toBe(SOZLER.length);
+    BASLIKLAR.forEach((b) => expect([b.id, SOZLER.filter(b.uyar).length >= 12]).toEqual([b.id, true]));
+    AKIS.forEach((s) => { const a = wearSoz(normal, s); expect(a.template).toBe(wearSoz(a, s).template); expect(sozIn(a)).toBe(s); });
+  });
+  it('ayet hayattan görünümüne, hayattan sahne ayet görünümüne geçmez', () => {
+    const daily = TEMPLATES.find((t) => t.id === 'hal-iftar')!; const verse = applySoz(normal, sozOf('insirah')!);
+    expect(applyTemplate(daily, verse).soz).toBe('hal-iftara-uc');
+    expect(looksFor(sozOf('insirah')!).map((g) => g.id)).toContain(applySoz(daily.plan, sozOf('insirah')!).template);
   });
   it('görünüm değişince söz, söz değişince görünüm kalır', () => {
     const soz = sozOf('dua-edin')!; const now = { ...applySoz(normal, soz), name: 'Ece', ratio: '1:1' as const };

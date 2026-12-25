@@ -1,5 +1,6 @@
 // Videonun zeminleri ve uçuşan parçacıkları: aynı an her zaman aynı kareyi verir (önizleme = indirilen dosya).
-import type { BackgroundId, ParticleId } from '@/lib/video/model';
+import { BackgroundId, PHOTOS, ParticleId, PhotoId } from '@/lib/video/model';
+import { photoOf } from './resim';
 import { BANDS, Beat, Hit, Rhythm, bigHits, meanOf, topHits } from '@/lib/video/ritim';
 
 export interface Paint {
@@ -94,7 +95,26 @@ function nightStars({ ctx, w, h, t }: Paint, count: number, low: number) {
   ctx.globalAlpha = 1;
 }
 
+/** Aydınlık fotoğraflar beyaz yazı için daha çok koyulaşır; ötekiler olduğu gibi kalır. */
+const BRIGHT: PhotoId[] = ['r-avlu', 'r-sabah', 'r-pencere'];
+
+/** Fotoğraf: çok yavaş yaklaşır; yazının geldiği üst bölüm zemin rengiyle koyulaşır. */
+const photo = (kind: PhotoId) => ({ ctx, w, h, t, seconds, a }: Paint) => {
+  const image = photoOf(kind);
+  if (!image) return;
+  const run = Math.min(1, t / Math.max(1, seconds));
+  const k = Math.max(w / image.naturalWidth, h / image.naturalHeight) * (1.03 + 0.1 * run);
+  const iw = image.naturalWidth * k; const ih = image.naturalHeight * k;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, (w - iw) / 2 + (run - 0.5) * w * 0.02, (h - ih) / 2, iw, ih);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  const dim = BRIGHT.includes(kind) ? 1 : 0.4;
+  g.addColorStop(0, alpha(a, 0.5 * dim)); g.addColorStop(0.36, alpha(a, 0.4 * dim)); g.addColorStop(0.62, alpha(a, 0.1 * dim)); g.addColorStop(1, alpha(a, 0.4 * dim));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+};
+
 const DRAW: Record<BackgroundId, (p: Paint, art: CanvasImageSource | null) => void> = {
+  ...(Object.fromEntries((Object.keys(PHOTOS) as PhotoId[]).map((id) => [id, photo(id)])) as Record<PhotoId, ReturnType<typeof photo>>),
   duz: () => {},
   isik: ({ ctx, w, h, b, beat, power }) => {
     const r = Math.max(w, h) * (0.52 + 0.06 * beat.pulse * power);

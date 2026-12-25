@@ -33,7 +33,16 @@ export const CAST: Partial<Record<MoveId, { count: number; from: 'renk' | 'ayni'
   patlama: { count: 6, from: 'renk' }, imza: { count: 2, from: 'ayni' },
 };
 
+/** Fotoğraf zeminler: `public/video-zemin/<ad>.webp` (kendi ürettiğimiz görseller; insan, yazı ve logo yoktur). */
+export const PHOTOS = {
+  'r-iftar': 'İftar sofrası', 'r-sahur': 'Sahur mutfağı', 'r-sokak': 'Ramazan sokağı', 'r-cami': 'Gün batımında cami', 'r-avlu': 'Cami avlusu',
+  'r-yagmur': 'Yağmurlu cam', 'r-gece': 'Yıldızlı gece', 'r-pencere': 'Nine evi', 'r-tesbih': 'Tesbih', 'r-gul': 'Güller', 'r-sabah': 'Sabah sisi',
+} as const;
+export type PhotoId = keyof typeof PHOTOS;
+export const isPhoto = (kind: string): kind is PhotoId => kind in PHOTOS;
+
 export const BACKGROUNDS = {
+  ...PHOTOS,
   duz: 'Düz renk', isik: 'Sahne ışığı', gunes: 'Güneş ışınları', serit: 'Şeritler', nokta: 'Noktalar', halka: 'Halkalar',
   dalga: 'Dalgalar', ekolayzer: 'Ses çubukları', izgara: 'Retro ufuk', kare: 'Dama', bokeh: 'Işık topları',
   spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman',

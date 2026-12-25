@@ -26,6 +26,8 @@ export interface Mug3DProps extends PrintContent {
   onView?: (side: SideId) => void;
   /** Üç boyut açılamazsa (eski cihaz) çağrılır; üst bileşen düz önizlemeye döner. */
   onUnsupported?: () => void;
+  /** Tarayıcıda grafik hızlandırma kapalı: kupa işlemciyle, biraz ağır çizilir. */
+  onSoftware?: () => void;
   /**
    * Kupadaki baskıya dokunulunca sorulur (u, v: baskı alanında 0–1). `true` dönerse
    * sürükleme kupayı çevirmez, `onDrag` ile öğe taşınır.
@@ -42,7 +44,7 @@ export interface Mug3DProps extends PrintContent {
 }
 
 const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
-  { model, colors, label, onUnsupported, text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets, back, view: shown, onView, onGrab, canGrab, onDrag, onDrop, compact, autoSpin },
+  { model, colors, label, onUnsupported, onSoftware, text, font, photo, placement = DEFAULT_PLACEMENT, layers, assets, back, view: shown, onView, onGrab, canGrab, onDrag, onDrop, compact, autoSpin },
   ref,
 ) {
   const host = useRef<HTMLDivElement>(null);
@@ -50,8 +52,12 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
   const [spinning, setSpinning] = useState(false);
   const [cold, setCold] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
+  /** Ekran kartı sürücüsü çökerse ya da kulp inmezse sahne bir kez daha kurulur. */
+  const [attempt, setAttempt] = useState(0);
   const unsupported = useRef(onUnsupported);
   unsupported.current = onUnsupported;
+  const software = useRef(onSoftware);
+  software.current = onSoftware;
 
   useEffect(() => {
     if (!host.current) return;
@@ -63,15 +69,18 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
       return;
     }
     setScene(made);
-    // Kulp modeli indirilemezse düz önizlemeye dönülür.
+    if (made.software) software.current?.();
     let alive = true;
-    made.ready.catch(() => { if (alive) unsupported.current?.(); });
+    const again = () => { if (alive) { if (attempt < 2) setAttempt(attempt + 1); else unsupported.current?.(); } };
+    // Kulp modeli iki denemede de indirilemezse düz önizlemeye dönülür.
+    made.ready.catch(again);
+    made.canvas.addEventListener('webglcontextlost', again);
     return () => { alive = false; made.dispose(); setScene(null); };
-  }, [model]);
+  }, [model, attempt]);
 
   // "Döndür" düğmesine kendiliğinden basılmış gibi.
   useEffect(() => {
-    if (!scene || !autoSpin) return;
+    if (!scene || !autoSpin || scene.software) return;
     scene.setSpinning(true);
     setSpinning(true);
   }, [scene, autoSpin]);
@@ -221,10 +230,10 @@ const Mug3D = forwardRef<Mug3DHandle, Mug3DProps>(function Mug3D(
         </p>
       )}
       <div className="m3d-buttons" role="group" aria-label="Kupa görünümü">
-        <button type="button" aria-label="Ön yüz" title="Ön yüz" onClick={() => view('front')}>{compact ? <MugGlyph face="front" size={26} /> : 'Ön'}</button>
-        <button type="button" aria-label="Arka yüz" title="Arka yüz" onClick={() => view('back')}>{compact ? <MugGlyph face="back" size={26} /> : 'Arka'}</button>
+        <button type="button" aria-label="Ön yüz" title="Ön yüz" onClick={() => view('front')}>{compact ? <><MugGlyph face="front" size={26} /><span>Ön</span></> : 'Ön'}</button>
+        <button type="button" aria-label="Arka yüz" title="Arka yüz" onClick={() => view('back')}>{compact ? <><MugGlyph face="back" size={26} /><span>Arka</span></> : 'Arka'}</button>
         {!compact && model.tubes.length > 0 && <button type="button" onClick={() => view('handle')}>Kulp</button>}
-        <button type="button" aria-label="Döndür" title="Döndür" aria-pressed={spinning} onClick={() => { scene?.setSpinning(!spinning); setSpinning(!spinning); }}>{compact ? <ISpin size={22} /> : 'Döndür'}</button>
+        <button type="button" aria-label="Döndür" title="Döndür" aria-pressed={spinning} onClick={() => { scene?.setSpinning(!spinning); setSpinning(!spinning); }}>{compact ? <><ISpin size={22} /><span>Döndür</span></> : 'Döndür'}</button>
         <button type="button" aria-label="Uzaklaştır" onClick={() => scene?.zoomBy(1 / 1.2)}>{compact ? <IZoomOut size={22} /> : '−'}</button>
         <button type="button" aria-label="Yakınlaştır" onClick={() => scene?.zoomBy(1.2)}>{compact ? <IZoomIn size={22} /> : '+'}</button>
         {model.finish === 'magic' && (

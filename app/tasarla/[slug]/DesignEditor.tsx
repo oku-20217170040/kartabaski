@@ -130,6 +130,10 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
   );
 }
 
+// Depolama kapalı tarayıcıda bildirim yalnız yeniden görünür.
+const slowSeen = () => { try { return Boolean(sessionStorage.getItem('yavas-3b')); } catch { return false; } };
+const hideSlow = () => { try { sessionStorage.setItem('yavas-3b', '1'); } catch { /* saklanamazsa önemli değil */ } };
+
 export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken, forVideo = false }: Props) {
   const router = useRouter();
   const cart = useCart();
@@ -188,6 +192,8 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
 
   const options = Array.from(new Set([...colors, ...(color && !colors.some((c) => same(c, color)) ? [color] : [])]));
   const [flat, setFlat] = useState(false);
+  /** Tarayıcının grafik hızlandırması kapalı: kupa ağır döner, nasıl açılacağı gösterilir. */
+  const [slow, setSlow] = useState<'' | 'haber' | 'yardim'>('');
   const model = flat ? null : mugModelFor(getTitle(product));
   // Üç boyut yoksa (eski cihaz) fotoğraflı düz önizlemeye dönülür.
   const mug = !model && slug === VITRIN_PRODUCT_SLUG ? VITRIN_MUGS.find((m) => same(m.color, color)) : undefined;
@@ -865,11 +871,11 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
             <ILock size={20} /> <span>Kilidi aç ve düzenle</span>
           </button>
         ) : (<>
-        <button type="button" className="std-icon-btn" onClick={store.undo} disabled={!store.canUndo} aria-label="Geri al" title="Geri al"><IUndo /></button>
-        <button type="button" className="std-icon-btn" onClick={store.redo} disabled={!store.canRedo} aria-label="Yinele" title="Yinele"><IRedo /></button>
-        <button type="button" className="std-icon-btn" aria-pressed={shownTab === 'katman'} onClick={() => pickTab('katman')} aria-label="Katmanlar" title="Katmanlar"><ILayers /></button>
-        {!forVideo && <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /></button>}
-        {!forVideo && <button type="button" className="std-icon-btn" onClick={share} disabled={!hasContent || loading || sharing} aria-label="Tasarımı paylaş" title="Tasarımı paylaş"><IShare /></button>}
+        <button type="button" className="std-icon-btn" onClick={store.undo} disabled={!store.canUndo} aria-label="Geri al" title="Geri al"><IUndo /><span>Geri al</span></button>
+        <button type="button" className="std-icon-btn" onClick={store.redo} disabled={!store.canRedo} aria-label="Yinele" title="Yinele"><IRedo /><span>Yinele</span></button>
+        <button type="button" className="std-icon-btn" aria-pressed={shownTab === 'katman'} onClick={() => pickTab('katman')} aria-label="Katmanlar" title="Katmanlar"><ILayers /><span>Katmanlar</span></button>
+        {!forVideo && <button type="button" className="std-icon-btn" onClick={download} disabled={!hasContent || loading} aria-label="Görseli indir" title="Görseli indir"><IDownload /><span>İndir</span></button>}
+        {!forVideo && <button type="button" className="std-icon-btn" onClick={share} disabled={!hasContent || loading || sharing} aria-label="Tasarımı paylaş" title="Tasarımı paylaş"><IShare /><span>Paylaş</span></button>}
         {isAdmin && (!forVideo || desktop) && (
           <button type="button" className="std-icon-btn" onClick={saveAsTemplate} disabled={!hasContent} aria-label="Şablon olarak kaydet (yönetici)" title="Şablon olarak kaydet (yönetici)"><ITemplates /></button>
         )}
@@ -925,6 +931,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         />
       ) : (
         <div className="std-context is-idle">
+          <p className="std-quick-name">Kupa rengi <b>{color}</b></p>
           <div className="std-quick" role="group" aria-label="Kupa rengi">
             {swatches.map((c) => (
               <button key={c.name} type="button" className={c.soldOut ? 'is-out' : undefined} disabled={c.soldOut} aria-pressed={same(c.name, color)} aria-label={`${c.name}, ${stockLabel(c.soldOut)}`} title={`${c.name}: ${stockLabel(c.soldOut)}`} onClick={() => setColor(c.name)}>
@@ -970,6 +977,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         </div>
 
         <div className={`std-mug${mug ? ' is-field' : ''}`} style={mug ? { ['--field' as string]: mug.field, ['--on-field' as string]: mug.onField } : undefined}>
+          <p className="std-label">Kupada görünümü</p>
           {model && colors3d ? (
             <Mug3D
               handle={view3d}
@@ -982,6 +990,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
               view={view}
               onView={twoSided ? selectSide : undefined}
               onUnsupported={() => setFlat(true)}
+              onSoftware={() => { if (!slowSeen()) setSlow('haber'); }}
               autoSpin={locked && hydrated}
               onGrab={locked ? undefined : grabFromMug}
               canGrab={locked ? undefined : (hitSide, u, v) => Boolean(underMug(hitSide, u, v))}
@@ -1000,6 +1009,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         </div>
 
         <div className="std-board" style={{ ['--ratio' as string]: String(sheet.width / sheet.height) }}>
+          <p className="std-label">{sideName ? `${sideName} baskı alanı` : 'Baskı alanı'}</p>
           <Tahta
             sheet={sheet}
             background={boardColor}
@@ -1012,6 +1022,16 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
             onChange={change}
             onRemove={remove}
             label={sideName ? `${sideName} baskı alanı` : 'Baskı alanı'}
+            empty={(
+              <div className="tst-start" data-slot>
+                <p>Nasıl başlamak istersiniz?</p>
+                <div>
+                  <button type="button" onClick={() => setTab('duzen')}><ITemplates /><b>Şablon seç</b></button>
+                  <button type="button" onClick={() => setTab('yazi')}><IText /><b>Yazı yaz</b></button>
+                  <button type="button" onClick={() => setTab('foto')}><IPhoto /><b>Fotoğraf ekle</b></button>
+                </div>
+              </div>
+            )}
           >
             {current.slots?.map((slot, j) => {
               const box = slotBox(slot.layer, sheet);
@@ -1053,6 +1073,13 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
               <button type="button" className="std-icon-btn" onClick={() => setError('')} aria-label="Bildirimi kapat"><IClose size={18} /></button>
             </p>
           )}
+          {slow === 'haber' && !error && (
+            <p className="std-toast" role="status">
+              Tarayıcınızın grafik hızlandırması kapalı, kupa ağır dönebilir.
+              <button type="button" onClick={() => setSlow('yardim')}>Nasıl açılır?</button>
+              <button type="button" className="std-icon-btn" onClick={() => { hideSlow(); setSlow(''); }} aria-label="Bildirimi kapat"><IClose size={18} /></button>
+            </p>
+          )}
           {notice && !error && (
             <p className="std-toast" role="status">
               {notice}
@@ -1073,6 +1100,18 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
           {hasSlots && !adding && <p className="std-toast" role="status">Artı işaretli yerlere dokunup fotoğraf ekleyin.</p>}
         </div>
       </div>
+
+      {slow === 'yardim' && (
+        <Pencere title="Grafik hızlandırmayı açın" onClose={() => { hideSlow(); setSlow(''); }}>
+          <ol className="std-steps">
+            <li>Chrome’da sağ üstteki üç noktaya, sonra <b>Ayarlar</b>’a tıklayın.</li>
+            <li>Soldan <b>Sistem</b>’i seçin.</li>
+            <li><b>Kullanılabilir olduğunda grafik hızlandırmayı kullan</b> seçeneğini açın.</li>
+            <li>Chrome’u tamamen kapatıp yeniden açın.</li>
+          </ol>
+          <p className="std-note">Açmadan da tasarlayabilirsiniz. Kupa yine üç boyutludur, yalnız daha ağır döner. Tasarımınız bu cihazda saklanır, tarayıcıyı kapatınca kaybolmaz.</p>
+        </Pencere>
+      )}
 
       {shareLink && (
         <Pencere title="Tasarımı paylaşın" onClose={() => setShareLink('')}>
