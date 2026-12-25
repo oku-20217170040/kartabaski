@@ -1,5 +1,6 @@
 // Hook: videonun ilk iki saniyesi. Kaydırmayı durduran hareket ve ilk kareden okunan iri yazı (saf, testli).
-import { MAX_SCENES, MoveId, Plan, Scene, TextAnimId, newSceneId } from './model';
+import { MAX_SCENES, MAX_SECONDS, MIN_SECONDS, MoveId, Plan, Scene, TextAnimId, newSceneId } from './model';
+import { hookBeats } from './zaman';
 
 export type Occasion = 'genel' | 'hediye' | 'dogum' | 'sevgi' | 'aile' | 'is' | 'kahve' | 'taraftar' | 'dini';
 export interface Hook { id: string; move: MoveId; text: string; for: Occasion[]; anim?: TextAnimId }
@@ -45,6 +46,12 @@ export const hookScene = (move: MoveId, text: string, anim: TextAnimId = 'buyu',
 /** Kurgunun açılışını değiştirir; `null` hook'u kaldırır. */
 export function applyHook(plan: Plan, hook: Pick<Hook, 'move' | 'text' | 'anim'> | null): Plan {
   const rest = plan.scenes.filter((s) => !s.hook);
+  if (plan.tempo && rest.length) {
+    // Şarkıya göre kurulu taslakta açılış uzar ya da kısalırsa süre de değişir: öbür kesimler ölçüsünde kalır.
+    const { tempo } = plan; const was = plan.scenes.filter((s) => s.hook).reduce((n, s) => n + s.beats, 0); const beats = hook ? hookBeats(hook.text, tempo) : 0;
+    const seconds = Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Math.round((plan.seconds + ((beats - was) * 60) / tempo) * 100) / 100));
+    return { ...plan, seconds, scenes: hook ? [{ ...hookScene(hook.move, hook.text, hook.anim), beats }, ...rest].slice(0, MAX_SCENES) : rest };
+  }
   if (!hook) return rest.length && rest.length !== plan.scenes.length ? { ...plan, scenes: rest } : plan;
   return { ...plan, scenes: [hookScene(hook.move, hook.text, hook.anim), ...rest].slice(0, MAX_SCENES) };
 }

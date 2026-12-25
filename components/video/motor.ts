@@ -34,7 +34,7 @@ export interface MugSource {
 export interface Cut { plan: Plan; rhythm: Rhythm; slots: Slot[]; font: VideoFont }
 
 export const makeCut = (plan: Plan, rhythm: Rhythm | null, font: VideoFont): Cut => {
-  const r = rhythm ?? steadyRhythm(plan.seconds);
+  const r = rhythm ?? steadyRhythm(plan.seconds, plan.tempo);
   return { plan, rhythm: r, slots: timeline(plan, r), font };
 };
 

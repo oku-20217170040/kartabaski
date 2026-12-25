@@ -32,7 +32,16 @@ export function usePlan(first: () => Plan) {
   }, []);
   const undo = useCallback(() => { last.current.tag = ''; setState((s) => (s.past.length ? { past: s.past.slice(0, -1), now: s.past[s.past.length - 1], future: [s.now, ...s.future] } : s)); }, []);
   const redo = useCallback(() => { last.current.tag = ''; setState((s) => (s.future.length ? { past: [...s.past, s.now], now: s.future[0], future: s.future.slice(1) } : s)); }, []);
-  return { plan: state.now, change, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
+  /** Akışta gezerken bakılan taslak geçmişe yazılmaz; `settle` seçimi tek adım yapar, `back` ilk kurguya ve geçmişine döner. */
+  const held = useRef<typeof state | null>(null);
+  const hold = useCallback(() => { held.current = state; }, [state]);
+  const peek = useCallback((now: Plan) => setState((s) => ({ ...s, now })), []);
+  const settle = useCallback(() => {
+    const h = held.current; held.current = null; last.current.tag = '';
+    setState((s) => ({ past: h ? [...h.past, h.now].slice(-HISTORY) : [], now: s.now, future: [] }));
+  }, []);
+  const back = useCallback(() => { const h = held.current; held.current = null; if (h) setState(h); }, []);
+  return { plan: state.now, change, undo, redo, hold, peek, settle, back, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
 }
 
 /** Arapça harfi olmayan tiplerde ayet ve dualar bununla yazılır. */

@@ -36,7 +36,7 @@ export const CAST: Partial<Record<MoveId, { count: number; from: 'renk' | 'ayni'
 /** Fotoğraf zeminler: `public/video-zemin/<ad>.webp` (kendi ürettiğimiz görseller; insan, yazı ve logo yoktur). */
 export const PHOTOS = {
   'r-iftar': 'İftar sofrası', 'r-sahur': 'Sahur mutfağı', 'r-sokak': 'Ramazan sokağı', 'r-cami': 'Gün batımında cami', 'r-avlu': 'Cami avlusu',
-  'r-yagmur': 'Yağmurlu cam', 'r-gece': 'Yıldızlı gece', 'r-pencere': 'Nine evi', 'r-tesbih': 'Tesbih', 'r-gul': 'Güller', 'r-sabah': 'Sabah sisi',
+  'r-yagmur': 'Yağmurlu cam', 'r-gece': 'Yıldızlı gece', 'r-pencere': 'Nine evi', 'r-tesbih': 'Tesbih', 'r-gul': 'Güller', 'r-sabah': 'Sabah sisi', 'r-col': 'Çöl yolu',
 } as const;
 export type PhotoId = keyof typeof PHOTOS;
 export const isPhoto = (kind: string): kind is PhotoId => kind in PHOTOS;
@@ -48,6 +48,7 @@ export const BACKGROUNDS = {
   spot: 'Sahne spotları', uzay: 'Yıldız yolculuğu', haber: 'Haber bandı', film: 'Film şeridi', patlak: 'Çizgi roman',
   ses: 'Ses dalgası', iz: 'Sesin izi', sok: 'Vuruş halkaları', pist: 'Dans pisti', tablo: 'Sesin tablosu', foto: 'Tasarımın kendisi',
   girih: 'Geometrik bezeme', hilal: 'Hilal', cami: 'Cami silüeti', kandil: 'Kandiller', kemer: 'Mihrap kemeri', cini: 'Çini', nur: 'Nur',
+  kabe: 'Kâbe', kubbe: 'Yeşil Kubbe', kuslar: 'Güvercinler', isiklar: 'Bahçe ışıkları',
 } as const;
 export type BackgroundId = keyof typeof BACKGROUNDS;
 
@@ -115,6 +116,10 @@ export const PlanSchema = z.object({
   seconds: z.number().min(MIN_SECONDS).max(MAX_SECONDS),
   /** Dini içerik kitaplığından seçilen sözün kimliği (paylaşım metni buradan bulunur). */
   soz: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+  /** Taslağın kurulduğu şarkının temposu: ses eklenmemişken kupa ve kesimler bu vuruşa uyar. */
+  tempo: z.number().min(40).max(200).optional(),
+  /** İlahi taslağının kimliği: başka adla kaydedilince de şarkısı bilinir. */
+  ilahi: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   /** Yazılardaki `{ad}`. */
   name: z.string().max(40).default(''),
   scenes: z.array(SceneSchema).min(1).max(MAX_SCENES),

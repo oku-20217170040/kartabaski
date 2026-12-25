@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: İlahiye göre video taslakları, telefonda kaydırmalı stüdyo
+
+**Neden:** Sahibi çok kullanılan ilahi listesinin müzik panelinde, yalnız yöneticiye açık durmasını ve her şarkıya hızına uygun taslak istedi. Video stüdyosunun özellikle telefonda daha açık ve sade olmasını istedi.
+
+**Ne:**
+- **İlahiler:** Müzik panelinde 28 şarkı; her birinin "Sakin" ve "Ritimli" taslağı var (56 video). Sahneler şarkının ölçü başlarında değişir, zemin ve yazılar şarkının konusuna göre.
+- **Ses dosyası yok:** kayıtlar telifli olduğu için indirilmedi ve siteye konmadı. Video sessiz çıkar; ekran şarkının adını kopyalatır ve TikTok'ta aratır. Sahibinin elindeki kayıt da eklenebilir.
+- **Telefon:** stüdyo, kaydırılan tam ekran taslak akışıyla açılır; ekrandaki taslak kupadaki tasarımla canlı oynar, "Bunu kullan" düzenlemeye geçirir. Düzenlemede dört araç ve "Daha fazla" var. "Taslaklar" düğmesi düzenlenen videoyu kaybetmeden akışa döner.
+- **Zeminler:** Kâbe, Yeşil Kubbe, kuşlar ve bahçe ışıkları çizimle; çöl yolu fotoğrafı yapay zekâ ile üretildi.
+
+**Nasıl:** Şarkı hızları ölçüldü; ölçülemeyen "Al Eline Kalemi" ve "Düğünü Var" için tahmini hız kullanıldı (`bpm` alanı boş). Plana isteğe bağlı `tempo` eklendi (`lib/video/ilahiler.ts`, `akis.ts`, `components/video/Akis.tsx`, `Ilahiler.tsx`). Yazılar kendi cümlelerimizdir, şarkı sözü kullanılmadı.
+
+**Doğrulama:** 1650 Jest testi, tür denetimi, ESLint ve üretim derlemesi geçti. Yerelde tarayıcıda 360, 390 ve 1366 px: akış, düzenleme, müzik paneli ve indirme denendi; 56 taslağın şarkının kendi havasındaki 28'ine kare kare bakıldı; 18 saniyelik MP4 üretildi. Müşteri ekranı değişmedi. Bağımsız incelemenin on bulgusu düzeltildi: telefon yan çevrilince kurgunun kaybolması, kare boyutun ezilmesi, ilahiden sonra kapanış imzasının düşmesi, Kâbe önünde dans hareketi, kapının yeri.
+
+**Açık:** Giriş yapılmış panelde ve gerçek telefonda denenmedi. Yayın için sahibinin onayı bekleniyor.
+
 ## 25 Aralık 2026: Yayında paket indirme dayanıklı
 
 **Neden:** Docker derleme önbelleği temizlendikten sonraki iki yayın, sunucu paketleri baştan indirirken `ECONNRESET` ile durdu. Canlı site eski sürümde kesintisiz çalıştı.
