@@ -11,6 +11,8 @@ import ProductCard from '@/components/ProductCard';
 import { unstable_cache } from 'next/cache';
 import { getProductsServer } from '@/lib/products-server';
 import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
+import { soldOutLast } from '@/lib/stok';
+import { getSoldOut } from '@/lib/stok-sunucu';
 import { WhatsAppIcon } from '@/components/icons';
 import { WHATSAPP_BASE } from '@/lib/constants';
 import { SITE_URL } from '@/lib/site';
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function HediyelikUrunPage({ params }: Props) {
   const gift = await load(params.id);
   if (!gift) notFound();
-  const mugs = (await getProducts().catch(() => [])).filter(getActive).sort(byFeaturedThenNewest).slice(0, 4);
+  const mugs = soldOutLast((await getProducts().catch(() => [])).filter(getActive).sort(byFeaturedThenNewest), await getSoldOut()).slice(0, 4);
   const ask = `${WHATSAPP_BASE}?text=${encodeURIComponent(`Merhaba, bu hediyelik hakkında bilgi almak istiyorum: ${gift.title}\n${SITE_URL}${giftHref(gift.id)}`)}`;
   return (
     <>

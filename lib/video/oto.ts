@@ -14,7 +14,7 @@ export interface AutoInput {
 
 const RULES: [Occasion, RegExp][] = [
   ['dogum', /doğum|doğdun|yaşın|yaşlar|happy b[iı]rthday/],
-  ['dini', /[\u0621-\u064A]|bismill|besmele|allah|elhamd|sübhan|estağf|rabbi|kur['’]?an|ramazan|kandil|cumalar|bayramınız|bayramımız|umre|kâbe|hidayet|tevekkül|inşirah|âmin|hadis| (ayet|dua|duası|duam|namaz|sabır|şükür|nasip|kısmet|hacı|cuma)( |$)/],
+  ['dini', /[\u0621-\u064A]|bismill|besmele|allah|elhamd|sübhan|estağf|rabbi|kandil|cumalar|bayramınız|bayramımız|umre|kâbe|tevekkül|inşirah|âmin|hadis-|(hoş geldin|şehr-i|mübarek|hayırlı|11 ayın sultanı) (ya )?(şehr-i )?(ramazan|cuma)|ramazan(-ı| ayı| şerif| bayramı|ınız|ımız)| (ayet|dua|duası|duam|namaz|sabır|şükür|nasip|kısmet|hacı|hadis|kur['’]?an(-ı)?|kur['’]?an['’]?(ı|da|la))( |$)/],
   ['sevgi', /sevgi|aşk|seviyorum|love|kalbim|eşim|karım|kocam|nişan|evlilik|yıldönümü|yıl dönümü/],
   ['aile', / (anne|anan|baba|dede|nine|abla|abi|teyze|halam|dayı|amca|kardeş|öğretmen)/],
   ['taraftar', / (şampiyon|taraftar|gol|maç|tribün|kaptan)/],

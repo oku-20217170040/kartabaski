@@ -149,6 +149,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   /** Ses eklenmeden önceki süre ve geçiş sesi: başka bir ses gelince oradan ölçülür. */
   const before = useRef<{ seconds: number; sfx: boolean; to: number } | null>(null);
   const makeRhythm = useCallback((join = false, fit = false, again = false) => {
+    // Ayet, sesin ritmine göre bölünmez ve sarsılmaz: dini kurguda yalnız ses değişir.
+    if (isDini(planRef.current)) { setNotice('Dini videoda sahneler olduğu gibi kaldı, yalnız ses değişti.'); return; }
     if (!music.sound) return;
     const { rhythm } = music.sound; const input = { color: dominant(engine?.sheet() ?? null), colors: first.colors?.length ?? 0 };
     // Aynı ses aynı sırayla aynı videoları verir: ilk deneme hep o sesin kendi videosudur.
@@ -178,6 +180,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     return () => window.clearTimeout(t);
   }, [waiting, music.sound, makeRhythm, plan]);
   const askRhythm = () => {
+    if (isDini(plan)) { setTab('muzik'); setNotice('Dini videonun sahneleri sese göre değişmez. Sesini buradan seçebilirsiniz.'); return; }
     if (!plan.music.id) { setTab('muzik'); setNotice('Önce bir ses ekleyin, kaydedin ya da müzik seçin.'); return; }
     if (music.sound) { setWaiting(null); makeRhythm(false, false, isRhythmPlan(plan)); } else setWaiting({ key: rhythmKey(plan), join: false });
   };
@@ -219,7 +222,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       const track: Track = { id, ad: recorded ? (added.current > 1 ? `Ses kaydım ${added.current}` : 'Ses kaydım') : file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Müziğim', tur: 'kendi', sure, url: '' };
       setLocals((l) => [{ file, track, recorded }, ...l].slice(0, 3));
       change((p) => ({ ...p, music: { ...p.music, id, start: null } }));
-      if (byMusic) {
+      if (byMusic && !isDini(planRef.current)) {
         setWaiting({ key: rhythmKey({ music: { id, start: null }, seconds: planRef.current.seconds }), join: true, fit: true });
         setNotice('Video sesinizden türüyor. Önceki haline Geri al ile dönebilirsiniz.');
       }
@@ -286,7 +289,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       <MuzikPaneli
         rhythm={cut.rhythm} onRecorded={(f) => void addFile(f, true)} onRecording={(on) => { setRecording(on); if (on) pause(); }}
         plan={plan} change={follow} tracks={tracks} onRhythm={askRhythm} follow={byMusic} onFollow={setByMusic} sound={music.sound} loading={music.loading} error={music.error} start={start}
-        onFile={(f) => void addFile(f)} adding={adding} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
+        onFile={(f) => void addFile(f)} link={admin} adding={adding} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
         onRemove={admin ? (id) => { if (window.confirm('Bu müzik kitaplıktan silinsin mi? Onu kullanan kayıtlı şablonlar müziksiz kalır.')) void run(async () => setLibrary(await removeTrackAction(id)), 'Müzik silinemedi.'); } : undefined}
       />
     ),

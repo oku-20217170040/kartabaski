@@ -30,9 +30,9 @@ export const HOOKS: Hook[] = [
   { id: 'gun', move: 'siluet', text: 'O günü hatırla', for: ['sevgi'] },
   { id: 'mac', move: 'carpma', text: 'Maça hazır mısınız?', for: ['taraftar'] },
   { id: 'din-dur', move: 'kapak', text: 'Bir dakika durun', for: ['dini'], anim: 'sabit' },
-  { id: 'din-ayet', move: 'siluet', text: 'Bugünün ayeti', for: ['dini'], anim: 'sabit' },
-  { id: 'din-amin', move: 'kapak', text: 'Bu duaya âmin deyin', for: ['dini'], anim: 'sabit' },
-  { id: 'din-gonder', move: 'dolly', text: 'Duasını bekleyen birine gönderin', for: ['dini'], anim: 'sabit' },
+  { id: 'din-ayet', move: 'siluet', text: 'Bugünün sözü', for: ['dini'], anim: 'sabit' },
+  { id: 'din-amin', move: 'kapak', text: 'Sessizce okuyun', for: ['dini'], anim: 'sabit' },
+  { id: 'din-gonder', move: 'dolly', text: 'Birkaç saniye düşünün', for: ['dini'], anim: 'sabit' },
   { id: 'din-kalp', move: 'siluet', text: 'Kalbiniz daraldıysa', for: ['dini'], anim: 'sabit' },
   { id: 'din-cuma', move: 'tepeden', text: 'Hayırlı cumalar', for: ['dini'], anim: 'sabit' },
 ];

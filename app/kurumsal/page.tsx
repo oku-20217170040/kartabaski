@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { getProductsServer } from '@/lib/products-server';
 import { getActive, getSlug } from '@/lib/product-utils';
+import { soldOutLast } from '@/lib/stok';
+import { getSoldOut } from '@/lib/stok-sunucu';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
@@ -36,7 +38,7 @@ const QUOTE_STEPS = [
 ];
 
 export default async function KurumsalPage() {
-  const products = (await getProducts()).filter(getActive).slice(0, 4);
+  const products = soldOutLast((await getProducts()).filter(getActive), await getSoldOut()).slice(0, 4);
 
   return (
     <>

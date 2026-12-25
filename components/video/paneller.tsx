@@ -19,6 +19,7 @@ import { Sound, peaks } from './ses';
 import { drawBackground, drawParticles } from './zemin';
 import { videoFont } from './use-studyo';
 import Kare from './Kare';
+import BaglantiylaEkle from './BaglantiylaEkle';
 import SesKaydi from './SesKaydi';
 
 export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
@@ -209,10 +210,10 @@ interface MusicProps extends Base {
   /** Videoya düşen bölümün ritmi. */
   rhythm: Rhythm; onRecorded: (f: File) => void; onRecording: (on: boolean) => void;
   tracks: Track[]; sound: Sound | null; loading: boolean; error: string; start: number;
-  onFile: (f: File) => void; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
+  onFile: (f: File) => void; /** Bağlantıyla ekleme (yalnız yönetici). */ link?: boolean; adding: boolean; onRhythm: () => void; /** Eklenen müzikte video kendiliğinden yeniden kurulsun mu? */ follow: boolean; onFollow: (v: boolean) => void; onKeep?: () => void; keeping?: string; onRemove?: (id: string) => void;
 }
 
-export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
+export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, link, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove }: MusicProps) {
   const now = tracks.find((t) => t.id === plan.music.id);
   const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi'>('hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
@@ -237,8 +238,9 @@ export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tra
         <SesKaydi busy={adding} onState={onRecording} onDone={onRecorded} />
       </div>
       <p className="std-note">
-        Her ses olur: şarkı, sözünüz, bir kahkaha, kaşık sesi. Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.
+        Her ses olur: şarkı, sözünüz, bir kahkaha, kaşık sesi.{!link && <> Müziğiniz yoksa <a className="vid-link" href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener noreferrer">Mixkit’ten üyeliksiz indirin</a>, sonra buradan ekleyin.</>}
       </p>
+      {link && <BaglantiylaEkle busy={adding} onFile={onFile} />}
       <Check label="Eklediğim sesten video kendiliğinden türesin" value={follow} onChange={onFollow} />
       {onKeep && <button type="button" className="std-chip vid-row" disabled={Boolean(keeping)} onClick={onKeep}><ISave size={20} /> {keeping || 'Müziği kitaplığa kaydet'}</button>}
       {error && <p className="std-error" role="alert">{error}</p>}

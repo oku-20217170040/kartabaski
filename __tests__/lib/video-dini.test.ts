@@ -28,6 +28,7 @@ describe('dini sözler', () => {
     if (s.tur === 'ayet') { expect(s.kaynak).toMatch(/sûresi/); expect(s.no).toMatch(/^\d{1,3}:\d{1,3}(-\d{1,3})?$/); }
     if (s.kaynak) expect(s.kaynak.length).toBeLessThanOrEqual(SOZ_LIMITS.kaynak);
     if (s.ar) { expect(isArabic(s.ar)).toBe(true); expect(s.ar.length).toBeLessThanOrEqual(maxText(s.ar)); }
+    s.gun?.forEach((g) => expect([...Object.keys(DURUMLAR), ...TAKVIM.map((t) => t.gun), 'cuma', 'kandil', 'bayram']).toContain(g));
     for (const g of looksFor(s)) {
       const plan = dressSoz(g, s);
       expect(PlanSchema.safeParse(plan).error).toBeUndefined();
@@ -44,7 +45,12 @@ describe('dini sözler', () => {
   it('Arapça metinler kaynaktan kesildiği gibidir', () => {
     // Mushaf metniyle karşılaştırıldıktan sonra kilitlendi (Aralık 2026). Yeni söz eklenince yeniden karşılaştırın, sonra özeti yenileyin.
     const text = SOZLER.filter((s) => s.ar).map((s) => `${s.id}|${s.ar}`).sort().join('\n');
-    expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('487e20f390edadc3');
+    expect(createHash('sha256').update(text).digest('hex').slice(0, 16)).toBe('0546fc89dd12821b');
+  });
+  it('ayet, hadis ve taziye metnine satış çağrısı girmez', () => {
+    const sold = SOZLER.filter((s) => /kupa/.test(sozCaption(s, SITE_URL)));
+    expect(sold.length).toBeGreaterThan(0);
+    sold.forEach((s) => expect(['ayet', 'hadis'].includes(s.tur) && s.konu !== 'hediye' || s.konu === 'sifa' || Boolean(s.gun?.includes('taziye'))).toBe(false));
   });
   it('arama Türkçe harfe takılmaz', () => {
     expect(sozSearch('SABIR').length).toBeGreaterThan(0);
@@ -78,6 +84,11 @@ describe('dini görünümler', () => {
     const dini = TEMPLATES.find((t) => isDini(t.plan))!;
     expect(applyTemplate(TEMPLATES.find((t) => t.plan === normal)!, dini.plan).sign).toBe(true);
   });
+  it('kaydedilmiş dini şablon da dinidir; söz değişince görünümü kalır', () => {
+    const own = { ...applySoz(normal, sozOf('insirah')!), template: 'kendi-1', ink: '#101010' };
+    expect(isDini(own)).toBe(true);
+    expect(applySoz(own, sozOf('dua-edin')!)).toMatchObject({ template: 'kendi-1', soz: 'dua-edin', ink: '#101010' });
+  });
   it('sürpriz iki dünyayı karıştırmaz', () => {
     let a = normal; let b = TEMPLATES.find((t) => t.id === DINI_IDS[0])!.plan;
     for (let i = 0; i < 60; i += 1) { a = surprise(a, () => []); b = surprise(b, () => ['dancing']); expect(isDini(a)).toBe(false); expect(isDini(b)).toBe(true); expect(b.music.id).not.toBe('dancing'); }
@@ -90,8 +101,8 @@ describe('dini görünümler', () => {
 
 describe('oto mod dini tasarımı anlar', () => {
   const o = (text: string) => occasionOf({ texts: [text], hasPhoto: false });
-  it.each(['Hayırlı cumalar', 'بِسْمِ اللَّهِ', 'Elhamdülillah', 'Hoş geldin Ramazan', 'Allah’a emanet ol', 'Rabbim yâr ve yardımcın olsun', 'Umre hatırası'])('%s', (t) => expect(o(t)).toBe('dini'));
-  it.each(['Kabiliyetli', 'Cumartesi kahvesi', 'Şükriye', 'Önce kahve', 'Duatepe'])('%s dini sayılmaz', (t) => expect(o(t)).not.toBe('dini'));
+  it.each(['Hayırlı cumalar', 'بِسْمِ اللَّهِ', 'Elhamdülillah', 'Hoş geldin Ramazan', 'Allah’a emanet ol', 'Rabbim yâr ve yardımcın olsun', 'Umre hatırası', 'Ramazan-ı Şerif', 'Hayırlı Ramazanlar', 'Kur’an okuyan kızım'])('%s', (t) => expect(o(t)).toBe('dini'));
+  it.each(['Kabiliyetli', 'Cumartesi kahvesi', 'Şükriye', 'Önce kahve', 'Duatepe', 'Ramazan Usta', 'Hidayet', 'Cuma', 'Hadise', 'Vicdanın kurandı'])('%s dini sayılmaz', (t) => expect(o(t)).not.toBe('dini'));
   it('konuya uyan sözü kurar', () => {
     const said = (t: string) => sozOf(autoPlan({ texts: [t], color: '#1040D0', hasPhoto: false }, normal, () => ['dancing']).soz)!;
     for (let i = 0; i < 20; i += 1) {

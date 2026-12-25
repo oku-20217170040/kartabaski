@@ -78,20 +78,20 @@ export const GORUNUMLER: Gorunum[] = [
   { id: 'din-zumrut', label: 'Zümrüt Ayet', soz: 'insirah', konular: ['huzur', 'sabir', 'kuran'], music: 'su-sesi', font: 'amiri', bg: ['girih', '#0B5A43', '#1A8060'], ink: '#FFFFFF', accent: '#E3B23C', particles: 'sim' },
   { id: 'din-gece', label: 'Gece Duası', soz: 'rabbin-birakmadi', konular: ['tevbe', 'huzur', 'dua'], music: 'gece-ruzgari', font: 'el-messiri', bg: ['hilal', '#0E1A3A', '#2A3F7A'], ink: '#FFFFFF', accent: '#F0C75E', particles: 'yildiz8', light: 'gece', open: 'siluet' },
   { id: 'din-cami', label: 'Cami Silüeti', soz: 'hayirli-cumalar', konular: ['cuma'], music: 'kus-sesleri', font: 'el-messiri', bg: ['cami', '#1F4E79', '#12304F'], ink: '#FFFFFF', accent: '#F2B84B', light: 'sicak' },
-  { id: 'din-altin-hat', label: 'Altın Hat', soz: 'esma-vedud', konular: ['esma'], music: 'bendir', font: 'amiri', bg: ['isik', '#141210', '#4A3714'], ink: '#F3D27A', accent: '#B8892B', particles: 'sim', light: 'sicak', open: 'siluet', textSize: 1.1 },
+  { id: 'din-altin-hat', label: 'Altın Hat', soz: 'esma-vedud', konular: ['esma'], music: 'gece-ruzgari', font: 'amiri', bg: ['isik', '#141210', '#4A3714'], ink: '#F3D27A', accent: '#B8892B', particles: 'sim', light: 'sicak', open: 'siluet', textSize: 1.1 },
   { id: 'din-kandil', label: 'Kandil Gecesi', soz: 'kandil-mesaj', konular: ['kandil'], music: 'gece-ruzgari', font: 'reem-kufi', bg: ['kandil', '#2A1440', '#6B3A8A'], ink: '#FFFFFF', accent: '#FFC96B', particles: 'sim', light: 'gece' },
   { id: 'din-cini', label: 'Çini Mavisi', soz: 'muminler-kardestir', konular: ['kardeslik', 'ahlak'], music: 'su-sesi', font: 'mirza', bg: ['cini', '#F2F6FA', '#1C6FB0'], ink: '#123A6B', accent: '#C2342B' },
   { id: 'din-mihrap', label: 'Mihrap', soz: 'beni-anmak-icin', konular: ['namaz'], music: 'su-sesi', font: 'kufam', bg: ['kemer', '#0F3D3A', '#1F6B65'], ink: '#FFFFFF', accent: '#E3B23C', light: 'sicak' },
   { id: 'din-nur', label: 'Nur', soz: 'alemlere-rahmet', konular: ['peygamber', 'huzur'], music: 'kus-sesleri', font: 'el-messiri', bg: ['nur', '#F7EFD9', '#E9C46A'], ink: '#3A2A10', accent: '#0E6B4F' },
-  { id: 'din-gul', label: 'Gül Yaprağı', soz: 'on-salat', konular: ['peygamber'], music: 'bendir', font: 'amiri', bg: ['isik', '#5A1024', '#9C2340'], ink: '#FFFFFF', accent: '#F5B7C4', particles: 'gul', light: 'sicak' },
-  { id: 'din-ramazan', label: 'Hoş Geldin Ramazan', soz: 'hos-geldin-ramazan', konular: ['ramazan'], music: 'bendir', font: 'lalezar', bg: ['hilal', '#0E4A4F', '#1C8C93'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'kandil' },
+  { id: 'din-gul', label: 'Gül Yaprağı', soz: 'on-salat', konular: ['peygamber'], music: 'kus-sesleri', font: 'amiri', bg: ['isik', '#5A1024', '#9C2340'], ink: '#FFFFFF', accent: '#F5B7C4', particles: 'gul', light: 'sicak' },
+  { id: 'din-ramazan', label: 'Hoş Geldin Ramazan', soz: 'hos-geldin-ramazan', konular: ['ramazan'], music: 'gece-ruzgari', font: 'lalezar', bg: ['hilal', '#0E4A4F', '#1C8C93'], ink: '#FFFFFF', accent: '#FFC51B', particles: 'kandil' },
   { id: 'din-iftar', label: 'İftar Vakti', soz: 'iftar-duasi', konular: ['ramazan'], music: 'kus-sesleri', font: 'el-messiri', bg: ['cami', '#B8482B', '#5E1B35'], ink: '#FFFFFF', accent: '#FFC96B', light: 'sicak' },
-  { id: 'din-sahur', label: 'Sahur', soz: 'sahur-bereket', konular: ['ramazan'], music: 'bendir', font: 'kufam', bg: ['kandil', '#131B3F', '#3A3A86'], ink: '#FFFFFF', accent: '#FFB454', particles: 'yildiz8', light: 'gece' },
+  { id: 'din-sahur', label: 'Sahur', soz: 'sahur-bereket', konular: ['ramazan'], music: 'gece-ruzgari', font: 'kufam', bg: ['kandil', '#131B3F', '#3A3A86'], ink: '#FFFFFF', accent: '#FFB454', particles: 'yildiz8', light: 'gece' },
   { id: 'din-kadir', label: 'Kadir Gecesi', soz: 'kadir-bin-ay', konular: ['kandil'], music: 'gece-ruzgari', font: 'amiri', bg: ['nur', '#101C4A', '#3E59B8'], ink: '#FFFFFF', accent: '#F0C75E', particles: 'yildiz8', light: 'gece', open: 'siluet' },
   { id: 'din-bayram', label: 'Bayram Sabahı', soz: 'ramazan-bayrami', konular: ['bayram'], music: 'kus-sesleri', font: 'lalezar', bg: ['cini', '#FFD45A', '#E8921F'], ink: '#1F2A1C', accent: '#0E6B4F', particles: 'yildiz8' },
-  { id: 'din-kurban', label: 'Kurban Bayramı', soz: 'kurban-bayrami', konular: ['bayram'], music: 'bendir', font: 'mirza', bg: ['girih', '#6B3F1A', '#8E5A2A'], ink: '#FFFFFF', accent: '#FFD98A', light: 'sicak' },
+  { id: 'din-kurban', label: 'Kurban Bayramı', soz: 'kurban-bayrami', konular: ['bayram'], music: 'kus-sesleri', font: 'mirza', bg: ['girih', '#6B3F1A', '#8E5A2A'], ink: '#FFFFFF', accent: '#FFD98A', light: 'sicak' },
   { id: 'din-umre', label: 'Umre Hatırası', soz: 'lebbeyk', konular: ['hac'], music: 'gece-ruzgari', font: 'amiri', bg: ['kemer', '#EBDCBD', '#D3B984'], ink: '#2A1D0B', accent: '#0E6B4F' },
-  { id: 'din-zikir', label: 'Zikir', soz: 'subhanallah', konular: ['zikir'], music: 'bendir', font: 'reem-kufi', bg: ['halka', '#0B4A4A', '#0F5A59'], ink: '#FFFFFF', accent: '#7FD6C2', particles: 'sim' },
+  { id: 'din-zikir', label: 'Zikir', soz: 'subhanallah', konular: ['zikir'], music: 'su-sesi', font: 'reem-kufi', bg: ['halka', '#0B4A4A', '#0F5A59'], ink: '#FFFFFF', accent: '#7FD6C2', particles: 'sim' },
   { id: 'din-sabah', label: 'Sabah Duası', soz: 'hayirli-sabahlar', konular: ['gun'], music: 'kus-sesleri', font: 'el-messiri', bg: ['nur', '#F6C79A', '#FCE9CF'], ink: '#4A2412', accent: '#B8482B', light: 'sicak' },
   { id: 'din-yagmur', label: 'Yağmurda Dua', soz: 'dua-edin', konular: ['dua', 'tevbe'], music: 'yagmur', font: 'noto-naskh-arabic', bg: ['bokeh', '#1E3138', '#4B6E78'], ink: '#FFFFFF', accent: '#9ED0E6', light: 'gece' },
   { id: 'din-anne-baba', label: 'Anne Baba Duası', soz: 'kucukken-buyuttuler', konular: ['aile'], music: 'su-sesi', font: 'amiri', bg: ['isik', '#6B2A55', '#A54E86'], ink: '#FFFFFF', accent: '#F9D5E5', particles: 'gul', light: 'sicak' },
@@ -100,13 +100,14 @@ export const GORUNUMLER: Gorunum[] = [
   { id: 'din-toprak', label: 'Toprak', soz: 'sifa-veren', konular: ['sifa', 'sukur'], music: 'yagmur', font: 'amiri', bg: ['isik', '#33241A', '#6B4E37'], ink: '#F5E9D3', accent: '#D9A05B', light: 'sicak' },
   { id: 'din-sofra', label: 'Bereketli Sofra', soz: 'hayirli-isler', konular: ['gun', 'iyilik', 'sukur'], music: 'kus-sesleri', font: 'mirza', bg: ['cini', '#17493C', '#3F9C80'], ink: '#FFFFFF', accent: '#FFC51B', light: 'sicak' },
   { id: 'din-hutbe', label: 'Cuma Hutbesi', soz: 'en-hayirli-gun', konular: ['cuma', 'ahlak'], music: 'su-sesi', font: 'reem-kufi', bg: ['kemer', '#10223F', '#234B87'], ink: '#FFFFFF', accent: '#F0C75E' },
-  { id: 'din-muharrem', label: 'Muharrem', soz: 'asure-mesaj', konular: ['muharrem'], music: 'bendir', font: 'mirza', bg: ['girih', '#4A1726', '#7A2D44'], ink: '#FFFFFF', accent: '#E8B45A' },
+  { id: 'din-muharrem', label: 'Muharrem', soz: 'asure-mesaj', konular: ['muharrem'], music: 'su-sesi', font: 'mirza', bg: ['girih', '#4A1726', '#7A2D44'], ink: '#FFFFFF', accent: '#E8B45A' },
   { id: 'din-nikah', label: 'Nikâh', soz: 'sevgi-ve-merhamet', konular: ['yuva'], music: 'kus-sesleri', font: 'amiri', bg: ['cini', '#FBF3EE', '#D98FA0'], ink: '#5A1E33', accent: '#A63C5B', particles: 'gul' },
   { id: 'din-hediye', label: 'Dua Dolu Hediye', soz: 'hediye-anneye', konular: ['hediye'], music: 'su-sesi', font: 'el-messiri', bg: ['isik', '#17493C', '#2E8B6B'], ink: '#FFFFFF', accent: '#FFC96B', particles: 'gul' },
 ];
 const looks = new Map(GORUNUMLER.map((g) => [g.id, g]));
 export const DINI_IDS = GORUNUMLER.map((g) => g.id);
-export const isDini = (plan: Pick<Plan, 'template'>) => looks.has(plan.template);
+/** Görünümlerden biri ya da içinde söz duran kurgu (kaydedilmiş dini şablonun kendi kimliği vardır). */
+export const isDini = (plan: Pick<Plan, 'template' | 'soz'>) => looks.has(plan.template) || Boolean(plan.soz);
 
 const CALM: MoveId[] = ['salinim', 'yorunge', 'dolly', 'havada'];
 const pick = <T,>(list: T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length];
@@ -117,7 +118,7 @@ const OPEN = 2.2;
 const CLOSE = 2.8;
 
 /** Sözün sahneleri: açılış, Arapça aslı, parçalar ve en sonda kaynağıyla kupa. */
-function scenesOf(g: Gorunum, soz: Soz): { scenes: Scene[]; seconds: number } {
+function scenesOf(g: Pick<Gorunum, 'open' | 'moves' | 'pass' | 'anim'>, soz: Soz): { scenes: Scene[]; seconds: number } {
   const moves = g.moves ?? CALM;
   const transition = g.pass ?? 'karart';
   const rows: { text: string; len: number; move: MoveId; place: Scene['place']; anim: TextAnimId }[] = [
@@ -159,7 +160,7 @@ export const looksFor = (soz: Soz) => { const own = GORUNUMLER.filter((g) => g.s
 
 /** Sözü kurguya yerleştirir. Kurgu zaten dini bir görünümdeyse yalnız söz ve süre değişir; değilse uygun görünüm gelir. */
 export function applySoz(now: Plan, soz: Soz, random: () => number = Math.random): Plan {
-  const g = looks.get(now.template);
+  const g = looks.get(now.template) ?? (isDini(now) ? {} : null);
   if (g) return { ...now, soz: soz.id, ...scenesOf(g, soz) };
   return keepOwn(dressSoz(pick(looksFor(soz), random), soz), now);
 }
@@ -170,7 +171,7 @@ const keepOwn = (plan: Plan, now: Plan): Plan => ({ ...plan, name: now.name, rat
 /** Dini görünümler arasında gezerken seçilmiş söz yerinde kalır. */
 export const carrySoz = (next: Plan, now: Plan): Plan => {
   const soz = isDini(now) ? sozOf(now.soz) : null;
-  return soz && isDini(next) ? { ...next, soz: soz.id, ...scenesOf(looks.get(next.template)!, soz) } : next;
+  return soz && isDini(next) ? { ...next, soz: soz.id, ...scenesOf(looks.get(next.template) ?? {}, soz) } : next;
 };
 
 // ── Oto mod ────────────────────────────────────────────────────────────────
@@ -216,14 +217,17 @@ const KIND: Record<Tur, string> = { ayet: '#ayet', hadis: '#hadis', dua: '#dua',
 /** Sözün parçaları tek metin olarak: esmâda isim ve anlamı, zikirde satır satır. */
 export const sozText = (soz: Soz) => (soz.tur === 'zikir' ? soz.satir.join('\n') : /^e[a-zş]-/.test(soz.satir[0]) ? `${soz.satir[0]}: ${soz.satir.slice(1).join(' ')}` : soz.satir.join(' '));
 
-/** Gönderinin altına yazılacak metin: söz, kaynağı, çağrı ve etiketler. */
+/** Satış çağrısı yalnız kendi mesajlarımızın altına yazılır; ayet, hadis ve dua ile hastalık ve taziye sözleri satışa bağlanmaz. */
+const sells = (soz: Soz) => soz.konu !== 'sifa' && !soz.gun?.includes('taziye') && (soz.konu === 'hediye' || soz.tur === 'mesaj');
+
+/** Gönderinin altına yazılacak metin: söz, kaynağı ve etiketler; uygunsa çağrı. */
 export function sozCaption(soz: Soz, site: string): string {
   const text = sozText(soz);
   const source = soz.kaynak ? `${soz.kaynak}${soz.no && soz.tur !== 'ayet' && !soz.no.includes(':') ? ` (no: ${soz.no})` : ''}` : '';
-  const tags = Array.from(new Set([KIND[soz.tur], TAGS[soz.konu] ?? '#huzur', '#islam', '#kişiyeözelkupa'])).join(' ');
+  const tags = Array.from(new Set([KIND[soz.tur], TAGS[soz.konu] ?? '#huzur', '#islam', ...(sells(soz) ? ['#kişiyeözelkupa'] : [])])).join(' ');
   return [
     soz.hook, soz.ar, soz.tur === 'ayet' ? `${text} (mealen)` : text, source,
-    `Duanızı ya da sevdiğiniz bir sözü kupanıza yazdırmak için: ${site}`, tags,
+    sells(soz) && `Sevdiğiniz bir sözü kupanıza yazdırmak için: ${site}`, tags,
   ].filter(Boolean).join('\n\n');
 }
 

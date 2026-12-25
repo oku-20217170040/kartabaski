@@ -174,3 +174,7 @@
 .vid-tracks [data-mood="tabiat"] i { background: var(--navy); color: var(--paper); }
 .vid-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .vid-soz p, .vid-sozler span { white-space: pre-line; }
+.vid-bag { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
+.vid-bag .std-more { margin: 0; min-width: 84px; padding-inline: 14px; }
+.vid-bag .std-more:disabled { opacity: .5; cursor: default; }
+a.std-more { color: inherit; text-decoration: none; }
