@@ -1,5 +1,5 @@
 import { getSoldOut } from '@/lib/stok-sunucu';
-import { productSoldOut } from '@/lib/stok';
+import { productSoldOut, soldOutLast } from '@/lib/stok';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
@@ -98,11 +98,14 @@ export default async function ProductDetailPage({ params }: Props) {
   const category = getCategory(product);
   const sameCategory = await getSimilarCached(category, product.id).catch(() => []);
   // Kategoriler küçük (1–3 ürün); "Benzer ürünler" boş kalmasın diye diğer aktif ürünlerle tamamla.
-  let similar = sameCategory.slice(0, 4);
+  // Tükenenler öneride de sona kalır: önce satışta olanlar.
+  const gone = await getSoldOut();
+  const sellable = (list: typeof sameCategory) => list.filter((p) => !productSoldOut((p.colors ?? []).map((c) => c.name), gone[p.id]));
+  let similar = sellable(sameCategory).slice(0, 4);
   if (similar.length < 4) {
     const all = await getAllProductsCached().catch(() => []);
     const taken = new Set([product.id, ...similar.map((p) => p.id)]);
-    similar = [...similar, ...all.filter((p) => getActive(p) && !taken.has(p.id))].slice(0, 4);
+    similar = [...similar, ...soldOutLast(all.filter((p) => getActive(p) && !taken.has(p.id)), gone)].slice(0, 4);
   }
 
   const rating = await getReviewAggregate(product.id).catch(() => ({ count: 0, average: 0 }));
@@ -120,7 +123,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const common = {
     url: productUrl,
     priceCurrency: 'TRY',
-    availability: productSoldOut((product.colors ?? []).map((c) => c.name), (await getSoldOut())[product.id])
+    availability: productSoldOut((product.colors ?? []).map((c) => c.name), gone[product.id])
       ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
     itemCondition: 'https://schema.org/NewCondition',
     seller,

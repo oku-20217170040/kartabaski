@@ -2,6 +2,7 @@ import Link from 'next/link';
 import HeroSection from '@/components/HeroSection';
 import type { HeroId, HeroKupa } from '@/lib/hero';
 import { HERO_PRODUCT_SLUG } from '@/lib/vitrin';
+import { mugVolume } from '@/lib/hero-kupalar';
 import BoyHero from './BoyHero';
 import HepsiHero from './HepsiHero';
 import RafHero from './RafHero';
@@ -36,7 +37,8 @@ function Secili({ id, kupalar, season, lowestPrice }: Props) {
   const start = Math.max(0, kupalar.findIndex((k) => k.slug === HERO_PRODUCT_SLUG));
   if (id !== 'latte' && kupalar.length > 1) {
     if (id === 'raf') return <RafHero kupalar={kupalar} start={start} />;
-    if (id === 'boy') return <BoyHero kupalar={kupalar} />;
+    // Boy sırası gerçek ölçüyü anlatır: tükenen de kendi boyunun yerinde kalır.
+    if (id === 'boy') return <BoyHero kupalar={[...kupalar].sort((a, b) => mugVolume(a.model) - mugVolume(b.model))} />;
     return <HepsiHero kupalar={kupalar} start={start} />;
   }
   const latte = kupalar.find((k) => k.slug === HERO_PRODUCT_SLUG);

@@ -1,5 +1,5 @@
 import {
-  TEK, applyChange, colorSoldOut, isLow, matchRows, parseStockCommand, pendingUnits, productSoldOut, soldOutMap, stageEffect, stockLines,
+  TEK, applyChange, colorSoldOut, isLow, matchRows, parseStockCommand, pendingUnits, productSoldOut, soldOutLast, soldOutMap, stageEffect, stockLines,
 } from '@/lib/stok';
 
 describe('stok kuralları', () => {
@@ -58,5 +58,21 @@ describe('stok kuralları', () => {
     const green = [{ productId: 'b', color: 'Yeşil', title: 'Lüks Kupa' }, { productId: 'b', color: 'Koyu Yeşil', title: 'Lüks Kupa' }];
     expect(matchRows(green, ['lüks', 'yeşil'])).toEqual([green[0]]);
     expect(matchRows(green, ['lüks', 'koyu', 'yeşil'])).toEqual([green[1]]);
+  });
+});
+
+describe('soldOutLast', () => {
+  const list = [
+    { id: 'a', colors: [{ name: 'Mavi' }, { name: 'Sarı' }] },
+    { id: 'b', colors: [] },
+    { id: 'c' },
+    { id: 'd', colors: [{ name: 'Mavi' }] },
+  ];
+  it('bütün renkleri tükenen ve renksiz tükenen sona gider, sıra korunur', () => {
+    expect(soldOutLast(list, { a: ['Mavi', 'Sarı'], b: ['-'] }).map((p) => p.id)).toEqual(['c', 'd', 'a', 'b']);
+  });
+  it('tek rengi kalan ürün yerinde kalır; bilgi yoksa sıra değişmez', () => {
+    expect(soldOutLast(list, { a: ['Mavi'] }).map((p) => p.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(soldOutLast(list, {})).toEqual(list);
   });
 });

@@ -74,6 +74,9 @@ const SPECS: Record<Exclude<MugModelId, 'latte'>, Spec> = {
   buyuk: flat(0.026),
   sihirli: flat(0.026),
   kalp: flat(0.026),
+  kalpbuyuk: flat(0.026),
+  // Cam: dibi dolu ve kalın, iç taban geniş yuvarlakla duvara döner.
+  cam: flat(0.05, { floor: 0.12, round: 0.12 }),
   tabakli: flat(0.036),
   porselen: flat(0.082, { split: 110 }),
   motto: flat(0.064),

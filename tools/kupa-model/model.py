@@ -25,7 +25,7 @@ ONLY = ARGS[1:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Kesit üssü: 2 elips, büyüdükçe köşeli (yassı şerit kulplar).
-SECTION = {'luks': 3.0, 'kahve': 3.6, 'afilli': 3.0, 'pro': 2.4}
+SECTION = {'luks': 3.0, 'kahve': 3.6, 'afilli': 3.0, 'pro': 2.4, 'cam': 2.7}
 # Gövdeye bağlanırken kalınlaşma oranı (kaynak boynu).
 FLARE = {'tabakli': 0.7, 'pro': 0.45, 'halka': 0.2, 'elegance': 0.5, 'kahve': 0.42, 'luks': 0.55, 'motto': 0.18,
          'takim': 0.25, 'karizma': 0.4, 'emaye': 0.4}

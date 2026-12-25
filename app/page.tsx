@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { getProductsServer } from '@/lib/products-server';
+import { getSoldOut } from '@/lib/stok-sunucu';
+import { soldOutLast } from '@/lib/stok';
 import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
 import ProductCard from '@/components/ProductCard';
 import type { Product } from '@/types';
@@ -59,7 +61,7 @@ function GridFallback({ products }: { products: Product[] }) {
 const SHOW_TEMPLATE_STRIP = false;
 
 export default async function HomePage() {
-  const [products, heroId, heroData] = await Promise.all([getProducts(), getHero(), loadHeroData()]);
+  const [products, heroId, heroData, gone] = await Promise.all([getProducts(), getHero(), loadHeroData(), getSoldOut()]);
   const active = products.filter(getActive);
 
   return (
@@ -70,7 +72,7 @@ export default async function HomePage() {
 
         <section className="catalog-section" id="urunler" aria-labelledby="urunler-baslik" style={{ scrollMarginTop: 'var(--header-h)' }}>
           <div className="wrap">
-            <Suspense fallback={<GridFallback products={[...active].sort(byFeaturedThenNewest)} />}>
+            <Suspense fallback={<GridFallback products={soldOutLast([...active].sort(byFeaturedThenNewest), gone)} />}>
               <ProductsClient initialProducts={products} />
             </Suspense>
           </div>
