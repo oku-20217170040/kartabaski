@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 25 Aralık 2026: Dini video içeriği ve yeni kupa modelleri yayına alındı
+
+**Ne / nasıl:** Sahibinin onayıyla PR 188 ana sürüme girdi, GitHub'daki "Yayınla" akışıyla sunucuya alındı. Aşağıdaki kayıt artık canlıdadır. Geri dönüş imajı: `onceki-20261225-141957`.
+
+**Doğrulama (canlı, 360 px):** Başlıca sayfalar, iki yeni GLB ve beş ses dosyası 200; `/admin/video` girişe yönlendiriyor, `/api/video-ses` oturumsuz 401 veriyor. Tükenen 8 kupa listenin sonunda, cam ve kalp kulplu büyük kupa tasarım ekranında 3B görünüyor; taşma, konsol ya da sunucu günlüğü hatası yok.
+
+**Açık:** Giriş yapılmış panelde Dini sekmesi, kaydetme, Hızlı Paylaşım'a gönderme ve bağlantıyla müzik canlıda denenmedi. Sunucu diski %87.
+
 ## 25 Aralık 2026: Dini video içeriği, cam ve kalp kulplu büyük kupa modelleri, tükenenler sonda
 
 **Neden:** Sahibi video stüdyosunda geniş bir dini içerik tabanı, KB-22 ve KB-23 için ayrıntılı 3B model, tükenen kupaların listede sona alınması, otomasyonların denetimi ve internetten kolay müzik ekleme istedi.
