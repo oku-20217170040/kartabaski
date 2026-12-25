@@ -3,7 +3,8 @@ FROM node:24-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# Hat yavaşken büyük paketlerin indirilmesi yarıda kesilebiliyor: inenler önbellekte kalır, yeniden denemede kaldığı yerden sürer.
+RUN --mount=type=cache,target=/root/.npm sh -c 'for i in 1 2 3 4; do npm ci --prefer-offline --no-audit --no-fund --maxsockets=4 && exit 0; sleep 10; done; exit 1'
 
 FROM node:24-alpine AS builder
 RUN apk add --no-cache libc6-compat
