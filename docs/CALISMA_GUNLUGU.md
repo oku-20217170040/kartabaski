@@ -15,7 +15,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** 1651 Jest testi ve ESLint geçti; tür denetiminde uygulama kodunda hata yok. Yerelde 360 px'te akış, müzik paneli ve indirme notu görüldü, 720×1280 video üretildi.
 
-**Açık:** Nakaratlar kulakla dinlenmedi; uygulamadaki kayıt başka sürümse birkaç saniye kayabilir. Yayın için sahibinin onayı bekleniyor.
+**Açık:** Nakaratlar kulakla dinlenmedi; uygulamadaki kayıt başka sürümse birkaç saniye kayabilir. Giriş yapılmış canlı panelde ve gerçek telefonda denenmedi.
+
+**Yayın:** Sahibinin onayıyla PR 194 aynı gece "Yayınla" akışıyla canlıya alındı. Başlıca sayfalar 200, panel girişsiz açılmıyor; 360 px'te müşteri video stüdyosu çalışıyor, ilahiler orada görünmüyor, konsol hatası yok. Geri dönüş imajı: `onceki-20261225-225616`.
 
 ## 25 Aralık 2026: İlahi taslakları ve kaydırmalı stüdyo yayına alındı
 
