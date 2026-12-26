@@ -2,16 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 26 Aralık 2026: Dini videolar için 150 hikâye, kısa sözler ve TikTok araştırması
+## 26 Aralık 2026: Dini videolar için 183 hikâye, kısa sözler ve TikTok araştırması
 
 **Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan bir olay anlatmasını istedi. Yelpaze geniş olacak: hüzün, sevinç, tebessüm, tevhid ve dava, Filistin, okumak ve ilim. Neyin tuttuğuna TikTok ve Instagram'dan bakılacak.
 
 **Ne:**
-- `docs/DINI_HIKAYELER.md`: 150 kısa hikâye. Her birinde duygu, kupadaki yazı, eşleşen ilahi ya da fon müziği, merak bırakan açılış, beş sahne ve son var.
+- `docs/DINI_HIKAYELER.md`: 183 kısa hikâye, duyguya ve 17 konuya göre dizinli. Her birinde duygu, kupadaki yazı, eşleşen ilahi ya da fon müziği, merak bırakan açılış, beş sahne ve son var.
 - `docs/DINI_ARASTIRMA.md`: tutan ve tutmayan kalıplar, süreler, stüdyo listesinde olmayan 13 ilahi, fon müzikleri, kıraat önerileri.
 - `docs/DINI_SOZLER.md`: 88 kısa söz ve öğüt.
 
-**Nasıl:** TikTok'un herkese açık on etiket sayfasında görünen videoların izlenme, paylaşma, kaydetme ve süreleri okundu. Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); hadis ve şarkı sözü yoktur, 130'daki tek ayet kelimesi kaynağıyla yazıldı. Filistin bölümünde acı gösterilmez, altına satış cümlesi konmaz.
+**Nasıl:** TikTok'un herkese açık on etiket sayfasında görünen videoların izlenme, paylaşma, kaydetme ve süreleri okundu. Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); hadis ve şarkı sözü yoktur, ayete değinen 130, 151 ve 153'te kaynak yazar. Filistin bölümünde acı gösterilmez, altına satış cümlesi konmaz.
 
 **Doğrulama:** Betikle bakıldı: numaralar sıralı, açılışlar 70, sahneler 80 karakteri geçmiyor, açılışlar tekrar etmiyor, ilahi adları listelerle aynı.
 
