@@ -79,7 +79,7 @@ writeFileSync(join(V, 'index.html'), `<!doctype html>
 body{margin:0;background:#0B1030}
 #root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Archivo}
 #film{position:absolute;left:0;top:0;width:1080px;height:1920px}
-#ust{position:absolute;left:0;top:0;width:1080px;height:760px;background:linear-gradient(#070A20cc,#070A2000)}
+#ust{position:absolute;left:0;top:0;width:1080px;height:760px;background:linear-gradient(#070A20d9,#070A20b8 58%,#070A2000)}
 .yazi{position:absolute;left:90px;width:900px;top:230px;height:250px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:780;font-stretch:108%;font-size:70px;line-height:1.12;letter-spacing:-1px;text-wrap:balance;opacity:0;text-shadow:0 2px 6px rgba(5,6,20,.7),0 6px 34px rgba(5,6,20,.6)}
 .yazi.kisa{font-size:88px}.yazi b{color:#FFC51B;font-weight:inherit}
 #imza{position:absolute;left:0;width:1080px;top:1430px;text-align:center;color:#fff;font-weight:700;font-size:46px;font-stretch:78%;opacity:0;text-shadow:0 2px 14px rgba(5,6,20,.8)}
@@ -95,7 +95,8 @@ ${yazilar.map((y, i) => `<div class="yazi${y.uz < 24 ? ' kisa' : ''}" id="y${i}"
 window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({ paused: true });
 ${JSON.stringify(yazilar.map((y) => [n(y.bas), n(y.bit)]))}.forEach(([b, c], i, h) => {
-  tl.fromTo('#y' + i, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .28, ease: 'power2.out' }, Math.max(0, b - .06));
+  // İlk cümle ilk karede ekrandadır: akışta video sessiz başlar.
+  if (!i) tl.set('#y0', { opacity: 1 }, 0); else tl.fromTo('#y' + i, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .28, ease: 'power2.out' }, Math.max(0, b - .06));
   if (i < h.length - 1) tl.to('#y' + i, { opacity: 0, duration: .14 }, Math.max(b + .4, c - .16));
 });
 tl.fromTo('#imza', { opacity: 0 }, { opacity: 1, duration: .5 }, ${n(SON - 3.6)});

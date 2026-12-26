@@ -142,11 +142,11 @@
  },
  {
   "id": "g5",
-  "s": "Yoruma yazın! En çok beğenilen yorum, kazanır.",
+  "s": "Kime ve neden? Yoruma yazın! En çok beğenilen yorum, kazanır.",
   "r": "+0%",
   "p": "+6Hz",
   "once": 0.6,
-  "y": "Yoruma yazın. En çok beğenilen yorum kazanır.",
+  "y": "Kime ve neden? Yoruma yazın. En çok beğenilen yorum kazanır.",
   "vurgu": "En çok beğenilen yorum"
  },
  {

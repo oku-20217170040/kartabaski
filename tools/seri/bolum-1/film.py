@@ -51,8 +51,8 @@ def plan_a():
     kam = Kamera(50, 1.5)
 
     def kos(t):
-        a = math.radians(-112 + 112 * ara(t, -1.6, 5.6))
-        u = 8.8 - 2.3 * ara(t, -0.5, 5.6)
+        a = math.radians(-88 + 88 * ara(t, -1.6, 4.0))
+        u = 8.0 - 2.0 * ara(t, -0.5, 5.6)
         l.rotation_euler = (0, 0.045 * math.sin(t * 1.7) * math.exp(-t * 0.1), 0)
         on.location = (6 * math.sin(a * 0.75), -6 * math.cos(a * 0.75), 3.4)
         on.rotation_euler = (Vector((0, 0, 0.5)) - on.location).to_track_quat('-Z', 'Y').to_euler()
@@ -262,6 +262,7 @@ def plan_f():
     for i in range(11):
         for j in range(9):
             kutu('z', (3.1, 3.1, 0.3), (-16 + 3.2 * i, -3 + 3.2 * j, -4.2), tas, 0.04)
+    kutu('derz', (60, 60, 0.2), (0, 10, -4.42), mat('derz', '#5E4C3C', 0.95), 0)  # karo aralarından gök ışığı sızmasın
     su = mat('sutun', '#E6D6BE', 0.7)
     for i in range(7):
         x = -12 + 4 * i
@@ -364,9 +365,22 @@ def plan_g():
             o.data.energy = 620 * ara(t, an - 0.12, an + 0.25) * (1 if t > 5.9 or i == 2 else 1 - 0.75 * ara(t, an + 0.9, an + 1.3) * (1 - ara(t, 5.5, 5.9)))
         p.rotation_euler = (0, 0, math.radians(-150 * (1 - ara(t, -0.6, 2.4)) + 5 * math.sin(max(0, t - 2.4) * 0.8)))
         bh(t), bh2(t + 2)
-        m = ara(t, 1.6, 4.0)
-        s = ara(t, 6, 15.5)
-        kam.kur((0.5 * math.sin(t * 0.22), -7.6 - 1.1 * m + 0.8 * s, 2.3 + 1.0 * m - 0.3 * s), (0, -0.2 * m, 0.95 - 0.05 * m), (0, 0.1 - 1.0 * m, 0.5), t=t)
+        # Adı söylenenin eşyasına kesme; sonra kupaya uzun, yavaş yaklaşma.
+        if 2.73 <= t < 3.71:
+            u = t - 2.73
+            kam.kur((-1.75 + 0.25 * u, -4.9 + 0.25 * u, 1.35), (-1.05, -1.5, 0.62), (-1.2, -1.75, 0.06), t=t)
+        elif 3.71 <= t < 4.92:
+            u = t - 3.71
+            kam.kur((0.55 - 0.25 * u, -4.7 + 0.2 * u, 1.3), (-0.02, -1.55, 0.74), (-0.05, -1.85, 0.35), t=t)
+        elif 4.92 <= t < 6.36:
+            u = t - 4.92
+            kam.kur((1.75 - 0.2 * u, -4.9 + 0.2 * u, 1.35), (1.15, -1.5, 0.82), (1.18, -1.75, 0.4), t=t)
+        elif t >= 6.36:
+            s = ara(t, 6.0, 14.6)
+            kam.kur((0.9 - 0.75 * s, -8.0 + 3.1 * s, 3.0 - 1.35 * s), (0.08 * (1 - s), -0.3 + 0.7 * s, 0.85 + 0.12 * s), (0, -0.6 + 0.6 * s, 0.5), t=t)
+        else:
+            m = ara(t, 1.6, 4.0)
+            kam.kur((0.5 * math.sin(t * 0.22), -7.6 - 1.1 * m, 2.3 + 1.0 * m), (0, -0.2 * m, 0.95 - 0.05 * m), (0, 0.1 - 1.0 * m, 0.5), t=t)
     return kos
 
 

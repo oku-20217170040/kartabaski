@@ -2,6 +2,24 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: İlk bölüm Neon'un eleştirisiyle düzeltildi
+
+**Neden:** Sahibi, bölümü Neon'a izletip geri bildirimine göre en iyi sürümü istedi.
+
+**Ne:** Her eleştiri önce karelerde denetlendi, haklı olanlar uygulandı:
+- Açılış: ilk cümle ilk karede ekranda; kamera kupanın yazılı yüzüne daha erken varıyor.
+- Altyazı zemini koyulaştı (pencere önünde sarı kelimeler zor okunuyordu).
+- Çay tepsisi: karo aralarından sızan gök ışığı iki parlak çizgi yapıyordu, altlarına koyu zemin kondu.
+- Son sahne: on beş saniye durağandı; "Anneye mi, öğrenciye mi, amcaya mı" sorularında tabağa, kitaplara ve çaya yakın plana geçiyor.
+- Çağrı: "Kime ve neden? Yoruma yazın!" Süre 47'den 49 saniyeye çıktı.
+- Uygulanmayan: elin kupaya gömüldüğü (karelerde görünmüyor) ve adresin Instagram yazılarıyla çakıştığı eleştirisi.
+
+**Nasıl:** `film.py` (plan a, f, g), `kurgu.mjs`, `metin.json`, `planlar.txt`. Blender 25'er karelik parçalarla ve işlemcinin yarısıyla çalıştırıldı: uzun çalışmada kupa kararıyor, tam güçte bilgisayar ısınıyor.
+
+**Doğrulama:** Kareler arası sıçrama taraması yapıldı, işaretlenen kareler tek tek bakıldı (kamera geçişleri ve hızlı eller). Bitmiş videodan iki saniyede bir kare incelendi; 1080 × 1920, 49,2 saniye, siyah kare ve uzun sessizlik yok, ses −16,8 LUFS.
+
+**Açık:** Paylaşılmadı. Sesi kulakla sahibi dinleyecek; ikinci sürüm Neon'a yeniden izletilmedi.
+
 ## 26 Aralık 2026: 262 hikâye şablonu lansman filmi havasına çevrildi
 
 **Neden:** Sahibi, hikâyeleri satır satır yazıyla anlatan şablonları beğenmedi; ürün lansmanı ve tanıtımı hissi istedi. Önce tek örnek yapıldı, onaylanınca hepsi aynı dile çevrildi.
@@ -33,7 +51,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** Jest'in tamamı (1661), site kodunda tip denetimi ve ESLint geçti. El latte, lüks, büyük, cam, kahve, termos ve tabaklı kupada tarayıcıda bakıldı; bir hikâye 1080 × 1920 sesli dışa aktarılıp kareleri incelendi.
 
-**Açık:** Şablonların orta sahnelerini hâlâ yazı anlatıyor; kutu, kapı, tepsi gibi olaylar sırada. 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. İlk hediyeden önce kampanya izni mali müşavire ya da avukata sorulmalı. Aynı gün canlıda Firestore günlük okuma kotası doldu, bazı ürün sayfaları 404 verdi; kalıcı çözüm yapılmadı. Hiçbiri canlıda değil: sahibi yayını durdurdu.
+**Açık:** Şablonların orta sahnelerini hâlâ yazı anlatıyor; kutu, kapı, tepsi gibi olaylar sırada. 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. İlk hediyeden önce kampanya izni mali müşavire ya da avukata sorulmalı. Aynı gün canlıda Firestore günlük okuma kotası doldu, bazı ürün sayfaları 404 verdi; sonradan PR 197 ile düzeltildi ve canlıya alındı (son başarılı ürün listesi sunucuda saklanır, kota dolunca o gösterilir; kotanın kendisi büyümedi). Şablonlar ve seri canlıda değil: sahibi yayını durdurdu.
 
 ## 26 Aralık 2026: 262 hikâye video şablonu oldu, "Bir kupa, bir hikâye" ilk bölümü
 
