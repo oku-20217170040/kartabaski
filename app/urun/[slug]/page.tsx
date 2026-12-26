@@ -3,7 +3,8 @@ import { productSoldOut, soldOutLast } from '@/lib/stok';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
-import { getProductBySlugServer, getSimilarProductsServer, getProductsServer } from '@/lib/products-server';
+import { getSimilarProductsServer } from '@/lib/products-server';
+import { getCachedProductBySlug, getCachedProducts } from '@/lib/products-cache';
 import { cloudinaryUrl, formatPriceRange } from '@/lib/format';
 import ProductDetailClient from './ProductDetailClient';
 import { getStandardTiers } from '@/lib/indirim-ayar';
@@ -23,27 +24,16 @@ interface Props {
   params: { slug: string };
 }
 
-// generateMetadata + sayfa aynı isteği paylaşır; ayrıca Firestore'a her istekte gidilmez.
-const getProductCached = unstable_cache(
-  async (slug: string) => getProductBySlugServer(slug),
-  ['product-by-slug'],
-  { tags: ['products'], revalidate: 3600 },
-);
-
 const getSimilarCached = unstable_cache(
   async (category: string, excludeId: string) => getSimilarProductsServer(category, excludeId),
   ['similar-products'],
   { tags: ['products'], revalidate: 3600 },
 );
 
-const getAllProductsCached = unstable_cache(() => getProductsServer(), ['products'], {
-  tags: ['products'],
-  revalidate: 3600,
-});
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = params;
-  const product = await getProductCached(slug).catch(() => null);
+  // Hata yutulmaz: veritabanı kesintisi "ürün yok" (404) sayılmasın.
+  const product = await getCachedProductBySlug(slug);
 
   // notFound() burada çağrılmalı: metadata akış başlamadan çözülür, böylece gerçek 404 durum kodu döner
   // (kök loading.tsx sayfayı Suspense ile sardığı için sayfa gövdesindeki notFound() 200 ile akıyor).
@@ -91,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = params;
 
-  const product = await getProductCached(slug).catch(() => null);
+  const product = await getCachedProductBySlug(slug);
   if (!product || !getActive(product)) notFound();
 
   const standard = await getStandardTiers();
@@ -103,7 +93,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const sellable = (list: typeof sameCategory) => list.filter((p) => !productSoldOut((p.colors ?? []).map((c) => c.name), gone[p.id]));
   let similar = sellable(sameCategory).slice(0, 4);
   if (similar.length < 4) {
-    const all = await getAllProductsCached().catch(() => []);
+    const all = await getCachedProducts().catch(() => []);
     const taken = new Set([product.id, ...similar.map((p) => p.id)]);
     similar = [...similar, ...soldOutLast(all.filter((p) => getActive(p) && !taken.has(p.id)), gone)].slice(0, 4);
   }

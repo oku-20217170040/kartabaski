@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from '@/lib/products-server';
+import { getCachedProducts as getProducts } from '@/lib/products-cache';
 import { getActive, getSlug } from '@/lib/product-utils';
 import { soldOutLast } from '@/lib/stok';
 import { getSoldOut } from '@/lib/stok-sunucu';
@@ -16,11 +15,6 @@ export const metadata: Metadata = {
   description: 'Firmanız ve etkinlikleriniz için logolu kupa. adede göre indirim, baskı öncesi önizleme, Türkiye geneline toplu gönderim.',
   alternates: { canonical: '/kurumsal' },
 };
-
-const getProducts = unstable_cache(() => getProductsServer(), ['products'], {
-  tags: ['products'],
-  revalidate: 3600,
-});
 
 const QUOTE_TEXT = 'Merhaba, kurumsal kupa siparişi için teklif almak istiyorum. Firma: … Adet: … Ürün: …';
 const QUOTE_HREF = `${WHATSAPP_BASE}?text=${encodeURIComponent(QUOTE_TEXT)}`;

@@ -2,6 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: Veritabanı kotası dolunca ürün sayfaları kapanmıyor
+
+**Neden:** 26 Aralık gecesi Firestore'un günlük okuma kotası doldu. Okuma hatası "böyle ürün yok" sayıldığı ve bu cevap bir saat önbellekte kaldığı için birçok ürün sayfası 404 verdi; kota yenilendikten sonra da bir süre kapalı kaldı.
+
+**Ne / nasıl:**
+- `lib/products-cache.ts`: sayfaların ortak önbellekli okuması. Saklanan işlev hatada boş cevap döndürmez, hata verir; böylece kesinti önbelleğe yazılmaz.
+- `lib/son-urunler.ts`: her başarılı okumada ürün listesinin kopyası diske yazılır. Veritabanı cevap vermezse sayfalar bu kopyadan açılır. Kopya `son-urunler` Docker birimindedir, yeni yayında silinmez; ilk kopya derlemeden gelir.
+- 404 artık yalnız gerçekten olmayan ürün içindir. Kopya da yoksa geçici hata verilir.
+- Kota doluyken yapılan derleme boş mağazayla tamamlanmaz, durur; eski sürüm yayında kalır.
+
+**Doğrulama:** `__tests__/lib/urun-kopya.test.ts` kota hatasını taklit eder; Jest, tip denetimi ve ESLint çalıştırıldı.
+
+**Açık:** Kotanın kendisi büyümedi. Kota doluyken sipariş, panel ve yorumlar yine çalışmaz; kalıcı çözüm Firebase'in ücretli planıdır (sahibinin kararı). Gece yedeği ve sık yayın okumaları artırır.
+
 ## 26 Aralık 2026: Yönetici video stüdyosuna 28 ilahi MP3 sesi eklendi
 
 **Neden:** Sahibi, elindeki 28 ilahi ses/video kaydının yönetici panelindeki video stüdyosunda ilgili ilahi taslaklarına yerleştirilmesini istedi (MP3 olanlar olduğu gibi, olmayanlar MP3'e dönüştürülerek).

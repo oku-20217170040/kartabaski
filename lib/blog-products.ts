@@ -1,14 +1,10 @@
 import 'server-only';
 
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from './products-server';
+import { getCachedProducts } from './products-cache';
 import type { Product } from '@/types';
 
 /** Blog sayfaları için ürünler: önbellekli (etiket 'products' ürün değişince temizlenir). */
-export const getCachedProductsForBlog = unstable_cache(() => getProductsServer(), ['blog-products'], {
-  tags: ['products'],
-  revalidate: 3600,
-});
+export const getCachedProductsForBlog = getCachedProducts;
 
 /** Yazıdaki productIds sırasıyla, yalnızca aktif ürünler. */
 export async function getProductsByIds(ids: string[] | undefined): Promise<Product[]> {
