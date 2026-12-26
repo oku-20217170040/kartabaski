@@ -2,6 +2,23 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: 262 hikâye video şablonu oldu, "Bir kupa, bir hikâye" ilk bölümü
+
+**Neden:** Sahibi, defterdeki hikâyelerin hepsinin gerçekçi görünen şablona dönüşmesini, her birine uygun şarkının bağlantısıyla bulunmasını ve çizim dizisinin ilk bölümünü görmek istedi. Müşteri de hikâyeyi kendi kupasıyla seçebilecek.
+
+**Ne:**
+- Video stüdyosunda "Hikâyeler" sekmesi (yönetici ve müşteri): üstte "Kime?", altında duygu süzgeci, arama ve hikâye kartları. Kupa, tasarımın kendisidir; zemin hikâyeyle değişir.
+- Yönetici kartında şarkı adı, YouTube ve TikTok bağlantısı, "Paylaşım metni". Müşteri şarkıları görmez, telifsiz fon müziği alır. Hüzün ve Filistin hikâyelerinin metninde satış cümlesi yoktur.
+- Liste: `docs/HIKAYE_SARKILARI.md` (262 hikâye, 76 şarkı).
+- 16 yeni fotoğraf zemin: ikisi kendi üretimimiz, 14'ü CC0 (Wikimedia Commons).
+- `tools/seri/`: çizim dizisi için ses, kupa, çizim ve kurgu betikleri; `bolum-1` 42 saniye.
+
+**Nasıl:** Metin tek yerde, defterde durur; `tools/hikaye/cevir.mjs` defteri, `esles.txt` ve `sarkilar.json` ile birleştirip `lib/video/hikayeler.json` ve şarkı listesini yazar. Plan `lib/video/hikayeler.ts` içinde kurulur. Kupa havada durmasın diye `tools/hikaye/zemin.py` her mekânı hafif bulanıklaştırıp önüne ahşap masa koyar; motor hikâyede kamerayı masayı gören açıda tutar ve masaya temas gölgesi çizer.
+
+**Doğrulama:** Jest'in tamamı, tip denetimi ve ESLint geçti. Hikâyeler masaüstünde yönetici, 360 pikselde müşteri olarak açılıp bakıldı; taşma yok. Bir hikâye tarayıcıda gerçekten dışa aktarıldı (1080 × 1920, 18,7 sn, sesli) ve kareleri incelendi. 76 YouTube bağlantısının başlığı tek tek karşılaştırıldı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi. TikTok bağlantıları arama açar. Gerçek telefonda ve girişli canlı panelde denenmedi. Seri seslendirmesinde yalnız metin Microsoft'un ses hizmetine gider. Henüz canlıda değil.
+
 ## 26 Aralık 2026: Dini videolar için 183 hikâye, kısa sözler ve TikTok araştırması
 
 **Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan bir olay anlatmasını istedi. Yelpaze geniş olacak: hüzün, sevinç, tebessüm, tevhid ve dava, Filistin, okumak ve ilim. Neyin tuttuğuna TikTok ve Instagram'dan bakılacak.

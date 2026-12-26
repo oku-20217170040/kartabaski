@@ -1,11 +1,12 @@
 // Telefonda taslak seçme akışı: her karesi oynatılan hazır bir videodur, parmakla kaydırılır (saf, testli).
 import { AKIS, TURLER, wearSoz } from './dini';
+import { DUYGULAR, HIKAYELER, SARKILAR, karisik, wearHikaye } from './hikayeler';
 import { Hava, ILAHILER, Ilahi, ilahiPlan, ilahiPlanId, nakaratAt } from './ilahiler';
 import { isLocalTrack } from './kayitli';
 import type { Plan } from './model';
 import { TEMPLATES, TEMPLATE_GROUPS, TemplateGroup, VideoTemplate, applyTemplate, inGroup } from './sablonlar';
 
-export type AkisGrubu = 'size' | 'ilahi' | 'soz' | 'kendi' | Exclude<TemplateGroup, 'dini'>;
+export type AkisGrubu = 'size' | 'hikaye' | 'ilahi' | 'soz' | 'kendi' | Exclude<TemplateGroup, 'dini'>;
 export interface AkisKaresi {
   id: string; label: string; alt: string;
   /** İlahi taslağında şarkı: havası karenin üstünden değişir. */
@@ -15,7 +16,7 @@ export interface AkisKaresi {
 }
 
 const { dini: _dini, ...REST } = TEMPLATE_GROUPS;
-export const AKIS_GRUPLARI: Record<Exclude<AkisGrubu, 'kendi'>, string> = { size: 'Size özel', ilahi: 'İlahiler', soz: 'Ayet, dua, söz', ...REST };
+export const AKIS_GRUPLARI: Record<Exclude<AkisGrubu, 'kendi'>, string> = { size: 'Size özel', hikaye: 'Hikâyeler', ilahi: 'İlahiler', soz: 'Ayet, dua, söz', ...REST };
 
 export const ilahiAlt = (s: Ilahi) => `${s.kim} · nakarat ${nakaratAt(s)}`;
 /** Cihazdan eklenen ses taslak değişince de kalır. */
@@ -35,6 +36,7 @@ const KARISIK = ['kar-ta', 'orkestra', 'agir-cekim', 'renk-gecidi', 'kahve-molas
 /** `auto(n)`: tasarımın kendisinden kurulan n. video. */
 export function akisKareleri(grup: AkisGrubu, saved: VideoTemplate[], auto: (n: number, now: Plan) => Plan): AkisKaresi[] {
   if (grup === 'ilahi') return ILAHILER.map(ilahiKaresi);
+  if (grup === 'hikaye') return karisik(HIKAYELER).map((h) => ({ id: h.id, label: h.ad, alt: `${DUYGULAR[h.duygu]} · şarkı: ${SARKILAR[h.sarki].ad}, ${SARKILAR[h.sarki].kim}`, plan: (now) => withSound(wearHikaye(now, h), now) }));
   if (grup === 'soz') return AKIS.map((s) => ({ id: `soz-${s.id}`, label: s.hook, alt: [TURLER[s.tur], s.kaynak].filter(Boolean).join(' · '), plan: (now) => withSound(wearSoz(now, s), now) }));
   if (grup === 'kendi') return saved.map((t) => sablonKaresi(t, 'Sizin kaydettiğiniz'));
   if (grup !== 'size') return TEMPLATES.filter((t) => inGroup(t.id, grup)).map((t) => sablonKaresi(t));
