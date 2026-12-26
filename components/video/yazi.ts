@@ -109,7 +109,10 @@ export function drawText(ctx: CanvasRenderingContext2D, w: number, h: number, ch
   const m = Math.min(w, h);
   const behind = job.place === 'arka';
   const cap = m * (behind ? 0.42 : job.place === 'orta' || job.place === 'dev' ? 0.17 : 0.145) * job.size;
-  const leading = arabic ? ARABIC_LINE : LINE;
+  // Üst satırın ç / ş kuyruğu alttaki harfe değmesin: dar ve uzun tiplerde satır arası açılır.
+  ctx.font = cssFont(font, 100);
+  const tail = (ctx.measureText('ç').actualBoundingBoxDescent + ctx.measureText('d').actualBoundingBoxAscent) / 100;
+  const leading = arabic ? ARABIC_LINE : Math.min(1.4, Math.max(LINE, tail + 0.05));
   const { size, lines } = fitText(ctx, text, font, w * box.w, h * box.h * Math.max(1, job.size), box.lines, cap, leading);
   if (!size) return;
 

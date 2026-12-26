@@ -3,6 +3,7 @@
 import SARKI from './hikaye-sarkilari.json';
 import DATA from './hikayeler.json';
 import type { MoveId, PhotoId, Plan, Scene } from './model';
+import { SIGN_SECONDS } from './imza';
 import { hookSeconds } from './zaman';
 
 export const KIMLER = { anne: 'Anneye', baba: 'Babaya', sevgili: 'Sevgiliye, eşe', arkadas: 'Arkadaşa, komşuya', hoca: 'Hocaya, ustaya', buyuk: 'Dedeye, nineye', evlat: 'Evlada, toruna', kardes: 'Kardeşe', kendim: 'Kendime' } as const;
@@ -17,8 +18,8 @@ export interface Hikaye {
   /** Hikâyenin kupasında yazan söz: müşteriye fikir verir, videoya yazılmaz. */
   kupada: string;
   hook: string; satir: string[]; son: string;
-  /** Açılış, sahneler ve son için birer fotoğraf. */
-  zemin: PhotoId[];
+  /** Videoda görünen iki cümlenin sırası (1–5); ötekiler hikâyenin bütünü ve arama içindir. */
+  sec: [number, number];
   /** Telifsiz fon müziği (`muzikler.json`). */
   fon: string;
   /** Paylaşırken uygulamadan eklenebilecek bilinen şarkı; yalnız bağlantısı vardır. */
@@ -56,42 +57,60 @@ export function karisik(list: Hikaye[]): Hikaye[] {
   return out;
 }
 
-const LOOK: Record<Duygu, { a: string; b: string; accent: string; light: Plan['light'] }> = {
-  huzun: { a: '#0E1420', b: '#33415C', accent: '#DCE6F2', light: 'studyo' },
-  umut: { a: '#14120E', b: '#6B4A1E', accent: '#FFC96B', light: 'sicak' },
-  sevinc: { a: '#17120C', b: '#8A5A1C', accent: '#FFC51B', light: 'sicak' },
-  tebessum: { a: '#14140F', b: '#7A4A22', accent: '#FFD98A', light: 'sicak' },
-  huzur: { a: '#0F1714', b: '#2E5A4A', accent: '#F0DFB4', light: 'studyo' },
+/** Lansman filmi ışığı: koyu zeminde tek spot; her duygunun kendi renkleri vardır, aynı duygudakiler dönüşümlü değişir. */
+const LOOK: Record<Duygu, { colors: [a: string, b: string][]; accent: string; light: Plan['light'] }> = {
+  huzun: { colors: [['#0B1018', '#2E3E58'], ['#0E0E16', '#3B3654']], accent: '#DCE6F2', light: 'studyo' },
+  umut: { colors: [['#160A12', '#7A1F35'], ['#0C1022', '#27408F'], ['#160E08', '#80481A']], accent: '#FFC96B', light: 'sicak' },
+  sevinc: { colors: [['#1A0B05', '#A3421A'], ['#0B1026', '#1D47C4'], ['#17081A', '#7A2470']], accent: '#FFC51B', light: 'sicak' },
+  tebessum: { colors: [['#04151A', '#0F6B72'], ['#1A0D05', '#A65A14'], ['#120A1E', '#57349C']], accent: '#FFD23F', light: 'sicak' },
+  huzur: { colors: [['#07140F', '#1F5C48'], ['#0A1220', '#2C5070'], ['#150F0A', '#6B4A2C']], accent: '#F0DFB4', light: 'sicak' },
 };
-/** Kupa masada durur: eğilmez, havalanmaz; her cümlede tek ve yavaş bir hareket. */
-const MOVES: MoveId[] = ['kapak', 'salinim', 'dolly'];
-/** Olay kupanın başına gelir: açılışta bir el kupayı masaya bırakır, sonda alıp kaldırır. */
-const OPEN: MoveId = 'elbirak'; const CLOSE: MoveId = 'elal';
+/** Ürün tanıtımı: renk geçidinde ve kapanışta görünen iki kısa satır. */
+const TANITIM: Record<Kime, [gecit: string, kapanis: string]> = {
+  anne: ['Annenizinki nasıl olsun?', 'Annenize, sizden'], baba: ['Babanızınki nasıl olsun?', 'Babanıza, sizden'],
+  sevgili: ['Sizinki nasıl olsun?', 'İkinize özel'], arkadas: ['Dostunuzunki nasıl olsun?', 'Dostunuza, sizden'],
+  hoca: ['Onunki nasıl olsun?', 'Emeğine teşekkür, sizden'], buyuk: ['Onunki nasıl olsun?', 'Büyüğünüze, sizden'],
+  evlat: ['Onunki nasıl olsun?', 'Üstünde onun adı'], kardes: ['Kardeşinizinki nasıl olsun?', 'Kardeşinize, sizden'],
+  kendim: ['Sizinki nasıl olsun?', 'Üstünde sizin sözünüz'],
+};
+/** Kamera dönüşümlüdür: art arda izlenen iki hikâye aynı kurgu gibi durmaz. Kupanın boş arkasını gösteren hareket yoktur. */
+const FIRST: MoveId[] = ['yorunge', 'tepeden', 'dolly']; const SECOND: MoveId[] = ['rampa', 'salinim', 'yorunge'];
 /** Rahat okunacak süre (saniye). */
-const readTime = (text: string) => Math.max(2.2, 1 + text.length * 0.05);
+const readTime = (text: string) => Math.max(2.5, 1.1 + text.length * 0.052);
+/** Videodaki cümlelerin sonunda nokta durmaz. */
+const line = (text: string) => text.replace(/(?<!\.)\.$/, '');
 
+/**
+ * Lansman filmi: karanlıktan çıkan kupa, geniş plan, baskıya yakın çekim, ağır çekim dönüş, kupayı alan el,
+ * ardından ürün tanıtımı ve KAR-TA imzası. Ağır hikâye aynı dille ama sakin anlatılır; tanıtım ve imza taşımaz.
+ */
 export function hikayePlan(h: Hikaye): Plan {
-  const look = LOOK[h.duygu]; const nth = Number(h.id.slice(2));
-  const rows = [
-    ...h.satir.map((text, i) => ({ text, len: readTime(text), move: MOVES[(nth + i) % MOVES.length] })),
-    { text: h.son, len: readTime(h.son) + 1.4, move: CLOSE },
+  const look = LOOK[h.duygu]; const nth = Number(h.id.slice(2)); const calm = Boolean(h.agir);
+  const [a, b] = look.colors[nth % look.colors.length]; const [one, two] = h.sec.map((n) => line(h.satir[n - 1]));
+  const [gecit, kapanis] = TANITIM[h.kime[0]];
+  const cut: Scene['transition'] = calm ? 'karart' : 'flas';
+  const rows: Omit<Scene, 'id' | 'place'>[] = [
+    { move: calm ? 'yorunge' : FIRST[nth % 3], beats: readTime(one), text: one, anim: 'kay', transition: 'karart' },
+    { move: 'detay', beats: calm ? 2.6 : 2, text: '', anim: 'kay', transition: 'kesme' },
+    { move: calm ? 'kapak' : SECOND[nth % 3], beats: readTime(two), text: two, anim: calm ? 'kay' : 'buyu', transition: cut },
+    { move: 'elal', beats: Math.max(3.4, readTime(h.son) + 0.6), text: line(h.son), anim: 'kay', transition: 'karart' },
+    ...(calm ? [] : [
+      { move: 'gecit' as const, beats: 3.4, text: gecit, anim: 'kay' as const, transition: 'silme' as const },
+      { move: 'kapak' as const, beats: 2.4, text: kapanis, anim: 'buyu' as const, transition: 'zoom' as const },
+    ]),
   ];
   const scenes: Scene[] = [
-    { id: 'hook', move: OPEN, beats: 4, transition: 'kesme', text: h.hook, place: 'dev', anim: 'sabit', hook: true, zemin: h.zemin[0] },
-    ...rows.map((r, i): Scene => ({
-      id: `s${i + 1}`, move: r.move, beats: Math.round(r.len * 20) / 10, text: r.text, place: 'ust', anim: 'kelime', zemin: h.zemin[i + 1],
-      // Mekân değişince ekran kararır; aynı yerdeki cümleler kesintisiz sürer.
-      transition: h.zemin[i + 1] === h.zemin[i] ? 'kesme' : 'karart',
-    })),
+    { id: 'hook', move: 'siluet', beats: 4, transition: 'kesme', text: h.hook, place: 'dev', anim: 'sabit', hook: true },
+    ...rows.map((r, i): Scene => ({ ...r, id: `s${i + 1}`, place: 'ust', beats: Math.round(r.beats * 20) / 20 })),
   ];
   return {
     v: 1, template: h.id, hikaye: h.id, ratio: '9:16', name: '', scenes,
-    seconds: Math.round((hookSeconds(h.hook) + rows.reduce((n, r) => n + r.len, 0)) * 10) / 10,
-    background: { kind: h.zemin[0], a: look.a, b: look.b, swap: false },
-    ink: '#FFFFFF', accent: look.accent, font: 'archivo-black', textStyle: 'duz', textSize: 0.86, particles: 'yok', light: look.light,
-    effects: { zoom: false, shake: false, flash: false, vignette: false }, power: 0.2,
-    music: { id: h.fon, start: null, volume: 0.8, sfx: false },
-    sign: false, watermark: { on: true, place: 'alt' },
+    seconds: Math.round((hookSeconds(h.hook) + rows.reduce((n, r) => n + r.beats, 0) + (calm ? 0 : SIGN_SECONDS)) * 10) / 10,
+    background: { kind: 'isik', a, b, swap: false },
+    ink: '#FFFFFF', accent: look.accent, font: 'anton', textStyle: 'duz', textSize: 1, particles: calm ? 'yok' : 'sim', light: look.light,
+    effects: { zoom: !calm, shake: false, flash: false, vignette: true }, power: calm ? 0.15 : 0.45,
+    music: { id: h.fon, start: null, volume: calm ? 0.8 : 0.9, sfx: !calm },
+    sign: !calm, watermark: { on: true, place: 'alt' },
   };
 }
 

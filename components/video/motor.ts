@@ -276,7 +276,9 @@ export function createEngine() {
     const b = flip ? plan.background.a : plan.background.b;
     const ink = readable(plan.ink, a);
     const sign = isSign(slot.scene);
-    const paint: Paint = { ctx, w, h, t, beat, rhythm, seconds: plan.seconds, power: plan.power, a, b, accent: plan.accent, masa: Boolean(plan.hikaye) };
+    // Hikâyenin masalı kamerası yalnız fotoğraf zeminde; stüdyo ışığında kupa serbesttir.
+    const masa = Boolean(plan.hikaye) && isPhoto(groundOf(plan, slot.scene)) && !sign;
+    const paint: Paint = { ctx, w, h, t, beat, rhythm, seconds: plan.seconds, power: plan.power, a, b, accent: plan.accent, masa };
 
     // Geçiş, sınırın iki yanına yayılır.
     const next = cut.slots[slot.index + 1];
@@ -345,8 +347,8 @@ export function createEngine() {
     const place = text ? slot.scene.place : null;
     const wide = aspect > 0.75;
     const shift = sign ? 0.07 : place === 'dev' ? (wide ? 0.13 : 0.1) : place === 'ust' ? (wide ? 0.085 : 0.035) : place === 'alt' ? (wide ? -0.085 : -0.05) : 0;
-    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, Boolean(plan.hikaye) && !sign);
-    if (plan.hikaye && !sign) tableShadow(ctx, frame.actors[0], w, h);
+    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa);
+    if (masa) tableShadow(ctx, frame.actors[0], w, h);
     const gl = renderer.domElement;
     ctx.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
 

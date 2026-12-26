@@ -20,7 +20,7 @@ export function timeline(plan: Pick<Plan, 'scenes' | 'seconds' | 'tempo' | 'hika
   if (!plan.sign) return spread(plan.scenes, plan.seconds, rhythm, plan.tempo, Boolean(plan.hikaye));
   const ideal = plan.seconds - SIGN_SECONDS;
   const end = (rhythm?.beats ?? []).filter((b) => b <= ideal && ideal - b < 0.5).pop() ?? ideal;
-  return [...spread(plan.scenes, end, rhythm, plan.tempo), { scene: signScene, index: plan.scenes.length, from: end, to: plan.seconds }];
+  return [...spread(plan.scenes, end, rhythm, plan.tempo, Boolean(plan.hikaye)), { scene: signScene, index: plan.scenes.length, from: end, to: plan.seconds }];
 }
 
 /** `story`: cümlenin okunma süresi müzikten önce gelir; kesim yalnız çok yakındaki vuruşa kayar. `tempo`: bir şarkının ölçülerine göre kurulmuş taslak; açılışın uzunluğu da ölçüsüyle verilmiştir. */

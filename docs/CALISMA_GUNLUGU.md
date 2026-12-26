@@ -2,6 +2,23 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: 262 hikâye şablonu lansman filmi havasına çevrildi
+
+**Neden:** Sahibi, hikâyeleri satır satır yazıyla anlatan şablonları beğenmedi; ürün lansmanı ve tanıtımı hissi istedi. Önce tek örnek yapıldı, onaylanınca hepsi aynı dile çevrildi.
+
+**Ne:**
+- Akış: karanlıktan çıkan kupa ve merak cümlesi, geniş plan, baskıya yazısız yakın çekim, ikinci cümle, kupayı alan el ve son, renk geçidi, "kime" sorusuna göre kapanış satırı, KAR-TA imzası. Beş cümleden videoda yalnız ikisi görünür (`tools/hikaye/lansman.txt`, elle seçildi).
+- Fotoğraf ve masa zemini yerine koyu stüdyo ışığı; her duygunun dönüşümlü renkleri ve kamera hareketi var.
+- Hüzün, hastalık, yas ve Filistin hikâyeleri (`agir`) aynı dille ama sakin: tanıtım satırı, renk geçidi ve imza yok.
+- Şarkılar yeniden gözden geçirildi, 60'a yakın hikâyenin şarkısı değişti: 262 hikâye, 74 şarkı, yalnız bağlantı.
+- Dar yazı tiplerinde "ç" kuyruğu alttaki harfe değiyordu; satır arası artık harfin ölçüsünden gelir (`components/video/yazi.ts`).
+
+**Nasıl:** `hikayePlan` (`lib/video/hikayeler.ts`) planı kurar. Masalı kamera ve masa gölgesi yalnız fotoğraf zeminde çalışır (`motor.ts`).
+
+**Doğrulama:** Jest'in tamamı (1662) geçti. Altı hikâye altı ayrı kupada dikey, biri kare boyutta tarayıcıda bakıldı; bir hikâye 1080 × 1920 sesli dışa aktarılıp kareleri incelendi. 74 YouTube bağlantısı tek tek yoklandı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. Canlıda değil: sahibi söyleyince yayınlanacak.
+
 ## 26 Aralık 2026: İlk bölüm üç boyutlu yeniden yapıldı, hikâye şablonlarına el geldi
 
 **Neden:** Sahibi ilk bölümde kupanın takılarak döndüğünü, anlatımın tekdüze olduğunu söyledi. Olayı yazının değil görüntünün anlatmasını, kupanın olayın içinde olmasını istedi. Seri yalnız Instagram'da, haftada iki bölüm, numaralı ve sabit kapaklı olacak; en çok beğenilen yorum kazanacak, sahibine kupa gidecek.

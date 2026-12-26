@@ -49,12 +49,12 @@ Bir hikâye birden çok başlıkta olabilir. Bu dizin 183’e kadardır; sonraki
 - Kupada: Anneciğim
 - İlahi: Ya İlahi Senden Bir Dileğim Var
 - Açılış: Bu bayram da gelemiyorum anne
-- Sahne: Telefonda sesi hiç bozulmadı.
+- Sahne: Yola bir kutu çıktı.
 - Sahne: “Olsun evladım, işin var” dedi.
 - Sahne: Bayram sabahı kapı çaldı.
 - Sahne: Koştu. Gelen kargoydu.
 - Sahne: Kutuyu açtı, uzun uzun sustu.
-- Son: O gün çayını iki eliyle tuttu.
+- Son: Kupayı elinden hiç bırakmadı.
 
 ### 2. Hacı babaanne
 - Duygu: Sevinç

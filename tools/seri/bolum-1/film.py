@@ -173,7 +173,7 @@ def plan_d():
 
     def kos(t):
         # 1. hamle: tabak iner. 2. hamle: kupa tabağın yanına konur.
-        g, c = ara(t, 0.9, 2.6), ara(t, 2.95, 3.9)
+        g, c = ara(t, -0.5, 2.3), ara(t, 2.6, 3.6)
         tp.location = (0.9 * (1 - g), 1.05 - 3.4 * (1 - g), 0.9 * (1 - g))
         tp.rotation_euler = (0, 0, 0)
         x, y, z = tp.location

@@ -89,7 +89,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const source = useMemo(() => ({ ...first, color }), [first, color]);
   const { plan: saved, change, undo, redo, hold, peek, settle, back, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
   // Müşterinin videosunda filigran ve imza kapatılamaz; dini görünümde melodili imza hiç yoktur.
-  const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: !isDini(saved), watermark: { ...saved.watermark, on: true } }), [admin, saved]);
+  const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: saved.hikaye ? !hikayeOf(saved)?.agir : !isDini(saved), watermark: { ...saved.watermark, on: true } }), [admin, saved]);
 
   const [library, setLibrary] = useState<VideoLibrary>({ muzikler: [], sablonlar: [] });
   const planRef = useRef(plan);
