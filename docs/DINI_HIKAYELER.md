@@ -1,7 +1,7 @@
 # Dini video hikâyeleri
 
 Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve metin aşaması, henüz şablona çevrilmedi.**
-1–8, 33–37 ve 51–55 sahibiyle konuşulup beğenildi; öbürleri aynı çizgide türetildi, henüz onaylanmadı.
+1–8, 33–37, 51–55, 91–105, 107–110 ve 124–128 sahibiyle konuşulup beğenildi; öbürleri aynı çizgide türetildi, henüz onaylanmadı.
 
 ## Bir hikâye nasıl kurulur
 
@@ -14,11 +14,11 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 
 ## Duyguya göre
 
-- **Hüzün** (9): 5, 9, 13, 18, 23, 24, 31, 34, 51
-- **Umut** (14): 1, 6, 14, 15, 25, 27, 33, 38, 39, 45, 47, 49, 50, 53
-- **Sevinç** (15): 2, 8, 26, 28, 32, 35, 37, 42, 52, 55, 60, 61, 66, 69, 70
-- **Tebessüm** (15): 7, 12, 20, 22, 29, 36, 44, 48, 56, 57, 58, 59, 62, 63, 65
-- **Huzur** (17): 3, 4, 10, 11, 16, 17, 19, 21, 30, 40, 41, 43, 46, 54, 64, 67, 68
+- **Hüzün** (15): 5, 9, 13, 18, 23, 24, 31, 34, 51, 79, 85, 94, 105, 118, 133
+- **Umut** (39): 1, 6, 14, 15, 25, 27, 33, 38, 39, 45, 47, 49, 50, 53, 72, 76, 80, 90, 95, 96, 103, 104, 106, 107, 108, 110, 111, 113, 115, 122, 123, 126, 127, 130, 136, 139, 142, 148, 149
+- **Sevinç** (34): 2, 8, 26, 28, 32, 35, 37, 42, 52, 55, 60, 61, 66, 69, 70, 71, 74, 77, 83, 87, 91, 92, 93, 97, 116, 119, 124, 128, 129, 131, 137, 143, 146, 150
+- **Tebessüm** (27): 7, 12, 20, 22, 29, 36, 44, 48, 56, 57, 58, 59, 62, 63, 65, 75, 78, 81, 86, 89, 100, 102, 117, 121, 134, 141, 145
+- **Huzur** (35): 3, 4, 10, 11, 16, 17, 19, 21, 30, 40, 41, 43, 46, 54, 64, 67, 68, 73, 82, 84, 88, 98, 99, 101, 109, 112, 114, 120, 125, 132, 135, 138, 140, 144, 147
 
 ## Konuşulan hikâyeler
 
@@ -878,10 +878,994 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Sahne: Akşam eve parasız ama koşarak geldi.
 - Son: Sokakta ikisi de aynı topun peşindeydi.
 
+## Devam bölümleri
+
+İlk hikâyelerin ikinci bölümü. İlk bölüm tuttuğunda yayınlanır; tek başına da anlaşılır.
+
+### 71. Gurbetteki evlat, 2: Dönüş
+- Duygu: Sevinç
+- Kupada: Anneciğim
+- İlahi: Yalan Dünya
+- Açılış: Annem bu bayram kapıyı üç kere kapatıp açtı
+- Sahne: İlkinde kurye sandı, teşekkür etti.
+- Sahne: İkincisinde “Yanlış geldiniz” dedi.
+- Sahne: Şapkamı çıkardım, sakalıma baktı.
+- Sahne: “Sen zayıflamışsın” dedi önce.
+- Sahne: Sonra sarıldı, bırakmadı.
+- Son: Gönderdiğim kupa masadaydı. Hiç yıkanmamış gibi parlıyordu.
+
+### 72. Hacı babaanne, 2: Teneke kutu
+- Duygu: Umut
+- Kupada: Sıra sende
+- İlahi: Aşk Çek Gönlüm
+- Açılış: Babaannem hacdan döndü, boş teneke kutuya yine para attı
+- Sahne: “Gittin ya babaanne” dedik.
+- Sahne: “Ben gittim” dedi, kutuyu kapattı.
+- Sahne: Her hafta birkaç bozukluk koydu.
+- Sahne: Yıllar sonra kutuyu bana uzattı.
+- Sahne: Üstünde benim adım yazıyordu.
+- Son: Şimdi o kutuya ben de para atıyorum. Kızım için.
+
+### 73. Asker yolu, 2: Boş sandalye
+- Duygu: Huzur
+- Kupada: Hoş geldin oğlum
+- İlahi: Ne Kaldı
+- Açılış: Oğlu döndü ama anne masaya yine fazla kupa koydu
+- Sahne: “Ben geldim anne” dedi oğlan.
+- Sahne: “Biliyorum” dedi, dördüncüyü de doldurdu.
+- Sahne: Kapı çalındı. Alt komşuydu.
+- Sahne: Onun oğlu dün gitmişti.
+- Sahne: Hiç konuşmadan sandalyeyi çekti.
+- Son: Artık iki anne birlikte bekliyor.
+
+### 74. Cuma sabahı, 2: Tam bardak
+- Duygu: Sevinç
+- Kupada: Dedemin kupası
+- İlahi: Sultanım
+- Açılış: Dedemin kupası yıllar sonra raftan indi
+- Sahne: Bu cuma yolu yalnız yürümedim.
+- Sahne: Elimi küçük bir el tutuyordu.
+- Sahne: Dönüşte “Ben de çay isterim” dedi.
+- Sahne: Yarım bardak doldurdum.
+- Sahne: “Neden yarım?” diye sordu.
+- Son: “Büyüyünce tam olur” dedim. Sesim dedeme benziyordu.
+
+### 75. Barışan kardeşler, 2: Üçüncü kupa
+- Duygu: Tebessüm
+- Kupada: Hakem
+- İlahi: Nazar Eyle
+- Açılış: Abimle barıştık, ertesi gün yine tartıştık
+- Sahne: Konu çayın demiydi.
+- Sahne: O açık sever, ben koyu.
+- Sahne: Annem mutfaktan üçüncü kupayla geldi.
+- Sahne: Hiçbir şey demeden ikimize de su verdi.
+- Sahne: Üstündeki yazıyı gösterdi.
+- Son: Hakem kararını vermişti. İkimiz de haksızdık.
+
+### 76. Askıda çay, 2: Adamın kızı
+- Duygu: Umut
+- Kupada: Bir çay da benden
+- İlahi: Bir Damla Aşka Geldim
+- Açılış: Çay ocağına bir kız girdi, babasının borcunu sordu
+- Sahne: “Borcu yok” dedi çaycı, “alacağı var.”
+- Sahne: Defteri açtı, gösterdi.
+- Sahne: Yüzlerce çizgi vardı, her biri bir çay.
+- Sahne: Hepsi başkalarının içtiği çaylardı.
+- Sahne: Kız çantasından iki çay parası çıkardı.
+- Son: Çaycı deftere bir çizgi daha çekti.
+
+### 77. İhtiyar ve çocuk, 2: İlk maaş
+- Duygu: Sevinç
+- Kupada: Çaycı Yusuf
+- İlahi: Bu Yaralı Gönül Resule Hasret
+- Açılış: Avludaki banka yıllar sonra takım elbiseli biri oturdu
+- Sahne: Elinde eski, solmuş bir kupa vardı.
+- Sahne: İmam tanıdı: “Sen Yusuf musun?”
+- Sahne: “Bugün ilk maaşım” dedi.
+- Sahne: “Ona söz vermiştim, çay ısmarlayacaktım.”
+- Sahne: Bankta artık başka bir amca oturuyordu.
+- Son: Çayı ona verdi. “Size de olur” dedi.
+
+### 78. Yanlış numara, 2: Düğün
+- Duygu: Tebessüm
+- Kupada: Teyzemin oğlu
+- İlahi: Taleal Bedru
+- Açılış: Düğünümde “akraba” masasında bir yabancı oturuyordu
+- Sahne: Herkes birbirine sordu: “Kimin teyzesi?”
+- Sahne: Annem bana, babam anneme baktı.
+- Sahne: Yanına gittim, elini öptüm.
+- Sahne: “Yanlış numaradan” dedim, kahkaha koptu.
+- Sahne: O gülmedi, çantasından bir kutu çıkardı.
+- Son: “Yanlış değilmiş” dedi. “Tam yerine düşmüş.”
+
+## Türetilen hikâyeler, dördüncü tur: davranış var, sebebi sonda
+
+### 79. Ters duran kupa
+- Duygu: Hüzün
+- Kupada: Sensiz olmaz
+- İlahi: Yalan Dünya
+- Açılış: Bu kahvede bir kupa kırk yıldır ters duruyor
+- Sahne: Yeni gelen çırak düzeltti.
+- Sahne: Usta sessizce yine ters çevirdi.
+- Sahne: Çırak ertesi gün yine düzeltti.
+- Sahne: “Üç arkadaştık” dedi usta sonunda.
+- Sahne: “Biri gurbete gitti, dönünce çevirecek.”
+- Son: O akşam kapı açıldı. Yaşlı bir el kupaya uzandı.
+
+### 80. Işığı söndürmeyen bakkal
+- Duygu: Umut
+- Kupada: Açık
+- İlahi: Aldanma Gönül Aldanma
+- Açılış: Bakkal gece on ikide kapatıyor ama ışığı söndürmüyor
+- Sahne: Elektrik faturasına oğlu kızıyordu.
+- Sahne: “Baba, kimse gelmiyor ki” dedi.
+- Sahne: Bakkal camı gösterdi, sustu.
+- Sahne: Gece vardiyasından dönen bir kız geçti.
+- Sahne: Karanlık sokağın tek ışığı buydu.
+- Son: Oğlu ertesi gece ampulü daha parlağıyla değiştirdi.
+
+### 81. Hep kaybeden usta
+- Duygu: Tebessüm
+- Kupada: Yenildim yine
+- İlahi: Nazar Eyle
+- Açılış: Mahallenin tavla ustası bir tek kişiye yeniliyordu
+- Sahne: Herkes o adamı usta sandı.
+- Sahne: Adam her zaferinde çay ısmarlardı.
+- Sahne: Bir gün zarlara dikkat ettim.
+- Sahne: Usta bile bile yanlış oynuyordu.
+- Sahne: “Eşi gittiğinden beri” dedi, “tek burada gülüyor.”
+- Son: O gün ben de adama yenildim.
+
+### 82. İki kere alınan ekmek
+- Duygu: Huzur
+- Kupada: Afiyet olsun
+- İlahi: Kırklar Meclisi
+- Açılış: Annem her gün iki ekmek alır, bir tanesini unuturdu
+- Sahne: Hep aynı bankın üstünde kalırdı.
+- Sahne: “Yaşlandım artık” derdi.
+- Sahne: Ona bir liste yazdım, yine unuttu.
+- Sahne: Bir gün arkasından yürüdüm.
+- Sahne: Banka bir çocuk oturdu, ekmeği aldı.
+- Son: Listeyi yırttım. Annem hiçbir şeyi unutmuyordu.
+
+### 83. Köyün saati
+- Duygu: Sevinç
+- Kupada: Vakit tamam
+- İlahi: Selam Olsun Hamza’ya
+- Açılış: Köyün saati yıllardır beş dakika geri
+- Sahne: Tamirci çağırdılar, muhtar göndermedi.
+- Sahne: “Bozuk değil” dedi.
+- Sahne: Okul servisi tam saatinde kalkardı.
+- Sahne: Tepedeki evin çocuğu hep koşarak inerdi.
+- Sahne: O beş dakika onun yoluydu.
+- Son: O çocuk mezun oldu. Muhtar saati o gün düzeltti.
+
+### 84. Terzinin söküğü
+- Duygu: Huzur
+- Kupada: İlmek ilmek
+- İlahi: Canım Kurban Olsun Senin Yoluna
+- Açılış: Terzi, yeni ceketin astarını gizlice söküp yeniden dikti
+- Sahne: Sahibi görmedi, çırak gördü.
+- Sahne: “Sağlamdı usta, niye söktün?”
+- Sahne: Usta astarın içini gösterdi.
+- Sahne: Cebe küçücük bir not dikmişti.
+- Sahne: “Hayırlı işlerde giy.”
+- Son: Çırak o akşam kendi ceketinin içine baktı.
+
+### 85. Bir damla gözyaşı
+- Duygu: Hüzün
+- Kupada: Baba
+- İlahi: Taweel Al Shawq
+- Açılış: Babam bütün cenazelerde dimdik durdu, bir kapıda ağladı
+- Sahne: Dedem gitti, ağlamadı.
+- Sahne: “Baban çok güçlü” dediler.
+- Sahne: Aylar sonra bir okul kapısının önünde durdu.
+- Sahne: Dedem onu her gün o kapıda beklermiş.
+- Sahne: Direğe yaslandı, omuzları titredi.
+- Son: O gün ilk kez ben onu bekledim.
+
+### 86. Boş zarf
+- Duygu: Tebessüm
+- Kupada: Gönül zengini
+- İlahi: Sultanım
+- Açılış: Düğünde takı sandığından boş bir zarf çıktı
+- Sahne: Üstünde isim yoktu.
+- Sahne: “Unutmuş” dediler, güldüler.
+- Sahne: Gelin zarfı ışığa tuttu.
+- Sahne: İçine kurşun kalemle bir şey yazılmıştı.
+- Sahne: “Param yok. Her gece duam var.”
+- Son: Bütün takılar harcandı. O zarf hâlâ duruyor.
+
+### 87. Duvarın öbür yanı
+- Duygu: Sevinç
+- Kupada: Tık tık
+- İlahi: Bir Damla Aşka Geldim
+- Açılış: Yan komşu her sabah duvara iki kez vuruyor
+- Sahne: İlk hafta kızdım.
+- Sahne: İkinci hafta ben de vurdum.
+- Sahne: Ses kesildi, sonra yeniden geldi. Üç kez.
+- Sahne: Bir sabah ses gelmedi, kapısına koştum.
+- Sahne: “İyiyim” dedi, gülerek. “Sen merak et diye.”
+- Son: Artık duvar değil, sofra paylaşıyoruz.
+
+### 88. Kırmızı eldiven
+- Duygu: Huzur
+- Kupada: Üşüme
+- İlahi: Ne Kaldı
+- Açılış: Durakta her kış aynı kırmızı eldiven asılı duruyor
+- Sahne: Kimse sahibini bilmiyordu.
+- Sahne: Bir sabah ellerim donmuştu, taktım.
+- Sahne: İçinden bir kâğıt çıktı.
+- Sahne: “Isınınca geri as, başkası da üşür.”
+- Sahne: Bir hafta taktım, sonra astım.
+- Son: Yanına bir çift de ben ördüm.
+
+### 89. Secdede uyuyan çocuk
+- Duygu: Tebessüm
+- Kupada: Beş dakika daha
+- İlahi: Taleal Bedru
+- Açılış: Teravihin on ikinci rekâtında bir çocuk secdeden kalkmadı
+- Sahne: Babası göz ucuyla baktı.
+- Sahne: Yanındaki amca baktı.
+- Sahne: Namaz bitti, çocuk hâlâ secdedeydi.
+- Sahne: Eğildiler: Horul horul uyuyordu.
+- Sahne: Bir amca ceketini çıkarıp üstüne örttü.
+- Son: O gece cami biraz daha geç kapandı.
+
+### 90. Son sayfa
+- Duygu: Umut
+- Kupada: Bismillah
+- İlahi: Aşk Çek Gönlüm
+- Açılış: Kitapçı bu defteri hiç kimseye satmadı
+- Sahne: Vitrindeydi, fiyatı yoktu.
+- Sahne: İçinde yalnız bir cümle yazılıydı.
+- Sahne: Ağlayan bir genç girdi içeri.
+- Sahne: Kitapçı defteri eline verdi: “Senin sıran.”
+- Sahne: “Bu gece de geçti” yazıyordu ilk sayfada.
+- Son: Genç altına tarih attı. Bir yıl sonra geri getirdi.
+
+## Konuşulan hikâyeler, dördüncü tur
+
+### 91. Hafızlık icazeti
+- Duygu: Sevinç
+- Kupada: Hafızım benim
+- İlahi: Aşk Çek Gönlüm
+- Açılış: Annesi üç yıl boyunca aynı kapının dışında bekledi
+- Sahne: İçeride oğlu sayfa sayfa ezberliyordu.
+- Sahne: O dışarıda sessizce tekrar ediyordu.
+- Sahne: Bugün kapı ağlayarak açıldı.
+- Sahne: “Bitti anne” dedi çocuk.
+- Sahne: Annesi son sayfayı onunla birlikte okudu.
+- Son: Kupada “Hafızım benim” yazıyordu. Aslında evde iki hafız vardı.
+
+### 92. Oruç kahramanı
+- Duygu: Sevinç
+- Kupada: Oruç kahramanı
+- İlahi: Assubhu Bada
+- Açılış: Yedi yaşındaki kız her saat başı takvime bir çizgi attı
+- Sahne: Dedesi çizgileri uzaktan saydı.
+- Sahne: On dördüncüde başını masaya koydu.
+- Sahne: “Bozarsan kızmayız” dedi annesi.
+- Sahne: “Dedem saymış” dedi, “ayıp olur.”
+- Sahne: Ezan okundu, dede ayağa kalktı.
+- Son: Kupayı bir madalya gibi iki eliyle verdi.
+
+### 93. Yeni kardeş
+- Duygu: Sevinç
+- Kupada: Hoş geldin kardeşim
+- İlahi: Assalamu Alayka
+- Açılış: Daniel o gün camiye arkadaşını beklemek için girdi
+- Sahne: Aylarca dışarıda beklemişti.
+- Sahne: Yağmur yağdı, kapıdan içeri çağırdılar.
+- Sahne: Bir köşede sessizce dinledi.
+- Sahne: Haftalar sonra şehadet getirdi, sesi titredi.
+- Sahne: Arkasında tanımadığı kırk kişi ağlıyordu.
+- Son: Kupada adı yazıyordu. Artık bekleyen değil, beklenendi.
+
+### 94. Babanın sandalyesi
+- Duygu: Hüzün
+- Kupada: Babam
+- İlahi: Yalan Dünya
+- Açılış: Bayram sofrasında o sandalyeye kimse oturmadı
+- Sahne: Annem alışkanlıkla onun kupasını da koydu.
+- Sahne: Fark etti, elini çekemedi.
+- Sahne: Kimse “kaldır” demedi.
+- Sahne: Küçük kardeşim çayı doldurdu.
+- Sahne: Sofrada herkes ellerini açtı.
+- Son: Fatiha bitti. Çayın buharı hâlâ tütüyordu.
+
+### 95. Hastane odası
+- Duygu: Umut
+- Kupada: İlk çayımız
+- İlahi: Ya İlahi Senden Bir Dileğim Var
+- Açılış: Bütün gece annemin elini tuttum, parmağını saydım
+- Sahne: Serum damlıyordu, saat ilerlemiyordu.
+- Sahne: Bildiğim bütün duaları okudum.
+- Sahne: Bitince baştan başladım.
+- Sahne: Sabaha karşı eli elimi sıktı.
+- Sahne: Gözünü açtı, bana baktı.
+- Son: “Çay yok mu?” dedi. Hayatımın en güzel cümlesiydi.
+
+### 96. Kapı hep açıktı
+- Duygu: Umut
+- Kupada: Kapı hep açıktı
+- İlahi: Cürmüm ile Geldim Sana
+- Açılış: On yıl boyunca caminin karşı kaldırımından yürüdü
+- Sahne: Göz göze gelmek istemiyordu.
+- Sahne: Bir sabah ezanda adımı durdu.
+- Sahne: “Beni almazlar” diye düşündü.
+- Sahne: Kapıyı itti. Kilitli değildi.
+- Sahne: Müezzin ona baktı, bir şey sormadı.
+- Son: Yalnız biraz yana kaydı. Safta yer açtı.
+
+### 97. İlk müşteri
+- Duygu: Sevinç
+- Kupada: Bereket
+- İlahi: Rahmatun Lil’Alameen
+- Açılış: Yeni açılan dükkânın ilk müşterisi para ödemeden çıktı
+- Sahne: Yaşlı bir kadındı, cüzdanını unutmuştu.
+- Sahne: “Siftah sizden, dua bizden” dedi genç.
+- Sahne: Öğlene kadar kapı hiç açılmadı.
+- Sahne: Öğleden sonra bir kişi geldi, sonra beş.
+- Sahne: “Annem yolladı” diyordu biri, “teyzem” öbürü.
+- Son: Akşam kadın geri geldi. Bütün mahalle onun akrabasıymış.
+
+### 98. Kayıp yüzük
+- Duygu: Huzur
+- Kupada: Annem değil, annemden öte
+- İlahi: Allah İkinizi Bereketlendirsin
+- Açılış: Gelin, aile yadigârı yüzüğü kaybetti ve üç gün sustu
+- Sahne: Evin altını üstüne getirdi.
+- Sahne: Kaynanası elini cebinde sakladığını gördü.
+- Sahne: “Kızım, ne oldu?” dedi.
+- Sahne: Anlatırken sesi kesildi, ağladı.
+- Sahne: Kaynanası sarıldı: “Ben yüzük değil, kız almıştım.”
+- Son: Yüzük bulunmadı. Kimse bir daha aramadı.
+
+### 99. Yolda kalan hacı
+- Duygu: Huzur
+- Kupada: Yol arkadaşım
+- İlahi: Arafat Dağı
+- Açılış: Kamyoncu, gece yarısı yolda elinde bavulla bir ihtiyar gördü
+- Sahne: Otobüsü kaçırmış, evine yürüyordu.
+- Sahne: Kamyoncu yolunu iki saat uzattı.
+- Sahne: İhtiyar yol boyunca bir şey anlatmadı.
+- Sahne: İnerken avucuna bir tesbih bıraktı.
+- Sahne: “Medine’de ‘ilk iyilik edene’ diye almıştım.”
+- Son: Tesbih hâlâ aynada. Yol artık kısa geliyor.
+
+### 100. Caminin kedisi
+- Duygu: Tebessüm
+- Kupada: Bir kap su
+- İlahi: Taleal Bedru
+- Açılış: Sabah namazına en erken gelen iki kişiydi: çocuk ve kedi
+- Sahne: Çocuk kabı doldurur, kedi beklerdi.
+- Sahne: Sonra ikisi birden kapıya otururdu.
+- Sahne: Bir sabah çocuk uyuyakaldı.
+- Sahne: Pencerenin altında bir miyavlama duydu.
+- Sahne: Kedi onu almaya gelmişti.
+- Son: O gün camiye yine beraber gittiler.
+
+### 101. Son hatim
+- Duygu: Huzur
+- Kupada: Gözüm oldun
+- İlahi: Islandı Seccadem
+- Açılış: Dedemin gözleri görmez oldu, mushafı yine her gün açtı
+- Sahne: Sayfayı parmağıyla okşuyordu.
+- Sahne: Yanına oturdum, okumaya başladım.
+- Sahne: Yanlış okuduğumda hafifçe öksürürdü.
+- Sahne: Aylarca her akşam bir sayfa.
+- Sahne: Son sayfada ikimizin de sesi kısıldı.
+- Son: Duayı o etti. “Âmin”i ben dedim.
+
+### 102. Kız isteme
+- Duygu: Tebessüm
+- Kupada: İki isim
+- İlahi: Muhammed’in Düğünü Var Cennette
+- Açılış: Damat kız istemeye giderken çiçeği otobüste unuttu
+- Sahne: Elinde yalnız bir kutu kaldı.
+- Sahne: Salonda herkes kutuya baktı.
+- Sahne: Tuzlu kahveyi gülümseyerek içti.
+- Sahne: Kutuyu açtılar: iki kupa, iki isim.
+- Sahne: Baba kupaları evirdi çevirdi, ciddileşti.
+- Son: “Kızı vermesek kupalar boşa gidecek” dedi.
+
+## Tevhid ve dava
+
+### 103. Tek kelime
+- Duygu: Umut
+- Kupada: Ehad, Ehad
+- İlahi: Ağlama Sen Bilal
+- Açılış: Hamal her basamakta aynı kelimeyi fısıldıyordu
+- Sahne: Sırtındaki yük kendinden ağırdı.
+- Sahne: “Ne sayıyorsun?” diye güldüler.
+- Sahne: “Saymıyorum” dedi, “hatırlıyorum.”
+- Sahne: Bir basamak daha çıktı: “Ehad.”
+- Sahne: Bir gün gülen genç de yükün ucundan tuttu.
+- Son: Adını sordu. “Bilal” dedi hamal.
+
+### 104. Tek seccade
+- Duygu: Umut
+- Kupada: Vakit girdi
+- İlahi: Kime Ne
+- Açılış: Kocaman iş yerinde öğle arası bir tek o kayboluyordu
+- Sahne: Merak ettiler, takip ettiler.
+- Sahne: Depoda, kolilerin arasında namaz kılıyordu.
+- Sahne: Güldüler, o selam verip işine döndü.
+- Sahne: Ertesi hafta yanında bir kişi daha vardı.
+- Sahne: Yıllar geçti, kolileri taşıdılar.
+- Son: O depo artık mescit. Kapısında onun ilk seccadesi asılı.
+
+### 105. Emanet
+- Duygu: Hüzün
+- Kupada: Emanet bende
+- İlahi: Aldanma Gönül Aldanma
+- Açılış: Babam bana ev bırakmadı, daha ağırını bıraktı
+- Sahne: Eski bir mushaf, kenarları yıpranmış.
+- Sahne: “Dava bu” dedi, “gerisi teferruat.”
+- Sahne: O gün anlamadım, rafa kaldırdım.
+- Sahne: Zor bir gece açtım, altı çizili yerler vardı.
+- Sahne: Her birinin yanında bir tarih, bir dua.
+- Son: Oğlum “Bu ne baba?” dedi. “Emanet” dedim.
+
+### 106. Eğilmeyen
+- Duygu: Umut
+- Kupada: Yalnız O’na
+- İlahi: Hasbi Rabbi
+- Açılış: Muhasebeci terfi teklifini okudu ve masasını topladı
+- Sahne: Tek bir imza isteniyordu, yanlış bir rakama.
+- Sahne: “Herkes atıyor” dediler.
+- Sahne: “Ben tek bir yere hesap veriyorum” dedi.
+- Sahne: Aylarca iş aradı, kimseye anlatmadı.
+- Sahne: Bir gün eski patronu kapısını çaldı.
+- Son: “Güvenecek birini arıyorum” dedi.
+
+## Filistin, Gazze, Aksa
+
+Bu bölümün kuralları: acı gösterilmez, istismar edilmez; umut, onur ve dayanışma anlatılır. Temsilî hikâyelerdir, gerçek kişi ya da olay gibi sunulmaz. Altına satış cümlesi ve ürün çağrısı **hiç** konmaz. “Geliri bağışlanır” yalnız gerçekten yapılıyorsa ve belgesi varsa yazılır.
+
+### 107. Anahtar
+- Duygu: Umut
+- Kupada: Kudüs bekliyor
+- Fon: Duduk
+- Açılış: Gazzeli dede boynunda kapısı olmayan bir anahtar taşıyordu
+- Sahne: Torunu sordu: “Bu neyin anahtarı?”
+- Sahne: “Aksa’ya iki sokak ötedeki evimizin.”
+- Sahne: “Ev duruyor mu dede?”
+- Sahne: “Yol duruyor” dedi, “o yeter.”
+- Sahne: Anahtarı torununun avucuna koydu.
+- Son: “Bir gün orada namaz kılacağız. Kapıyı sen açarsın.”
+
+### 108. Okul çantası
+- Duygu: Umut
+- Kupada: Bugün ders var
+- Fon: Piyano
+- Açılış: Küçük kız her sabah çantasını hazırlıyor, ama okul yok
+- Sahne: Kitaplarının tozunu tek tek sildi.
+- Sahne: Saçını ördü, yakasını düzeltti.
+- Sahne: “Nereye?” diye sordu annesi.
+- Sahne: “Öğretmen gelirse geç kalmayayım.”
+- Sahne: Çadırın önüne oturdu, bekledi.
+- Son: Öğretmeni geldi. Arkasında on yedi çocuk daha vardı.
+
+### 109. Uzaktan dua
+- Duygu: Huzur
+- Kupada: Dualarımız Gazze’ye
+- Fon: Duduk ve yağmur
+- Açılış: İstanbul’da bir çocuk duasına tanımadığı bir isim ekledi
+- Sahne: Annesi her gece Gazze için dua ediyordu.
+- Sahne: Bir gece yanına küçük bir seccade serildi.
+- Sahne: “Allah’ım, Yusuf üşümesin” dedi çocuk.
+- Sahne: “Yusuf kim?” diye sordu annesi.
+- Sahne: “Bilmiyorum” dedi, “orada mutlaka bir Yusuf vardır.”
+- Son: O geceden beri her akşam bir isim daha ekliyorlar.
+
+### 110. Zeytin fidanı
+- Duygu: Umut
+- Kupada: Kökümüz burada
+- Fon: Duduk
+- Açılış: Seksen yaşında, meyvesini göremeyeceği bir ağaç dikti
+- Sahne: Bahçesinden geriye toprak kalmıştı.
+- Sahne: Elleriyle bir çukur açtı.
+- Sahne: “Bu yirmi yılda büyür” dedi komşusu.
+- Sahne: “Biliyorum” dedi, suyunu verdi.
+- Sahne: “Benimkini de dedem dikmişti.”
+- Son: Fidanın yanına küçük bir taş koydu: Torunumun gölgesi.
+
+### 111. Uçurtma
+- Duygu: Umut
+- Kupada: Gökyüzü hepimizin
+- Fon: Piyano
+- Açılış: Çadırların üstünde bir uçurtma yükseldi, herkes sustu
+- Sahne: Un çuvalından yapılmıştı.
+- Sahne: İpi sökülmüş bir kazaktandı.
+- Sahne: “Ne kadar yükselir?” dedi kardeşi.
+- Sahne: “Aksa’yı görene kadar” dedi abisi.
+- Sahne: İp bitti, herkes kendi ipini ekledi.
+- Son: O gün bütün mahalle tek bir ipi tuttu.
+
+### 112. Yarım ekmek
+- Duygu: Huzur
+- Kupada: Bölününce çoğalır
+- Fon: Duduk ve su sesi
+- Açılış: Aynı yarım ekmek o gün beş çadırı dolaştı
+- Sahne: İlk çadır “Komşu daha aç” dedi.
+- Sahne: İkinci çadır bir çocuğa yolladı.
+- Sahne: Çocuk yaşlı teyzeye götürdü.
+- Sahne: Teyze “Benden iyisine” dedi, uzattı.
+- Sahne: Ekmek akşam ilk çadıra geri döndü.
+- Son: Bu kez beş çadır birlikte oturdu.
+
+### 113. Duvardaki takvim
+- Duygu: Umut
+- Kupada: O gün gelecek
+- Fon: Duduk
+- Açılış: Dede takvimin bir gününü boş bırakmış, altına not düşmüş
+- Sahne: Torunu sordu: “Bugün ne olacak?”
+- Sahne: “Bilmiyorum hangi gün” dedi.
+- Sahne: Her sabah notu bir sonraki yaprağa taşıdı.
+- Sahne: Notta tek cümle yazıyordu.
+- Sahne: “Bugün Aksa’da sabah namazı.”
+- Son: Şimdi notu torunu taşıyor. Bir gün bile atlamadı.
+
+### 114. Fırıncı
+- Duygu: Huzur
+- Kupada: Bugün de pişti
+- Fon: Duduk ve su sesi
+- Açılış: Fırını kalmayan fırıncı yine de sabah dörtte uyandı
+- Sahne: Bir sac buldu, birkaç taş.
+- Sahne: Komşudan un, öbüründen su geldi.
+- Sahne: Koku sokağa yayıldı, çocuklar uyandı.
+- Sahne: “Kaça?” diye sordu biri.
+- Sahne: “Bugün para geçmiyor” dedi, güldü.
+- Son: Ertesi sabah dörtte dört kişi daha uyandı.
+
+### 115. Ezbere harita
+- Duygu: Umut
+- Kupada: Filistin
+- Fon: Piyano
+- Açılış: Öğretmen haritayı tersten astı, bir çocuk ayağa kalktı
+- Sahne: “Köyümüz orada değil” dedi.
+- Sahne: “Sen gördün mü köyünü?”
+- Sahne: “Hayır” dedi, “ninem anlattı.”
+- Sahne: Tahtaya geçti, gözünü kapattı.
+- Sahne: Nehri, tepeyi, kuyuyu çizdi.
+- Son: Sınıfta kimse haritaya bakmadı. Herkes onun çizdiğini kopyaladı.
+
+### 116. Mescid-i Aksa’da bir cuma
+- Duygu: Sevinç
+- Kupada: Kavuştuk
+- Fon: Duduk
+- Açılış: Kudüslü nine her cuma sabahı en erken yola çıkardı
+- Sahne: Yolu kısaydı ama uzun sürerdi.
+- Sahne: Bazen kapıdan geri dönerdi.
+- Sahne: “Yorulmadın mı?” diye sordular.
+- Sahne: “Ona gelmezsem yalnız kalır” dedi.
+- Sahne: Bu cuma kapıdan geçti, avluya oturdu.
+- Son: Taşa elini koydu: “Geldim” dedi, “ben geldim.”
+
+### 117. Tatlıcının sözü
+- Duygu: Tebessüm
+- Kupada: Tatlısı bizden
+- Fon: Piyano
+- Açılış: Gazzeli tatlıcı tarifini kimseye vermezdi, bir gün yazdı
+- Sahne: Kırk yıl “sırrım” demişti.
+- Sahne: Çocuklar çadırda tatlı istiyordu.
+- Sahne: Tarifi kocaman harflerle duvara yazdı.
+- Sahne: Şeker yoktu, hurma koydular.
+- Sahne: Çocuk tattı: “Bu daha güzel olmuş.”
+- Son: Tatlıcı tarifi düzeltti: “Şeker değil, hurma.”
+
+### 118. Bir şişe zeytinyağı
+- Duygu: Hüzün
+- Kupada: Toprağın kokusu
+- Fon: Duduk ve yağmur
+- Açılış: Kırk yıldır açılmayan bir şişe zeytinyağı saklıyordu
+- Sahne: Gurbette, dolabın en üst rafında.
+- Sahne: Köyünden çıkarken yanına alabildiği tek şeydi.
+- Sahne: Bayramlarda şişeyi yalnız elinde tutardı.
+- Sahne: Torunu doğduğunda kapağını açtı.
+- Sahne: Bebeğin avucuna bir damla sürdü.
+- Son: “Köyümüzle tanıştı” dedi.
+
+### 119. Radyodaki ses
+- Duygu: Sevinç
+- Kupada: Ben iyiyim
+- Fon: Piyano
+- Açılış: Bütün çadır küçük bir radyonun başında adını bekliyordu
+- Sahne: Yayında kısa mesajlar okunuyordu.
+- Sahne: “Ahmet iyi. Leyla iyi.”
+- Sahne: Anne her isimde nefesini tutuyordu.
+- Sahne: Program bitti, radyo sustu.
+- Sahne: Çadırın kapısı aralandı.
+- Son: Radyo söylememişti. Oğlu kendisi gelmişti.
+
+### 120. İki şehrin çocukları
+- Duygu: Huzur
+- Kupada: Kardeşim
+- Fon: Piyano
+- Açılış: Konyalı çocuk mektubunu yazdı, ama adres kısmı boş kaldı
+- Sahne: “Gazze’de bir çocuğa” yazdı sonunda.
+- Sahne: “Sen de gece karanlıktan korkuyor musun?”
+- Sahne: Aylar sonra bir mektup geldi.
+- Sahne: “Korkuyordum, ama senin mektubunu okudum.”
+- Sahne: İçine bir zeytin yaprağı konmuştu.
+- Son: Şimdi adresi biliyor: Kardeşime.
+
+### 121. Taş üstünde satranç
+- Duygu: Tebessüm
+- Kupada: Hamle sende
+- Fon: Duduk ve su sesi
+- Açılış: İki ihtiyar aynı satranç oyununu üç yıldır bitiremiyor
+- Sahne: Her taşınmada taşları ceplerine koydular.
+- Sahne: Yeni yerde aynı düzende dizdiler.
+- Sahne: “Kim kazanıyor?” dedi bir çocuk.
+- Sahne: “Daha bitmedi” dedi ikisi birden.
+- Sahne: Bir piyon kayboldu, yerine zeytin çekirdeği koydular.
+- Son: “Oyun Kudüs’te bitecek” dediler. “Çay da kazanandan.”
+
+### 122. Gece okulu
+- Duygu: Umut
+- Kupada: Işık sende
+- Fon: Duduk
+- Açılış: Elektrik yoktu, çocuklar yine de akşam dersine geldi
+- Sahne: Öğretmen tek bir mum yaktı.
+- Sahne: Mum bitti, kimse kalkmadı.
+- Sahne: Karanlıkta biri okumaya başladı.
+- Sahne: Kitabı görmüyordu, ezberindeydi.
+- Sahne: Öbürleri de ona katıldı.
+- Son: Öğretmen gülümsedi. “Işık gitmemiş” dedi.
+
+### 123. Secde yeri
+- Duygu: Umut
+- Kupada: Yerin hazır
+- Fon: Duduk
+- Açılış: İstanbul’da bir cami her cuma bir seccadeyi boş bırakıyor
+- Sahne: En ön safta, tam ortada.
+- Sahne: Yeni gelen biri oturmak istedi.
+- Sahne: “Orası dolu” dediler nazikçe.
+- Sahne: “Kimse yok ki?” dedi adam.
+- Sahne: “Aksa’ya gidemeyenlerin yeri” dedi imam.
+- Son: Adam geri çekildi. Yanına bir seccade daha serdi.
+
+## Filistin, Gazze, Aksa: ikinci tur
+
+Yukarıdaki kurallar burada da geçerlidir. Aramada konuşulan mektup arkadaşı 120’de, paylaşılan ekmeğin başka bir hâli 112’dedir.
+
+### 124. Aksa’da ilk namaz
+- Duygu: Sevinç
+- Kupada: Sonunda
+- Fon: Duduk
+- Açılış: Yaşlı kadın altmış yıl aynı duvar fotoğrafına bakarak dua etti
+- Sahne: Altın kubbe, solmuş bir çerçevede.
+- Sahne: “Bir kere göreyim” derdi.
+- Sahne: O sabah merdivenleri ağır ağır çıktı.
+- Sahne: Başını kaldırdı, çerçeve yoktu artık.
+- Sahne: Önünde kubbenin kendisi vardı.
+- Son: Secdeye kapandı. Uzun süre kalkmadı.
+
+### 125. Son ekmek
+- Duygu: Huzur
+- Kupada: Yetti bile
+- Fon: Duduk ve yağmur
+- Açılış: Anne son ekmeği dörde böldü, ama evde üç kişiydiler
+- Sahne: “Yanlış böldün anne” dedi kızı.
+- Sahne: Anne gülümsedi, kapıyı gösterdi.
+- Sahne: Komşunun çocuğu eşikte duruyordu.
+- Sahne: İstememişti, yalnız bakmıştı.
+- Sahne: Dördüncü parçayı kızı kendi uzattı.
+- Son: “Doğru bölmüşsün anne” dedi.
+
+### 126. Ezan susmaz
+- Duygu: Umut
+- Kupada: Ezan susmaz
+- Fon: Duduk
+- Açılış: Mahallenin minaresi yoktu artık, vakit yine de girdi
+- Sahne: Herkes alışkanlıkla başını kaldırdı.
+- Sahne: Ses gelmedi.
+- Sahne: Bir genç taşların üstüne çıktı.
+- Sahne: Elini kulağına götürdü, sesi çatladı.
+- Sahne: Bir kapı açıldı, sonra bir tane daha.
+- Son: O akşam cemaat her zamankinden kalabalıktı.
+
+### 127. Ninenin anahtarı
+- Duygu: Umut
+- Kupada: Dönüşün anahtarı
+- Fon: Piyano
+- Açılış: Ninem 1948’den beri bir anahtarı boynundan hiç çıkarmadı
+- Sahne: Uyurken bile avucunda tutardı.
+- Sahne: “Kilidi pas tutmuştur” dedim.
+- Sahne: “Tutsun” dedi, “ben tutmadım.”
+- Sahne: O gün ipini çözdü, boynuma bağladı.
+- Sahne: “Ağır” dedim. “Biliyorum” dedi.
+- Son: Şimdi ben de avucumda uyuyorum.
+
+### 128. Ramazan feneri
+- Duygu: Sevinç
+- Kupada: Hoş geldin Ramazan
+- Fon: Duduk ve su sesi
+- Açılış: Gazze’de o akşam elektrik yoktu, sokak yine de ışıl ışıldı
+- Sahne: Çocuklar günlerce teneke kutu topladı.
+- Sahne: Çiviyle yıldızlar deldiler.
+- Sahne: İçine birer küçük mum koydular.
+- Sahne: Hilal göründü, hepsi birden yandı.
+- Sahne: Duvarlara yıldızlar düştü.
+- Son: Bir çocuk bağırdı: “Ramazan bizi buldu!”
+
+## Okumak, ilim ve çocuk
+
+Sahibinin isteği: okumayı sevdiren, dinin küçük yaşta sevgiyle başladığını, öğrenmenin yaşı olmadığını ve ilmin topluma faydasını anlatan hikâyeler. Ton: zorlayan değil, özendiren. Çocuk korkutulmaz, utandırılmaz. Yanına konacak kaynaklı sözler `dini-icerik.json` içinde hazır: Alak 1, Zümer 9, Tâhâ 114, Kamer 17, Buhârî 5027, Tirmizî 2945.
+
+### 129. Altmış yaşında birinci sınıf
+- Duygu: Sevinç
+- Kupada: Öğrenmenin yaşı yok
+- İlahi: Al Eline Kalemi
+- Açılış: Sınıfın en ön sırasında altmış yaşında bir öğrenci oturuyordu
+- Sahne: Çocukken tarlaya gitmişti, okula değil.
+- Sahne: Torunu “Kopya çekme dede” dedi.
+- Sahne: Geceleri birlikte hece çalıştılar.
+- Sahne: Yıl sonunda kürsüye çağrıldı.
+- Sahne: Kâğıdı titredi, okudu: “Benim adım Hasan.”
+- Son: Bütün sınıf ayağa kalktı.
+
+### 130. İlk kelime
+- Duygu: Umut
+- Kupada: Oku
+- Kaynak: Alak sûresi, 1. ayet
+- İlahi: Hasbi Rabbi
+- Açılış: “Okuyup ne olacak?” dedi çocuk, dedesi mushafı açtı
+- Sahne: “İnen ilk kelimeyi bul” dedi.
+- Sahne: Çocuk parmağını gezdirdi, buldu.
+- Sahne: Sesli söyledi: “Oku.”
+- Sahne: “Yani bu bir ödev değil mi?” dedi.
+- Sahne: “Hayır” dedi dedesi, “bu bir davet.”
+- Son: O akşam kitabı çocuk istedi.
+
+### 131. Kütüphanedeki temizlikçi
+- Duygu: Sevinç
+- Kupada: Bir sayfa daha
+- İlahi: Ne Kaldı
+- Açılış: Kütüphanede bir kitabın ayracı her sabah ilerlemiş oluyordu
+- Sahne: Görevli merak etti, kimse ödünç almıyordu.
+- Sahne: Bir gece ışığı açık gördü.
+- Sahne: Temizlikçi kadın süpürgesine yaslanmış okuyordu.
+- Sahne: “Molamda” dedi, utandı.
+- Sahne: Ertesi gün masada adına bir kart vardı.
+- Son: Yıllar sonra o masada kendi kitabını imzaladı.
+
+### 132. Dükkândaki raf
+- Duygu: Huzur
+- Kupada: Çay var, kitap var
+- İlahi: Kime Ne
+- Açılış: Berber, kitap okuyan çocuktan para almıyordu
+- Sahne: Şartı tekti: Okuduğunu anlatacaksın.
+- Sahne: Çocuklar tıraş olurken hikâye anlattı.
+- Sahne: Bekleyen büyükler televizyonu kapattı.
+- Sahne: Raf doldu, komşu dükkân da raf koydu.
+- Sahne: Bir gün bir genç geldi: “Tıraş değil, teşekkür.”
+- Son: Çantasından çıkardığı kitapta adı yazıyordu.
+
+### 133. Babanın yalanı
+- Duygu: Hüzün
+- Kupada: Bana da oku
+- İlahi: Yalan Dünya
+- Açılış: Babam her gece “Gözlüğümü bulamadım, sen oku” derdi
+- Sahne: Ben okurdum, o dinlerdi.
+- Sahne: Yıllarca o gözlüğü aradım.
+- Sahne: Büyüdüm, bir form uzattım, imzaladı.
+- Sahne: Formu ters tutuyordu.
+- Sahne: Gözlük hiç yokmuş. Okuma bilmiyormuş.
+- Son: O gece kitabı yine ben okudum. Bu kez yavaş yavaş.
+
+### 134. Küçük seccade
+- Duygu: Tebessüm
+- Kupada: Minik cemaat
+- İlahi: Assubhu Bada
+- Açılış: Üç yaşındaki çocuk babasının sırtına secdede çıktı
+- Sahne: Babası acele etmedi, bekledi.
+- Sahne: Çocuk indi, yanına uzandı.
+- Sahne: Ertesi gün küçük bir havlu serdi.
+- Sahne: Ters yöne döndü, kimse düzeltmedi.
+- Sahne: “Ben de kıldım” dedi, gururla.
+- Son: Yıllar sonra babasına o imam oldu.
+
+### 135. Masal saati
+- Duygu: Huzur
+- Kupada: Bir varmış
+- İlahi: Hz. Fatıma Ninnisi
+- Açılış: Annem masalı hep en güzel yerinde keserdi
+- Sahne: “Gerisi kitapta” der, ışığı kapatırdı.
+- Sahne: Kızardım, uyuyamazdım.
+- Sahne: Bir gece yorganın altında fener yaktım.
+- Sahne: Gerisini kendim okudum.
+- Sahne: Kapının aralığında annem gülüyordu.
+- Son: Şimdi ben de en güzel yerinde kesiyorum.
+
+### 136. Soru defteri
+- Duygu: Umut
+- Kupada: Merak et
+- İlahi: The Beauty of Existence
+- Açılış: Küçük kız imama öyle bir soru sordu ki cami sustu
+- Sahne: “Yıldızlar neden düşmüyor?”
+- Sahne: Biri “Sorma öyle şey” diyecek oldu.
+- Sahne: İmam elini kaldırdı: “Güzel soru. Bilmiyorum.”
+- Sahne: “Öğren de bana da anlat” dedi.
+- Sahne: Kız o gün bir defter aldı, başına “Sorular” yazdı.
+- Son: Yıllar sonra aynı camide gökyüzünü anlattı.
+
+### 137. Köprü
+- Duygu: Sevinç
+- Kupada: İşe yarasın
+- İlahi: Selam Olsun Hamza’ya
+- Açılış: Köyün çocuğu okula giderken her gün dereye düşüyordu
+- Sahne: Üstü ıslak, defteri çamurluydu.
+- Sahne: Öğretmen kuru çorap saklardı ona.
+- Sahne: “Büyüyünce ne olacaksın?” dedi.
+- Sahne: Çocuk pencereden dereyi gösterdi.
+- Sahne: On beş yıl sonra dereye ölçü aletiyle geldi.
+- Son: Köprünün adını öğretmeni koydu: Kuru Çorap.
+
+### 138. Doktorun duası
+- Duygu: Huzur
+- Kupada: Önce bismillah
+- İlahi: Rahmatun Lil’Alameen
+- Açılış: Cerrah her ameliyattan önce aynı eski deftere bakıyordu
+- Sahne: Asistanlar formül sandı.
+- Sahne: Bir gün defter masada açık kaldı.
+- Sahne: İçinde çocuk yazısıyla bir satır vardı.
+- Sahne: “Okuyup insanları iyileştireceğim. Söz.”
+- Sahne: Altında annesinin imzası duruyordu.
+- Son: “Kontrol ediyorum” dedi, “sözümde miyim diye.”
+
+### 139. Yarım kalan okul
+- Duygu: Umut
+- Kupada: Kaldığım yerden
+- İlahi: Aşk Çek Gönlüm
+- Açılış: Kırk yaşında üç çocuk annesi, kızıyla aynı sınava girdi
+- Sahne: Gündüz yemek, gece test.
+- Sahne: Kızı uyurken onun kitabını alırdı.
+- Sahne: “Ayıp değil mi?” dedi bir komşu.
+- Sahne: “Yarım bırakmak ayıp” dedi.
+- Sahne: Sonuçlar aynı gün açıklandı.
+- Son: Evin duvarında iki diploma var. Aynı yıldan.
+
+### 140. Bir ayet, bir hafta
+- Duygu: Huzur
+- Kupada: Az ama her gün
+- İlahi: Sübhaneke Ya Allah
+- Açılış: Kaptan, yıllarca denizde tek bir sayfayı okudu
+- Sahne: Tayfalar güldü: “Hâlâ aynı sayfa mı?”
+- Sahne: “Okudum” dedi, “şimdi yaşamaya çalışıyorum.”
+- Sahne: O sayfada sabır geçiyordu.
+- Sahne: Fırtınada sesini hiç yükseltmedi.
+- Sahne: Tayfalar o gece sayfayı istedi.
+- Son: Sabah kaptan sayfayı çevirdi.
+
+### 141. Oyuncak yerine
+- Duygu: Tebessüm
+- Kupada: Kitap kurdu
+- İlahi: Nazar Eyle
+- Açılış: Çocuk doğum gününde kitap görünce yüzünü astı
+- Sahne: “Bu oynamıyor” dedi.
+- Sahne: Dedesi kitabı ters çevirip gemi yaptı.
+- Sahne: “Bu gemi nereye gider?” dedi.
+- Sahne: Çocuk ilk sayfayı açtı: Bir denizdi.
+- Sahne: Sabah kitap yastığının altından çıktı.
+- Son: Öbür hediyelerin pili bitti. O bitmedi.
+
+### 142. Gece lambası
+- Duygu: Umut
+- Kupada: Bir ışık yeter
+- İlahi: Ya İlahi Senden Bir Dileğim Var
+- Açılış: Çocuk her gece sokak lambasının altında ders çalışıyordu
+- Sahne: Evde elektrik kesikti.
+- Sahne: Karşı apartmandan biri onu izledi.
+- Sahne: Ertesi gece lambanın altında bir masa vardı.
+- Sahne: Sonraki gece bir sandalye, bir termos çay.
+- Sahne: Kimin koyduğunu hiç öğrenemedi.
+- Son: Şimdi her sınav döneminde o lambaya bir masa taşıyor.
+
+### 143. Sınıfın sessizi
+- Duygu: Sevinç
+- Kupada: Sesin güzel
+- İlahi: Bilal-i Habeşi
+- Açılış: Kekeme çocuk Kur’an kursuna yazılınca herkes sustu
+- Sahne: Kendi adını bile zor söylerdi.
+- Sahne: Hocası acele etmedi, bekledi.
+- Sahne: Harf harf, nefes nefes.
+- Sahne: Bir gün gözünü kapatıp okumaya başladı.
+- Sahne: Hiç takılmadı.
+- Son: Hocası ayağa kalktı. Çünkü ağladığını saklayamadı.
+
+### 144. İki öğretmen
+- Duygu: Huzur
+- Kupada: Kalp ve akıl
+- İlahi: Uçun Kuşlar Medine’ye
+- Açılış: Çocuk fen öğretmeniyle din öğretmenini kavga eder sandı
+- Sahne: İkisine de aynı soruyu sordu: “Yağmur nasıl yağar?”
+- Sahne: Biri bulutu, buharı çizdi.
+- Sahne: Öbürü “Kim için yağar, onu da düşün” dedi.
+- Sahne: Teneffüste ikisini çay içerken gördü.
+- Sahne: “Siz anlaşıyor musunuz?” dedi.
+- Son: “Aynı yağmuru anlatıyoruz” dediler.
+
+### 145. Unutulan şemsiye
+- Duygu: Tebessüm
+- Kupada: Dalgın okur
+- İlahi: Taleal Bedru
+- Açılış: Kitap okuyan adam durağı üç kez kaçırdı, dördüncüde indi
+- Sahne: Şoför onu artık tanıyordu.
+- Sahne: “Yine mi son durak amca?”
+- Sahne: “Bölüm bitmedi evladım.”
+- Sahne: Ertesi gün şoför de bir kitap aldı.
+- Sahne: Son durakta karşılıklı okudular.
+- Son: O hat artık beş dakika geç kalkıyor. Kimse şikâyet etmiyor.
+
+### 146. Çırağın kitabı
+- Duygu: Sevinç
+- Kupada: Usta olacağım
+- İlahi: Canım Kurban Olsun Senin Yoluna
+- Açılış: Tamirci ustası çırağını iş saatinde kitapla yakaladı
+- Sahne: Çırak kitabı yağlı elleriyle sakladı.
+- Sahne: Usta kapağına baktı: Motor bilgisi.
+- Sahne: Bir şey demedi, dükkânı erken kapattı.
+- Sahne: Ertesi gün tezgâhta bir raf vardı.
+- Sahne: Yanında temiz bir havlu: “Elini sil, oku.”
+- Son: Bugün o çırak, o havluyu kendi çırağına veriyor.
+
+### 147. Torunun ödevi
+- Duygu: Huzur
+- Kupada: Beraber okuduk
+- İlahi: Bir Damla Aşka Geldim
+- Açılış: Torun ödevini hep ninesine “yanlış” okurdu
+- Sahne: Ninesi düzeltirdi, sesi canlanırdı.
+- Sahne: Hafızası her gün biraz siliniyordu.
+- Sahne: Ama şiirleri unutmuyordu.
+- Sahne: Annesi sordu: “Bunları biliyorsun, neden yanlış okuyorsun?”
+- Sahne: “Düzeltirken ninem geri geliyor” dedi.
+- Son: O akşam bütün ev yanlış okudu.
+
+### 148. Fidan ve fidan
+- Duygu: Umut
+- Kupada: Küçükten başla
+- İlahi: Koy Bizi de Cennetine
+- Açılış: Bahçıvan eğri büyüyen ağaca bakıp torununu çağırdı
+- Sahne: “Bunu şimdi düzeltebilir misin?” dedi.
+- Sahne: Çocuk itti, ağaç kımıldamadı.
+- Sahne: Yanındaki fidanı gösterdi: “Ya bunu?”
+- Sahne: Çocuk iki parmağıyla doğrulttu.
+- Sahne: Dede fidana ince, yumuşak bir ip bağladı.
+- Son: “Sıkma” dedi. “Tutsun yeter.”
+
+### 149. Bir kelime
+- Duygu: Umut
+- Kupada: Bugün ne öğrendin?
+- İlahi: Ya Nabi Salam Alayka
+- Açılış: Sofrada kimse yemeğe başlamadan bir soru sorulurdu
+- Sahne: “Bugün ne öğrendin?”
+- Sahne: Küçükken bir kelime yeterdi.
+- Sahne: Bazen uydururdum, babam bilirdi.
+- Sahne: Evden ayrıldım, soru telefona taşındı.
+- Sahne: Bu akşam sofranın başında ben oturdum.
+- Son: Oğlum elini kaldırdı: “Baba, önce sen.”
+
+### 150. Bağışlanan kitaplar
+- Duygu: Sevinç
+- Kupada: Okundukça yaşar
+- İlahi: Sultanım
+- Açılış: Emekli öğretmen bütün kitaplarını sokağa çıkardı
+- Sahne: “Hastalandı herhalde” dediler.
+- Sahne: Her kitabın içine bir ad yazdı.
+- Sahne: Mahallenin çocuklarının adları.
+- Sahne: Tek şartı vardı: Bitince başkasına ver.
+- Sahne: Evi boşaldı, sokak doldu.
+- Son: Yıllar sonra kapısı çalındı. İlk kitap ona geri dönmüştü.
+
 ## Yapım sırası için notlar
 
+- Stüdyo listesinde olmayan ilahiler `DINI_ARASTIRMA.md` içindedir; eklenirse tempo ve nakaratı ölçülmelidir.
 - 28 ilahinin hepsi en az bir hikâyeye bağlı; çoğunda birden fazla hikâye var.
-- Hüzün başlığındakiler ile 49’un altına satış cümlesi yazılmaz.
+- Hüzün başlığındakiler, 49 ve 107–128’in altına satış cümlesi yazılmaz.
 - 67, dilden dile anlatılan bilinen bir kıssanın uyarlamasıdır; öbürleri kendi kurgumuzdur.
 - Akışta duygular dönüşümlü sıralanır: iki hüzünlü hikâye art arda gelmez.
-- Dükkân, tren garı, hastane koridoru ve sahil için yeni zemin görseli gerekir; öbürlerine mevcut fotoğraf zeminler yeter.
+- Dükkân, tren garı, hastane koridoru, sahil, sınıf ve kütüphane için yeni zemin görseli gerekir; öbürlerine mevcut fotoğraf zeminler yeter.

@@ -2,17 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 26 Aralık 2026: Dini şablonlar için 70 hikâye yazıldı
+## 26 Aralık 2026: Dini videolar için 150 hikâye, kısa sözler ve TikTok araştırması
 
-**Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan dokunaklı bir olay anlatmasını istedi.
+**Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan bir olay anlatmasını istedi. Yelpaze geniş olacak: hüzün, sevinç, tebessüm, tevhid ve dava, Filistin, okumak ve ilim. Neyin tuttuğuna TikTok ve Instagram'dan bakılacak.
 
-**Ne:** `docs/DINI_HIKAYELER.md`: 70 kısa hikâye (hüzün, umut, sevinç, tebessüm, huzur). Her birinde duygusu, kupadaki yazı, eşleşen ilahi, merak bırakan açılış, beş sahne ve kupada biten son var. 18'i sahibiyle konuşuldu, 52'si türetildi.
+**Ne:**
+- `docs/DINI_HIKAYELER.md`: 150 kısa hikâye. Her birinde duygu, kupadaki yazı, eşleşen ilahi ya da fon müziği, merak bırakan açılış, beş sahne ve son var.
+- `docs/DINI_ARASTIRMA.md`: tutan ve tutmayan kalıplar, süreler, stüdyo listesinde olmayan 13 ilahi, fon müzikleri, kıraat önerileri.
+- `docs/DINI_SOZLER.md`: 88 kısa söz ve öğüt.
 
-**Nasıl:** Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); ayet, hadis, şarkı sözü ve gerçek müşteri hikâyesi içermez.
+**Nasıl:** TikTok'un herkese açık on etiket sayfasında görünen videoların izlenme, paylaşma, kaydetme ve süreleri okundu. Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); hadis ve şarkı sözü yoktur, 130'daki tek ayet kelimesi kaynağıyla yazıldı. Filistin bölümünde acı gösterilmez, altına satış cümlesi konmaz.
 
-**Doğrulama:** Betikle bakıldı: açılışlar 70, sahneler 80 karakteri geçmiyor, bütün ilahi adları listedekiyle aynı, 28 ilahinin hepsi kullanılıyor.
+**Doğrulama:** Betikle bakıldı: numaralar sıralı, açılışlar 70, sahneler 80 karakteri geçmiyor, açılışlar tekrar etmiyor, ilahi adları listelerle aynı.
 
-**Açık:** Hikâyeler henüz şablona çevrilmedi. Dükkân, gar, hastane koridoru ve sahil zemini gerekiyor.
+**Açık:** Hiçbiri henüz şablona çevrilmedi; stüdyo kodu değişmedi. TikTok sayfaları rastgele örnek değildir, Instagram'da yalnız bir sayfaya bakıldı. Yeni ilahilerin tempo ve nakaratı ölçülmedi. Dükkân, gar, hastane koridoru, sahil, sınıf ve kütüphane zemini gerekiyor.
 
 ## 26 Aralık 2026: Yönetici video stüdyosuna 28 ilahi MP3 sesi eklendi
 
