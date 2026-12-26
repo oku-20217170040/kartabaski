@@ -82,7 +82,7 @@ body{margin:0;background:#0B1030}
 #ust{position:absolute;left:0;top:0;width:1080px;height:760px;background:linear-gradient(#070A20d9,#070A20b8 58%,#070A2000)}
 .yazi{position:absolute;left:90px;width:900px;top:230px;height:250px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:780;font-stretch:108%;font-size:70px;line-height:1.12;letter-spacing:-1px;text-wrap:balance;opacity:0;text-shadow:0 2px 6px rgba(5,6,20,.7),0 6px 34px rgba(5,6,20,.6)}
 .yazi.kisa{font-size:88px}.yazi b{color:#FFC51B;font-weight:inherit}
-#imza{position:absolute;left:0;width:1080px;top:1430px;text-align:center;color:#fff;font-weight:700;font-size:46px;font-stretch:78%;opacity:0;text-shadow:0 2px 14px rgba(5,6,20,.8)}
+#imza{position:absolute;left:0;width:1080px;top:1410px;text-align:center;color:#fff;font-weight:760;font-size:76px;font-stretch:84%;opacity:0;text-shadow:0 2px 14px rgba(5,6,20,.8)}
 </style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="${SON}" data-fps="30">
 <video id="film" src="film.mp4" muted playsinline data-start="0" data-duration="${SON}" data-track-index="0"></video>

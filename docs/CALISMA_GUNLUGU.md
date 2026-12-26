@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: İlk bölümün anlatımı heyecanlı sohbet diline çevrildi
+
+**Neden:** Sahibi sesin daha düzgün, konuşma dilinde ve heyecanlı olmasını, tonlamanın güçlenmesini istedi. Metin değişebilir, sahneler yeniden çizilmeyecek dedi.
+
+**Ne:**
+- Metin arkadaşa anlatır gibi yazıldı ("Bakın, bu kupanın sahibi yok!", "Peki kendine? Hiç kalmıyor!", "Hadi, cuma akşamına kadar yorumlara yazın!").
+- Ses Gemini TTS'nin hazır "Fenrir" sesi. Üç ses denendi, Neon konuşma dilinde buna 9, ötekilere 8 ve 6 verdi. Üç okumanın sahne sahne en iyisi birleştirildi.
+- Düzey cümle cümle değil kayıt kayıt eşitleniyor: heyecanlı cümle yüksek, dokunaklı cümle alçak kalıyor. `metin.json` satırına `db` eklenebiliyor.
+- Kapanıştaki site adresi büyütüldü.
+
+**Nasıl:** Okumalar Google AI Studio'nun konuşma sayfasında ücretsiz üretildi; metin Google'a gider, gizli bilgi yazılmaz. Google üretilen içerik üzerinde hak istemez ([şartlar](https://ai.google.dev/gemini-api/terms)). İndirilen WAV dosyalarının başlığında bayt hızı iki kat yazılı olduğu için kesimler kayıyordu; dosyalar önce ffmpeg ile yeniden yazılır. Görüntü kareleri aynı kaldı (`kurgu.mjs --ses`).
+
+**Doğrulama:** Video 1080 × 1920, 49,1 saniye, 28 MB, −17,4 LUFS; siyah kare ve bir saniyeden uzun sessizlik yok. On iki karede yazı ve sahne eşleşmesi gözle denetlendi. Neon ses karışımını dinledi: paylaşımı engelleyen kusur yok (konuşma dili 8, heyecan 7, tonlama 7, his 8). Ardından iki sert nefes kesildi ve bir cümle 3,5 dB yükseltildi; bu son hâl Neon'a yeniden dinletilmedi.
+
+**Açık:** Paylaşılmadı, dal birleştirilmedi. Sesi sahibi dinleyecek.
+
 ## 26 Aralık 2026: İlk bölüme hisli erkek ses, elleri ölçen denetim
 
 **Neden:** Sahibi sesi aşırı monoton buldu, erkek ses ve yorum için bir son gün istedi; tepsi sahnesinde elin eşyaya gömüldüğünü gösterdi. Neon son sürümde aynı kusuru kutu, bardak ve kupa tutuşlarında da buldu.
