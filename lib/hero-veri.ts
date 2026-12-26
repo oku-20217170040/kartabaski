@@ -1,7 +1,6 @@
 import 'server-only';
 
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from './products-server';
+import { getCachedProducts } from './products-cache';
 import { getStandardTiers } from './indirim-ayar';
 import { heroKupalar } from './hero-kupalar';
 import { getSoldOut } from './stok-sunucu';
@@ -9,7 +8,7 @@ import { kisMevsimi } from './kis-satiri';
 import { getActive, getPriceMax, getPriceMin } from './product-utils';
 
 /** Önbellekteki ürünler (`products` etiketi). */
-export const getProducts = unstable_cache(() => getProductsServer(), ['products'], { tags: ['products'], revalidate: 3600 });
+export const getProducts = getCachedProducts;
 
 /** Açılış ekranının verisi (ana sayfa ve önizleme ortak). */
 export async function loadHeroData() {

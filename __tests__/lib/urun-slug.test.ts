@@ -27,7 +27,7 @@ jest.mock('@/lib/firebase-admin', () => {
 });
 
 import { updateProduct } from '@/lib/products-admin';
-import { getProductBySlugServer } from '@/lib/products-server';
+import { readProductBySlug } from '@/lib/products-server';
 
 const product = (slug: string, active: boolean) => ({
   title: 'Tabaklı Fincan', slug, active, category: 'Kahve Fincanı', priceMin: 300, priceMax: 300, images: [],
@@ -57,14 +57,14 @@ describe('updateProduct', () => {
   });
 });
 
-describe('getProductBySlugServer', () => {
+describe('readProductBySlug', () => {
   it('aynı slug iki üründeyse aktif olanı verir', async () => {
-    expect((await getProductBySlugServer('tabakli'))?.id).toBe('b-asil');
+    expect((await readProductBySlug('tabakli'))?.id).toBe('b-asil');
   });
 
   it('aktif olan yoksa ilk kaydı, hiç yoksa null döner', async () => {
     store.set('b-asil', product('tabakli', false));
-    expect((await getProductBySlugServer('tabakli'))?.id).toBe('a-kopya');
-    expect(await getProductBySlugServer('yok')).toBeNull();
+    expect((await readProductBySlug('tabakli'))?.id).toBe('a-kopya');
+    expect(await readProductBySlug('yok')).toBeNull();
   });
 });
