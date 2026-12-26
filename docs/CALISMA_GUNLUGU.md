@@ -16,7 +16,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** Jest (106 paket / 1158 test) ve değişen dosyalarda ESLint geçti; 28/28 MP3 dosyasının varlığı ve `nakarat < sure` koşulu testle doğrulandı.
 
-**Açık:** `docker-compose.yml` değiştiği için canlıya alma elle (`git archive` + `docker compose up -d --build`) yapılır. Canlı panelde ve gerçek telefonda çalma/indirme henüz denenmedi.
+**Açık:** Canlı panelde giriş yapılarak ve gerçek telefonda çalma/indirme henüz denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına birleştirildi ve Oracle sunucusunda elle derlenip canlıya alındı (`~/kartabaski/data/ilahi-ses` altında 28 MP3, 247 MB). Konteyner sağlıklı; ana sayfa 200, `/admin/video` 307, `/api/admin/ilahi-ses/kabede-hacilar` oturumsuz 401 veriyor; konteyner içinden 28 MP3 okunabiliyor. Geri dönüş imajı: `onceki-20261226-025449`.
 
 ## 26 Aralık 2026: İlahilere nakarat dakikası
 
