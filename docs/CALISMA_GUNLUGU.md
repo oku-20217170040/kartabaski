@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: Dini şablonlar için 50 hikâye yazıldı
+
+**Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan dokunaklı bir olay anlatmasını istedi.
+
+**Ne:** `docs/DINI_HIKAYELER.md`: 50 kısa hikâye. Her birinde kupadaki yazı, eşleşen ilahi, merak bırakan açılış, beş sahne ve kupada biten son var. 13'ü sahibiyle konuşuldu, 37'si türetildi.
+
+**Nasıl:** Metinler kendi kurgumuzdur; ayet, hadis, şarkı sözü ve gerçek müşteri hikâyesi içermez.
+
+**Doğrulama:** Betikle bakıldı: açılışlar 70, sahneler 80 karakteri geçmiyor, bütün ilahi adları listedekiyle aynı, 28 ilahinin hepsi kullanılıyor.
+
+**Açık:** Hikâyeler henüz şablona çevrilmedi. Dükkân, gar, hastane koridoru ve sahil zemini gerekiyor.
+
 ## 26 Aralık 2026: Yönetici video stüdyosuna 28 ilahi MP3 sesi eklendi
 
 **Neden:** Sahibi, elindeki 28 ilahi ses/video kaydının yönetici panelindeki video stüdyosunda ilgili ilahi taslaklarına yerleştirilmesini istedi (MP3 olanlar olduğu gibi, olmayanlar MP3'e dönüştürülerek).
