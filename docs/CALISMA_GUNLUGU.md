@@ -2,13 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
-## 26 Aralık 2026: Dini şablonlar için 50 hikâye yazıldı
+## 26 Aralık 2026: Dini şablonlar için 70 hikâye yazıldı
 
 **Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan dokunaklı bir olay anlatmasını istedi.
 
-**Ne:** `docs/DINI_HIKAYELER.md`: 50 kısa hikâye. Her birinde kupadaki yazı, eşleşen ilahi, merak bırakan açılış, beş sahne ve kupada biten son var. 13'ü sahibiyle konuşuldu, 37'si türetildi.
+**Ne:** `docs/DINI_HIKAYELER.md`: 70 kısa hikâye (hüzün, umut, sevinç, tebessüm, huzur). Her birinde duygusu, kupadaki yazı, eşleşen ilahi, merak bırakan açılış, beş sahne ve kupada biten son var. 18'i sahibiyle konuşuldu, 52'si türetildi.
 
-**Nasıl:** Metinler kendi kurgumuzdur; ayet, hadis, şarkı sözü ve gerçek müşteri hikâyesi içermez.
+**Nasıl:** Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); ayet, hadis, şarkı sözü ve gerçek müşteri hikâyesi içermez.
 
 **Doğrulama:** Betikle bakıldı: açılışlar 70, sahneler 80 karakteri geçmiyor, bütün ilahi adları listedekiyle aynı, 28 ilahinin hepsi kullanılıyor.
 

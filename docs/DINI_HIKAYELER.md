@@ -1,7 +1,7 @@
 # Dini video hikâyeleri
 
 Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve metin aşaması, henüz şablona çevrilmedi.**
-1–8 ve 33–37 sahibiyle konuşulup beğenildi; öbürleri aynı çizgide türetildi, henüz onaylanmadı.
+1–8, 33–37 ve 51–55 sahibiyle konuşulup beğenildi; öbürleri aynı çizgide türetildi, henüz onaylanmadı.
 
 ## Bir hikâye nasıl kurulur
 
@@ -12,9 +12,18 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Hikâyeler kurgudur; gerçek müşteri hikâyesi gibi sunulmaz. Ayet, hadis ya da şarkı sözü içermez.
 - Açılış en çok 70, sahne yazısı en çok 80 karakterdir.
 
+## Duyguya göre
+
+- **Hüzün** (9): 5, 9, 13, 18, 23, 24, 31, 34, 51
+- **Umut** (14): 1, 6, 14, 15, 25, 27, 33, 38, 39, 45, 47, 49, 50, 53
+- **Sevinç** (15): 2, 8, 26, 28, 32, 35, 37, 42, 52, 55, 60, 61, 66, 69, 70
+- **Tebessüm** (15): 7, 12, 20, 22, 29, 36, 44, 48, 56, 57, 58, 59, 62, 63, 65
+- **Huzur** (17): 3, 4, 10, 11, 16, 17, 19, 21, 30, 40, 41, 43, 46, 54, 64, 67, 68
+
 ## Konuşulan hikâyeler
 
 ### 1. Gurbetteki evlat
+- Duygu: Umut
 - Kupada: Anneciğim
 - İlahi: Ya İlahi Senden Bir Dileğim Var
 - Açılış: Bu bayram da gelemiyorum anne
@@ -26,6 +35,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O gün çayını iki eliyle tuttu.
 
 ### 2. Hacı babaanne
+- Duygu: Sevinç
 - Kupada: Hacı Babaannem
 - İlahi: Uçun Kuşlar Medine’ye
 - Açılış: Babaannem kırk yıl bu yolculuk için para biriktirdi
@@ -37,6 +47,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Çayı sıcaktı. Üstünde yeni adı yazıyordu.
 
 ### 3. Sahur sofrası
+- Duygu: Huzur
 - Kupada: Sahur arkadaşım
 - İlahi: Islandı Seccadem
 - Açılış: Babam beni sahura hep aynı cümleyle kaldırırdı
@@ -48,6 +59,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Kupa aynı kupa. Kaldıran artık benim.
 
 ### 4. Düğün
+- Duygu: Huzur
 - Kupada: Allah ikinizi bereketlendirsin
 - İlahi: Allah İkinizi Bereketlendirsin
 - Açılış: Yeni evde ilk sabah, dolapta yalnız iki kupa vardı
@@ -59,6 +71,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Onlar hâlâ o iki kupadan içiyor.
 
 ### 5. Cuma sabahı
+- Duygu: Hüzün
 - Kupada: Dedemin kupası
 - İlahi: Bilal-i Habeşi
 - Açılış: Dedemin kupasına kimse çay koymaz
@@ -70,6 +83,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Sonra kendime yarım bardak çay doldurdum.
 
 ### 6. Asker yolu
+- Duygu: Umut
 - Kupada: Oğlum
 - İlahi: İnşallah Geleceğim
 - Açılış: Annem her sabah masaya bir kupa fazla koyuyor
@@ -81,6 +95,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O kupadan ilk kez buhar çıktı.
 
 ### 7. İlk namaz
+- Duygu: Tebessüm
 - Kupada: Allah’ın küçük kulu
 - İlahi: Hasbi Rabbi
 - Açılış: Kızım bu akşam seccadesini benimkinin yanına serdi
@@ -92,6 +107,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Sabah kupasını görünce cevabı okudu.
 
 ### 8. Kandil gecesi
+- Duygu: Sevinç
 - Kupada: Aynı dua, iki şehir
 - İlahi: Sübhaneke Ya Allah
 - Açılış: İki kardeş, iki şehir, aynı saatte aynı kupa
@@ -105,6 +121,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Türetilen hikâyeler: aile
 
 ### 9. Annemin tarifi
+- Duygu: Hüzün
 - Kupada: Annemin el yazısı
 - İlahi: Koy Bizi de Cennetine
 - Açılış: Bu yazıyı okuyabilen tek kişi bendim
@@ -116,6 +133,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Yazısı kupamda. Göz kararı, onun gibi.
 
 ### 10. Babamın listesi
+- Duygu: Huzur
 - Kupada: Babamın duası
 - İlahi: Cürmüm ile Geldim Sana
 - Açılış: Babamın cüzdanından katlanmış bir kâğıt çıktı
@@ -127,6 +145,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O liste artık bizim kupamızda.
 
 ### 11. Barışan kardeşler
+- Duygu: Huzur
 - Kupada: Kapım açık
 - İlahi: Assalamu Alayka
 - Açılış: Abimle üç yıldır konuşmuyorduk
@@ -138,6 +157,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Masada iki kupa vardı. Biri hep benimmiş.
 
 ### 12. Dayanamayan dede
+- Duygu: Tebessüm
 - Kupada: Torunumun ilk orucu
 - İlahi: Muhammed’in Düğünü Var Cennette
 - Açılış: Altı yaşındaki torun oruç tuttu, dede dayanamadı
@@ -149,6 +169,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: İlk suyunu kendi adı yazan kupadan içti.
 
 ### 13. İkinci anne
+- Duygu: Hüzün
 - Kupada: Bana annelik edene
 - İlahi: Ya Nabi Salam Alayka
 - Açılış: Ona hiç “anne” diyemedim
@@ -160,6 +181,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Üstündeki kelimeyi okudu, ağladı.
 
 ### 14. Boş oda
+- Duygu: Umut
 - Kupada: Yolun açık olsun
 - İlahi: Neredesin
 - Açılış: Oğlum üniversiteye gitti, odasının ışığı yanıyor
@@ -171,6 +193,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Masada kupa, yanında tek kelime: “Âmin.”
 
 ### 15. Yeni doğan
+- Duygu: Umut
 - Kupada: Hoş geldin
 - İlahi: Hz. Fatıma Ninnisi
 - Açılış: Yedi yıl boyunca bir çekmeceyi hiç açmadılar
@@ -182,6 +205,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: İki kupa, bir patik. Ev artık üç kişi.
 
 ### 16. Ninemin gözlüğü
+- Duygu: Huzur
 - Kupada: Oku bakalım
 - İlahi: Al Eline Kalemi
 - Açılış: Ninem yetmiş yaşında okuma yazma öğrendi
@@ -195,6 +219,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Türetilen hikâyeler: iyilik ve komşuluk
 
 ### 17. Askıda çay
+- Duygu: Huzur
 - Kupada: Bir çay da benden
 - İlahi: Rahmatun Lil’Alameen
 - Açılış: Çay ocağında bir kupa hep dolu, sahibi yok
@@ -206,6 +231,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Kupa hiç boş kalmadı.
 
 ### 18. Üst kattaki ışık
+- Duygu: Hüzün
 - Kupada: Komşum
 - İlahi: Kime Ne
 - Açılış: Üst kattaki teyzenin ışığı bu sahur yanmadı
@@ -217,6 +243,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Artık sahurda iki kat, tek sofra.
 
 ### 19. Sokağın kedisi
+- Duygu: Huzur
 - Kupada: Bir kap su
 - İlahi: The Beauty of Existence
 - Açılış: Caminin kedisini kim besliyor, kimse bilmiyordu
@@ -228,6 +255,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O hafta kabı bütün mahalle doldurdu.
 
 ### 20. Kuryenin iftarı
+- Duygu: Tebessüm
 - Kupada: Yolda olana
 - İlahi: Assubhu Bada
 - Açılış: İftara iki dakika kala zili çalan kuryeydi
@@ -239,6 +267,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “Annemi hatırladım” dedi, kupayı uzatırken.
 
 ### 21. Unutulan borç
+- Duygu: Huzur
 - Kupada: Helal olsun
 - İlahi: Deli Deli Oldum
 - Açılış: Bakkal o gün veresiye defterini sobaya attı
@@ -250,6 +279,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Herkes bir şey aldı. Kimse para üstü istemedi.
 
 ### 22. Öğretmenin çekmecesi
+- Duygu: Tebessüm
 - Kupada: Öğretmenim
 - İlahi: Al Eline Kalemi
 - Açılış: Öğretmenimiz her gün iki simit alırdı
@@ -263,6 +293,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Türetilen hikâyeler: özlem ve sabır
 
 ### 23. Silinmeyen ses
+- Duygu: Hüzün
 - Kupada: Vardın mı kızım?
 - İlahi: Ey Sevgili
 - Açılış: Babamın son sesli mesajı altı saniye
@@ -274,6 +305,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Vardım baba. Dua ediyorum.
 
 ### 24. Yarım kalan örgü
+- Duygu: Hüzün
 - Kupada: İlmek ilmek
 - İlahi: Vurgunum
 - Açılış: Annemin örgüsü şişte yarım kaldı
@@ -285,6 +317,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Çocuk giydi. Çayımızı içip ona baktık.
 
 ### 25. Hastane koridoru
+- Duygu: Umut
 - Kupada: Şifa niyetine
 - İlahi: Islandı Seccadem
 - Açılış: Hastane koridorunda iki yabancı aynı duayı ediyordu
@@ -296,6 +329,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Her yıl aynı gün, aynı çayı içiyorlar.
 
 ### 26. Tek kişilik iftar
+- Duygu: Sevinç
 - Kupada: Hoş geldin
 - İlahi: Neredesin
 - Açılış: İftarını her akşam televizyonla açan amca
@@ -307,6 +341,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O akşam televizyon hiç açılmadı.
 
 ### 27. Kapanan kapı
+- Duygu: Umut
 - Kupada: Vardır bir hayır
 - İlahi: Hasbi Rabbi
 - Açılış: O trene yetişseydim onunla tanışmayacaktım
@@ -318,6 +353,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: On yıldır o numaranın işindeyim.
 
 ### 28. Medine’den bir avuç hurma
+- Duygu: Sevinç
 - Kupada: Gidemeyenlere
 - İlahi: Qalbi Fil Madinah
 - Açılış: Umre parasını kime verdiğini kimseye söylemedi
@@ -331,6 +367,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Türetilen hikâyeler: Ramazan ve bayram
 
 ### 29. Son davulcu
+- Duygu: Tebessüm
 - Kupada: Sahur vakti
 - İlahi: 571’de Bir Güneş Doğdu
 - Açılış: Mahallenin davulcusu bu yıl son kez çıktı
@@ -342,6 +379,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Biri aşağıya çay indirdi. Kupada adı vardı.
 
 ### 30. Bayramlık ayakkabı
+- Duygu: Huzur
 - Kupada: Bayramın mübarek olsun
 - İlahi: Assalamu Alayka
 - Açılış: Bayramlık ayakkabısını giymeyen çocuk
@@ -353,6 +391,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Babası hiçbir şey demedi, saçını okşadı.
 
 ### 31. Huzurevinde bayram
+- Duygu: Hüzün
 - Kupada: Bizim teyze
 - İlahi: Ağlama Sen Bilal
 - Açılış: Bayram sabahı süslenip kapıya oturan teyze
@@ -364,6 +403,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “Geldiler” dedi hemşireye.
 
 ### 32. Kâbe’nin fotoğrafı
+- Duygu: Sevinç
 - Kupada: Bir gün inşallah
 - İlahi: Kâbe’de Hacılar
 - Açılış: Dükkânın duvarında otuz yıldır aynı fotoğraf asılı
@@ -377,6 +417,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Konuşulan hikâyeler, ikinci tur
 
 ### 33. Bilal’in sesi
+- Duygu: Umut
 - Kupada: Bilal’im
 - İlahi: Ağlama Sen Bilal
 - Açılış: Köyün müezzini bir sabah minareye çıkamadı
@@ -388,6 +429,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Ertesi gün çocuğa bir kupa verdi. Adını o koymuştu.
 
 ### 34. Annemin seccadesi
+- Duygu: Hüzün
 - Kupada: Annem
 - İlahi: Islandı Seccadem
 - Açılış: Annemin seccadesini bir yıl boyunca açamadım
@@ -399,6 +441,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Kupası da yanımdaydı. Yalnız değildim.
 
 ### 35. Kâbe’yi ilk görüş
+- Duygu: Sevinç
 - Kupada: Nihayet kavuştuk
 - İlahi: Kâbe’de Hacılar
 - Açılış: “Başını kaldırma, ben sana söyleyeceğim” dedi karısına
@@ -410,6 +453,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Ne diyeceklerini unuttular. Yalnız ağladılar.
 
 ### 36. Dedesinin adı
+- Duygu: Tebessüm
 - Kupada: İki Mehmet
 - İlahi: Hz. Fatıma Ninnisi
 - Açılış: Bebeğin adını son ana kadar dededen sakladılar
@@ -421,6 +465,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “Yanlış yazmışsınız” dedi. Sonra anladı.
 
 ### 37. İhtiyar ve çocuk
+- Duygu: Sevinç
 - Kupada: Çaycı Yusuf
 - İlahi: Rahmatun Lil’Alameen
 - Açılış: Caminin avlusunda her sabah tek başına oturan amca
@@ -434,6 +479,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 ## Türetilen hikâyeler, ikinci tur
 
 ### 38. Arafat’ta tutulan söz
+- Duygu: Umut
 - Kupada: Duamdasın
 - İlahi: Arafat Dağı
 - Açılış: Hacca giderken cebinde yetmiş üç isim vardı
@@ -445,6 +491,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “Seni ikinci sırada” dedi. Herkese aynısını.
 
 ### 39. Eczanedeki fiş
+- Duygu: Umut
 - Kupada: Hakkını helal et
 - İlahi: Cürmüm ile Geldim Sana
 - Açılış: Yirmi yıl sonra bir eczaneye borcunu ödemeye geldi
@@ -456,6 +503,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Üstünde o günün tarihi vardı: “Ödendi.”
 
 ### 40. Dilsiz dua
+- Duygu: Huzur
 - Kupada: Duyan duyar
 - İlahi: Sübhaneke Ya Allah
 - Açılış: Konuşamayan çocuk camide en öne oturdu
@@ -467,6 +515,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O gün camideki en gür ses buydu.
 
 ### 41. İki tabak helva
+- Duygu: Huzur
 - Kupada: Bizim kapı
 - İlahi: Koy Bizi de Cennetine
 - Açılış: Taşındığımız gün karşı kapı yüzümüze kapandı
@@ -478,6 +527,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O akşam karşı kapı bize açıldı.
 
 ### 42. Servis şoförü
+- Duygu: Sevinç
 - Kupada: Sağ salim
 - İlahi: Assubhu Bada
 - Açılış: Servisçi amca her sabah kontağı geç çevirirdi
@@ -489,6 +539,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Bu kez kontağı onlar geç çevirdi.
 
 ### 43. Nişan yüzüğü
+- Duygu: Huzur
 - Kupada: Nasipse
 - İlahi: Vurgunum
 - Açılış: Yüzüğü bozdurdu, nişanlısına söyleyemedi
@@ -500,6 +551,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: İlaç parası o yüzden tam çıkmıştı.
 
 ### 44. Gece nöbeti
+- Duygu: Tebessüm
 - Kupada: Nöbetçi melek
 - İlahi: The Beauty of Existence
 - Açılış: Hemşirenin çayı her gece soğurdu
@@ -511,6 +563,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “Çayını iç diye basmadım kızım.”
 
 ### 45. Köprüdeki adam
+- Duygu: Umut
 - Kupada: Yarın da gel
 - İlahi: Neredesin
 - Açılış: Sahilde simitçi ona her gün aynı cümleyi söylüyordu
@@ -522,6 +575,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: “İşe girdim usta. Yarın da geleceğim.”
 
 ### 46. Kitap arasındaki gül
+- Duygu: Huzur
 - Kupada: Gül kokusu
 - İlahi: Ey Sevgili
 - Açılış: Dedemin kitabından kurumuş bir gül düştü
@@ -533,6 +587,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Geçen ay oraya bir gül de ben götürdüm.
 
 ### 47. Kayıp tesbih
+- Duygu: Umut
 - Kupada: Doksan dokuz
 - İlahi: Hasbi Rabbi
 - Açılış: Ninemin tesbihinden bir tane eksikti
@@ -544,6 +599,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Avucuna koydum. “Biliyordum” dedi.
 
 ### 48. Mahalle takımı
+- Duygu: Tebessüm
 - Kupada: Ezan molası
 - İlahi: Kime Ne
 - Açılış: Maçın son dakikası, skor berabere, ezan okundu
@@ -555,6 +611,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: O günden beri iki takım tek takım.
 
 ### 49. Depremden kalan kupa
+- Duygu: Umut
 - Kupada: Buradayız
 - İlahi: Ya İlahi Senden Bir Dileğim Var
 - Açılış: Evden geriye kulpu kırık bir kupa kaldı
@@ -566,6 +623,7 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Son: Misafir sorunca anne yalnızca gülümserdi.
 
 ### 50. Bir sonraki sahibi
+- Duygu: Umut
 - Kupada: Dua ile
 - İlahi: İnşallah Geleceğim
 - Açılış: İkinci el paltonun cebinden bir not çıktı
@@ -576,9 +634,254 @@ Video stüdyosunun dini şablonları için hikâye defteri. Durum: **fikir ve me
 - Sahne: Notu cebine geri koydu.
 - Son: Altına bir satır ekledi: “Üşümedim, sağ ol.”
 
+## Konuşulan hikâyeler, üçüncü tur
+
+### 51. Dededen mektup
+- Duygu: Hüzün
+- Kupada: Torunuma
+- İlahi: Cürmüm ile Geldim Sana
+- Açılış: Dedem gideli on yıl oldu, bugün bana mektubu geldi
+- Sahne: Annem saklamış, “Vakti gelince” demiş.
+- Sahne: Kutuda bir kupa, içinde katlı bir kâğıt.
+- Sahne: “Bunu okuyorsan büyümüşsündür.”
+- Sahne: “Ben göremedim ama duasını ettim.”
+- Sahne: Tarihe baktım: Doğduğum gün yazmış.
+- Son: Kupada onun el yazısı var. Artık benimle.
+
+### 52. El öpme sırası
+- Duygu: Sevinç
+- Kupada: Her torunun kendi adı
+- İlahi: Muhammed’in Düğünü Var Cennette
+- Açılış: Dedenin elini öpmek için on bir torun sıraya girdi
+- Sahne: En küçük en öne geçti, itiraz eden olmadı.
+- Sahne: Herkes harçlık bekliyordu.
+- Sahne: Dede masanın örtüsünü kaldırdı.
+- Sahne: On bir kupa, on bir isim.
+- Sahne: Biri saydı: “Dede, burada on iki tane var!”
+- Son: On ikinci, yolda olan bebeğinmiş.
+
+### 53. Yurda dönüş
+- Duygu: Umut
+- Kupada: Her çocuğun kendi adı
+- İlahi: Ya Nabi Salam Alayka
+- Açılış: Büyüdüğü yurdun kapısını bu kez dışarıdan çaldı
+- Sahne: Elinde kocaman bir koli vardı.
+- Sahne: Küçükken her eşyası ortaktı.
+- Sahne: Bardağın bile sahibi yoktu.
+- Sahne: Çocuklar koliyi açtı, adlarını aradı.
+- Sahne: “Bu gerçekten benim mi?” dedi biri.
+- Son: “Senin” dedi. Kendi çocukluğuna der gibi.
+
+### 54. Gecenin üçü
+- Duygu: Huzur
+- Kupada: Duaların bizi korur anne
+- İlahi: The Beauty of Existence
+- Açılış: Gece üçte mutfağın ışığı neden hep yanıyordu?
+- Sahne: Küçükken su içmeye kalkardım.
+- Sahne: Annemi hep seccadede bulurdum.
+- Sahne: “Uyuyamadım” derdi.
+- Sahne: Yıllarca uykusuz sandım.
+- Sahne: Bir gece kapıda durdum, adımı duydum.
+- Son: Meğer biz uyuyalım diye uyanıkmış.
+
+### 55. Bir sofra, altı kapı
+- Duygu: Sevinç
+- Kupada: Bereket paylaştıkça artar
+- İlahi: Rahmatun Lil’Alameen
+- Açılış: Kurban Bayramı’nda apartmana tek sofra kuruldu
+- Sahne: Birinci kat masayı indirdi.
+- Sahne: İkinci kat sandalyeleri.
+- Sahne: Üçüncü kat “Biz yeni taşındık” dedi, çekindi.
+- Sahne: Onları almaya bütün apartman çıktı.
+- Sahne: Tencere küçüktü, herkese yetti.
+- Son: Akşam kimse kimin kupası hangisi bilmiyordu.
+
+## Türetilen hikâyeler, üçüncü tur: sevinç, tebessüm, huzur
+
+### 56. En kısa oruç
+- Duygu: Tebessüm
+- Kupada: Yarım gün kahramanı
+- İlahi: Assubhu Bada
+- Açılış: Dört yaşında oruç tuttu: sabah dokuzdan dokuzu on geçeye
+- Sahne: Bütün mahalleye haber verdi.
+- Sahne: Bakkal tebrik etti, komşu alkışladı.
+- Sahne: Sonra bir bisküvi gördü.
+- Sahne: “Bu sayılmaz” dedi, “küçük bisküvi.”
+- Sahne: Akşam ezanda en çok o heyecanlandı.
+- Son: İftarı da beş kere yaptı.
+
+### 57. Yanlış numara
+- Duygu: Tebessüm
+- Kupada: Hayırlı cumalar oğlum
+- İlahi: Assalamu Alayka
+- Açılış: Tanımadığım bir teyze her cuma bana mesaj atıyor
+- Sahne: “Hayırlı cumalar oğlum, yemek yedin mi?”
+- Sahne: Yanlış numara diyecektim, kıyamadım.
+- Sahne: “Yedim teyzem” yazdım.
+- Sahne: İki yıl her cuma yazıştık.
+- Sahne: Sonunda sordu: “Sen kimin oğlusun?”
+- Son: Şimdi bayramlarda elini öpmeye gidiyorum.
+
+### 58. Ninenin videosu
+- Duygu: Tebessüm
+- Kupada: Alo, duyuyor musunuz?
+- İlahi: Kime Ne
+- Açılış: Ninem ilk kez görüntülü arama yaptı, tavanı izledik
+- Sahne: On dakika avizeyle konuştuk.
+- Sahne: Sonra kulağını gördük.
+- Sahne: “Beni görüyor musunuz?” dedi.
+- Sahne: “Görüyoruz nine, çok güzelsin” dedik.
+- Sahne: Sevindi, duasını avizeye etti.
+- Son: Hepimiz avizeye “âmin” dedik.
+
+### 59. Saklanan börek
+- Duygu: Tebessüm
+- Kupada: Bana da ayırın
+- İlahi: Deli Deli Oldum
+- Açılış: İftar böreğinden bir dilim eksik, dört kişi şüpheli
+- Sahne: Abim: “Ben oruçluyum.”
+- Sahne: Babam: “Ben de.”
+- Sahne: Ben: “Vallahi ben de.”
+- Sahne: Kimse dedeme bakmaya cesaret edemedi.
+- Sahne: Ezan okundu, annem tabağı getirdi.
+- Son: Dilimi komşuya ayırmış. Hepimiz utandık.
+
+### 60. İlk maaş
+- Duygu: Sevinç
+- Kupada: İlk maaşımdan
+- İlahi: Koy Bizi de Cennetine
+- Açılış: İlk maaşımla anneme bir şey alacaktım, izin vermedi
+- Sahne: “Kendine harca” dedi.
+- Sahne: “Param var” dedi, yoktu.
+- Sahne: Gizlice alıp dolaba koydum.
+- Sahne: Sabah mutfaktan bir ses geldi.
+- Sahne: Telefonla halama anlatıyordu.
+- Son: “Oğlum almış” dedi. On kere söyledi.
+
+### 61. Sıla yolu
+- Duygu: Sevinç
+- Kupada: Eve az kaldı
+- İlahi: İnşallah Geleceğim
+- Açılış: Üç bin kilometre yol, bagajda bir tek şey sağlam kaldı
+- Sahne: Çocuklar her saat sordu: “Geldik mi?”
+- Sahne: Valizler ezildi, çikolatalar eridi.
+- Sahne: Köyün girişinde camlar açıldı.
+- Sahne: Dede yolun ortasında duruyordu.
+- Sahne: Sabahtan beri oradaymış.
+- Son: Kupasını sağ salim verdik. Yola bakmadan içti.
+
+### 62. Camideki kahkaha
+- Duygu: Tebessüm
+- Kupada: Yine gel
+- İlahi: Bilal-i Habeşi
+- Açılış: Teravihte bir çocuk kahkaha attı, herkes dönüp baktı
+- Sahne: Annesi kıpkırmızı oldu.
+- Sahne: Namaz bitti, imam ayağa kalktı.
+- Sahne: Herkes kızacak sandı.
+- Sahne: “Bu ses olmazsa” dedi, “burası susar.”
+- Sahne: Çocuğa cebinden şeker çıkardı.
+- Son: Ertesi akşam ön saf çocuk doluydu.
+
+### 63. İki heceli sürpriz
+- Duygu: Tebessüm
+- Kupada: Ba-ba
+- İlahi: Vurgunum
+- Açılış: Bebeğin ilk kelimesi için evde yarış vardı
+- Sahne: Anne aylarca “anne” dedi.
+- Sahne: Baba gizlice “baba” diye fısıldadı.
+- Sahne: Nine araya “dede”yi sıkıştırdı.
+- Sahne: O gün herkes sustu, bebek ağzını açtı.
+- Sahne: “Âmin” dedi.
+- Son: Nine her gece duayı başında okurmuş.
+
+### 64. Çınar altı
+- Duygu: Huzur
+- Kupada: Acele yok
+- İlahi: Sübhaneke Ya Allah
+- Açılış: Bütün gün koştum, beni bir çınar durdurdu
+- Sahne: Telefon çaldı, açmadım.
+- Sahne: Ezan başladı, şadırvan aktı.
+- Sahne: Yanıma bir güvercin kondu.
+- Sahne: Beş dakika hiçbir şey yapmadım.
+- Sahne: Dünya da durmadı, ben de eksilmedim.
+- Son: Çayım bitti. İçim hafifledi.
+
+### 65. Kırk yıllık çift
+- Duygu: Tebessüm
+- Kupada: Elin elimde
+- İlahi: Allah İkinizi Bereketlendirsin
+- Açılış: Kırk yıldır aynı evdeler, hâlâ kavga ettikleri tek konu var
+- Sahne: Çayı kim koyacak?
+- Sahne: “Sen otur, ben koyarım.”
+- Sahne: “Sen yoruldun, ben koyarım.”
+- Sahne: Her sabah ikisi de kalkıyor.
+- Sahne: Mutfakta karşılaşıp gülüyorlar.
+- Son: Çay hep iki kişilik demleniyor.
+
+### 66. Hafızlık töreni
+- Duygu: Sevinç
+- Kupada: Hafızım
+- İlahi: 571’de Bir Güneş Doğdu
+- Açılış: Son sayfada takıldı, salon sustu
+- Sahne: Üç yıl her sabah aynı saatte kalktı.
+- Sahne: Arkadaşları oynarken o tekrar etti.
+- Sahne: Şimdi bir kelime gelmiyordu.
+- Sahne: Arka sırada dedesi dudaklarını oynattı.
+- Sahne: Göz göze geldiler. Kelime geldi.
+- Son: Dedesi de aynı yerde takılırmış.
+
+### 67. Yağmur duası
+- Duygu: Huzur
+- Kupada: Şemsiyeni al
+- İlahi: Ya İlahi Senden Bir Dileğim Var
+- Açılış: Bütün köy yağmur duasına çıktı, tek çocuk şemsiye aldı
+- Sahne: Gökyüzü masmaviydi.
+- Sahne: Büyükler çocuğa güldü.
+- Sahne: “Ne yapacaksın onu?” dediler.
+- Sahne: “Yağmur istemeye gelmedik mi?” dedi.
+- Sahne: Kimse cevap veremedi.
+- Son: O gün herkes duasını yeniden etti.
+
+### 68. Kapı komşusu fırın
+- Duygu: Huzur
+- Kupada: Sıcak sıcak
+- İlahi: Kâbe’de Hacılar
+- Açılış: Fırıncı her Ramazan bir pideyi eğri yapardı
+- Sahne: “Bu satılmaz” derdi, “al, sen götür.”
+- Sahne: Hep aynı çocuğa denk gelirdi.
+- Sahne: Çocuk yıllarca şanslı olduğunu sandı.
+- Sahne: Büyüdü, fırında işe başladı.
+- Sahne: Hamuru eline aldı, eğri yapmayı sordu.
+- Son: “Kimin aç olduğuna bakacaksın” dedi usta.
+
+### 69. Medine’den arayan
+- Duygu: Sevinç
+- Kupada: Selamın ulaştı
+- İlahi: Qalbi Fil Madinah
+- Açılış: Gece yarısı telefon çaldı: “Susma, dinle” dedi
+- Sahne: Arayan, askerlik arkadaşımdı.
+- Sahne: Yirmi yıldır görüşmemiştik.
+- Sahne: Arkadan bir ezan sesi geliyordu.
+- Sahne: “Buradayım” dedi, “aklıma sen geldin.”
+- Sahne: Konuşamadım, telefonu göğe tuttum.
+- Son: Sabah iki kupa çıkardım. Biri onu bekliyor.
+
+### 70. Bayram harçlığı
+- Duygu: Sevinç
+- Kupada: Zenginim
+- İlahi: Uçun Kuşlar Medine’ye
+- Açılış: Bayram harçlığını sayan çocuk birden ayağa kalktı
+- Sahne: Bütün yıl bisiklet için biriktirdi.
+- Sahne: Tam yetmişti, son bayram harçlığıyla.
+- Sahne: Pencereden arkadaşını gördü.
+- Sahne: Ayakkabısının önü açıktı.
+- Sahne: Akşam eve parasız ama koşarak geldi.
+- Son: Sokakta ikisi de aynı topun peşindeydi.
+
 ## Yapım sırası için notlar
 
-- 28 ilahinin hepsi en az bir hikâyeye bağlı; bazılarında iki hikâye var.
-- 13, 23, 24, 31, 34 ve 49 en ağır olanlardır; altlarına satış cümlesi yazılmaz.
-- 12, 36, 38 ve 48 gülümseten hikâyelerdir; ağır olanların arasına serpiştirilir.
+- 28 ilahinin hepsi en az bir hikâyeye bağlı; çoğunda birden fazla hikâye var.
+- Hüzün başlığındakiler ile 49’un altına satış cümlesi yazılmaz.
+- 67, dilden dile anlatılan bilinen bir kıssanın uyarlamasıdır; öbürleri kendi kurgumuzdur.
+- Akışta duygular dönüşümlü sıralanır: iki hüzünlü hikâye art arda gelmez.
 - Dükkân, tren garı, hastane koridoru ve sahil için yeni zemin görseli gerekir; öbürlerine mevcut fotoğraf zeminler yeter.
