@@ -92,18 +92,18 @@ def plan_c():
     kutu('cizgi', (1.2, 0.004, 0.009), (0, -y - 0.044, ez - 0.31), koyu, 0)
     p = bos('tut')
     kupa(p)
-    e, yer = kavra('el', math.radians(48), kol='#2C3A8C')
+    e = Kavrayan('el', math.radians(34), p, kol='#2C3A8C')
     kam = Kamera(44, 1.8)
 
     def kos(t):
         # El kupayı kutunun ağzında bırakır; kupa kâğıtların üstüne düşüp hafifçe yaylanır.
-        ez_, b = 2.45 - 1.05 * ara(t, -0.4, 1.05), ara(t, 1.15, 2.2)
+        ez_ = 2.55 - 0.75 * ara(t, -0.4, 1.0)
         d = max(0, t - 1.12)
         z = max(0.43, ez_ - 9.5 * d * d)
         if z == 0.43:
-            z += 0.07 * abs(math.sin((d - 0.32) * 11)) * math.exp(-(d - 0.32) * 7)
+            z += 0.07 * abs(math.sin((d - 0.38) * 11)) * math.exp(-(d - 0.38) * 7)
         p.location, p.rotation_euler = (0, 0, z), (math.radians(-4 * ara(t, 1.12, 1.45)), 0, 0)
-        tut(e, yer[0] + 2.6 * b, yer[1] - 0.3 * b * b, ez_ + yer[2] + 0.5 * b * b, math.radians(48), EGIM)
+        e.koy(Matrix.Translation((0, 0, ez_)), ara(t, 0.95, 1.15), 0.7 * ara(t, 1.12, 1.5), 4.5 * ara(t, 1.3, 2.2), 1.5 * ara(t, 0.95, 1.6))
         k = ara(t, 1.7, 3.6)
         kam.kur((0.5 - 0.5 * k, -8.2 + 1.9 * k, 5.0 - 3.6 * k), (0, -0.2 * k, 1.45 - 0.62 * k), (0, -0.5 - 0.5 * k, 1.5 - 0.98 * k), t=t)
     return kos
@@ -165,23 +165,28 @@ def plan_d():
     b1, b2 = buhar((-2.7, 0.4, 0.5), bm, 16, 1.5, 3), buhar((2.7, 0.4, 0.5), bm, 16, 1.5, 9)
     tp = bos('tabak-tut')
     tabak(por, tp)
-    e = el('el', *KENAR, kol='#6F8052')
+    # Tabağı kenarından tutar: parmaklar altta, başparmak üstte (`ara-tabak`).
+    e = el('el', [(16, -12, 0), (18, -14, 0), (20, -18, 2), (18, -12, -2)], (24, 62, 44), karsi=True, kol='#6F8052')
     p = bos('tut')
     kupa(p)
-    e2, yer = kavra('el2', math.radians(30), kol='#6F8052')
+    e2 = Kavrayan('el2', math.radians(30), p, z=0.58, egim=math.radians(-2), kol='#6F8052')
     kam = Kamera(36, 1.8)
 
     def kos(t):
         # 1. hamle: tabak iner. 2. hamle: kupa tabağın yanına konur.
-        g, c = ara(t, -0.5, 2.3), ara(t, 2.6, 3.6)
-        tp.location = (0.9 * (1 - g), 1.05 - 3.4 * (1 - g), 0.9 * (1 - g))
-        tp.rotation_euler = (0, 0, 0)
-        x, y, z = tp.location
-        tut(e, x + 1.24 + 0.9 * c, y - 0.72 - 7.5 * c, z + 0.20 + 1.0 * c, math.radians(24), math.radians(-15))
-        g2, c2 = ara(t, 4.1, 5.5), ara(t, 5.8, 6.7)
+        g, c = ara(t, -0.5, 2.3), ara(t, 2.25, 3.1)
+        # Tabak uzak kenarından masaya değer; el çekilince eli tarafı da iner. Parmaklar masaya girmez.
+        f = math.radians(34)
+        d = Vector((math.sin(f), -math.cos(f), 0))
+        def yatir(aci):
+            return Matrix.Translation(d * -0.7) @ Matrix.Rotation(aci, 4, d.cross(Vector((0, 0, 1)))) @ Matrix.Translation(d * 0.7)
+        yer0 = Matrix.Translation((0.9 * (1 - g), 1.05 - 3.4 * (1 - g), 0.9 * (1 - g)))
+        aci = math.radians(12)
+        tp.matrix_basis = yer0 @ yatir(aci * (1 - ara(t, 2.55, 2.75)))
+        e.matrix_basis = Matrix.Translation((0, 0, 2.4 * max(0, c - 0.5))) @ yer0 @ yatir(aci) @ Matrix.Translation(d * 7 * c ** 1.3) @ Matrix.Rotation(f, 4, 'Z') @ Matrix.Translation((0, -1.615, -0.18)) @ Matrix.Rotation(math.pi, 4, 'Y')
+        g2 = ara(t, 4.1, 5.5)
         p.location = (0.05 + 1.6 * (1 - g2), 1.05 - 8.6 * (1 - g2), 0.056 + 1.3 * (1 - g2))
-        x, y, z = p.location
-        tut(e2, x + yer[0] + 4.6 * c2, y + yer[1] - 1.6 * c2 * c2, z + yer[2] + 1.7 * c2, math.radians(30), EGIM)
+        e2.koy(p.matrix_basis, ara(t, 5.6, 5.85), 0.6 * ara(t, 5.8, 6.2), 6 * ara(t, 6.0, 7.0), 1.3 * ara(t, 5.55, 6.5))
         b1(t), b2(t + 3)
         k = ara(t, -1, 8.5)
         kam.kur((-0.9 + 0.9 * k, -9.6 + 2.0 * k, 5.2 - 1.6 * k), (0, 1.2, 1.35), (0, 1.0, 0.4), t=t)
@@ -239,16 +244,16 @@ def plan_e():
     p = bos('tut')
     kupa(p)
     bh = buhar((0.75, 0, 0.9), buhar_mat(), 26, 1.7, 5)
-    e, yer = kavra('el', math.radians(34), kol='#39457F')
+    e = Kavrayan('el', math.radians(34), p, kol='#39457F')
     kam = Kamera(38, 1.5)
 
     def kos(t):
-        g = ara(t, 1.6, 3.0)
+        g = ara(t, 1.4, 2.6)
         k = ara(t, 3.5, 5.4)
         p.location = (0.75 - 0.35 * k, -1.5 * k, 1.35 * k)
         p.rotation_euler = (math.radians(-6 * k), 0, 0)
         x, y, z = p.location
-        tut(e, x + yer[0] + 3.4 * (1 - g), y + yer[1] - 0.8 * (1 - g) ** 2, z + yer[2] + 0.3 * (1 - g) ** 2, math.radians(34), EGIM)
+        e.koy(p.matrix_basis, 1 - ara(t, 2.85, 3.15), 0.6 * (1 - ara(t, 2.4, 2.9)), 5 * (1 - g), 0.25 * (1 - g))
         bh(t, 1.0, (x, y, z + 0.9))
         m = ara(t, -1, 7.4)
         kam.kur((-1.5 + 1.7 * m, -9.4 + 1.2 * m, 3.7 - 0.7 * m), (0.2, 0.3, 1.45 + 0.35 * k), (x, y - 0.4, z + 0.5), t=t)
@@ -280,52 +285,56 @@ def plan_f():
     ts = bos('tepsi')
     ce = mat('tepsi', '#D9DDE0', 0.24, metal=1)
     torna('t', [(0.001, 0.02), (1.95, 0.02), (2.1, 0.06), (2.22, 0.2), (2.26, 0.2), (2.14, 0.02), (2.0, -0.03), (0.001, -0.03)], ce, 128, ts)
-    cay_, cam_, tb = mat('cay', '#8A1503', 0.08, 0.4), mat('cam', '#FFFFFF', 0.03, cam=0.0), mat('btabak', '#F6F2EA', 0.2, 0.6)
+    cay_, cam_ = mat('cay', '#8A1503', 0.08, 0.4), mat('cam', '#FFFFFF', 0.03, cam=0.0)
     bsdf(cam_).inputs['Alpha'].default_value = 0.10
     cam_.surface_render_method = 'BLENDED'
-    yer = [(-1.2, 0.35), (-0.5, 1.15), (0.55, 1.15), (1.2, 0.3), (-0.75, -0.85), (0.8, -0.85)]
-    bl = [bardak(ts, (x, y, 0.03), cay_, cam_, tb) for x, y in yer]
+    yer = [(-1.18, 0.62), (1.18, 0.62), (-0.85, -0.85), (0.85, -0.85), (0, 1.3)]
+    bl = [bardak(ts, (x, y, -0.02), cay_, cam_) for x, y in yer]
     bh = buhar((0, 0.2, 0.9), buhar_mat(), 24, 1.6, 7)
-    s, z_ = el('sag', *KENAR, kol='#5D4636', ten='#B97A56'), el('sol', *KENAR, kol='#5D4636', yon=-1, ten='#B97A56')
-    alan_el = [el('al0', *KAVRA, kol='#35606A'), el('al1', *KAVRA, kol='#A9502F', yon=-1), el('al2', *KAVRA, kol='#4B4F8F')]
+    # Tutuşlar `ara-tepsi` ve `ara-bardak` ile hesaplandı: parmaklar yüzeyde durur, içine girmez.
+    s, z_ = (el(ad, [(12, -10, 2), (14, -12, 2), (14, -12, 2), (14, -12, 2)], (14, 64, 34), karsi=True, kol='#5D4636', ten='#B97A56', yon=y) for ad, y in (('sag', 1), ('sol', -1)))
+    alan_el = [el(ad, [(64, 20, 52), (66, 22, 58), (54, 26, 50), (34, 8, 48)], (10, 2, 66), karsi=True, kol=k, yon=y) for ad, k, y in (('al0', '#35606A', 1), ('al1', '#A9502F', -1))]
+    ayna = Matrix.Diagonal((-1, 1, 1, 1))
+
+    def koy(e, m, y):
+        e.matrix_basis = m if y > 0 else ayna @ m
     p = bos('tut')
     kupa(p)
-    ke, kyer = kavra('kupa-el', math.radians(62), kol='#C9B79A')
+    ke = Kavrayan('kupa-el', math.radians(34), p, z=0.58, egim=math.radians(-2), kol='#C9B79A')
     kam = Kamera(34, 2.0)
-    # Kim hangi bardağı ne zaman alır: (bardak, el, an, yön)
-    al = [(3, 0, 1.5, 1), (0, 1, 2.15, -1), (2, 0, 2.95, 1), (4, 1, 3.45, -1), (5, 2, 4.2, 1), (1, 1, 4.65, -1)]
+    # Kim hangi bardağı ne zaman alır: (bardak, an, yön, kolun açısı)
+    al = [(1, 1.5, 1, 96), (0, 2.2, -1, 96), (3, 2.95, 1, 28), (2, 3.6, -1, 28), (4, 4.3, 1, 112)]
 
     def kos(t):
         ts.location = (0.05 * math.sin(t * 2.1), 0, 0.05 * math.sin(t * 4.2))
         ts.rotation_euler = (0.012 * math.sin(t * 2.1 + 1), 0.014 * math.sin(t * 2.1), 0)
         tx, ty, tz = ts.location
-        tut(s, tx + 2.36, ty - 1.35, tz + 0.06, math.radians(16), math.radians(12))
-        s.scale = (1, 1, 1)
-        tut(z_, tx - 2.36, ty - 1.35, tz + 0.06, math.radians(-16), math.radians(12))
-        z_.rotation_euler = (Matrix.Rotation(math.radians(-16), 3, 'Z') @ Matrix.Rotation(math.radians(12), 3, 'X') @ Matrix.Rotation(math.radians(-90), 3, 'Y')).to_euler()
+        for e, y in ((s, 1), (z_, -1)):
+            w = Matrix.Rotation(math.radians(70), 4, 'Z') @ Matrix.Translation((0, -2.61, -0.195)) @ Matrix.Rotation(math.pi, 4, 'Y')
+            koy(e, ts.matrix_basis @ (w if y > 0 else ayna @ w), 1)
         for e in alan_el:
             e.location = (0, 60, 0)
-        for b, k, an, yon in al:
+        for b, an, yon, aci in al:
             x, y = yer[b]
-            g = ara(t, an, an + 0.6)
-            bl[b].location = (x + yon * 7.5 * g ** 1.4, y + 1.6 * g, 0.03 + 0.95 * math.sin(math.pi * min(1, g * 0.6)))
-            if an - 0.55 < t < an + 0.62:
-                w = 1 - ara(t, an - 0.55, an)
-                bx, by, bz = bl[b].location
-                e = alan_el[k]
-                # Kol yandan gelir: parmaklar bardağa doğru, avuç aşağı.
-                e.rotation_euler = (Matrix.Rotation(math.radians(yon * 78), 3, 'Z') @ Matrix.Rotation(math.radians(-22), 3, 'X') @ Matrix.Rotation(math.radians(yon * 62), 3, 'Y')).to_euler()
-                e.location = (tx + bx + yon * (1.0 + 3.5 * w), ty + by - 0.10, tz + bz + 0.78 + 0.7 * w)
-        gg, cc = ara(t, 5.5, 6.7), ara(t, 6.95, 7.7)
+            f = math.radians(aci)
+            kx, ky = math.sin(f), -math.cos(f)
+            # Önce kalkar, sonra kolun geldiği yöne gider; kimseye ve tepsiye çarpmaz.
+            kalk, git = ara(t, an, an + 0.4), ara(t, an + 0.2, an + 0.85)
+            bl[b].location = (x + yon * kx * 6.5 * git, y + ky * 6.5 * git, -0.02 + 0.85 * kalk + 0.5 * git)
+            if an - 0.62 < t < an + 0.9:
+                in_, yan = ara(t, an - 0.36, an - 0.04), ara(t, an - 0.62, an - 0.2)
+                bx, by, bz = ts.matrix_basis @ bl[b].location
+                w = Matrix.Translation((yon * bx + kx * 5 * (1 - yan), by + ky * 5 * (1 - yan), bz + 1.15 * (1 - in_))) @ Matrix.Rotation(f, 4, 'Z') @ Matrix.Translation((0.5, -0.735, 0.80)) @ tut_m(0, 0, 0, 0, EGIM)
+                koy(alan_el[0 if yon > 0 else 1], w, yon)
+        gg = ara(t, 5.5, 6.7)
         p.location = (tx, ty + 0.1 + 0.0 * gg, tz + 0.03 + 2.9 * (1 - gg))
         p.rotation_euler = (0, 0, 0)
         x, y, z = p.location
         p.location.x += 3.2 * (1 - gg)
         x = p.location.x
-        ke.rotation_euler = (Matrix.Rotation(math.radians(62), 3, 'Z') @ Matrix.Rotation(EGIM, 3, 'X') @ Matrix.Rotation(math.radians(90), 3, 'Y')).to_euler()
-        ke.location = (x + kyer[0] + 3.4 * cc, y + kyer[1] - 0.9 * cc * cc, z + kyer[2] + 1.0 * cc)
         if t < 4.9:
-            p.location.y = ke.location.y = 60
+            p.location.y = 60
+        ke.koy(p.matrix_basis, ara(t, 6.72, 6.95), 0.6 * ara(t, 6.9, 7.25), 6 * ara(t, 7.05, 7.85), 1.2 * ara(t, 6.68, 7.5))
         bh(t, 1.0 - ara(t, 3.5, 5.2), (tx, ty + 0.2, tz + 0.85))
         m = ara(t, -1, 8.5)
         kam.kur((0.35 * math.sin(t * 0.5), -8.4 + 0.9 * m, 4.9 - 0.9 * m), (0, 0.9, 0.75), (0, 0, 0.5), t=t, el_titre=0.03)

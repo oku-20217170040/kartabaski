@@ -1,161 +1,252 @@
 [
  {
   "id": "a1",
-  "s": "Bu kupanın, sahibi yok.",
-  "r": "-14%",
-  "p": "-6Hz",
-  "once": 0.5,
-  "y": "Bu kupanın sahibi yok.",
-  "vurgu": "sahibi yok"
+  "s": "Bu kupanın sahibi yok.",
+  "vurgu": "sahibi yok",
+  "al": [
+   "a-2",
+   0,
+   1.05
+  ],
+  "bas": 0.5,
+  "tempo": 0.94
  },
  {
   "id": "a2",
-  "s": "Onu, siz bulacaksınız!",
-  "r": "-4%",
-  "p": "+10Hz",
-  "once": 0.45,
-  "y": "Onu siz bulacaksınız.",
-  "vurgu": "siz bulacaksınız"
+  "s": "Onu siz bulacaksınız.",
+  "vurgu": "siz bulacaksınız",
+  "al": [
+   "a-2",
+   1.6,
+   2.55
+  ],
+  "bas": 2.5,
+  "tempo": 0.94
  },
  {
   "id": "c1",
   "s": "Kutusuna girdi.",
-  "r": "-4%",
-  "p": "+2Hz",
-  "once": 1.5
+  "al": [
+   "c-2",
+   0,
+   1.03
+  ],
+  "bas": 5.8,
+  "tempo": 0.94
  },
  {
   "id": "c2",
-  "s": "Ama adres yeri, boş!",
-  "r": "-16%",
-  "p": "-6Hz",
-  "once": 0.4,
-  "y": "Ama adres yeri boş.",
-  "vurgu": "boş"
+  "s": "Ama adres yeri boş.",
+  "vurgu": "boş",
+  "al": [
+   "c-2",
+   1.62,
+   2.55
+  ],
+  "bas": 7.5,
+  "tempo": 0.94
  },
  {
   "id": "d1",
   "s": "Bir anne var.",
-  "r": "-12%",
-  "p": "+0Hz",
-  "once": 1.2
+  "al": [
+   "d4-1",
+   0,
+   0.8
+  ],
+  "bas": 10.2,
+  "tempo": 0.94
  },
  {
   "id": "d2",
-  "s": "Yedi yıldır sofraya, bir tabak fazla koyuyor.",
-  "r": "-8%",
-  "p": "+3Hz",
-  "once": 0.45,
-  "y": "Yedi yıldır sofraya bir tabak fazla koyuyor.",
-  "vurgu": "bir tabak fazla"
+  "s": "Yedi yıldır sofraya bir tabak fazla koyuyor.",
+  "vurgu": "bir tabak fazla",
+  "al": [
+   "d4-1",
+   0.86,
+   3.6
+  ],
+  "bas": 11.65,
+  "tempo": 0.94
  },
  {
   "id": "d3",
-  "s": "Belki gelir diye.",
-  "r": "-24%",
-  "p": "-10Hz",
-  "once": 0.55,
-  "vurgu": "Belki gelir"
+  "s": "Belki gelir diye...",
+  "y": "Belki gelir diye.",
+  "vurgu": "Belki gelir",
+  "al": [
+   "ds4-2",
+   1.5,
+   2.72
+  ],
+  "bas": 15.0,
+  "tempo": 0.92
  },
  {
   "id": "e1",
-  "s": "Bir öğrenci var!",
-  "r": "-4%",
-  "p": "+8Hz",
-  "once": 1.3,
-  "y": "Bir öğrenci var."
+  "s": "Bir öğrenci var.",
+  "al": [
+   "e4-2",
+   0,
+   1.1
+  ],
+  "bas": 17.7,
+  "tempo": 0.94
  },
  {
   "id": "e2",
-  "s": "Aynı sınava, üçüncü kez çalışıyor.",
-  "r": "-6%",
-  "p": "+3Hz",
-  "once": 0.35,
-  "y": "Aynı sınava üçüncü kez çalışıyor.",
-  "vurgu": "üçüncü kez"
+  "s": "Aynı sınava üçüncü kez çalışıyor.",
+  "vurgu": "üçüncü kez",
+  "al": [
+   "e4-2",
+   1.45,
+   3.2
+  ],
+  "bas": 19.0,
+  "tempo": 0.94
  },
  {
   "id": "e3",
   "s": "Kimseye söylemedi.",
-  "r": "-20%",
-  "p": "-9Hz",
-  "once": 0.5,
-  "vurgu": "Kimseye"
+  "vurgu": "Kimseye",
+  "al": [
+   "es4-5",
+   1.5,
+   2.72
+  ],
+  "bas": 21.75,
+  "tempo": 0.92
  },
  {
   "id": "f1",
   "s": "Bir amca var.",
-  "r": "-8%",
-  "p": "+4Hz",
-  "once": 1.3
+  "al": [
+   "f-3",
+   0,
+   0.8
+  ],
+  "bas": 24.7,
+  "tempo": 0.94
  },
  {
   "id": "f2",
-  "s": "Her sabah avluda, çay dağıtıyor.",
-  "r": "-2%",
-  "p": "+7Hz",
-  "once": 0.35,
-  "y": "Her sabah avluda çay dağıtıyor.",
-  "vurgu": "çay dağıtıyor"
+  "s": "Her sabah avluda çay dağıtıyor.",
+  "vurgu": "çay dağıtıyor",
+  "al": [
+   "f-3",
+   1.4,
+   3.35
+  ],
+  "bas": 26.0,
+  "tempo": 0.94
  },
  {
   "id": "f3",
-  "s": "Kendine, hiç kalmıyor.",
-  "r": "-20%",
-  "p": "-8Hz",
-  "once": 0.6,
-  "y": "Kendine hiç kalmıyor.",
-  "vurgu": "hiç kalmıyor"
+  "s": "Kendine hiç kalmıyor.",
+  "vurgu": "hiç kalmıyor",
+  "al": [
+   "f-3",
+   3.75,
+   4.96
+  ],
+  "bas": 28.9,
+  "tempo": 0.92
  },
  {
   "id": "g1",
-  "s": "Peki bu kupa, kime gitsin?",
-  "r": "-8%",
-  "p": "+8Hz",
-  "once": 1.9,
+  "s": "Peki, bu kupa kime gitsin?",
   "y": "Peki bu kupa kime gitsin?",
-  "vurgu": "kime gitsin"
+  "vurgu": "kime gitsin",
+  "al": [
+   "g-5",
+   0,
+   1.9
+  ],
+  "bas": 32.3,
+  "tempo": 0.95
  },
  {
   "id": "g2",
   "s": "Anneye mi?",
-  "r": "-6%",
-  "p": "+4Hz",
-  "once": 0.5,
-  "vurgu": "Anneye"
+  "vurgu": "Anneye",
+  "al": [
+   "g-5",
+   2.78,
+   3.6
+  ],
+  "bas": 34.69,
+  "tempo": 1
  },
  {
   "id": "g3",
   "s": "Öğrenciye mi?",
-  "r": "-6%",
-  "p": "+7Hz",
-  "once": 0.2,
-  "vurgu": "Öğrenciye"
+  "vurgu": "Öğrenciye",
+  "al": [
+   "g-5",
+   4.28,
+   5.2
+  ],
+  "bas": 35.67,
+  "tempo": 1
  },
  {
   "id": "g4",
   "s": "Amcaya mı?",
-  "r": "-6%",
-  "p": "+10Hz",
-  "once": 0.2,
-  "vurgu": "Amcaya"
+  "vurgu": "Amcaya",
+  "al": [
+   "g-5",
+   5.72,
+   6.45
+  ],
+  "bas": 36.88,
+  "tempo": 1
  },
  {
   "id": "g5",
-  "s": "Kime ve neden? Yoruma yazın! En çok beğenilen yorum, kazanır.",
-  "r": "+0%",
-  "p": "+6Hz",
-  "once": 0.6,
-  "y": "Kime ve neden? Yoruma yazın. En çok beğenilen yorum kazanır.",
-  "vurgu": "En çok beğenilen yorum"
+  "s": "Kime ve neden?",
+  "vurgu": "neden",
+  "al": [
+   "h-5",
+   0,
+   1.2
+  ],
+  "bas": 38.7,
+  "tempo": 0.94
+ },
+ {
+  "id": "g5b",
+  "s": "Cuma akşamına kadar yoruma yazın.",
+  "vurgu": "Cuma akşamına kadar",
+  "al": [
+   "h-5",
+   1.78,
+   3.55
+  ],
+  "bas": 40.6,
+  "tempo": 0.94
+ },
+ {
+  "id": "g5c",
+  "s": "En çok beğenilen yorum kazanır.",
+  "vurgu": "En çok beğenilen yorum",
+  "al": [
+   "h-5",
+   3.7,
+   5.2
+  ],
+  "bas": 43.0,
+  "tempo": 0.94
  },
  {
   "id": "g6",
-  "s": "O yorumun sahibine de, bir kupa bizden!",
-  "r": "-6%",
-  "p": "+8Hz",
-  "once": 0.4,
-  "y": "O yorumun sahibine de bir kupa bizden.",
-  "vurgu": "bir kupa bizden"
+  "s": "O yorumun sahibine de bir kupa bizden.",
+  "vurgu": "bir kupa bizden",
+  "al": [
+   "h-5",
+   5.32,
+   7.04
+  ],
+  "bas": 45.55,
+  "tempo": 0.94
  }
 ]

@@ -127,6 +127,9 @@ def yay(cx, cy, r, a, b, n=12):
     return [(cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
 
 
+KESIT = {}
+
+
 def torna(ad, cizgi, m, adim=128, ebeveyn=None, at=(0, 0, 0)):
     v, f = [], []
     for x, y in cizgi:
@@ -140,6 +143,7 @@ def torna(ad, cizgi, m, adim=128, ebeveyn=None, at=(0, 0, 0)):
     me.shade_smooth()
     o = ekle(ad, me, m, ebeveyn)
     o.location = at
+    KESIT[o.name] = list(cizgi)
     return o
 
 
@@ -293,10 +297,11 @@ def tabak(m, ebeveyn=None, at=(0, 0, 0), s=1.0):
     return o
 
 
-def bardak(ebeveyn, at, caym, camm, tabm):
+def bardak(ebeveyn, at, caym, camm, tabm=None):
     """İnce belli çay bardağı ve tabağı."""
     g = bos('bardak', at, ebeveyn)
-    torna('btabak', [(0.001, 0.02), (0.26, 0.02), (0.3, 0.0), (0.36, 0.02), (0.55, 0.085), (0.56, 0.1), (0.54, 0.1), (0.36, 0.04), (0.001, 0.035)], tabm, 64, g)
+    if tabm:
+        torna('btabak', [(0.001, 0.02), (0.26, 0.02), (0.3, 0.0), (0.36, 0.02), (0.55, 0.085), (0.56, 0.1), (0.54, 0.1), (0.36, 0.04), (0.001, 0.035)], tabm, 64, g)
     ic = [(0.001, 0.09), (0.2, 0.09), (0.255, 0.14), (0.275, 0.24), (0.245, 0.38), (0.205, 0.5), (0.215, 0.62), (0.25, 0.74)]
     torna('cay', ic + [(0.001, 0.74)], caym, 64, g)
     torna('cam', [(0.001, 0.045), (0.2, 0.045), (0.265, 0.09), (0.3, 0.2), (0.285, 0.34), (0.235, 0.47), (0.222, 0.53), (0.24, 0.66), (0.285, 0.8), (0.3, 0.92), (0.286, 0.92), (0.27, 0.8), (0.228, 0.66), (0.21, 0.53)], camm, 64, g)
@@ -435,13 +440,32 @@ def tut_m(x, y, z, yaw=0.0, egim=0.0):
     return Matrix.Translation((x, y, z)) @ (Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(egim, 4, 'X') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
 
 
-def sar(m):
-    """Kupa (0,0,0)dayken her eklemi kupaya değene kadar büker. Avuç ya da bir parmak kupaya giriyorsa None."""
+def silindir(yr, yh):
+    """Yuvarlak eşya: (içine giriyor mu, yüzeye uzaklık). Ortası (0,0), tabanı 0, yarıçapı yr, boyu yh."""
+    return (lambda q, rr: -rr < q.z < yh + rr and math.hypot(q.x, q.y) < yr + 0.004 + rr * 0.93,
+            lambda q, rr: max(0, math.hypot(q.x, q.y) - yr - rr) if -0.05 < q.z < yh + 0.05 else 0.5)
+
+
+def cizgili(prof):
+    """Tepsi gibi ince, dönel eşya: prof = (yarıçap, yükseklik) noktaları."""
+    def uzak(q):
+        x, z, en = math.hypot(q.x, q.y), q.z, 9
+        for (a, b), (c, d) in zip(prof, prof[1:]):
+            t = max(0, min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / max(1e-9, (c - a) ** 2 + (d - b) ** 2)))
+            en = min(en, math.hypot(x - a - t * (c - a), z - b - t * (d - b)))
+        return en
+    return (lambda q, rr: uzak(q) < rr + 0.012, lambda q, rr: max(0, uzak(q) - rr))
+
+
+def sar(m, esya=None):
+    """Eşya (0,0,0)dayken her eklemi ona değene kadar büker (varsayılan: kupa). Avuç ya da bir parmak içine giriyorsa None."""
+    girer, uzakta = esya or silindir(R, H)
+
     def bos_mu(a, b, ra, rb):
         for i in range(9):
             q = m @ a.lerp(b, i / 8)
             rr = ra + (rb - ra) * i / 8
-            if -rr < q.z < H + rr and math.hypot(q.x, q.y) < R + 0.004 + rr * 0.93:
+            if girer(q, rr):
                 return False
         return True
     for i, k in enumerate(KEMIK):
@@ -466,7 +490,7 @@ def sar(m):
             yon = Matrix.Rotation(math.radians(-son), 3, eksen) @ yon
             at = at + yon * u
             q = m @ at
-            uzak.append(max(0, math.hypot(q.x, q.y) - R - r[j + 1]) if -0.05 < q.z < H + 0.05 else 0.5)
+            uzak.append(uzakta(q, r[j + 1]))
         sonuc.append(tuple(aci))
         uc.append((math.degrees(math.atan2(q.y, q.x)), q.z))
     return sonuc, uzak, uc
@@ -475,15 +499,76 @@ def sar(m):
 EGIM = math.radians(-14)
 
 
+KAVRA_UZAK = float(os.environ.get('UZAK', '0.99'))
+
+
 def kavra(ad, yaw, **ek):
     """Kupayı gerçekten saran el ve kupaya göre yeri. Kupa yuvarlaktır: `ara-tutus` ile bulunan tutuş her yöne döner."""
     a = yaw - math.radians(45.8)
-    yer = (0.947 * math.cos(a), 0.947 * math.sin(a), 0.52)
+    yer = (KAVRA_UZAK * math.cos(a), KAVRA_UZAK * math.sin(a), 0.52)
     s = sar(tut_m(*yer, yaw, EGIM))
     if not s:
         raise RuntimeError('el kupaya giriyor: ' + ad)
     return el(ad, s[0][:4], s[0][4], karsi=True, **ek), yer
 
+
+class Kavrayan:
+    """Kupayı tutan ve bırakan el. Bırakırken parmaklar önce açılır, el sonra avucun tersine, en son kol boyunca çekilir; kupanın içinden geçmez."""
+    N = 7
+
+    def __init__(self, ad, yaw, kupa_, z=0.56, egim=EGIM, ac=((-30, -24, -14), (-22, -10, -4)), **ek):
+        a = yaw - math.radians(45.8)
+        self.kupa, self.yaw, self.egim, self.yer = kupa_, yaw, egim, (KAVRA_UZAK * math.cos(a), KAVRA_UZAK * math.sin(a), z)
+        s = sar(tut_m(*self.yer, yaw, egim))
+        if not s:
+            raise RuntimeError('el kupaya giriyor: ' + ad)
+        self.eller = []
+        for i in range(self.N):
+            k = i / (self.N - 1)
+            self.eller.append(el(f'{ad}{i}', [tuple(x + y * k for x, y in zip(p_, ac[0])) for p_ in s[0][:4]], tuple(x + y * k for x, y in zip(s[0][4], ac[1])), karsi=True, **ek))
+
+    def koy(self, m, ac=0.0, uzak=0.0, kol=0.0, yuk=0.0):
+        """m: kupanın yeri; ac 0-1 parmak açıklığı; uzak: avuçtan geriye, kol: kol boyunca geriye, yuk: yukarı."""
+        y = Matrix.Translation((uzak * math.cos(self.yaw) + kol * math.sin(self.yaw), uzak * math.sin(self.yaw) - kol * math.cos(self.yaw), yuk)) @ m @ tut_m(*self.yer, self.yaw, self.egim)
+        n = round(ac * (self.N - 1))
+        for i, e in enumerate(self.eller):
+            e.matrix_basis = y if i == n else Matrix.Translation((0, 60, 0))
+
+
+BARDAK, TEPSI = silindir(0.305, 0.93), cizgili([(0.0, -0.005), (2.0, -0.005), (2.12, 0.02), (2.24, 0.2)])
+TABAK = cizgili([(0.0, 0.04), (0.60, 0.03), (0.69, 0.0), (0.76, 0.035), (0.98, 0.115), (1.21, 0.165)])
+
+if PLAN == 'ara-bardak':
+    iyi = []
+    for eg in (-22, -14, -6):
+        yaw, egim = 0.0, math.radians(eg)
+        don = tut_m(0, 0, 0, yaw, egim)
+        for cy in range(40, 121, 5):
+            for cz in range(36, 72, 2):
+                for zz in (0.58, 0.64, 0.70):
+                    q = don @ Vector((0, cy / 100, -cz / 100))
+                    s = sar(tut_m(-q.x, -q.y, zz, yaw, egim), BARDAK)
+                    if s:
+                        iyi.append((round(sum(s[1]), 2), eg, cy, cz, round(-q.x, 3), round(-q.y, 3), zz, s[0]))
+    for s in sorted(iyi, key=lambda q: q[0])[:6]:
+        print('TUTUS', s)
+    sys.exit()
+
+if PLAN in ('ara-tepsi', 'ara-tabak'):
+    # Avuç yukarı, parmaklar tepsinin altında içe bakar, başparmak kenarın üstünden kıvrılır. Kol -Y yönünden gelir; tepsinin ortası (0, 0).
+    iyi = []
+    esya, kr = (TEPSI, 2.26) if PLAN == 'ara-tepsi' else (TABAK, 1.215)
+    for eg in (-16, -8, 0, 8):
+        for pay in range(-40, 41, 5):
+            for zz in range(-60, -14, 3):
+                m = Matrix.Translation((0, -kr + pay / 100, zz / 100)) @ Matrix.Rotation(math.radians(eg), 4, 'X') @ Matrix.Rotation(math.pi, 4, 'Y')
+                s = sar(m, esya)
+                if s:
+                    iyi.append((round(sum(s[1]), 2), eg, pay, zz, s[0], [round(x, 2) for x in s[1][-3:]]))
+    print(len(iyi))
+    for s in sorted(iyi, key=lambda q: q[0] + 3 * q[5][2])[:8]:
+        print('TUTUS', s)
+    sys.exit()
 
 if PLAN == 'ara-tutus':
     # En sıkı tutuşu arar: parmaklar arkadan, başparmak önden sarar. blender … -- ara-tutus tools/seri/bolum-1 . 0 <eğim> <yön>
@@ -500,6 +585,18 @@ if PLAN == 'ara-tutus':
     for s in sorted(iyi, key=lambda q: q[0])[:6]:
         print('TUTUS', s)
     sys.exit()
+
+
+def plan_tutus():
+    p = bos('tut')
+    kupa(p)
+    e = Kavrayan('el', math.radians(34), p)
+
+    def kos(t):
+        # 0-6: parmaklar açılır; 7 ve sonrası: el çekilir.
+        k = round(t * FPS)
+        e.koy(p.matrix_basis, min(1, k / 6), max(0, k - 6) * 0.15)
+    return kos
 
 
 exec(compile(open(os.path.join(BOLUM, 'film.py'), encoding='utf-8').read(), 'bolum', 'exec'))
@@ -524,7 +621,7 @@ if PLAN == 'el-glb':
 # ---------- çıktı ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-kos = PLANLAR[PLAN]()
+kos = plan_tutus() if PLAN == 'tutus' else PLANLAR[PLAN]()
 r = sc.render
 # Cycles (işlemci): Eevee bu ekran kartında (Iris Xe) gölgeli ışığı rastgele karelerde söndürüyor, kullanılmaz.
 r.engine = 'CYCLES'
@@ -541,6 +638,66 @@ sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
 os.makedirs(CIKTI, exist_ok=True)
 kareler = range(int(KARE.split('-')[0]), int(KARE.split('-')[1]) + 1) if '-' in KARE else [int(x) for x in KARE.split(',')]
+if os.environ.get('DENET'):
+    # Çizmeden önce: her karede elin eşyaya ne kadar girdiğini ölçer. DENET=1 blender ... -- <plan> <bölüm> <çıktı> 0-200 50
+    # Dönel eşyanın katı kesiti (yarıçap, yükseklik) bilinir; kulp gibi dolu parçada en yakın yüze bakılır.
+    from mathutils.bvhtree import BVHTree
+    agac = {}
+
+    def iceride(kesit, x, y):
+        ic_, n = False, len(kesit)
+        for i in range(n):
+            (a, b), (c_, d) = kesit[i], kesit[i - 1]
+            if (b > y) != (d > y) and x < (c_ - a) * (y - b) / (d - b) + a:
+                ic_ = not ic_
+        return ic_
+
+    def kenar(kesit, x, y):
+        en = 9
+        for (a, b), (c_, d) in zip(kesit, kesit[1:]):
+            t = max(0, min(1, ((x - a) * (c_ - a) + (y - b) * (d - b)) / max(1e-9, (c_ - a) ** 2 + (d - b) ** 2)))
+            en = min(en, math.hypot(x - a - t * (c_ - a), y - b - t * (d - b)))
+        return en
+    for f in kareler:
+        kos(f / FPS)
+        sc.frame_set(0)
+        bpy.context.view_layer.update()
+        hep = [o for o in sc.objects if o.type == 'MESH']
+        eller = [o for o in hep if o.name.split('.')[0].endswith('-et') and abs(o.matrix_world.translation.y) < 40]
+        for e in eller:
+            for o in hep:
+                ad = o.name.split('.')[0]
+                if ad in ('dis', 't', 'tabak', 'btabak', 'cam') and o.name in KESIT:
+                    k = list(KESIT[o.name])
+                    if ad == 'dis':
+                        k += KESIT[next(w.name for w in o.parent.children if w.name in KESIT and w.name.split('.')[0] == 'ic')]
+                    if ad == 'cam':
+                        k = k[:10] + [(0.001, 0.92)]
+                    rm, zm, z0 = max(q[0] for q in k), max(q[1] for q in k), min(q[1] for q in k)
+                elif ad in ('tutamak', 'sag', 'sol', 'on', 'arka', 'kapak', 'kapak-a', 'kapak-o'):
+                    k = None
+                    if o.name not in agac:
+                        agac[o.name] = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons])
+                else:
+                    continue
+                m = o.matrix_world.inverted() @ e.matrix_world
+                derin, say, orta = 0, 0, Vector()
+                for v in e.data.vertices:
+                    q = m @ v.co
+                    if k:
+                        x = math.hypot(q.x, q.y)
+                        if x > rm or not z0 < q.z < zm or not iceride(k, x, q.z):
+                            continue
+                        u = kenar(k, x, q.z)
+                    else:
+                        yer_, n, _, u = agac[o.name].find_nearest(q, 0.2)
+                        if yer_ is None or (q - yer_).dot(n) >= 0:
+                            continue
+                    derin, say, orta = max(derin, u), say + 1, orta + v.co
+                if derin > 0.012:
+                    print(f'GIRIYOR {PLAN} {f} {e.name} {o.name} derinlik {derin:.3f} nokta {say} elde {[round(w / say, 2) for w in orta]}', flush=True)
+    print('DENET BITTI')
+    sys.exit()
 for f in kareler:
     yol = os.path.join(CIKTI, f'{PLAN}-{f:04d}.jpg')
     if '-' in KARE and os.path.exists(yol):

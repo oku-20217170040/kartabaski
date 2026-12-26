@@ -2,6 +2,21 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: İlk bölüme hisli erkek ses, elleri ölçen denetim
+
+**Neden:** Sahibi sesi aşırı monoton buldu, erkek ses ve yorum için bir son gün istedi; tepsi sahnesinde elin eşyaya gömüldüğünü gösterdi. Neon son sürümde aynı kusuru kutu, bardak ve kupa tutuşlarında da buldu.
+
+**Ne:**
+- Ses: "Ahmet" yerine VoxCPM2 (Apache-2.0) ile tarif edilmiş yapay erkek anlatıcı; gerçek kişinin sesi değildir. Sabit ses örneği `tools/seri/anlatici.flac`. Son çağrıya "Cuma akşamına kadar yoruma yazın" eklendi.
+- Eller: tepsi, tabak ve bardak tutuşu hesaplanıyor. Kupayı bırakan elin parmakları önce açılıyor, sonra el çekiliyor (`Kavrayan`). Bardaklarla havalanan çay tabakları kaldırıldı.
+- Denetim: `DENET=1` ile Blender çizim yapmadan her karede elin eşyaya kaç birim girdiğini yazar. Önceki tutuş kupa duvarını bütün sahnelerde deliyordu, küçük karede görünmüyordu.
+
+**Nasıl:** `tools/seri/ses-colab.py` Google Colab T4 makinesinde sahne sahne altışar okuma üretir, Whisper doğru okunanları ayırır, en hislisini Neon dinleyerek seçer; `metin.json` içindeki `al` aralıkları `ses.py` ile yerleştirilir. Tek başına okutulan çok kısa cümleler bozuk çıktığı için sahne bütün okutulur.
+
+**Doğrulama:** El ölçümü kutu, öğrenci ve tepsi sahnelerinde temiz; tabak bırakılırken bir karede 0,013 birimlik temas kaldı. Ölçüm her kareye değil 2-5 karede bire bakar. Kareler arası sıçrama taramasında yeni işaret yok. Video 1080 × 1920, 49,2 saniye, 28 MB, siyah kare ve bir saniyeden uzun sessizlik yok, −17,6 LUFS. Neon son sürümü izledi: "paylaşımı engelleyen kusur yok", doğallık 7/10.
+
+**Açık:** Paylaşılmadı, dal birleştirilmedi. İsteğe bağlı: "girdi" ve "boş" sözlerinin sonu, tabağın masaya ani oturması, son karedeki site adresinin küçüklüğü. Ödüllü yorum yarışması için mali müşavir ya da avukat görüşü alınmadı. Stüdyodaki el modeli (`public/video-esya/el.glb`) eski tutuşla üretilmiş, yenilenmedi.
+
 ## 26 Aralık 2026: İlk bölüm Neon'un eleştirisiyle düzeltildi
 
 **Neden:** Sahibi, bölümü Neon'a izletip geri bildirimine göre en iyi sürümü istedi.
