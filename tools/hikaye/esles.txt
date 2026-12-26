@@ -1,0 +1,262 @@
+1 a pencere,3:kapi,5:sofra
+2 d pencere,3:col,4:kapi
+3 b sahur,3:gece,4:sahur
+4 s sabah,4:sofra
+5 d avlu,4:sokak,5:pencere
+6 ae sofra,3:gece,5:kapi
+7 e gece,4:pencere
+8 x gece,3:yagmur,4:gece
+9 a pencere,5:sofra
+10 b pencere,3:gece
+11 x sokak,2:kapi
+12 de iftar
+13 a pencere,3:gece,5:sofra
+14 e gece,3:gar,4:masa
+15 es pencere,3:gece,5:sabah
+16 d pencere,2:sinif,5:tesbih
+17 r dukkan,3:durak,4:dukkan
+18 r gece,2:kapi
+19 r avlu,3:sokak
+20 r yagmur,3:kapi,5:iftar
+21 r dukkan,4:sokak,5:dukkan
+22 h sinif,4:hastane
+23 bk yagmur,4:gece,5:sabah
+24 a pencere,3:yagmur,5:sofra
+25 kr hastane,5:sabah
+26 r iftar,3:kapi,5:iftar
+27 kr gar,5:sabah
+28 r col,2:hastane,4:sabah,5:avlu
+29 r sokak,3:gece,4:sokak
+30 er kapi,3:avlu
+31 d kapi,3:pencere,5:gul
+32 h dukkan,3:sokak,4:dukkan,5:col
+33 dh koy,2:cami,5:sabah
+34 a gece,3:tesbih
+35 s col,2:pencere,4:avlu
+36 d sofra,1:cami,3:sofra
+37 r avlu,4:durak,5:kapi
+38 dr col,2:pencere,3:col,5:kapi
+39 r hastane,2:sokak,4:dukkan
+40 r cami,4:avlu
+41 r kapi,2:sahur,4:kapi
+42 h sokak,3:koy,5:sabah
+43 s sahil,1:hastane,3:sahil
+44 r hastane,3:gece,4:hastane
+45 kr sahil
+46 d kitaplik,2:gul,5:pencere
+47 d tesbih,3:pencere,5:tesbih
+48 r park,2:cami,3:park
+49 ak sabah,1:gece,4:sofra
+50 k durak,3:sokak,4:sabah
+51 dk kapi,2:pencere,3:masa
+52 d sofra
+53 rk kapi,3:pencere,4:kapi
+54 a sahur,4:gece,5:sahur
+55 r kapi,3:sokak,4:kapi,5:sofra
+56 e sofra,2:dukkan,3:pencere,5:iftar
+57 ar yagmur,3:masa
+58 d pencere
+59 bd iftar
+60 a dukkan,2:pencere,4:sofra
+61 dk col,3:koy
+62 e cami,3:avlu
+63 abe pencere,3:sahur,4:pencere
+64 k sokak,2:avlu
+65 s sahur
+66 e cami,1:sahur,3:cami
+67 ed koy,2:sokak,3:koy,6:yagmur
+68 h firin,4:sokak,5:firin
+69 r gece,3:avlu,5:gece
+70 er pencere,3:sokak
+71 a kapi
+72 d pencere,3:gece,4:pencere
+73 ar sofra,3:kapi,5:sofra
+74 de pencere,1:avlu,3:pencere
+75 x sofra
+76 r dukkan
+77 hr avlu
+78 ra sofra
+79 r dukkan,4:gar,5:dukkan
+80 br gece,1:dukkan,3:gece,5:sokak
+81 r dukkan
+82 a sokak,3:pencere,4:park
+83 h koy,3:sokak,4:koy
+84 h dukkan
+85 b avlu,3:sinif,4:kapi
+86 sr sofra,3:gece,4:sofra
+87 r pencere,4:kapi
+88 rk durak
+89 be cami
+90 k kitaplik,3:yagmur,4:kitaplik,5:gece
+91 ae kapi,1:cami,3:kapi
+92 ed pencere,3:sofra,5:iftar
+93 r avlu,2:yagmur,3:cami
+94 b sofra
+95 a hastane,4:sabah
+96 k sokak,2:cami,4:avlu
+97 r dukkan
+98 a pencere,2:sofra
+99 r gece,2:col,4:sabah
+100 e avlu,3:gece,4:pencere
+101 d pencere,2:tesbih,4:gece
+102 s sokak,1:sofra
+103 k col,3:sokak
+104 rk dukkan,4:sabah
+105 bk pencere,2:gece,4:masa
+106 k ofis,3:sokak,5:kapi
+107 dk sabah,2:kudus,4:sabah
+108 k sabah,1:gece,5:sabah
+109 er gece
+110 d zeytin
+111 er sabah,5:gece
+112 r sabah,3:kudus,5:gece
+113 dk sabah,3:gece,5:kudus
+114 r gece,1:sabah
+115 h sinif,3:zeytin,4:sinif
+116 dk kudus
+117 r sabah,1:kudus,3:sabah
+118 d pencere,2:zeytin,4:pencere
+119 ka gece,5:sabah
+120 er masa,3:gece,5:zeytin
+121 r zeytin,3:sabah,5:zeytin
+122 h gece
+123 rk cami
+124 d pencere,3:kudus
+125 ar sofra,2:kapi,5:sofra
+126 k gece,3:kudus
+127 d pencere,3:kudus,5:pencere
+128 er gece
+129 d sinif,3:gece,4:sinif
+130 ed tesbih
+131 kr kitaplik
+132 rh dukkan,4:kitaplik,5:dukkan
+133 b masa,3:pencere,4:masa
+134 be cami,2:pencere
+135 a gece,3:masa,4:gece
+136 eh avlu,1:gece,2:avlu,5:masa
+137 h yagmur,2:sinif,5:koy
+138 ah hastane,3:masa,5:hastane
+139 ak masa,3:kapi,5:masa
+140 k sahil
+141 de kitaplik,4:sahil,5:sabah
+142 k sokak,2:gece,3:sokak
+143 h sinif,4:cami
+144 h sinif,2:yagmur,4:sinif
+145 r durak,2:sokak,5:sahil
+146 h dukkan
+147 d pencere,1:masa,3:pencere
+148 d zeytin
+149 bk sofra,4:yagmur,5:sofra
+150 h kitaplik,4:sokak
+151 d sinif
+152 d kitaplik
+153 be gece
+154 h avlu,3:cami,4:hastane
+155 a gece,2:pencere,5:gece
+156 h dukkan,4:kitaplik
+157 a sinif,3:durak,4:pencere
+158 b pencere,3:masa,5:park
+159 a sokak,3:park,4:sokak
+160 rk kapi,2:pencere,3:kapi
+161 r dukkan
+162 ak sahur,3:yagmur,5:sofra
+163 s kapi,2:sahur,4:park,5:sofra
+164 ar kapi,5:sofra
+165 r kapi,4:pencere,5:kapi
+166 re dukkan
+167 b sinif,3:masa,5:sinif
+168 x koy
+169 x masa,3:gece,4:kapi
+170 kb gece,4:pencere,5:avlu
+171 k cami
+172 d pencere,3:kapi
+173 aeh iftar,3:kapi
+174 k dukkan,3:masa
+175 hk sinif
+176 ae kapi
+177 dr pencere,2:sokak,5:avlu
+178 b ofis,1:koy,3:pencere
+179 r firin
+180 b sofra,4:sahur,5:kapi
+181 r kapi,5:sofra
+182 r dukkan,2:durak,4:sokak
+183 x cami
+184 a kapi,5:sabah
+185 r sokak
+186 ar kapi
+187 kh avlu
+188 d pencere,3:masa,4:pencere,6:avlu
+189 e tesbih,1:pencere
+190 d gar
+191 h kapi,2:cami
+192 be avlu,3:pencere
+193 e sofra
+194 a sofra
+195 b pencere,3:kapi,5:sofra
+196 ab iftar
+197 rx avlu,1:yagmur,4:gece
+198 be gar
+199 s yagmur,1:sofra,5:yagmur islak
+200 s sahur,3:sofra samanyolu
+201 s pencere,5:gece mavi-boncuk
+202 s pencere,4:gece river
+203 s sahil thousand
+204 s kapi,3:pencere samanyolu
+205 s gece,2:sahur,5:yagmur kol-dugmeleri
+206 be masa,5:pencere kara-tren
+207 a pencere,5:kapi annem-candan
+208 e kapi,2:pencere daha-dun
+209 b sokak,5:col arkadasim-esek
+210 b sokak,2:kapi domates
+211 r ofis,3:masa,4:sofra arkadas
+212 rh sinif,3:kitaplik sneaky
+213 r sofra,3:yagmur,4:sofra arkadas
+214 r kitaplik comptine
+215 h pencere,2:sinif ogretmenim
+216 h sinif,2:sofra,5:sinif ogretmenim
+217 h dukkan uzun-ince
+218 r ofis monkeys
+219 bk sokak,2:firin,3:kapi,4:sofra uzun-ince
+220 ak dukkan annem-candan
+221 ae masa hayat-bayram
+222 ah park,3:sinif experience
+223 k masa,4:kapi,5:masa kanatlar
+224 r kapi,3:gece,5:kapi comptine
+225 r pencere monkeys
+226 r park,4:sabah nuvole
+227 rk ofis,2:koy,3:ofis memleketim
+228 k gar gesi
+229 r sokak,4:koy memleketim
+230 sr sahur sneaky
+231 kr masa monkeys
+232 r ofis sneaky
+233 r ofis,4:kapi,5:sahur sneaky
+234 r kapi nane-limon
+235 d kapi,1:masa,3:pencere elbet
+236 a sokak,1:sahur kucugum
+237 s kapi,3:pencere samanyolu
+238 x gece,1:sofra,3:masa,5:kapi arkadas
+239 r sokak,2:sabah,4:sokak sari-cizmeli
+240 rk durak uzun-ince
+241 r kapi domates
+242 a pencere,3:gece annem-candan
+243 a yagmur,2:sahur,4:sabah annem-candan
+244 e durak kiss-rain
+245 be sokak,3:pencere,4:sokak nuvole
+246 b sofra,4:sahur nuvole
+247 kd dukkan,3:sokak,4:pencere hayat-bayram
+248 s sahur,1:gece,4:kapi kol-dugmeleri
+249 r dukkan sari-cizmeli
+250 b park nuvole
+251 a yagmur,2:gece,3:sofra annem-candan
+252 d pencere,3:sofra gulpembe
+253 r yagmur,2:sabah,4:gece elbet
+254 b masa,3:sinif,4:masa comptine
+255 ae pencere kucugum
+256 rk ofis experience
+257 r sokak,3:kapi hayat-bayram
+258 e dukkan comptine
+259 kr hastane kiss-rain
+260 d sofra,3:sahur,5:sofra domates
+261 er sokak,3:kapi,5:sokak daha-dun
+262 r gar comptine

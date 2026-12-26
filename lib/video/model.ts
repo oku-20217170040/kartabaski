@@ -37,6 +37,9 @@ export const CAST: Partial<Record<MoveId, { count: number; from: 'renk' | 'ayni'
 export const PHOTOS = {
   'r-iftar': 'İftar sofrası', 'r-sahur': 'Sahur mutfağı', 'r-sokak': 'Ramazan sokağı', 'r-cami': 'Gün batımında cami', 'r-avlu': 'Cami avlusu',
   'r-yagmur': 'Yağmurlu cam', 'r-gece': 'Yıldızlı gece', 'r-pencere': 'Nine evi', 'r-tesbih': 'Tesbih', 'r-gul': 'Güller', 'r-sabah': 'Sabah sisi', 'r-col': 'Çöl yolu',
+  'r-dukkan': 'Mahalle bakkalı', 'r-hastane': 'Hastane koridoru',
+  'r-sinif': 'Sınıf', 'r-kitaplik': 'Kitaplık', 'r-ofis': 'Ofis', 'r-masa': 'Çalışma masası', 'r-sofra': 'Pencere önü sofra', 'r-firin': 'Fırın', 'r-kapi': 'Eski kapı',
+  'r-koy': 'Buğday tarlası', 'r-zeytin': 'Zeytinlik', 'r-gar': 'Tren garı', 'r-durak': 'Karlı sokak', 'r-sahil': 'Balıkçı sahili', 'r-park': 'Parkta bank', 'r-kudus': 'Kubbetü’s-Sahra',
 } as const;
 export type PhotoId = keyof typeof PHOTOS;
 export const isPhoto = (kind: string): kind is PhotoId => kind in PHOTOS;
@@ -106,6 +109,8 @@ export const SceneSchema = z.object({
   anim: z.enum(keys(TEXT_ANIMS)).default('kelime'),
   /** Açılış sahnesi (hook): başta durduğu sürece uzunluğu sabittir. */
   hook: z.boolean().optional(),
+  /** Hikâyede olay yer değiştirir: bu sahnenin kendi fotoğrafı. Yoksa kurgunun zemini. */
+  zemin: z.enum(keys(PHOTOS)).optional(),
 });
 export type Scene = z.infer<typeof SceneSchema>;
 
@@ -120,6 +125,8 @@ export const PlanSchema = z.object({
   tempo: z.number().min(40).max(200).optional(),
   /** İlahi taslağının kimliği: başka adla kaydedilince de şarkısı bilinir. */
   ilahi: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+  /** Hikâye şablonunun kimliği. */
+  hikaye: z.string().regex(/^h-[0-9]{1,4}$/).optional(),
   /** Yazılardaki `{ad}`. */
   name: z.string().max(40).default(''),
   scenes: z.array(SceneSchema).min(1).max(MAX_SCENES),
@@ -147,6 +154,11 @@ export const PlanSchema = z.object({
   watermark: z.object({ on: z.boolean(), place: z.enum(keys(CORNERS)) }),
 });
 export type Plan = z.infer<typeof PlanSchema>;
+
+/** Sahnenin zemini. */
+export const groundOf = (plan: Pick<Plan, 'background'>, scene: Pick<Scene, 'zemin'>): BackgroundId => scene.zemin ?? plan.background.kind;
+/** Kurguda geçen bütün fotoğraflar. */
+export const photosOf = (plan: Pick<Plan, 'background' | 'scenes'>): PhotoId[] => Array.from(new Set(plan.scenes.map((s) => groundOf(plan, s)))).filter(isPhoto);
 
 let counter = 0;
 export const newSceneId = () => `s${Date.now().toString(36)}-${(counter += 1).toString(36)}`;

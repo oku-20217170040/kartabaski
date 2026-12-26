@@ -118,7 +118,7 @@ export const GORUNUMLER: Gorunum[] = [
 const looks = new Map(GORUNUMLER.map((g) => [g.id, g]));
 export const DINI_IDS = GORUNUMLER.map((g) => g.id);
 /** Görünümlerden biri, içinde söz duran kurgu (kaydedilmiş dini şablonun kendi kimliği vardır) ya da ilahi temposuyla kurulmuş taslak. */
-export const isDini = (plan: Pick<Plan, 'template' | 'soz' | 'tempo'>) => looks.has(plan.template) || Boolean(plan.soz || plan.tempo);
+export const isDini = (plan: Pick<Plan, 'template' | 'soz' | 'tempo' | 'hikaye'>) => looks.has(plan.template) || Boolean(plan.soz || plan.tempo || plan.hikaye);
 
 const CALM: MoveId[] = ['salinim', 'yorunge', 'dolly', 'havada'];
 const pick = <T,>(list: T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length];
@@ -176,7 +176,7 @@ export const looksFor = (soz: Soz) => {
 /** Sözü kurguya yerleştirir. Kurgu zaten dini bir görünümdeyse yalnız söz ve süre değişir; değilse uygun görünüm gelir. */
 export function applySoz(now: Plan, soz: Soz, random: () => number = Math.random): Plan {
   const g = looks.get(now.template);
-  if (g ? suits(g, soz) : isDini(now) && !now.tempo) return { ...now, soz: soz.id, ...scenesOf(g ?? {}, soz) };
+  if (g ? suits(g, soz) : isDini(now) && !now.tempo && !now.hikaye) return { ...now, soz: soz.id, ...scenesOf(g ?? {}, soz) };
   return keepOwn(dressSoz(pick(looksFor(soz), random), soz), now);
 }
 
@@ -213,7 +213,7 @@ const keepOwn = (plan: Plan, now: Plan): Plan => ({ ...plan, name: now.name, rat
 export const carrySoz = (next: Plan, now: Plan): Plan => {
   const soz = isDini(now) ? sozOf(now.soz) : null;
   const g = looks.get(next.template);
-  return soz && isDini(next) && !next.tempo && (!g || suits(g, soz)) ? { ...next, soz: soz.id, ...scenesOf(g ?? {}, soz) } : next;
+  return soz && isDini(next) && !next.tempo && !next.hikaye && (!g || suits(g, soz)) ? { ...next, soz: soz.id, ...scenesOf(g ?? {}, soz) } : next;
 };
 
 // ── Oto mod ────────────────────────────────────────────────────────────────

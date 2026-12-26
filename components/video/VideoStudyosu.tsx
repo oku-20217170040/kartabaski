@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '@/components/tasarim/studyo.css';
 import './video.css';
 import {
-  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMoon, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ISave, ITemplates, IText, IUndo,
+  IBolt, IClose, IDots, IDownload, IEffect, IFilm, IMoon, IMug, IMusic, IPalette, IPause, IPlay, IRatio, IRedo, ISave, IStory, ITemplates, IText, IUndo,
 } from '@/components/tasarim/ikonlar';
 import { Menu, MenuItem, Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
@@ -28,15 +28,18 @@ import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPa
 import Indir from './Indir';
 import Akis from './Akis';
 import { SarkiNotu } from './Ilahiler';
+import { hikayeCaption, hikayeOf } from '@/lib/video/hikayeler';
 import { uploadTrack } from './muzik-yukle';
 
+const HikayePaneli = dynamic(() => import('./HikayePaneli'), { ssr: false });
+const HikayeSarkisi = dynamic(() => import('./HikayePaneli').then((m) => m.HikayeSarkisi), { ssr: false });
 const DiniPaneli = dynamic(() => import('./DiniPaneli'), { ssr: false });
 const YoneticiPaylas = dynamic(() => import('./YoneticiPaylas'), { ssr: false });
 
-type Tab = 'sablon' | 'dini' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
-const TITLES: Record<Tab, string> = { sablon: 'Hazır taslaklar', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Görünüm', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
-/** Yöneticide görünen dört araç; ötekiler "Daha fazla" altındadır. */
-const MAIN: Tab[] = ['sablon', 'yazi', 'muzik', 'zemin'];
+type Tab = 'sablon' | 'hikaye' | 'dini' | 'hook' | 'sahne' | 'muzik' | 'yazi' | 'zemin' | 'efekt' | 'kupa' | 'boyut' | 'daha';
+const TITLES: Record<Tab, string> = { sablon: 'Hazır taslaklar', hikaye: 'Hikâyeler', dini: 'Dini içerik', hook: 'Hook: ilk 2 saniye', sahne: 'Sahneler', muzik: 'Müzik ve ses', yazi: 'Yazılar', zemin: 'Görünüm', efekt: 'Işık ve efektler', kupa: 'Kupa rengi', boyut: 'Boyut ve süre', daha: 'Daha fazla ayar' };
+/** Yöneticide görünen beş araç; ötekiler "Daha fazla" altındadır. */
+const MAIN: Tab[] = ['sablon', 'hikaye', 'yazi', 'muzik', 'zemin'];
 
 /** Baskının baskın canlı rengi; tuval okunamazsa null. */
 function dominant(sheet: HTMLCanvasElement | null): string | null {
@@ -155,7 +158,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const before = useRef<{ seconds: number; sfx: boolean; to: number } | null>(null);
   const makeRhythm = useCallback((join = false, fit = false, again = false) => {
     // Ayet, sesin ritmine göre bölünmez ve sarsılmaz: dini kurguda yalnız ses değişir.
-    if (isDini(planRef.current)) { setNotice('Dini videoda sahneler olduğu gibi kaldı, yalnız ses değişti.'); return; }
+    if (isDini(planRef.current)) { setNotice(`${planRef.current.hikaye ? 'Hikâyede' : 'Dini videoda'} sahneler olduğu gibi kaldı, yalnız ses değişti.`); return; }
     if (!music.sound) return;
     const { rhythm } = music.sound; const input = { color: dominant(engine?.sheet() ?? null), colors: first.colors?.length ?? 0 };
     // Aynı ses aynı sırayla aynı videoları verir: ilk deneme hep o sesin kendi videosudur.
@@ -185,7 +188,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     return () => window.clearTimeout(t);
   }, [waiting, music.sound, makeRhythm, plan]);
   const askRhythm = () => {
-    if (isDini(plan)) { setTab('muzik'); setNotice('Dini videonun sahneleri sese göre değişmez. Sesini buradan seçebilirsiniz.'); return; }
+    if (isDini(plan)) { setTab('muzik'); setNotice(plan.hikaye ? 'Hikâyenin sahneleri sese göre değişmez. Sesini buradan seçebilirsiniz.' : 'Dini videonun sahneleri sese göre değişmez. Sesini buradan seçebilirsiniz.'); return; }
     if (!plan.music.id) { setTab('muzik'); setNotice('Önce bir ses ekleyin, kaydedin ya da müzik seçin.'); return; }
     if (music.sound) { setWaiting(null); makeRhythm(false, false, isRhythmPlan(plan)); } else setWaiting({ key: rhythmKey(plan), join: false });
   };
@@ -226,6 +229,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const soz = sozIn(plan);
   const song = ilahiOf(plan);
+  const hikaye = hikayeOf(plan);
   const [recording, setRecording] = useState(false);
   const added = useRef(0);
   const [adding, setAdding] = useState(false);
@@ -276,6 +280,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const menu: MenuItem<Tab>[] = [
     { id: 'sablon', label: admin ? 'Taslaklar' : 'Şablonlar', icon: <ITemplates /> },
+    { id: 'hikaye', label: 'Hikâyeler', icon: <IStory /> },
     ...(admin ? [{ id: 'dini' as const, label: 'Ayet, dua', icon: <IMoon /> }, { id: 'hook' as const, label: 'Hook', icon: <IBolt /> }, { id: 'sahne' as const, label: 'Sahneler', icon: <IFilm /> }] : []),
     { id: 'muzik', label: 'Müzik', icon: <IMusic /> },
     { id: 'yazi', label: 'Yazı', icon: <IText /> },
@@ -304,6 +309,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         onRemove={admin ? (id) => { if (window.confirm('Bu şablon silinsin mi?')) void run(async () => setLibrary(await removeVideoTemplateAction(id)), 'Şablon silinemedi.'); } : undefined}
       />
     ),
+    hikaye: () => <HikayePaneli plan={plan} change={edit} engine={engine} version={version} admin={admin} onPlay={() => { setWaiting(null); setScene(0); void play(0); }} />,
     dini: () => <DiniPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => { setWaiting(null); setScene(0); void play(0); }} />,
     hook: () => <HookPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => void play(0)} />,
     sahne: () => <SahnePaneli plan={plan} change={edit} engine={engine} version={version} selected={scene} onSelect={pickScene} />,
@@ -394,7 +400,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
           audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
+          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{hikaye && <HikayeSarkisi h={hikaye} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
         />
       )}
     </dialog>

@@ -1,0 +1,59 @@
+[
+ {
+  "id": "a1",
+  "s": "Bu kupanın sahibi yok."
+ },
+ {
+  "id": "a2",
+  "s": "Onu siz bulacaksınız."
+ },
+ {
+  "id": "b1",
+  "s": "Bu gece basıldı."
+ },
+ {
+  "id": "b2",
+  "s": "Bir kupa, bir hikâye."
+ },
+ {
+  "id": "c1",
+  "s": "Kutusuna girdi. Adres yeri boş kaldı."
+ },
+ {
+  "id": "d1",
+  "s": "Bir anne var."
+ },
+ {
+  "id": "d2",
+  "s": "Yedi yıldır sofraya bir tabak fazla koyuyor."
+ },
+ {
+  "id": "e1",
+  "s": "Bir öğrenci var."
+ },
+ {
+  "id": "e2",
+  "s": "Aynı sınava üçüncü kez çalışıyor."
+ },
+ {
+  "id": "f1",
+  "s": "Bir amca var."
+ },
+ {
+  "id": "f2",
+  "s": "Her sabah avluda çay dağıtıyor. Kendine hiç kalmıyor."
+ },
+ {
+  "id": "g1",
+  "s": "Bu kupa şimdi kime gitsin?"
+ },
+ {
+  "id": "g2",
+  "s": "Bir, anneye. İki, öğrenciye. Üç, amcaya."
+ },
+ {
+  "id": "g3",
+  "s": "Yoruma yazın. Karar cuma akşamı dokuzda.",
+  "y": "1, 2 ya da 3 yazın. Karar cuma 21.00’de."
+ }
+]
