@@ -15,6 +15,7 @@ import { Beat, Rhythm, beatAt, flow, steadyRhythm } from '@/lib/video/ritim';
 import { Slot, slotAt, timeline } from '@/lib/video/zaman';
 import { Frame, poseOf } from '@/lib/video/hareket';
 import { isRhythmPlan } from '@/lib/video/ritim-kurgu';
+import { loadHand } from './el';
 import { conduct, isTimed } from '@/lib/video/orkestra';
 import { Paint, drawBackground, drawBurst, drawParticles, noise } from './zemin';
 import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable } from './yazi';
@@ -71,6 +72,9 @@ export function createEngine() {
   const touch = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   touch.frustumCulled = false;
   scene.add(touch);
+
+  /** Kupayı tutan el; ilk gereken kurguda yüklenir. */
+  let hand: THREE.Group | null = null;
 
   let model: MugModel | null = null;
   let source: MugSource | null = null;
@@ -163,7 +167,10 @@ export function createEngine() {
     const r = Math.min(mugs[0]!.size3d.left, mugs[0]!.size3d.right) * a.scale;
     const at = (x: number, z: number) => { const v = new THREE.Vector3(a.x + x, 0, a.z + z).project(camera); return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h }; };
     const mid = at(0, 0); const rx = at(r, 0).x - mid.x; const ry = Math.max(rx * 0.12, at(0, r).y - mid.y);
-    ([[0.18, 1.75, 1.7, 0.42], [0.03, 1.12, 1.35, 0.7]] as const).forEach(([dx, kx, ky, power]) => {
+    // Kupa kalktıkça gölge açılır ve silinir.
+    const near = Math.max(0, 1 - Math.max(0, a.y) * 1.9);
+    if (near < 0.02) return;
+    ([[0.18, 1.75, 1.7, 0.42 * near], [0.03, 1.12, 1.35, 0.7 * near ** 2]] as const).forEach(([dx, kx, ky, power]) => {
       ctx.save();
       ctx.translate(mid.x + dx * rx, mid.y); ctx.scale(rx * kx, ry * ky);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -180,11 +187,14 @@ export function createEngine() {
     renderer.setViewport(0, 0, w, h);
     renderer.setScissor(0, 0, w, h);
     copies.flat().forEach((c) => { c.root.visible = false; c.shadow.visible = false; });
+    if (hand) hand.visible = false;
 
     const { top, right } = mugs[0]!.size3d;
     const middle = top * (model!.saucer ? 0.36 : 0.47);
     const used = new Map<number, number>();
-    for (const a of frame.actors) {
+    for (const actor of frame.actors) {
+      // Tabaklı fincanı el taşımaz: havada kalmasın diye masadan hiç kalkmaz.
+      const a = frame.hand && model!.saucer ? { ...actor, x: 0, y: 0, z: 0, rx: 0, rz: 0 } : actor;
       // Kurulmamış renk varsa ilk kupayla sürdürülür.
       const want = a.mug % Math.max(1, colors.length);
       const index = mugs[want] ? want : 0;
@@ -206,6 +216,16 @@ export function createEngine() {
       c.shadow.material.opacity = masa ? Math.min(1, dark * 1.6) : dark * mugs[index]!.shadowPower;
       c.shadow.position.set(a.x, -0.004, a.z);
       c.shadow.scale.setScalar(a.scale * (1 + Math.max(0, lift) * 0.5));
+    }
+    const held = frame.actors[0];
+    if (hand && frame.hand && held && !model!.saucer && frame.hand.away < 1) {
+      const { away } = frame.hand; const radius = Math.min(mugs[0]!.size3d.left, right) * held.scale;
+      // Termosta el alttaki kılıftan tutar, yazıyı kapatmaz.
+      const grip = top > radius * 3 ? 0.3 : 0.5;
+      hand.visible = true;
+      // Parmaklar kupanın arkasındadır: el yalnız yana kayarak ayrılır, kupanın içinden geçmez.
+      hand.position.set(held.x + radius - 0.5 + 2.3 * away, held.y + top * grip - 0.47 + 0.25 * away * away, held.z);
+      hand.rotation.set(held.rx, 0, held.rz);
     }
     mugs.forEach((m) => {
       if (!m) return;
@@ -401,6 +421,11 @@ export function createEngine() {
     async prepare(plan: Pick<Plan, 'scenes'>): Promise<boolean> {
       const count = Math.max(1, ...plan.scenes.map((s) => { const c = CAST[s.move]; return c?.from === 'renk' ? c.count : 1; }));
       let added = false;
+      if (!hand && plan.scenes.some((s) => s.move === 'elbirak' || s.move === 'elal')) {
+        const made = await loadHand().catch(() => null);
+        if (dead || !made) return false;
+        if (!hand) { hand = made; hand.visible = false; scene.add(hand); added = true; }
+      }
       for (let i = 1; i < Math.min(count, colors.length); i += 1) {
         if (dead) return false;
         if (!mugs[i]) { added = true; await need(i); }
@@ -412,7 +437,7 @@ export function createEngine() {
     sheet: () => mugs[0]?.prints.front.sheet ?? null,
     dispose() {
       dead = true; job += 1;
-      clear(); unlight?.(); shade.dispose(); touch.geometry.dispose(); touch.material.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      clear(); unlight?.(); hand?.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); shade.dispose(); touch.geometry.dispose(); touch.material.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

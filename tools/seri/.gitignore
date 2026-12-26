@@ -1,5 +1,4 @@
 bolum-*/ses/
 bolum-*/video/
-bolum-*/kupa/[0-9][0-9].png
-bolum-*/*.mp4
+*.mp4
 __pycache__/

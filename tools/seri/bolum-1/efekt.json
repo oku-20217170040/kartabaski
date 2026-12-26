@@ -1,0 +1,16 @@
+{
+  "muzik": { "ad": "drifting-piano", "bas": 4, "ses": 0.42 },
+  "ortam": [
+    { "ad": "gece-ruzgari", "bas": 0, "son": 9.6, "ses": 0.4 },
+    { "ad": "gece-ruzgari", "bas": 17, "son": 24, "ses": 0.3 },
+    { "ad": "kus-sesleri", "bas": 24, "son": 31.9, "ses": 0.28 }
+  ],
+  "vurus": [
+    ["tok", 6.44, 0.35], ["tok", 6.72, 0.12],
+    ["porselen", 12.05, 0.2],
+    ["porselen", 14.9, 0.26],
+    ["cam", 25.55, 0.1], ["cam", 26.2, 0.1], ["cam", 27.0, 0.1], ["cam", 27.5, 0.1], ["cam", 28.25, 0.1], ["cam", 28.7, 0.1],
+    ["porselen", 30.5, 0.26],
+    ["tok", 34.7, 0.2], ["tok", 35.68, 0.2], ["tok", 36.9, 0.2]
+  ]
+}

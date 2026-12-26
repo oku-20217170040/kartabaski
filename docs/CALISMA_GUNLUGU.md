@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 26 Aralık 2026: İlk bölüm üç boyutlu yeniden yapıldı, hikâye şablonlarına el geldi
+
+**Neden:** Sahibi ilk bölümde kupanın takılarak döndüğünü, anlatımın tekdüze olduğunu söyledi. Olayı yazının değil görüntünün anlatmasını, kupanın olayın içinde olmasını istedi. Seri yalnız Instagram'da, haftada iki bölüm, numaralı ve sabit kapaklı olacak; en çok beğenilen yorum kazanacak, sahibine kupa gidecek.
+
+**Ne:**
+- `tools/seri/bolum-1`: altı üç boyutlu sahne (lamba altında kupa, kutu ve boş adres, sofra, gece çalışma masası, avluda çay tepsisi, seçim), 47 saniye, saniyede 30 ayrı kare. Eski çizim ve kurgu betikleri silindi.
+- Anlatımda satır satır hız, perde ve durak (`ses.py`); yeni son: "En çok beğenilen yorum kazanır."
+- Kapak şablonu: `kapak.mjs`, her bölümde yalnız kare, numara ve başlık değişir.
+- 262 hikâye şablonunun ilk sahnesinde bir el kupayı masaya bırakır, son sahnesinde alıp kaldırır. Termosta kılıftan tutar; tabaklı fincanda el görünmez.
+
+**Nasıl:** `tools/seri/film.py` Blender'da sahne parçalarını kurar. El, parmak boğumlarını kupaya değene kadar büküp kendisi kavrar; aynı el `public/video-esya/el.glb` olarak şablonlara verildi. Eevee motoru bu bilgisayarda bazı karelerde ışığı düşürdüğü için Cycles kullanıldı.
+
+**Doğrulama:** Jest'in tamamı (1661), site kodunda tip denetimi ve ESLint geçti. El latte, lüks, büyük, cam, kahve, termos ve tabaklı kupada tarayıcıda bakıldı; bir hikâye 1080 × 1920 sesli dışa aktarılıp kareleri incelendi.
+
+**Açık:** Şablonların orta sahnelerini hâlâ yazı anlatıyor; kutu, kapı, tepsi gibi olaylar sırada. 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. İlk hediyeden önce kampanya izni mali müşavire ya da avukata sorulmalı. Aynı gün canlıda Firestore günlük okuma kotası doldu, bazı ürün sayfaları 404 verdi; kalıcı çözüm yapılmadı. Hiçbiri canlıda değil: sahibi yayını durdurdu.
+
 ## 26 Aralık 2026: 262 hikâye video şablonu oldu, "Bir kupa, bir hikâye" ilk bölümü
 
 **Neden:** Sahibi, defterdeki hikâyelerin hepsinin gerçekçi görünen şablona dönüşmesini, her birine uygun şarkının bağlantısıyla bulunmasını ve çizim dizisinin ilk bölümünü görmek istedi. Müşteri de hikâyeyi kendi kupasıyla seçebilecek.

@@ -65,7 +65,8 @@ const LOOK: Record<Duygu, { a: string; b: string; accent: string; light: Plan['l
 };
 /** Kupa masada durur: eğilmez, havalanmaz; her cümlede tek ve yavaş bir hareket. */
 const MOVES: MoveId[] = ['kapak', 'salinim', 'dolly'];
-const OPEN: Record<Duygu, MoveId> = { huzun: 'dolly', umut: 'dolly', sevinc: 'kapak', tebessum: 'kapak', huzur: 'dolly' };
+/** Olay kupanın başına gelir: açılışta bir el kupayı masaya bırakır, sonda alıp kaldırır. */
+const OPEN: MoveId = 'elbirak'; const CLOSE: MoveId = 'elal';
 /** Rahat okunacak süre (saniye). */
 const readTime = (text: string) => Math.max(2.2, 1 + text.length * 0.05);
 
@@ -73,10 +74,10 @@ export function hikayePlan(h: Hikaye): Plan {
   const look = LOOK[h.duygu]; const nth = Number(h.id.slice(2));
   const rows = [
     ...h.satir.map((text, i) => ({ text, len: readTime(text), move: MOVES[(nth + i) % MOVES.length] })),
-    { text: h.son, len: readTime(h.son) + 1.4, move: 'kapak' as MoveId },
+    { text: h.son, len: readTime(h.son) + 1.4, move: CLOSE },
   ];
   const scenes: Scene[] = [
-    { id: 'hook', move: OPEN[h.duygu], beats: 4, transition: 'kesme', text: h.hook, place: 'dev', anim: 'sabit', hook: true, zemin: h.zemin[0] },
+    { id: 'hook', move: OPEN, beats: 4, transition: 'kesme', text: h.hook, place: 'dev', anim: 'sabit', hook: true, zemin: h.zemin[0] },
     ...rows.map((r, i): Scene => ({
       id: `s${i + 1}`, move: r.move, beats: Math.round(r.len * 20) / 10, text: r.text, place: 'ust', anim: 'kelime', zemin: h.zemin[i + 1],
       // Mekân değişince ekran kararır; aynı yerdeki cümleler kesintisiz sürer.

@@ -19,7 +19,8 @@ export const MOVES = {
   rampa: 'Ağır çekim', sarkac: 'Sarkaç', yorunge: 'Kamera turu', basamak: 'Vuruşla yaklaşma',
   ayna: 'İkiz dans', dalgalan: 'Meksika dalgası', sarmal: 'Sarmal', yagmur: 'Kupa yağmuru',
   davul: 'Her vuruşta iniş', orkestra: 'Kupa orkestrası', sutun: 'Kupa ekolayzeri', plak: 'DJ plağı', konusan: 'Konuşan kupa', yanki: 'Yankı',
-  carpma: 'Ekrana çarpma', siluet: 'Karanlıktan çıkış', patlama: 'Kupa patlaması', imza: 'KAR-TA imzası',
+  carpma: 'Ekrana çarpma', siluet: 'Karanlıktan çıkış', patlama: 'Kupa patlaması',
+  elbirak: 'El masaya bırakıyor', elal: 'El alıp kaldırıyor', imza: 'KAR-TA imzası',
 } as const;
 export type MoveId = keyof typeof MOVES;
 /** Seçilebilen hareketler; kapanış imzası sahne olarak eklenmez, `Plan.sign` ile açılır. */
