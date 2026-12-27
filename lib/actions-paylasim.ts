@@ -4,14 +4,19 @@ import { requireAdmin } from './require-admin';
 import { getProductsServer } from './products-server';
 import { readStandardTiers } from './indirim-ayar';
 import type { SocialPlatform } from './social-types';
-import { clearPending, clearTarget, deleteHavuz, deleteItem, getAyar, getHavuz, listHavuz, putItem, saveHavuz, getGorsel, getItem, listItems, patchItem, saveAyar, saveSaglik } from './paylasim/depo';
+import { clearPending, clearTarget, deleteHavuz, deleteItem, getAyar, getHavuz, getKapaliMuzik, listHavuz, setMuzikKapali, putItem, saveHavuz, getGorsel, getItem, listItems, patchItem, saveAyar, saveSaglik } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
 import { hikayeUrl } from './paylasim/hikaye';
 import { uzunMetin } from './paylasim/metin';
 import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
 import { saatHatasi, slotTimes } from './paylasim/zaman';
 import { kisMevsimi } from './kis-satiri';
-import { bosVideoSaati, uretimSec, videoMetni, type UretimIsi } from './paylasim/havuz';
+import { mugModelFor } from './mug3d';
+import { bosVideoSaati, uretimSec, videoMetni, videoSablonlari, type HavuzVideo, type Istek, type Tarif, type UretimIsi } from './paylasim/havuz';
+import { telifliMi } from './paylasim/muzik';
+import { destroyVideo, siparisDurmali } from './video-admin';
+import { isDini } from './video/dini';
+import { PlanSchema, type Plan } from './video/model';
 import { sanitizeBroadcastVideo } from './social-video-utils';
 import { hemenYayinla, runPaylasimStep, urunSatiri, urunleriOku } from './paylasim/tur';
 import type { Ayar, PaylasimTur } from './paylasim/types';
@@ -46,6 +51,8 @@ export async function getPaylasimPanelAction() {
       id: u.id,
       title: u.title,
       inStock: stokta.has(p.id),
+      colors: u.colors.map((c) => c.name),
+      videoOlur: Boolean(mugModelFor(u.title)),
       images: productImages(u),
       groups: [{ key: groupKey(u.id, ''), name: 'Karışık', images: productImages(u) },
         ...u.colors.filter((c) => c.images.length).map((c) => ({ key: groupKey(u.id, c.name), name: c.name, images: c.images }))],
@@ -70,7 +77,7 @@ export async function getPaylasimPanelAction() {
     if (u && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(u, i.color);
     if (u && i.kind === 'hikaye' && i.imageIds[0]) hikayeler[i.key] = hikayeUrl(cloud, i.imageIds[0], u);
   }
-  return { ayar, items, urunler, captions, sablonAdlari, hikayeler, havuz, now };
+  return { ayar, items, urunler, captions, sablonAdlari, hikayeler, havuz, gruplar: Array.from(new Set(videoSablonlari(SOSYAL_SABLONLAR, now).map((s) => s.grup))), now };
 }
 
 export type PanelData = Awaited<ReturnType<typeof getPaylasimPanelAction>>;
@@ -229,22 +236,79 @@ async function videoSaatleriniTasi() {
   }
 }
 
-/** "Havuzu doldur": hangi videoların üretileceği. Üretim tarayıcıda yapılır. */
-export async function havuzPlanAction(): Promise<UretimIsi[]> {
+/** "Havuzu doldur": hangi videoların üretileceği ve müzik ayarı. Üretim tarayıcıda yapılır. */
+export async function havuzPlanAction(istek: Partial<Istek> = {}): Promise<{ isler: UretimIsi[]; kapali: string[] }> {
   await requireAdmin();
-  const [urunler, havuz] = await Promise.all([urunleriOku(), listHavuz()]);
-  return uretimSec(urunler, havuz, SOSYAL_SABLONLAR, Date.now());
+  const [urunler, havuz, kapali] = await Promise.all([urunleriOku(), listHavuz(), getKapaliMuzik()]);
+  return { isler: uretimSec(urunler, havuz, SOSYAL_SABLONLAR, Date.now(), istek), kapali };
 }
 
-export async function havuzKaydetAction(input: { productId: string; sablonId: string; color: string; hook: string; video: unknown }): Promise<Sonuc> {
+export async function kapaliMuzikAction(): Promise<string[]> {
+  await requireAdmin();
+  return getKapaliMuzik();
+}
+
+export async function muzikDurumAction(id: string, acik: boolean): Promise<Sonuc> {
+  return dene(async () => { await setMuzikKapali(String(id).slice(0, 80), !acik); });
+}
+
+/** Stüdyodan havuza eklerken seçilecek ürünler. */
+export async function havuzUrunleriAction(): Promise<{ id: string; slug: string; title: string; colors: string[] }[]> {
+  await requireAdmin();
+  return (await urunleriOku()).map((u) => ({ id: u.id, slug: u.slug, title: u.title, colors: u.colors.map((c) => c.name) }));
+}
+
+export interface HavuzGirdi {
+  productId: string; sablonId: string; color: string; hook: string; video: unknown;
+  muzik?: unknown; tarif?: unknown; caption?: string; order?: string; dini?: boolean;
+  /** Var olan havuz videosunun yerine geçer. */
+  degistir?: string;
+}
+
+function temizTarif(raw: unknown): Tarif | null {
+  const t = raw as { tur?: string; sablonId?: string; isim?: string; plan?: unknown; projeId?: string } | null | undefined;
+  if (t?.tur === 'kurgu' && typeof t.projeId === 'string') return { tur: 'kurgu', projeId: t.projeId.slice(0, 60) };
+  if (t?.tur !== 'sablon') return null;
+  const plan = PlanSchema.safeParse(t.plan);
+  return plan.success ? { tur: 'sablon', sablonId: String(t.sablonId).slice(0, 80), isim: String(t.isim ?? '').slice(0, 40), plan: plan.data as Plan } : null;
+}
+
+export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
   return dene(async () => {
     const video = sanitizeBroadcastVideo(input.video);
     if (!video) throw new Error('Video bilgisi geçersiz.');
     const now = Date.now();
-    await saveHavuz({
-      id: `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`, productId: String(input.productId).slice(0, 80),
-      sablonId: String(input.sablonId).slice(0, 80), color: String(input.color).slice(0, 40), hook: String(input.hook).slice(0, 120), video, createdAt: now,
-    });
+    const eski = input.degistir ? await getHavuz(input.degistir) : undefined;
+    if (input.degistir && (!eski || eski.yayinAt)) throw new Error('Video havuzda yok; yayınlanmış olabilir.');
+    const m = input.muzik as { id?: unknown; ad?: unknown } | null | undefined;
+    const muzik = m && typeof m.id === 'string' ? { id: m.id.slice(0, 80), ad: String(m.ad ?? '').slice(0, 80), telifli: telifliMi(m.id) } : null;
+    const item = eski ? await getItem(`v|${eski.id}`) : undefined;
+    if (item && Object.keys(item.targets).length) throw new Error('Bu video gönderilmeye başlamış; yenisi olarak ekleyin.');
+    const order = String(input.order ?? eski?.order ?? '');
+    // Fotoğrafları silinen siparişin videosunu sonradan kimse silmez.
+    if (order) await siparisDurmali(order);
+    const productId = String(input.productId).slice(0, 80);
+    const urun = (await getProductsServer()).find((p) => p.id === productId);
+    if (!urun) throw new Error('Videodaki ürün bulunamadı.');
+    // Üründe olmayan renk adı tutulmaz; tükenen renk tutulur ki sıraya eklenirken yakalansın.
+    const color = (urun.colors ?? []).some((c) => c.name === input.color) ? String(input.color) : '';
+    const tarif = temizTarif(input.tarif);
+    const hook = String(input.hook).slice(0, 120);
+    const dini = Boolean(input.dini) || (tarif?.tur === 'sablon' && isDini(tarif.plan)) || Boolean(eski?.dini);
+    const caption = String(input.caption || eski?.caption || (dini ? [hook, 'kartabaski.com'].filter(Boolean).join('\n\n') : '')).slice(0, 2200);
+    const next: HavuzVideo = {
+      id: eski?.id ?? `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+      productId, sablonId: String(input.sablonId).slice(0, 80), color,
+      hook, video, createdAt: eski?.createdAt ?? now, muzik, tarif,
+      ...(caption ? { caption } : {}),
+      ...(order ? { order } : {}),
+      ...(dini ? { dini } : {}),
+    };
+    await saveHavuz(next);
+    // Sırada bekliyorsa yeni hâli paylaşılır.
+    if (item && item.status === 'bekliyor') await patchItem(item.key, { video, hook, color, productId, caption: next.caption ?? item.caption });
+    // Yerine geçilen dosya ortada kalmasın.
+    if (eski && eski.video.publicId !== video.publicId) await destroyVideo(eski.video.publicId);
   });
 }
 
@@ -266,7 +330,7 @@ export async function siraAction(id: string): Promise<Sonuc> {
     if (SOSYAL_SABLONLAR.find((s) => s.id === v.sablonId)?.grup === 'Kış' && !kisMevsimi(now)) throw new Error('Kış videosu yalnız Kasım ile Şubat arasında paylaşılır.');
     const at = bosVideoSaati(ayar.videoTimes, items, now);
     if (!at) throw new Error('Boş saat bulunamadı.');
-    await putItem({ key, kind: 'video', productId: v.productId, color: v.color, imageIds: [], video: v.video, hook: v.hook, at, status: 'bekliyor', caption: '', targets: {}, createdAt: now });
+    await putItem({ key, kind: 'video', productId: v.productId, color: v.color, imageIds: [], video: v.video, hook: v.hook, at, status: 'bekliyor', caption: v.caption ?? '', targets: {}, createdAt: now });
   });
 }
 
@@ -282,7 +346,10 @@ export async function siradanCikarAction(key: string): Promise<Sonuc> {
 
 export async function havuzSilAction(id: string): Promise<Sonuc> {
   return dene(async () => {
-    const item = await getItem(`v|${id}`);
+    const [v, item] = await Promise.all([getHavuz(id), getItem(`v|${id}`)]);
+    // Gönderime girmiş videonun dosyası geçmişte görünür kalır; müşteri videosununki her durumda silinir.
+    const cikmis = Boolean(item && Object.keys(item.targets).length);
+    if (v && (v.order || (!cikmis && !v.yayinAt)) && !await destroyVideo(v.video.publicId)) throw new Error('Video dosyası silinemedi. Biraz sonra yeniden deneyin.');
     if (item && item.status === 'bekliyor') await deleteItem(item.key);
     await deleteHavuz(id);
   });

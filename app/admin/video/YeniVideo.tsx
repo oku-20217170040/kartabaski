@@ -7,6 +7,7 @@ import Link from 'next/link';
 import VideoStudyosu from '@/components/video/VideoLazy';
 import Masa from '@/components/video/kurgu/MasaLazy';
 import { takeDesign } from '@/components/video/kurgu/tasarim-al';
+import { saveProject } from '@/components/video/kurgu/depo';
 import { projectFromPlan } from '@/lib/video/kurgu/cevir';
 import { Project, emptyProject } from '@/lib/video/kurgu/proje';
 import { mugClip } from '@/lib/video/kurgu/oto-kurgu';
@@ -159,11 +160,19 @@ export default function YeniVideo({ data, onSaved, onDraft }: { data: VideoPageD
       setOpen(null);
     } catch (e) { setProblem(errorMessage(e)); }
   };
+  /** Stüdyodaki kurguyu bu cihazda taslak olarak saklar: havuzdaki video sonradan kurgu masasında açılır. */
+  const taslak = async (made: ToMasa) => {
+    const design = has ? await takeDesign(model, isOrder || !isEmptySide(sides.front) ? front : null, back, isOrder ? chosen?.no ?? 'Sipariş' : name || 'Tasarım') : null;
+    const p = projectFromPlan(made.plan, made.rhythm, { slug: mug.slug, title: mug.title, color: made.color, design }, made.music);
+    await saveProject(p);
+    return p.id;
+  };
   const studio = masa ? (
     <Masa {...masa} mugs={mugs} onSaved={onSaved} phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined} onClose={() => { setMasa(null); onDraft(); }} />
   ) : open && (
     <VideoStudyosu
       onEdit={(made) => void toMasa(made)}
+      onTaslak={taslak}
       mod="yonetici" auto={open === 'oto'} title={mug.title} onSaved={onSaved} onClose={() => setOpen(null)}
       phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined}
       source={{ model, color: shown, colors: mug.colors, front, back }}

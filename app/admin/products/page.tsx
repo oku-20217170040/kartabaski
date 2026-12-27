@@ -14,6 +14,7 @@ import { getActive, getPriceMin, getPriceMax } from '@/lib/product-utils';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { IconBox, IconCopy, IconEdit, IconExternal, IconPlus, IconStar, IconTrash } from '@/components/admin/icons';
+import { useHatirla } from '@/lib/geri';
 
 type StatusFilter = 'all' | 'active' | 'passive';
 type FeaturedFilter = 'all' | 'featured' | 'normal';
@@ -26,9 +27,9 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useHatirla('urun-ara', '');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  const [status, setStatus] = useHatirla<StatusFilter>('urun-durum', 'all');
   const [featuredFilter, setFeaturedFilter] = useState<FeaturedFilter>('all');
   const [sort, setSort] = useState<SortKey>('newest');
 

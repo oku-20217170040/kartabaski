@@ -13,6 +13,7 @@ import type { Post } from '@/lib/posts-types';
 import type { BlogAutoStatus } from '@/lib/blog-auto';
 import { BLOG_DAILY_MAX, BLOG_MIN_GAP_MS, BLOG_QUEUE_MIN } from '@/lib/blog-cadence';
 import './blog-admin.css';
+import { useHatirla } from '@/lib/geri';
 
 const fmt = (ts?: number) =>
   ts ? new Date(ts).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }) : '—';
@@ -30,7 +31,7 @@ export default function AdminBlogPage() {
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useHatirla<Filter>('blog', 'all');
 
   const load = useCallback(async () => {
     try {

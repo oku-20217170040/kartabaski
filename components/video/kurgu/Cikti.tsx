@@ -6,6 +6,11 @@ import Pencere from '@/components/tasarim/Pencere';
 import { IDownload, IPencil, IShare, IVideo } from '@/components/tasarim/ikonlar';
 import { videoFileName } from '@/lib/video/kayitli';
 import { Project, lengthOf } from '@/lib/video/kurgu/proje';
+import { saveProject } from './depo';
+import type { HavuzBilgi } from '../HavuzaEkle';
+import { useGeriKapat } from '@/lib/geri';
+import { telifliMi } from '@/lib/paylasim/muzik';
+import { isDini } from '@/lib/video/dini';
 import { QUALITIES, Quality, RecordError, Recording } from '../kayit';
 import YoneticiPaylas from '../YoneticiPaylas';
 import { Secenekler } from './paneller';
@@ -13,10 +18,25 @@ import { Kit, makeCover, makeVideo } from './uret';
 
 interface Done { r: Recording; url: string; file: File; failed: string[] }
 type State = { part: number } | { done: Done } | { error: string } | null;
-interface Props { list: Project[]; kit: Kit; famous: boolean; onClose: () => void; onSaved?: () => void; /** Toplu yapımda birini kurguda açar. */ onOpen?: (p: Project) => void; phone?: string; order?: string }
+interface Props { list: Project[]; kit: Kit; famous: boolean; onClose: () => void; onSaved?: () => void; /** Toplu yapımda birini kurguda açar. */ onOpen?: (p: Project) => void; phone?: string; order?: string; havuz?: HavuzBilgi }
 const mb = (n: number) => `${(n / 1048576).toFixed(1).replace('.', ',')} MB`;
 
-export default function Cikti({ list, kit, famous, onClose, onSaved, onOpen, phone, order }: Props) {
+/** Kurgu masasının videosu havuza: taslak cihazda saklanır. `guncel` havuzdan açılan videonun bilgisidir. */
+function havuzBilgi(p: Project, guncel?: HavuzBilgi): HavuzBilgi {
+  const sesler = p.sounds.filter((s) => !s.track.startsWith('efekt:'));
+  // Uyarı için telifli olan ses öne alınır.
+  const ses = sesler.find((s) => telifliMi(s.track)) ?? sesler[0];
+  const kupa = p.clips.find((x) => x.mug)?.mug;
+  return {
+    urun: kupa?.slug, color: kupa?.color,
+    dini: p.dini || p.clips.some((x) => x.mug && isDini(x.mug.plan)),
+    muzik: ses ? { id: ses.track, ad: ses.name } : null,
+    tarif: async () => { await saveProject(p); return { tur: 'kurgu', projeId: p.id }; },
+    ...guncel,
+  };
+}
+
+export default function Cikti({ list, kit, famous, onClose, onSaved, onOpen, phone, order, havuz }: Props) {
   const [quality, setQuality] = useState<Quality>('yuksek'); const [states, setStates] = useState<State[]>(() => list.map(() => null)); const [open, setOpen] = useState(0);
   const abort = useRef<AbortController | null>(null); const urls = useRef<string[]>([]); const [busy, setBusy] = useState(false);
   useEffect(() => { const u = urls.current; return () => { abort.current?.abort(); u.forEach((x) => URL.revokeObjectURL(x)); }; }, []);
@@ -44,6 +64,7 @@ export default function Cikti({ list, kit, famous, onClose, onSaved, onOpen, pho
   };
   const stop = () => { abort.current?.abort(); abort.current = null; setBusy(false); setStates((all) => all.map((s) => (s && 'part' in s ? null : s))); };
   const leave = () => { if (busy && !window.confirm('Video hazırlanıyor. Vazgeçilsin mi?')) return; stop(); onClose(); };
+  useGeriKapat(leave);
   const many = list.length > 1; const finished = states.filter((s) => s && 'done' in s).length; const left = list.length - finished;
   return (
     <Pencere title={!left ? (many ? 'Videolarınız hazır' : 'Videonuz hazır') : busy ? 'Video hazırlanıyor' : many ? `${list.length} video` : 'Videoyu oluştur'} onClose={leave}>
@@ -70,7 +91,7 @@ export default function Cikti({ list, kit, famous, onClose, onSaved, onOpen, pho
                     {p.cover && <button type="button" className="btn btn-secondary" onClick={() => void cover(p)}><IDownload size={20} /> Kapağı indir</button>}
                     {many && open !== i && <button type="button" className="btn btn-secondary" onClick={() => setOpen(i)}>İzle</button>}
                   </div>
-                  {(!many || open === i) && <YoneticiPaylas recording={s.done.r} title={p.name || 'Video'} phone={phone} order={order} onSaved={onSaved} />}
+                  {(!many || open === i) && <YoneticiPaylas recording={s.done.r} title={p.name || 'Video'} phone={phone} order={order ?? p.order} onSaved={onSaved} havuz={havuzBilgi(p, list.length === 1 ? havuz : undefined)} />}
                 </>
               )}
             </section>

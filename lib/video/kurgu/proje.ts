@@ -57,6 +57,10 @@ export interface Design { ad: string; front?: string; back?: string; /** Görsel
 
 export interface Project {
   v: 1; id: string; name: string; ratio: Ratio; updatedAt: number;
+  /** Müşteri siparişinden yapıldıysa; taslaktan açılınca da izin sorulur ve sipariş silinince video silinir. */
+  order?: string;
+  /** Dini kurgudan çevrildi: paylaşım açıklamasına ürün yazılmaz. */
+  dini?: boolean;
   back: { kind: 'bulanik' | 'renk'; color: string };
   clips: Clip[]; layers: Layer[]; sounds: SoundItem[];
   cover: Cover | null;

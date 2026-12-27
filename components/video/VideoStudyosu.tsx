@@ -27,12 +27,14 @@ import type { Cut, MugSource } from './motor';
 import { mixFor, readyFont, useCut, useEngine, useMusic, usePlan, usePlayer } from './use-studyo';
 import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPaneli, SahnePaneli, YaziPaneli, ZeminPaneli, clock } from './paneller';
 import Indir from './Indir';
+import type { HavuzBilgi } from './HavuzaEkle';
 import Akis from './Akis';
 import { SarkiNotu } from './Ilahiler';
 import { TrendSarkiNotu } from './TrendMuzikler';
 import { ALL_SARKI_TRACKS, hikayeCaption, hikayeOf, sarkiTrackOf } from '@/lib/video/hikayeler';
 import { TREND_TRACKS } from '@/lib/video/trend-muzikler';
 import { uploadTrack } from './muzik-yukle';
+import { useGeriKapat } from '@/lib/geri';
 
 const HikayePaneli = dynamic(() => import('./HikayePaneli'), { ssr: false });
 const HikayeSarkisi = dynamic(() => import('./HikayePaneli').then((m) => m.HikayeSarkisi), { ssr: false });
@@ -81,19 +83,25 @@ export interface StudioProps {
   onClose: () => void;
   /** Kurguyu ayrıntılı düzenleme masasında açar (yalnız yönetici). */
   onEdit?: (made: ToMasa) => void;
+  /** Kayıtlı kurguyla açar (havuzdaki videoyu düzenlerken). */
+  initial?: Plan;
+  /** Paylaşım havuzundan açıldıysa güncellenecek video. */
+  havuz?: HavuzBilgi;
+  /** Bu kurguyu cihazda taslak olarak saklar; havuzdaki video sonradan bununla açılır. */
+  onTaslak?: (made: ToMasa) => Promise<string>;
 }
 export interface ToMasa { plan: Plan; color: string; rhythm: Cut['rhythm'] | null; music: { name: string; total: number; start: number } | null }
 
 /** Müziğe göre kurguyu belirleyen seçimler. */
 const rhythmKey = (p: { music: Pick<Plan['music'], 'id' | 'start'>; seconds: number }) => `${p.music.id}|${p.music.start}|${p.seconds}`;
 
-export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose, onEdit }: StudioProps) {
+export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose, onEdit, initial, havuz, onTaslak }: StudioProps) {
   const admin = mod === 'yonetici';
   // Alttaki ekran yeniden çizilse de video açıldığı andaki tasarımla sürer.
   const [first] = useState(opened);
   const [color, setColor] = useState(first.color ?? '');
   const source = useMemo(() => ({ ...first, color }), [first, color]);
-  const { plan: saved, change, undo, redo, hold, peek, settle, back, canUndo, canRedo } = usePlan(() => ({ ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) }));
+  const { plan: saved, change, undo, redo, hold, peek, settle, back, canUndo, canRedo } = usePlan(() => initial ?? { ...applyTemplate(TEMPLATES[0], null), name: nameIn(contentOf(first).texts) });
   // Müşterinin videosunda filigran ve imza kapatılamaz; dini görünümde melodili imza hiç yoktur.
   const plan = useMemo<Plan>(() => (admin ? saved : { ...saved, sign: saved.hikaye ? !hikayeOf(saved)?.agir : !isDini(saved), watermark: { ...saved.watermark, on: true } }), [admin, saved]);
 
@@ -124,7 +132,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   useEffect(() => { if (engine?.slow) setNotice('Tarayıcınızın grafik hızlandırması kapalı: önizleme takılır, indirme uzun sürer. Chrome’da Ayarlar, Sistem bölümünden açabilirsiniz.'); }, [engine]);
   const desktop = useMediaQuery('(min-width: 900px)');
   // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer, sonra düzenler.
-  const [choosing, setChoosing] = useState(admin);
+  const [choosing, setChoosing] = useState(admin && !initial);
   const feed = choosing && desktop === false;
   const [ahead, setAhead] = useState<Plan[]>([]);
   const music = useMusic(plan, tracks, feed, feed ? ahead : undefined);
@@ -230,6 +238,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   useEffect(() => { if (choosing && desktop) leaveFeed(); }, [choosing, desktop, leaveFeed]);
   const dirty = feed ? used : canUndo;
   const close = () => { if (!dirty || window.confirm('Video stüdyosundan çıkılsın mı? Yaptığınız kurgu silinir.')) onClose(); };
+  useGeriKapat(close);
 
   const pickTemplate = (t: VideoTemplate) => { setWaiting(null); change((p) => applyTemplate(t, p, isLocalTrack(p.music.id))); setScene(0); restart(); };
   const pickScene = (i: number) => { setScene(i); const s = cut.slots[Math.min(i, cut.slots.length - 1)]; if (s) seek(s.from + 0.01); };
@@ -286,6 +295,26 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     // Yalnız bu cihazda olan müzik şablona yazılmaz.
     const clean: Plan = isLocalTrack(plan.music.id) ? { ...plan, music: { ...plan.music, id: null, start: null } } : plan;
     void run(async () => { setLibrary(await addVideoTemplateAction({ label: name.slice(0, 40), plan: clean })); setNotice(`"${name}" şablonlara eklendi.`); }, 'Şablon kaydedilemedi.');
+  };
+
+  const made = (): ToMasa => {
+    const t = tracks.find((x) => x.id === plan.music.id);
+    return { plan, color, rhythm: cut.rhythm, music: t && !local && music.sound && !music.sound.part ? { name: t.ad, total: music.sound.buffer.duration, start } : null };
+  };
+  const havuzBilgi = (): HavuzBilgi => {
+    const t = tracks.find((x) => x.id === plan.music.id);
+    const ilk = plan.scenes[0];
+    return {
+      urun: havuz?.urun ?? title, color, dini: isDini(plan), sablonId: havuz?.sablonId, degistir: havuz?.degistir, onDone: havuz?.onDone,
+      hook: ilk?.hook ? sceneText(ilk, plan.name).trim() : '',
+      muzik: t ? { id: local ? 'cihaz' : t.id, ad: t.ad } : null,
+      tarif: async () => {
+        // Cihazdan eklenen ses sunucuda yoktur: tarif onu taşımaz.
+        const temiz: Plan = isLocalTrack(plan.music.id) ? { ...plan, music: { ...plan.music, id: null, start: null } } : plan;
+        if (havuz?.sablonId) return { tur: 'sablon', sablonId: havuz.sablonId, isim: havuz.isim ?? '', plan: temiz };
+        return onTaslak ? { tur: 'kurgu', projeId: await onTaslak(made()) } : null;
+      },
+    };
   };
 
   const menu: MenuItem<Tab>[] = [
@@ -376,7 +405,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           <div className="std-top-actions">
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); undo(); }} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /><span>Geri al</span></button>
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); redo(); }} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /><span>Yinele</span></button>
-            {admin && onEdit && <button type="button" className="std-icon-btn" disabled={!ready || music.loading} onClick={() => { pause(); const t = tracks.find((x) => x.id === plan.music.id); onEdit({ plan, color, rhythm: cut.rhythm, music: t && !local && music.sound && !music.sound.part ? { name: t.ad, total: music.sound.buffer.duration, start } : null }); }} aria-label="Ayrıntılı kurgula" title="Ayrıntılı kurgula"><IFilm /><span>Kurgula</span></button>}
+            {admin && onEdit && <button type="button" className="std-icon-btn" disabled={!ready || music.loading} onClick={() => { pause(); onEdit(made()); }} aria-label="Ayrıntılı kurgula" title="Ayrıntılı kurgula"><IFilm /><span>Kurgula</span></button>}
             <button type="button" className="std-buy" disabled={!ready || music.loading} onClick={() => { pause(); setMaking(true); }}><IDownload size={20} /> <span>{admin ? 'İndir, paylaş' : 'Videoyu indir'}</span></button>
           </div>
         </header>
@@ -413,7 +442,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
           audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{trend && !plan.music.id && <TrendSarkiNotu song={trend.s} />}{hikaye && <HikayeSarkisi h={hikaye} hasTrack={Boolean(sarkiTrackOf(hikaye.sarki))} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : trend ? trendCaption(trend.s, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
+          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{trend && !plan.music.id && <TrendSarkiNotu song={trend.s} />}{hikaye && <HikayeSarkisi h={hikaye} hasTrack={Boolean(sarkiTrackOf(hikaye.sarki))} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : trend ? trendCaption(trend.s, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} havuz={havuzBilgi()} /></> : undefined}
         />
       )}
     </dialog>

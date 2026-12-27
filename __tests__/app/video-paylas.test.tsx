@@ -8,6 +8,8 @@ jest.mock('@/app/admin/sosyal-medya/paylas/video-yukle', () => ({ uploadVideoFil
 jest.mock('@/lib/actions-social-broadcast', () => ({ createVideoUploadAction: jest.fn(async () => ({})) }));
 jest.mock('@/lib/actions-video', () => ({ saveVideoAction: (...a: unknown[]) => saveVideo(...a) }));
 
+jest.mock('@/lib/actions-paylasim', () => ({ havuzUrunleriAction: jest.fn(async () => []), havuzKaydetAction: jest.fn() }));
+
 const recording = { blob: new Blob(['x']), type: 'video/mp4', width: 720, height: 1280, seconds: 12 } as never;
 beforeEach(() => { push.mockReset(); saveVideo.mockReset().mockResolvedValue({ token: 'TOKEN' }); });
 

@@ -51,6 +51,8 @@ import { useThumbs } from './use-kucuk';
 import '@/components/tasarim/studyo.css';
 import '../video.css';
 import './kurgu.css';
+import { useGeriKapat } from '@/lib/geri';
+import type { HavuzBilgi } from '../HavuzaEkle';
 
 export type PanelId = 'ekle' | 'oto' | 'sablon' | 'muzik' | 'yaziekle' | 'yazi' | 'sus' | 'sesefekt' | 'kayit' | 'boyut' | 'kapak' | 'kapakyazi' | 'kupa' | 'hiz' | 'ses' | 'kadraj' | 'hareket' | 'filtre' | 'ayar' | 'efekt' | 'gecis' | 'animasyon' | 'renk';
 const TITLES: Record<PanelId, string> = {
@@ -61,7 +63,7 @@ const TITLES: Record<PanelId, string> = {
 const FREE = new Set<PanelId>(['ekle', 'oto', 'sablon', 'muzik', 'yaziekle', 'sus', 'sesefekt', 'kayit', 'boyut', 'kapak', 'kapakyazi']);
 interface Tool { id: string; label: string; icon: React.ReactNode; run?: () => void; /** Dosya seçtiren araç. */ file?: { accept: string; multiple?: boolean; take: (f: File[]) => void }; danger?: boolean; off?: boolean; on?: boolean }
 
-export interface MasaProps { first: Project; mugs: VideoMug[]; /** Açılışta duran panel; `oto` videoyu hemen kurar. */ start?: PanelId; onClose: () => void; onSaved?: () => void; phone?: string; order?: string; /** Panelden ayrı denemelerde listeler dışarıdan verilir. */ lists?: { own: OwnTrack[]; folder: FolderSong[] } }
+export interface MasaProps { first: Project; mugs: VideoMug[]; /** Açılışta duran panel; `oto` videoyu hemen kurar. */ start?: PanelId; onClose: () => void; onSaved?: () => void; phone?: string; order?: string; /** Havuzdaki bir videoyu düzenlerken. */ havuz?: HavuzBilgi; /** Panelden ayrı denemelerde listeler dışarıdan verilir. */ lists?: { own: OwnTrack[]; folder: FolderSong[] } }
 
 export default function Masa(props: MasaProps) {
   const [now, setNow] = useState({ first: props.first, start: props.start });
@@ -69,8 +71,10 @@ export default function Masa(props: MasaProps) {
   return <Ekran key={now.first.id} {...props} {...now} mugs={mugs} onOpen={(first) => setNow({ first, start: undefined })} />;
 }
 
-function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order, lists }: MasaProps & { onOpen: (p: Project) => void }) {
-  const { project: p, change: commit, undo, redo, canUndo, canRedo } = useProject(first);
+function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order: gelen, havuz, lists }: MasaProps & { onOpen: (p: Project) => void }) {
+  const order = gelen ?? first.order;
+  const [ilk] = useState(() => (order && !first.order ? { ...first, order } : first));
+  const { project: p, change: commit, undo, redo, canUndo, canRedo } = useProject(ilk);
   const live = useRef(p); live.current = p;
   const change = useCallback<typeof commit>((next, tag) => commit((q) => followMusic(q, next(q)), tag), [commit]);
   const desktop = useMediaQuery('(min-width: 900px)');
@@ -109,7 +113,7 @@ function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order, lis
   useEffect(() => { if (panel && !sel && !FREE.has(panel)) setPanel(null); if (panel === 'kapakyazi' && !sel) setPanel('kapak'); }, [panel, sel]);
 
   // Taslak cihazda kendiliğinden saklanır.
-  const saved = useRef(first);
+  const saved = useRef(ilk);
   const keep = useCallback(async () => {
     const q = live.current;
     if (q === saved.current || (isEmpty(q) && isEmpty(first))) return;
@@ -127,6 +131,8 @@ function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order, lis
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = dialog.current; if (d && !d.open) d.showModal(); document.documentElement.style.overflow = 'hidden'; return () => { document.documentElement.style.overflow = ''; }; }, []);
   const close = async () => { stop(); await keep(); onClose(); };
+  useGeriKapat(() => void close());
+  useGeriKapat(() => { setPanel(null); if (inCover) setSel(null); }, panel !== null);
 
   const run = async (label: string, job: () => Promise<void>) => {
     setBusy(label);
@@ -474,7 +480,7 @@ function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order, lis
         )}
         {(notice || (busy && !desktop)) && <div className="std-toasts"><p className="std-toast" role="status">{notice || busy}{notice && <button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Kapat"><IClose size={18} /></button>}</p></div>}
       </div>
-      {out && kit && <Cikti list={out} kit={kit} famous={out.some((x) => x.sounds.some((s) => songs.find((g) => g.id === s.track)?.telif))} phone={phone} order={order} onSaved={onSaved} onClose={() => setOut(null)} onOpen={(x) => void keep().then(() => saveProject(x)).then(() => onOpen(x))} />}
+      {out && kit && <Cikti list={out} kit={kit} famous={out.some((x) => x.sounds.some((s) => songs.find((g) => g.id === s.track)?.telif))} phone={phone} order={order} havuz={havuz} onSaved={onSaved} onClose={() => setOut(null)} onOpen={(x) => void keep().then(() => saveProject(x)).then(() => onOpen(x))} />}
     </dialog>
   );
 }

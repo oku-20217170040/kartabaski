@@ -6,6 +6,7 @@ import { cloudinaryUrl, colorSwatch } from '@/lib/format';
 import { TEK, rowName } from '@/lib/stok';
 import { colorState, fold, matchColors, totalOf, type StockFilter } from './liste';
 import StokPencere from './StokPencere';
+import { useHatirla } from '@/lib/geri';
 
 export interface StockHandlers {
   change: (input: { productId: string; color: string; kind: 'ekle' | 'azalt' | 'say'; qty: number; amount?: number; name?: string }) => Promise<void>;
@@ -78,7 +79,7 @@ const FILTERS: { key: StockFilter; label: string }[] = [
 
 export default function StokView({ data, handlers }: { data: StockPage; handlers: StockHandlers }) {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<StockFilter>('hepsi');
+  const [filter, setFilter] = useHatirla<StockFilter>('stok', 'hepsi');
   const [selected, setSelected] = useState<{ productId: string; color: string } | null>(null);
 
   const all = data.products.flatMap((p) => p.colors);

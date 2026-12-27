@@ -2,6 +2,25 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 — Havuz istekleri, müzik seçimi, stüdyodan havuza ekleme, geri dönüşte aynı yer
+
+**Neden:** Havuz yalnız hazır kurallarla dolabiliyordu; stüdyoda yapılan video havuza konamıyor, geri dönünce sayfa başa atıyordu.
+
+**Ne:**
+- "Havuzu doldur" isteği: adet, ürün, renk, konu, hava, süre, görünüm, isim, açılış cümlesi, müzik. Hepsi isteğe bağlı.
+- Müzik: otomatik, tek parça, cihazdan dosya, sessiz; parça bazında otomatik seçimden çıkarma. Otomatik seçim telifli popüler şarkıları da alır (sahibinin isteği); eklerken uyarı çıkar. İlahiler yalnız elle seçilir.
+- Stüdyo ve kurgu masası çıktısında "Paylaşım havuzuna ekle"; havuzdaki video "Düzenle" ile yeniden açılır (kurgu taslağı yalnız üretildiği cihazda).
+- Sipariş tasarımından yapılan havuz videosu sipariş silinince silinir.
+- Geri tuşu ve "geri" bağlantıları önceki konuma döner; liste süzgeci ve sayfa numarası hatırlanır; açık pencerede geri tuşu pencereyi kapatır.
+
+**Nasıl:** `lib/paylasim/muzik.ts`, `lib/paylasim/havuz.ts` (istek), `components/admin/paylasim/Havuz*.tsx`, `components/video/HavuzaEkle.tsx`, `lib/geri.ts`, `components/ScrollHafizasi.tsx`.
+
+**Doğrulama:** jest 118 takım / 1746 test; üretim derlemesi geçti; yerelde telefon ve masaüstü görünümü, iki deneme videosu (1080×1920, 20 sn), geri dönüş (şablonlar, ana sayfa 2. sayfa) ve pencerede geri tuşu denendi.
+
+**Denetim:** bağımsız denetçi bulguları düzeltildi (kurgu videosunu güncelleme ve sipariş bağı, müşteri videosu dosyasının silinmesi, dini videoya satış metni, geri dönüşte kaydırma, pencerelerde geri tuşu, tükenen renk).
+
+**Açık:** Girişli panelde denenmedi (yükleme, havuza ekleme, düzenleyip güncelleme). Canlıda Firestore günlük kotasının dolduğu görüldü (`RESOURCE_EXHAUSTED`); tüketen kaynak araştırılmadı.
+
 ## 27 Aralık 2026 · Yayında silinen dosyalar sunucudan da kalkıyor
 
 - **Neden:** yayın paketi dosyaların üstüne açılıyordu; silinen `lib/paylasim/fiyat.ts` sunucuda kalıp ilk yayını derlemede düşürdü.
