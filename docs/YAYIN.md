@@ -15,6 +15,7 @@ Vercel Hobby planı 11 Kasım 2026'da kota aşımı yüzünden durduruldu; site 
 - Kurulum, bir kez, sunucu anahtarı olan bilgisayarda: `bash tools/yayin/anahtar-kur.sh`. Ayrı bir anahtar üretir; sunucuda yalnız `~/kartabaski-yayinla.sh` betiğini çalıştırabilir, gizli yarısı GitHub'da `YAYIN_SSH_ANAHTARI` olarak durur.
 - `.env` ve `docker-compose.yml` bu yolla değişmez: ikisinden biri değişecekse yayın elle yapılır. `tools/sunucu/yayinla.sh` değişirse kurulum komutu yeniden çalıştırılır.
 - Depoya yazma yetkisi olan herkes bu düğmeyle sunucuda kod çalıştırabilir: yazma yetkisi vermeden önce bunu düşünün.
+- Dikkat: yayın dosyaları sunucudakinin üstüne açar, depodan **silinen** dosya sunucuda kalır ve derlemeyi bozabilir. Dosya silen bir yayından önce aynı dosyayı `~/kartabaski` içinden de silin.
 - Geri dönüş: her yayın öncesi imaj `kartabaski-kartabaski:onceki-<tarih-saat>` adıyla etiketlenir (günlükte yazar). Sunucuda: `sudo docker tag <o ad> kartabaski-kartabaski:latest && cd ~/kartabaski && sudo docker compose up -d`.
 
 ## Veritabanı yedeği
