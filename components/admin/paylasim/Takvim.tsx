@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { cloudinaryThumb } from '@/lib/format';
+import { videoPosterUrl } from '@/lib/social-video-utils';
 import { trDayKey, DAY_MS } from '@/lib/tr-time';
 import { PLATFORMLAR, type Paylasim } from '@/lib/paylasim/types';
 import type { PanelData } from '@/lib/actions-paylasim';
@@ -11,7 +12,7 @@ export const baslik = (data: PanelData, item: Paylasim) =>
     : data.urunler.find((u) => u.id === item.productId)?.title ?? 'Ürün';
 
 export const kucuk = (data: PanelData, item: Paylasim) =>
-  item.kind === 'sablon' ? `/${item.imageIds[0]}` : data.hikayeler[item.key] ?? cloudinaryThumb(item.imageIds[0]);
+  item.video ? videoPosterUrl(item.video.publicId, item.video.coverAt ?? 0, 400) : item.kind === 'sablon' ? `/${item.imageIds[0]}` : data.hikayeler[item.key] ?? cloudinaryThumb(item.imageIds[0]);
 
 function Kart({ data, item, onSec }: { data: PanelData; item: Paylasim; onSec: (key: string) => void }) {
   const kanallar = PLATFORMLAR[item.kind].filter((p) => data.ayar.platforms[p]);
@@ -19,7 +20,7 @@ function Kart({ data, item, onSec }: { data: PanelData; item: Paylasim; onSec: (
   return (
     <button type="button" className="pl-kart" data-status={item.status} onClick={() => onSec(item.key)}>
       <span className="pl-saat">{saat(item.at)}</span>
-      <span className={`pl-gorsel${item.kind === 'hikaye' ? ' is-dikey' : ''}`}>
+      <span className={`pl-gorsel${item.kind === 'hikaye' || item.kind === 'video' ? ' is-dikey' : ''}`}>
         <img src={kucuk(data, item)} alt="" loading="lazy" />
         {item.imageIds.length > 1 && <b>{item.imageIds.length}</b>}
       </span>

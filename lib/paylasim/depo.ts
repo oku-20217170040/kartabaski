@@ -1,5 +1,6 @@
 import 'server-only';
 import { FieldValue } from 'firebase-admin/firestore';
+import type { HavuzVideo } from './havuz';
 import { adminDb } from '../firebase-admin';
 import type { SocialPlatform } from '../social-types';
 import { durumHesapla, yenilenecekler, type PlanSonuc } from './plan';
@@ -9,6 +10,8 @@ import type { Beyaz } from './sira';
 const col = () => adminDb.collection('paylasim');
 const ayarRef = () => adminDb.collection('paylasim_ayar').doc('main');
 const gorselRef = () => adminDb.collection('paylasim_ayar').doc('gorsel');
+const havuzCol = () => adminDb.collection('paylasim_havuz');
+const HAVUZ_LISTE = 200;
 const STALE_MS = 10 * 60_000;
 
 let cache: { at: number; value: Ayar } | null = null;
@@ -41,6 +44,17 @@ export async function yeniSistemAktif(): Promise<boolean> {
     return false;
   }
 }
+
+/** En yeni videolar (yayınlanmışlar da: ürün ve şablon sırası onlara bakar). */
+export async function listHavuz(): Promise<HavuzVideo[]> {
+  return (await havuzCol().orderBy('createdAt', 'desc').limit(HAVUZ_LISTE).get()).docs.map((x) => x.data() as HavuzVideo);
+}
+export const getHavuz = async (id: string) => (await havuzCol().doc(id).get()).data() as HavuzVideo | undefined;
+export const saveHavuz = async (v: HavuzVideo) => { await havuzCol().doc(v.id).set(v); };
+export const deleteHavuz = async (id: string) => { await havuzCol().doc(id).delete(); };
+export const markHavuzYayin = async (id: string, at: number) => { await havuzCol().doc(id).set({ yayinAt: at }, { merge: true }); };
+export const putItem = async (it: Paylasim) => { await col().doc(it.key).set(it); };
+export const deleteItem = async (key: string) => { await col().doc(key).delete(); };
 
 export async function getGorsel(): Promise<{ white: Beyaz; usedAt: Record<string, number>; karuselAt: Record<string, number>; coverAt: Record<string, number>; ozet: Record<string, string>; sonYayin?: number; uyariGunu?: string }> {
   const d = (await gorselRef().get()).data() ?? {};

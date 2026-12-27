@@ -14,7 +14,7 @@ export const KANAL: Record<SocialPlatform, { ad: string; Icon: (p: { size?: numb
   pinterest: { ad: 'Pinterest', Icon: IconPinterest },
   tiktok: { ad: 'TikTok', Icon: IconTikTok },
 };
-export const TUR: Record<PaylasimTur, string> = { karusel: 'Karusel', hikaye: 'Hikâye', sablon: 'Şablon' };
+export const TUR: Record<PaylasimTur, string> = { karusel: 'Karusel', hikaye: 'Hikâye', sablon: 'Şablon', video: 'Video' };
 export const DURUM: Record<string, string> = {
   bekliyor: 'Sırada', gonderiliyor: 'Gönderiliyor', tamam: 'Yayınlandı', hata: 'Hata', atlandi: 'Atlandı',
   belirsiz: 'Belirsiz, kontrol edin', yayinlandi: 'Yayınlandı', kismi: 'Kısmen yayınlandı', iptal: 'Atlandı',

@@ -11,7 +11,7 @@ const t = (id: string, grup: string): SosyalSablon => ({ id, ad: id.toUpperCase(
 const list = [t('k1', KIS), t('k2', KIS), t('a1', 'Anneler'), t('a2', 'Anneler'), t('b1', 'Babalar')];
 const NOW = trTime('2026-11-29', 12);
 const SUMMER = trTime('2026-07-10', 12);
-const ayar = { ...VARSAYILAN_AYAR, kinds: { karusel: true, hikaye: true, sablon: true } };
+const ayar = { ...VARSAYILAN_AYAR, kinds: { karusel: true, hikaye: true, sablon: true, video: true } };
 const base = { products: [], items: [] as Paylasim[], ayar, imageUsedAt: {}, white: {}, now: NOW, templates: list };
 const item = (over: Partial<Paylasim>): Paylasim => ({
   key: 's|eski', kind: 'sablon', productId: 'a1', color: '', imageIds: ['sosyal/a1.jpg'], at: NOW, status: 'bekliyor', caption: '', targets: {}, createdAt: 1, ...over,

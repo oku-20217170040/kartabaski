@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
 import {
-  geriAction, gorsellerAction, hemenAction, iptalAction, kapakAction, metinAction, saatAction, tekrarAction,
+  geriAction, gorsellerAction, hemenAction, iptalAction, kapakAction, metinAction, saatAction, siradanCikarAction, tekrarAction,
 } from '@/lib/actions-paylasim';
 import { cloudinaryThumb } from '@/lib/format';
 import { trDayKey, trTime } from '@/lib/tr-time';
@@ -91,10 +91,10 @@ export default function Duzenle({ data, item, busy, run, onKapat }: PanelProps &
               </label>
             </>
           ) : (
-            <img className={`pl-buyuk${item.kind === 'hikaye' ? ' is-dikey' : ''}`} src={kucuk(data, item)} alt="" />
+            <img className={`pl-buyuk${item.kind === 'hikaye' || item.kind === 'video' ? ' is-dikey' : ''}`} src={kucuk(data, item)} alt="" />
           )}
 
-          {bekliyor && item.kind !== 'sablon' && havuz.length > 1 && (
+          {bekliyor && item.kind !== 'sablon' && item.kind !== 'video' && havuz.length > 1 && (
             <details>
               <summary>{item.kind === 'hikaye' ? 'Fotoğrafı değiştir' : `Fotoğrafları seç (${item.imageIds.length}, en fazla 10)`}</summary>
               <div className="pl-izgara">
@@ -152,7 +152,11 @@ export default function Duzenle({ data, item, busy, run, onKapat }: PanelProps &
           <footer>
             {bekliyor ? (
               <>
-                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(() => iptalAction(item.key), 'Atlandı; yerine yenisi konmaz')}>Bu paylaşımı atla</button>
+                {item.kind === 'video' && !Object.keys(item.targets).length ? (
+                  <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(() => siradanCikarAction(item.key), 'Havuza döndü')}>Sıradan çıkar</button>
+                ) : (
+                  <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(() => iptalAction(item.key), 'Atlandı; yerine yenisi konmaz')}>Bu paylaşımı atla</button>
+                )}
                 <button type="button" className="btn btn-secondary adm-btn-icon-label" disabled={busy} onClick={async () => {
                   const message = data.ayar.mode === 'canli'
                     ? 'Açık tüm kanallarda yayınlanır.'

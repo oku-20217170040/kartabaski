@@ -4,7 +4,7 @@ import { gonderilebilir, hataDurumu } from '@/lib/paylasim/hedef';
 import { saatHatasi } from '@/lib/paylasim/zaman';
 import { trTime, trDayKey } from '@/lib/tr-time';
 
-const ayar = { mode: 'canli', paused: false, kinds: { karusel: true, hikaye: true, sablon: false } } as unknown as Ayar;
+const ayar = { mode: 'canli', paused: false, kinds: { karusel: true, hikaye: true, sablon: false, video: true } } as unknown as Ayar;
 const now = trTime('2027-01-10', 12, 0);
 const eski = now - SESSIZ_SINIR - 3600000;
 

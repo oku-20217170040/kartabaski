@@ -15,7 +15,7 @@ export const VIDEO_ACCEPT = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v
 export const VIDEO_FORMATS = 'mp4,mov,m4v,webm';
 
 /** Platformlara verilen sürüm (H.264/AAC). */
-export const VIDEO_MAIN = 'c_limit,w_1080,h_1920,q_auto:good,vc_h264,ac_aac';
+export const VIDEO_MAIN = 'c_limit,w_1080,h_1920,q_95,vc_h264,ac_aac';
 /** Boyut sınırı olan platformlar için küçük sürüm: 5 dakikada yaklaşık 43 MB. */
 export const VIDEO_LIGHT = 'c_limit,w_720,h_1280,br_1000k,vc_h264,ac_aac';
 /** Yükleme sırasında arka planda hazırlatılan sürümler. */

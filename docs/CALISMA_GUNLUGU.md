@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşılan videoların kalitesi
+
+- **Neden:** sahibi stüdyo videolarının paylaşıldığında kalitesiz göründüğünü söyledi.
+- **Ne:** platformlara gönderilen sürüm `q_auto:good` yerine `q_95` (`VIDEO_MAIN`, `lib/social-video-utils.ts`).
+- **Nasıl bulundu:** 15 sn'lik bir videoda asıl dosya 1080×1920 7,4 Mbps, gönderilen sürüm 1,3 Mbps ölçüldü (`ffprobe`); `q_95` ile 3,1 Mbps.
+- **Açık:** stüdyodan indirilen dosya zaten asıl kalitede; WhatsApp ve Instagram kendi sıkıştırmasını ayrıca uygular. Gözle karşılaştırma yapılmadı.
+
+## 27 Aralık 2026 · Paylaşım Paneli video havuzu
+
+- **Neden:** sahibinin isteği: kancalı, kapaklı videolar otomatik üretilsin, seçtikçe sıraya girip bütün kanallardan paylaşılsın.
+- **Ne:** "Videolar" sekmesi: "Havuzu doldur" stoktaki ürünlerden 4 video üretir; "Sıraya ekle" ilk boş video saatine (19:30, Ayarlar'dan değişir) koyar. Kanallar: Instagram Reels, Facebook, Threads, Telegram, TikTok taslağı.
+- **Nasıl:** `lib/paylasim/havuz.ts`, `components/admin/paylasim/{Havuz.tsx,video-uret.ts}`, koleksiyon `paylasim_havuz`, yayın Hızlı Paylaşım'ın video göndericisiyle. Tasarım günlük şablon listesinden (Dini ve mevsim dışı hariç), müzik yalnız telifsiz parçalar.
+- **Doğrulama:** testler geçti; tarayıcıda iki video üretildi (1080×1920 MP4, 13 ve 16 sn) ve kareleri incelendi; sekme 375 px'de taşmıyor. Girişli panelde yükleme ve gerçek yayın denenmedi.
+- **Denetim:** bağımsız denetçi buldu, düzeltildi: şaka şablonlarından ayet / hadis videosu çıkabiliyordu; tükenen renk yine yayınlanabiliyordu; gönderilemeyen video takılıyor, kısmen gönderilen durdurulamıyordu.
+- **Açık:** silinen videolar Cloudinary'de kalır; video gönderen cron turu 290 sn'yi aşarsa günlükte zaman aşımı görünebilir.
+
 ## 27 Aralık 2026: "Bir kupa, bir hikâye" 1. bölümü Instagram'da yayınlandı
 
 **Neden:** Sahibi 1. bölümü seçtiği kapak ve onayladığı açıklamayla paylaşmamızı istedi.
