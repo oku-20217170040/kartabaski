@@ -5,8 +5,8 @@ import { steadyRhythm } from '@/lib/video/ritim';
 import { mp3Seconds } from '@/lib/video/mp3-kes';
 import { EFFECT_IDS, FILTERS, JOIN_IDS, TEXT_PRESETS, TEXT_STYLES } from '@/lib/video/kurgu/katalog';
 import { projectFromPlan } from '@/lib/video/kurgu/cevir';
-import { findSongs, songList } from '@/lib/video/kurgu/muzik';
-import { AUTO_STYLES, AutoInput, AutoStyle, Memory, autoProject, cutTimes, fresh } from '@/lib/video/kurgu/oto-kurgu';
+import { findSongs, songList, songOrder } from '@/lib/video/kurgu/muzik';
+import { AUTO_STYLES, AutoInput, AutoStyle, Memory, autoProject, cutTimes, fresh, lightFor } from '@/lib/video/kurgu/oto-kurgu';
 import { pulseOf } from '@/lib/video/kurgu/sesler';
 import {
   Project, emptyProject, fitToBeats, followMusic, insertClips, isProject, lengthOf, makeClip, makeSound, makeText, mediaOf, moveClip,
@@ -121,13 +121,21 @@ describe('kurgu masası: otomatik kurma', () => {
       expect(shown).toHaveLength(1);
       expect(shown[0].fit).toBe('sigdir');
       const at = startsOf(p.clips)[p.clips.indexOf(shown[0])];
-      p.layers.filter((l) => l.at >= at - 0.01 && l.at < at + shown[0].len - 0.01).forEach((l) => expect(Boolean(TEXT_STYLES[l.text!.style].box) || (TEXT_STYLES[l.text!.style].strokeWidth ?? 0) >= 0.12).toBe(true));
+      p.layers.filter((l) => l.at >= at - 0.01 && l.at < at + shown[0].len - 0.01).forEach((l) => expect(Boolean(TEXT_STYLES[l.text!.style].box) || TEXT_STYLES[l.text!.style].stroke === '#121214').toBe(true));
     }
   });
   test('kupa ve müzik olmadan yalnız görsellerle de kurulur', () => {
     const p = autoProject(input({ mug: null, music: null, media: [{ id: 'v', kind: 'video', name: 'V', total: 6 }, { id: 'f', kind: 'foto', name: 'F', total: 3 }] }), {}, seeded(3));
     p.clips.filter((c) => c.kind === 'video').forEach((c) => expect(c.in + c.len * c.speed).toBeLessThanOrEqual(c.total + 0.01));
     expect(p.clips.some((c) => c.kind === 'kupa')).toBe(false);
+  });
+  test('gece ışığı açık zeminde ve aydınlık fotoğrafta kullanılmaz', () => {
+    const random = seeded(9);
+    for (let n = 0; n < 20; n += 1) {
+      expect(lightFor(['studyo', 'gece'], 'duz', '#F7A8B8', random)).toBe('studyo');
+      expect(lightFor(['gece', 'sicak'], 'r-masa', '#101014', random)).toBe('sicak');
+    }
+    expect(lightFor(['gece'], 'duz', '#0B0B12', random)).toBe('gece');
   });
   test('seçici bütün seçenekleri gezmeden başa dönmez', () => {
     const memory: Memory = {}; const list = ['a', 'b', 'c', 'd']; const random = seeded(5);
@@ -158,6 +166,12 @@ describe('kurgu masası: şablon, müzik ve katalog', () => {
     expect(list).toHaveLength(TRACKS.length + 1);
     expect(findSongs(list, 'YENİ şarkı', null).map((s) => s.id)).toEqual(['ilahi-ses-yeni-bir-sarki']);
     expect(findSongs(list, 'yok böyle', null)).toHaveLength(0);
+  });
+  test('otomatik kurma her seferinde bir müzik bulur, telifli şarkıyı kendiliğinden seçmez', () => {
+    const list = songList([], [{ id: 'yeni-bir-sarki', sure: 200 }]); const memory: Memory = {}; const random = seeded(11);
+    const picked = Array.from({ length: 12 }, () => songOrder(list, ['enerjik', 'retro'], memory, random));
+    picked.forEach((l) => { expect(l).toHaveLength(6); expect(l.some((s) => s.telif)).toBe(false); });
+    expect(new Set(picked.slice(0, 6).map((l) => l[0].id)).size).toBe(6);
   });
   test('ritim, müziğin çizelgedeki yerine göre kayar', () => {
     const p = { ...sample(), sounds: [makeSound({ track: 'x', name: 'x', at: 2, len: 10, total: 60 })] };

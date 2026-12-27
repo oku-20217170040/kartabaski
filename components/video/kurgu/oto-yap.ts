@@ -3,7 +3,7 @@ import { cloudinaryUrl } from '@/lib/format';
 import { MUG_MODELS, swatchColor } from '@/lib/mug3d';
 import { bestStart, loopRhythm, sliceRhythm } from '@/lib/video/ritim';
 import { AUTO_STYLES, AutoInput, AutoMedia, AutoStyle, Memory, autoProject, fresh } from '@/lib/video/kurgu/oto-kurgu';
-import { MusicTag, Song, isCalmSong } from '@/lib/video/kurgu/muzik';
+import { MusicTag, Song, isCalmSong, songOrder } from '@/lib/video/kurgu/muzik';
 import type { Design, Project } from '@/lib/video/kurgu/proje';
 import type { Ratio } from '@/lib/video/model';
 import type { VideoMug } from '@/lib/actions-video';
@@ -37,15 +37,15 @@ export interface AutoWish { mug: VideoMug | null; /** Boşsa kupanın bütün re
 
 export async function autoInput(w: AutoWish, songs: Song[], sounds: Sounds, memory: Memory): Promise<AutoInput> {
   const style = w.style === 'karisik' ? fresh('tarz', REAL, memory, Math.random) : w.style;
-  const free = songs.filter((s) => !s.telif && s.tags.some((t) => FIT[style].includes(t)));
-  const song = w.song ?? (free.length ? free.find((s) => s.id === fresh('muzik', free.map((f) => f.id), memory, Math.random)) ?? null : null);
   let music: AutoInput['music'] = null;
-  if (song) {
+  // İnmeyen müzik videoyu sessiz bırakmaz: sıradaki denenir.
+  for (const song of w.song ? [w.song] : songOrder(songs, FIT[style], memory, Math.random).slice(0, 3)) {
     try {
       const { rhythm, buffer } = await sounds.song(song.id);
       const start = Math.min(song.start ?? bestStart(rhythm, w.seconds), Math.max(0, buffer.duration - Math.min(w.seconds, buffer.duration)));
       const r = sliceRhythm(loopRhythm(rhythm, start + w.seconds), start, w.seconds);
       music = { id: song.id, name: song.ad, total: buffer.duration, start, beats: r.beats, bars: r.bars, calm: isCalmSong(song) };
+      break;
     } catch (e) { if (w.song) throw e; }
   }
   const site = w.photos && w.mug?.images?.length && photosFit(w.mug, w.colors) ? (await Promise.all([...w.mug.images].sort(() => Math.random() - 0.5).slice(0, 4).map((i) => sitePhoto(i, w.mug!.title).catch(() => null)))).filter((x): x is AutoMedia => Boolean(x)) : [];

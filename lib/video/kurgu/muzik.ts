@@ -2,6 +2,7 @@
 import { HIKAYELER, SARKILAR } from '../hikayeler';
 import { ILAHILER, ilahiAudioUrl, ilahiTrackId } from '../ilahiler';
 import { TRACKS, Track } from '../muzikler';
+import { Memory, fresh } from './oto-kurgu';
 import { OwnTrack, trackUrl } from '../kayitli';
 
 export const MUSIC_TAGS = {
@@ -51,4 +52,12 @@ export function findSongs(list: Song[], query: string, tag: MusicTag | null): So
     const all = plain(`${s.ad} ${s.kim} ${s.tags.map((t) => MUSIC_TAGS[t] ?? '').join(' ')}`);
     return words.every((w) => all.includes(w));
   });
+}
+
+/** Otomatik kurmanın müzik sırası: tarza uyan telifsiz müzikler, en az kullanılan başta. İlk sıradaki sayılır. */
+export function songOrder(list: Song[], tags: MusicTag[], memory: Memory, random: () => number): Song[] {
+  const free = list.filter((s) => !s.telif && s.tags.some((t) => tags.includes(t)));
+  if (!free.length) return [];
+  const id = fresh('muzik', free.map((s) => s.id), memory, random);
+  return [...free.filter((s) => s.id === id), ...free.filter((s) => s.id !== id)];
 }

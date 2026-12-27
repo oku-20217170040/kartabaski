@@ -103,6 +103,15 @@ export const inkOn = (hex: string) => {
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#121214' : '#FFFFFF';
 };
 
+const NIGHT_PHOTOS: BackgroundId[] = ['r-gece', 'r-yagmur'];
+/** Gece ışığı yalnız koyu zeminde: açık renkte beyaz kupa kirli gri görünür. */
+export function lightFor(lights: LightId[], ground: BackgroundId, color: string, random: () => number): LightId {
+  const n = parseInt(color.slice(1), 16); const bright = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+  const dark = ground.startsWith('r-') ? NIGHT_PHOTOS.includes(ground) : bright < 0.2;
+  const fit = dark ? lights : lights.filter((l) => l !== 'gece');
+  return fit[Math.floor(random() * fit.length)] ?? 'studyo';
+}
+
 export interface MugLook { move: MoveId; ground: BackgroundId; a: string; b: string; ink: string; accent: string; light?: LightId; particles?: ParticleId; power?: number; behind?: string; font?: string }
 /** Tek kupa sahnesinin tarifi: imza, filigran ve müzik çizelgenin işidir. */
 export function mugPlan(o: MugLook, seconds: number, ratio: Ratio): Plan {
@@ -182,9 +191,10 @@ export function autoProject(input: AutoInput, memory: Memory, random: () => numb
     const parade = several && i === Math.floor(cuts.length / 2);
     const move = first ? pick('hareket', allowed(r.open)) : end ? pick('hareket', allowed(r.close)) : parade ? pick('hareket', allowed(r.moves).filter(manyColours).length ? allowed(r.moves).filter(manyColours) : (['gecit', 'halka', 'kalabalik'] as MoveId[])) : pick('hareket', allowed(r.moves));
     const color = mug!.colors[i % mug!.colors.length] ?? '';
+    const ground = pick('zemin', r.grounds);
     return mugClip(
       { slug: mug!.slug, color, design: input.design?.id ?? null, room: first || end ? 'ust' : undefined },
-      { move, ground: pick('zemin', r.grounds), a: palette.a, b: palette.b, ink: palette.ink, accent: palette.accent, light: r.lights[Math.floor(random() * r.lights.length)], particles: first || parade ? pick('parca', r.particles) : 'yok', power: r.power },
+      { move, ground, a: palette.a, b: palette.b, ink: palette.ink, accent: palette.accent, light: lightFor(r.lights, ground, palette.a, random), particles: first || parade ? pick('parca', r.particles) : 'yok', power: r.power },
       // Kupanın gerçek rengi bozulmasın diye filtre kupada hafiftir.
       len, input.ratio, { name: `Kupa ${from ? i + 1 : 1}`, join, look: { ...lookNow, power: 0.35 } },
     );
@@ -197,7 +207,7 @@ export function autoProject(input: AutoInput, memory: Memory, random: () => numb
     const under = clips.find((_, i) => (i ? cuts[i - 1] : 0) <= a + 0.01 && cuts[i] > a + 0.01);
     const ground = under?.mug?.plan.background; const plain = look === 'sade' || look === 'altcizgi' || look === 'bos';
     // Fotoğrafın ve videonun rengi bilinmez: çıplak yazı orada zeminli yazılır.
-    if (under?.media && !TEXT_STYLES[look].box && (TEXT_STYLES[look].strokeWidth ?? 0) < 0.12) return makeText(text, a, Math.max(0.6, b - a), { font, style: 'kutu', color: inkOn(accent), accent, size: size * 0.92 }, { enter: pick('giris', r.enters), leave: 'belir', place: centre({ y }) });
+    if ((under?.media || ground?.kind.startsWith('r-')) && !TEXT_STYLES[look].box && TEXT_STYLES[look].stroke !== '#121214') return makeText(text, a, Math.max(0.6, b - a), { font, style: 'kutu', color: inkOn(accent), accent, size: size * 0.92 }, { enter: pick('giris', r.enters), leave: 'belir', place: centre({ y }) });
     const color = look === 'altin' ? '#FFD56B' : look === 'afis' ? accent : plain && ground && !ground.kind.startsWith('r-') ? inkOn(ground.a) : '#FFFFFF';
     return makeText(text, a, Math.max(0.6, b - a), { font, style: look, color: look === 'kutu' || look === 'yuvarlak' || look === 'beyazkutu' ? inkOn(look === 'beyazkutu' ? '#FFFFFF' : accent) : color, accent, size }, { enter: pick('giris', r.enters), leave: 'belir', place: centre({ y }) });
   };
