@@ -2,6 +2,40 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Paylaşım motoru 1. aşama — stoğa dayalı sıra, güncel fiyat, TikTok hikâye taslağı (yayında değil)
+
+**Neden:** Tek panelli sistemin ilk adımı: yalnız stoktaki ürünler, güncel fiyatla paylaşılsın.
+
+**Ne / nasıl (`ozellik/paylasim-tek-panel` dalı):**
+- `lib/paylasim/tur.ts` ürün, stok (baskı bekleyen düşülmüş) ve indirim basamağını okur; okunamazsa tur hata verir, tükenen paylaşılmaz. Fiyat onayı akışı ve `fiyat.ts` kaldırıldı.
+- Günde 1 karusel: en uzun süredir paylaşılmayan ürün; tek renk ↔ farklı renkler. Günde 3 hikâye: yalnız düz beyaz olmadığı ölçülen fotoğraf. Saat değişse de günlük sayı aşılmaz.
+- Tükenen rengin görseli bekleyen paylaşımdan çıkar. Eski planlayıcının bekleyen kayıtları ayıklanır; canlıya alırken saati geçmişler silinir.
+- TikTok hikâyesi tek fotoğraflı taslak (`/api/tiktok/media/hikaye/<ürün>/…`, görsel sunucuda kurulur).
+- Eski Facebook ve Threads özel gün kampanyaları yeni sistem canlıyken susar.
+
+**Doğrulama:** İlgili testler (1725) ve derleme geçti, lint çalıştı. Canlı veriyle yalnız okuyan denemede 15 ürün stokta, saatler 11:00 / 09:00, 14:00, 20:00; üretilen hikâye görseli açılıp bakıldı. Bağımsız bir denetçi ajan 8 bulgu verdi, yüksek ve orta olanlar düzeltildi. Gerçek paylaşım ve TikTok'a taslak gönderimi **test edilmedi**; panel ekranı tarayıcıda açılmadı.
+
+**Açık kalanlar:**
+- TikTok'un 24 saatte 5 taslak sınırına 1 karusel + 3 hikâye + 1 video tam dayanır; elle deneme eklenirse hata alınır.
+- Sayımı girilmemiş renk, sitedeki gibi stokta sayılır.
+- Sırada: yeni ekran (takvim, saat düzenleme), video havuzu, sağlık alarmı, canlıya alma.
+
+## 27 Aralık 2026: Tek panelli paylaşım sistemi için kararlar (plan, kod yazılmadı)
+
+**Neden:** Sahibi stoğa dayalı, çok kanallı ve kolay yönetilen bir paylaşım sistemi istiyor.
+
+**Kararlar:**
+- Tek panel, tek takvim: Paylaşım Paneli; canlıya alınana kadar eski otomasyon çalışır.
+- Günde 1 karusel (bir gün tek renk, bir gün karışık renk), 3 hikâye (düz beyaz olmayan fotoğraf, karuselden bağımsız). Stokta en az 1 olan renk girer.
+- Hikâye: Instagram ve Facebook'a otomatik, TikTok'a tek fotoğraflı taslak (paylaşan kişi hikâye olarak paylaşır).
+- Onay: otomatik; 3 gün önceden görülür, değiştirilebilir ya da atlanır.
+- Açıklama: güncel tekli fiyat ve adet indirimi notu, fiyat üründen okunur.
+- Video: panelde "Havuzu doldur" ile tarayıcıda toplu üretim (kanca, kapak, açıklama), seçilenler sıraya, varsayılan her gün 19:30, tüm platformlara.
+- Saatler genel ve paylaşım bazında değiştirilebilir; arayüz sade, mobil ve masaüstünde tam kullanılır.
+- İndirilen videoların kalite sorunu ayrı iş.
+
+**Bulgu:** Stokta 15 ürün var; 12'sinin toplam 236 düz beyaz olmayan fotoğrafı var (Elite, Şeffaf Cam, Kalp Kulplu Sihirli'de yok). TikTok'un resmi arayüzünde hikâye gönderimi yok.
+
 ## 27 Aralık 2026: Yeniden açılan kanalların doğrulanması ve otomasyon planı (yalnız bakıldı)
 
 **Neden:** Sahibi, kanallar açıldıktan sonra çok yönlü bir otomasyon planı istedi.

@@ -87,6 +87,11 @@ export function proxyPhotoUrl(siteUrl: string, publicId: string): string {
   return `${siteUrl.replace(/\/+$/, '')}${TIKTOK_MEDIA_PATH}/${mediaIdToPath(publicId)}.jpg`;
 }
 
+/** Hikâye görseli (ad ve fiyat yazılı) de aynı önekten verilir: /api/tiktok/media/hikaye/<ürün>/<yol>.jpg */
+export function tiktokStoryUrl(siteUrl: string, productId: string, publicId: string): string {
+  return `${siteUrl.replace(/\/+$/, '')}${TIKTOK_MEDIA_PATH}/hikaye/${encodeURIComponent(productId)}/${mediaIdToPath(publicId)}.jpg`;
+}
+
 /** /api/tiktok/media/ yolunu çözer; geçersizse null. */
 export function parseMediaPath(segments: string[]): string | null {
   const segs = segments.map((s) => { try { return decodeURIComponent(s); } catch { return s; } });

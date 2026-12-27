@@ -18,10 +18,9 @@ export interface Paylasim {
   createdAt: number;
 }
 
-export interface Kademe { label: string; price: string }
 export interface UrunRenk { name: string; images: string[] }
 
-/** Paylaşıma uygun ürün: aktif, görselli, fiyatı onaylı. */
+/** Paylaşıma uygun ürün: aktif, görselli, stokta. `colors` yalnız stoktaki renkleri taşır. */
 export interface PaylasimUrun {
   id: string;
   title: string;
@@ -32,7 +31,8 @@ export interface PaylasimUrun {
   createdAt: number;
   images: string[];
   colors: UrunRenk[];
-  tiers: Kademe[];
+  price: number; // tekli adet fiyatı (₺)
+  indirim: boolean; // çoklu alımda adet fiyatı düşüyor mu
 }
 
 export interface Ayar {
@@ -51,7 +51,7 @@ export const VARSAYILAN_AYAR: Ayar = {
   paused: false,
   platforms: { instagram: true, facebook: true, threads: true, telegram: true, pinterest: true, tiktok: true },
   kinds: { karusel: true, hikaye: true, sablon: false }, // yeni tür panelden açılır
-  carouselTimes: ['11:00', '18:00'],
+  carouselTimes: ['11:00'],
   storyTimes: ['09:00', '14:00', '20:00'],
   templateTimes: ['16:00'],
   covers: {},
@@ -66,4 +66,3 @@ export const PLATFORMLAR: Record<PaylasimTur, SocialPlatform[]> = {
 export const KARUSEL_MAX = 10;
 export const MAX_DENEME = 3;
 export const UFUK_GUN = 3;
-export const MAX_KADEME = 7;

@@ -1,38 +1,45 @@
 import 'server-only';
-import { getProductsServer } from '../products-server';
+import { readProducts } from '../products-server';
+import { readStandardTiers } from '../indirim-ayar';
+import { priceRows, tiersFor, type DiscountTier } from '../indirim';
+import { readSoldOut } from '../stok-sunucu';
+import { getPriceMax } from '../product-utils';
 import { toSocialRow } from '../social-content-utils';
 import { notifyAdmin } from '../notify';
 import { SITE_URL } from '../site';
 import type { Product } from '@/types';
 import type { SocialPlatform } from '../social-types';
-import { approvedTiers } from './fiyat';
 import { isPlain, whiteProbeUrl } from './kapak';
 import { planla } from './plan';
-import { carouselCandidates, productImages, type Beyaz } from './sira';
-import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markUsed, saveWhite, setTukendi } from './depo';
+import { groupKey, productImages, stoklu, type Beyaz } from './sira';
+import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveWhite } from './depo';
 import { sablonYayinla, yayinla, type YayinSonucu } from './yayin';
 import { SOSYAL_SABLONLAR } from './sablon';
 import { isDue } from './zaman';
 import { MAX_DENEME, PLATFORMLAR, type Ayar, type Paylasim, type PaylasimUrun } from './types';
 
-const PROBE_PER_RUN = 60;
+const PROBE_PER_RUN = 150;
 const cloud = () => process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
 
-/** Ürünü paylaşım satırına çevirir; `tiers` onaysızsa boş kalır. */
-export function urunSatiri(p: Product): PaylasimUrun {
+/** Ürünü paylaşım satırına çevirir; `standard` indirim notu için. */
+export function urunSatiri(p: Product, standard: DiscountTier[]): PaylasimUrun {
   const r = toSocialRow(p);
   const colors = (p.colors ?? []).map((c) => ({ name: c.name, images: (c.images ?? []).filter((i) => i && !i.startsWith('http')) }));
+  const price = getPriceMax(p);
   return {
     id: r.id, title: r.title, slug: r.slug || r.id, category: r.category, shortDesc: r.shortDesc,
-    deliveryDays: r.deliveryDays, createdAt: r.createdAt, images: r.imageIds, colors, tiers: approvedTiers(p) ?? [],
+    deliveryDays: r.deliveryDays, createdAt: r.createdAt, images: r.imageIds, colors,
+    price, indirim: priceRows(price, tiersFor(p, standard)).length > 0,
   };
 }
 
+/** Stokta ve görseli olan aktif ürünler. Ürün ya da stok okunamazsa hata fırlatır: tükenen kupa paylaşılmaz. */
 export async function urunleriOku(): Promise<PaylasimUrun[]> {
-  return (await getProductsServer())
+  const [products, gone, standard] = await Promise.all([readProducts(), readSoldOut(), readStandardTiers()]);
+  return products
     .filter((p) => p.active !== false)
-    .map(urunSatiri)
-    .filter((u) => u.tiers.length && productImages(u).length);
+    .flatMap((p) => stoklu(urunSatiri(p, standard), gone[p.id]) ?? [])
+    .filter((u) => productImages(u).length);
 }
 
 async function olcBeyaz(products: PaylasimUrun[], white: Beyaz): Promise<Beyaz> {
@@ -59,7 +66,10 @@ function gonderiIsi(item: Paylasim, products: PaylasimUrun[]): Is | null {
     return t ? { title: `Şablon: ${t.ad}`, send: (p) => sablonYayinla(p, item, t) } : null;
   }
   const u = products.find((x) => x.id === item.productId);
-  return u ? { title: u.title, send: (p) => yayinla(p, item, u) } : null;
+  if (!u) return null;
+  const available = new Set(productImages(u));
+  const imageIds = item.imageIds.filter((id) => available.has(id));
+  return imageIds.length ? { title: u.title, send: (p) => yayinla(p, { ...item, imageIds }, u) } : null;
 }
 
 async function gonder(item: Paylasim, job: Is, ayar: Ayar, now: number, posted: string[], errors: string[]) {
@@ -83,6 +93,12 @@ async function gonder(item: Paylasim, job: Is, ayar: Ayar, now: number, posted: 
   }
 }
 
+/** Paylaşılan görsel ve grup, sonraki seçimlerde en sona düşer. */
+async function siraya(item: Paylasim, at: number) {
+  if (item.kind !== 'sablon') await markUsed(item.imageIds, at);
+  if (item.kind === 'karusel') await markKarusel(groupKey(item.productId, item.color), at);
+}
+
 export async function runPaylasimStep(now = Date.now()) {
   const posted: string[] = [];
   const errors: string[] = [];
@@ -90,31 +106,27 @@ export async function runPaylasimStep(now = Date.now()) {
   if (ayar.paused) return { skipped: 'durduruldu', posted, errors, planned: 0 };
 
   const [products, gorsel] = await Promise.all([urunleriOku(), getGorsel()]);
-  // Ürün okunamazsa (boş liste) ürün paylaşımlarına dokunulmaz; şablon paylaşımı açıksa o sürer.
-  if (!products.length && !ayar.kinds.sablon) return { skipped: 'fiyatı onaylı ürün yok', posted, errors, planned: 0 };
   const white = await olcBeyaz(products, gorsel.white);
-  const current = await listItems(now);
   const plan = planla({
-    products, items: products.length ? current : current.filter((i) => i.kind === 'sablon'),
-    ayar, imageUsedAt: gorsel.usedAt, white, now, templates: SOSYAL_SABLONLAR,
+    products, items: await listItems(now), ayar, imageUsedAt: gorsel.usedAt, karuselUsedAt: gorsel.karuselAt,
+    white, now, templates: SOSYAL_SABLONLAR,
   });
   await applyPlan(plan);
-
   const items = await listItems(now);
-  const left = items.some((i) => i.kind === 'karusel' && i.status === 'bekliyor')
-    || carouselCandidates(products, new Set(items.map((i) => i.key))).length > 0;
-  if (products.length && !left && !gorsel.tukendiBildirildi) {
-    await notifyAdmin('Karusel sırası bitti', `Fiyatı onaylı ürünlerin tüm karuselleri paylaşıldı.\n${SITE_URL}/admin/paylasim`);
-    await setTukendi(true);
-  } else if (left && gorsel.tukendiBildirildi) await setTukendi(false);
 
   if (ayar.mode !== 'canli') return { skipped: 'önizleme modu', posted, errors, planned: plan.create.length };
 
-  for (const item of items.filter((i) => i.status === 'bekliyor' && ayar.kinds[i.kind] && isDue(i.at, now)).slice(0, 2)) {
-    const job = gonderiIsi(item, products);
-    if (!job) continue;
+  // İşi kalmayanlar (ürün tükendi) önce elenir: tur başına iki paylaşımlık yeri tutmasın.
+  const due = items
+    .filter((i) => i.status === 'bekliyor' && ayar.kinds[i.kind] && isDue(i.at, now))
+    .flatMap((item) => {
+      const job = gonderiIsi(item, products);
+      return job ? [{ item, job }] : [];
+    })
+    .slice(0, 2);
+  for (const { item, job } of due) {
     await gonder(item, job, ayar, now, posted, errors);
-    if (item.kind !== 'sablon') await markUsed(item.imageIds, now);
+    await siraya(item, now);
   }
   return { posted, errors, planned: plan.create.length };
 }
@@ -126,7 +138,8 @@ export async function hemenYayinla(key: string) {
   const [item, ayar, products] = await Promise.all([getItem(key), getAyar(true), urunleriOku()]);
   if (!item || item.status === 'iptal') throw new Error('Paylaşım bulunamadı');
   const job = gonderiIsi(item, products);
-  if (!job) throw new Error(item.kind === 'sablon' ? 'Şablon görseli artık yok' : 'Ürün paylaşıma uygun değil (pasif ya da fiyat onaysız)');
+  if (!job) throw new Error(item.kind === 'sablon' ? 'Şablon görseli artık yok' : 'Ürün paylaşıma uygun değil (pasif ya da stokta yok)');
   await gonder(item, job, ayar, Date.now(), posted, errors);
+  if (posted.length) await siraya(item, Date.now());
   return { posted, errors };
 }

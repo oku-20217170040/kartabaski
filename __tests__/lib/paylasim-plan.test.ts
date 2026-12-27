@@ -6,9 +6,9 @@ import { trTime } from '@/lib/tr-time';
 const NOW = trTime('2026-11-28', 12);
 const u: PaylasimUrun = {
   id: 'a', title: 'A', slug: 'a', category: 'Lüks Kupa', shortDesc: '', deliveryDays: 3, createdAt: 1, images: ['i1'],
-  colors: [{ name: 'Siyah', images: ['s1'] }], tiers: [{ label: '1 adet', price: '250 ₺' }],
+  colors: [{ name: 'Siyah', images: ['s1'] }], price: 250, indirim: true,
 };
-const base = { products: [u], items: [] as Paylasim[], ayar: VARSAYILAN_AYAR, imageUsedAt: {}, white: {}, now: NOW };
+const base = { products: [u], items: [] as Paylasim[], ayar: VARSAYILAN_AYAR, imageUsedAt: {}, white: { i1: false, s1: false }, now: NOW };
 const item = (over: Partial<Paylasim>): Paylasim => ({
   key: 'k|a|mix', kind: 'karusel', productId: 'a', color: '', imageIds: ['i1'], at: NOW, status: 'bekliyor', caption: '', targets: {}, createdAt: 1, ...over,
 });
@@ -24,18 +24,27 @@ describe('zaman', () => {
 });
 
 describe('planla', () => {
-  it('karuselleri sırayla boş saatlere, hikâyeleri her saate koyar', () => {
+  it('günde bir karusel, her hikâye saatine bir hikâye koyar', () => {
     const r = planla(base);
     const k = r.create.filter((p) => p.kind === 'karusel');
-    expect(k.map((p) => p.key)).toEqual(['k|a|mix', 'k|a|r|Siyah']);
-    expect(k[0].at).toBe(trTime('2026-11-28', 18));
+    expect(k.map((p) => p.key)).toEqual(['k|2026-11-29 11:00', 'k|2026-11-30 11:00']);
     expect(r.create.filter((p) => p.kind === 'hikaye')[0].key).toBe('h|2026-11-28 14:00');
   });
-  it('önceki günden kalan karusel yeni saate taşınır, hikâye iptal edilir', () => {
+  it('gün içinde karusel varsa saat değişse de ikincisi eklenmez', () => {
+    const r = planla({ ...base, items: [item({ key: 'k|2026-11-29 18:00', at: trTime('2026-11-29', 18) })] });
+    expect(r.create.filter((p) => p.kind === 'karusel').map((p) => p.key)).toEqual(['k|2026-11-30 11:00']);
+  });
+  it('önceki günden kalan karusel silinir, hikâye iptal edilir', () => {
     const old = trTime('2026-11-27', 18);
-    const r = planla({ ...base, items: [item({ at: old }), item({ key: 'h|eski', kind: 'hikaye', at: old })] });
-    expect(r.move).toEqual([{ key: 'k|a|mix', at: trTime('2026-11-28', 18) }]);
+    const r = planla({ ...base, items: [item({ key: 'k|2026-11-27 18:00', at: old }), item({ key: 'h|eski', kind: 'hikaye', at: old })] });
+    expect(r.remove).toEqual(['k|2026-11-27 18:00']);
     expect(r.cancel).toEqual(['h|eski']);
+  });
+  it('tükenen rengin görselleri bekleyen paylaşımdan çıkar, rengi kalmayan karusel kaldırılır', () => {
+    const at = trTime('2026-11-29', 11);
+    const r = planla({ ...base, items: [item({ key: 'k|2026-11-29 11:00', at, imageIds: ['i1', 'gitti'] }), item({ key: 'k|2026-11-30 11:00', color: 'Mavi', imageIds: ['m1'], at })] });
+    expect(r.update).toEqual([{ key: 'k|2026-11-29 11:00', imageIds: ['i1'] }]);
+    expect(r.remove).toEqual(['k|2026-11-30 11:00']);
   });
   it('yarım kalıp günü geçen paylaşım sonucuyla kapanır', () => {
     const old = item({ at: trTime('2026-11-27', 18), targets: { instagram: { status: 'tamam', attempts: 1 } } });
@@ -44,9 +53,16 @@ describe('planla', () => {
   it('uygunluğunu yitiren ürünün bekleyen paylaşımı kaldırılır', () => {
     expect(planla({ ...base, products: [], items: [item({ at: trTime('2026-11-28', 18) })] }).remove).toEqual(['k|a|mix']);
   });
-  it('yayınlanmış ya da iptal edilmiş karusel yeniden üretilmez', () => {
-    const r = planla({ ...base, items: [item({ status: 'yayinlandi' }), item({ key: 'k|a|r|Siyah', color: 'Siyah', status: 'iptal' })] });
-    expect(r.create.filter((p) => p.kind === 'karusel')).toEqual([]);
+  it('hikâye saatleri değişse de günlük sayı aşılmaz, eski planlayıcının karuseli ayıklanır', () => {
+    const olds = ['09:30', '14:30', '20:30'].map((t) => item({ key: `h|2026-11-29 ${t}`, kind: 'hikaye', at: trTime('2026-11-29', Number(t.slice(0, 2)), 30) }));
+    const r = planla({ ...base, items: [...olds, item({ at: trTime('2026-11-29', 11) })] });
+    expect(r.create.filter((p) => p.kind === 'hikaye' && p.key.includes('11-29'))).toEqual([]);
+    expect(r.remove).toEqual(['k|a|mix']);
+  });
+  it('uzun süredir paylaşılmayan ürün öne geçer', () => {
+    const v = { ...u, id: 'b', createdAt: 0 };
+    const r = planla({ ...base, products: [u, v], karuselUsedAt: { a: NOW - 1000, 'a:Siyah': NOW - 1000 } });
+    expect(r.create.find((p) => p.kind === 'karusel')?.productId).toBe('b');
   });
 });
 

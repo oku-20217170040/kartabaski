@@ -144,7 +144,7 @@ export async function runFacebookCycle(now = Date.now()): Promise<CycleResult> {
 
   // 3) Özel gün kampanyası (kampanya başına en fazla 3 günde bir, kota dışı)
   const ac = activeCampaign(now);
-  if (open && ac && campaignDue(meta.campaigns[ac.key], now)) {
+  if (open && !devir && ac && campaignDue(meta.campaigns[ac.key], now)) {
     const picks = pickCampaignProducts(rows, ac.campaign, 5);
     if (picks.length >= 2) {
       try {

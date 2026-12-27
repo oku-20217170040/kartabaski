@@ -1,5 +1,5 @@
 import { borderWhiteRatio, isPlain } from '@/lib/paylasim/kapak';
-import { carouselCandidates, carouselKey, colorImages, mixImages, storyPick } from '@/lib/paylasim/sira';
+import { colorImages, karuselSec, mixImages, stoklu, storyPick } from '@/lib/paylasim/sira';
 import type { PaylasimUrun } from '@/lib/paylasim/types';
 
 /** 24 bit BMP üretir: kenar `edge`, iç `inner` gri tonu. */
@@ -18,7 +18,7 @@ function bmp(w: number, h: number, edge: number, inner: number): Uint8Array {
 
 const urun = (id: string, createdAt: number, colors: [string, string[]][], images: string[] = []): PaylasimUrun => ({
   id, title: id, slug: id, category: 'Lüks Kupa', shortDesc: '', deliveryDays: 3, createdAt, images,
-  colors: colors.map(([name, list]) => ({ name, images: list })), tiers: [{ label: '1 adet', price: '250 ₺' }],
+  colors: colors.map(([name, list]) => ({ name, images: list })), price: 250, indirim: true,
 });
 
 describe('kapak', () => {
@@ -42,23 +42,51 @@ describe('görsel seçimi', () => {
   });
 });
 
-describe('carouselCandidates', () => {
-  const a = urun('a', 1, [['Siyah', ['s1']], ['Mavi', ['m1']]]);
-  const b = urun('b', 2, [['Sarı', ['y1']]]);
-  it('önce karışık tur (yeni ürün başta), sonra ürünler arası dönüşümlü renk turu', () => {
-    expect(carouselCandidates([a, b], new Set()).map((c) => carouselKey(c.productId, c.color))).toEqual([
-      'k|b|mix', 'k|a|mix', 'k|b|r|Sarı', 'k|a|r|Siyah', 'k|a|r|Mavi',
-    ]);
+describe('stoklu', () => {
+  const u = urun('a', 1, [['Siyah', ['s1']], ['Kırmızı', ['r1']]], ['ana']);
+  it('tükenen renk ve genel görseller düşer (büyük/küçük harf fark etmez)', () => {
+    const r = stoklu(u, ['KIRMIZI'])!;
+    expect(r.colors.map((c) => c.name)).toEqual(['Siyah']);
+    expect(r.images).toEqual([]);
   });
-  it('kullanılmış anahtar yeniden gelmez', () => {
-    expect(carouselCandidates([b], new Set(['k|b|mix', 'k|b|r|Sarı']))).toEqual([]);
+  it('hepsi stoktaysa aynen kalır, hepsi tükendiyse ya da renksiz ürün tükendiyse null', () => {
+    expect(stoklu(u, [])).toBe(u);
+    expect(stoklu(u, ['Siyah', 'Kırmızı'])).toBeNull();
+    expect(stoklu(urun('b', 1, [], ['x']), ['-'])).toBeNull();
+  });
+});
+
+describe('karuselSec', () => {
+  const a = urun('a', 1, [['Siyah', ['s1']], ['Mavi', ['m1']]]);
+  const b = urun('b', 2, [['Sarı', ['y1']], ['Mor', ['p1']]]);
+  const c = urun('c', 3, [], ['c1']);
+  it('bütün ürünler dönmeden aynısı gelmez; sırası eşit olanlarda tek renk ve farklı renkler dönüşür', () => {
+    const used: Record<string, number> = {};
+    const picks: string[] = [];
+    let before;
+    for (let i = 1; i <= 6; i++) {
+      before = karuselSec([a, b, c], used, before)!;
+      used[before.color ? `${before.productId}:${before.color}` : before.productId] = i;
+      picks.push(`${before.productId}${before.color ? ':' + before.color : ''}`);
+    }
+    expect(picks.slice(0, 3)).toEqual(['b', 'c', 'a']);
+    expect(picks.slice(3).map((p) => p.split(':')[0])).toEqual(['b', 'c', 'a']);
+    expect(picks[3]).toBe('b:Sarı');
+  });
+  it('ürün yoksa null', () => {
+    expect(karuselSec([], {})).toBeNull();
   });
 });
 
 describe('storyPick', () => {
   const a = urun('a', 1, [['Siyah', ['s1', 's2']]]);
   const b = urun('b', 2, [['Sarı', ['y1']]]);
+  const white = { s1: false, s2: false, y1: false };
   it('en uzun süredir paylaşılmayan ürün ve görsel', () => {
-    expect(storyPick([a, b], { s1: 5 }, { b: 10, a: 1 }, {})).toEqual({ productId: 'a', imageId: 's2' });
+    expect(storyPick([a, b], { s1: 5 }, { b: 10, a: 1 }, white)).toEqual({ productId: 'a', imageId: 's2' });
+  });
+  it('düz beyaz ya da ölçülmemiş fotoğraf hikâyeye girmez', () => {
+    expect(storyPick([a, b], {}, {}, { s1: true, y1: false })).toEqual({ productId: 'b', imageId: 'y1' });
+    expect(storyPick([a], {}, {}, {})).toBeNull();
   });
 });

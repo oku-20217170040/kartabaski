@@ -2,20 +2,19 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ertleAction, getPaylasimPanelAction, gorsellerAction, hemenAction, iptalAction, kademeOnayAction,
-  kapakAction, metinAction, saveAyarAction, tekrarAction, yenileAction, type PanelData,
+  ertleAction, getPaylasimPanelAction, gorsellerAction, hemenAction, iptalAction, kapakAction, metinAction, saveAyarAction, tekrarAction, yenileAction, type PanelData,
 } from '@/lib/actions-paylasim';
 import { cloudinaryThumb } from '@/lib/format';
-import type { Paylasim, Kademe } from '@/lib/paylasim/types';
+import type { Paylasim } from '@/lib/paylasim/types';
 import type { SocialPlatform } from '@/lib/social-types';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import './paylasim.css';
 
-const TABS = ['Sırada', 'Yayınlanan', 'Fiyatlar ve kapaklar', 'Ayarlar'] as const;
+const TABS = ['Sırada', 'Yayınlanan', 'Kapaklar', 'Ayarlar'] as const;
 const NAMES: Record<SocialPlatform, string> = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', telegram: 'Telegram', pinterest: 'Pinterest', tiktok: 'TikTok' };
 const DURUM: Record<string, string> = { bekliyor: 'Bekliyor', gonderiliyor: 'Gönderiliyor', tamam: 'Yayınlandı', hata: 'Hata', atlandi: 'Atlandı', belirsiz: 'Belirsiz, kontrol edin', yayinlandi: 'Yayınlandı', kismi: 'Kısmen', iptal: 'İptal' };
-const TURLER = { karusel: 'Ürün karuselleri', hikaye: 'Fiyatlı hikâyeler', sablon: 'Günlük şablon paylaşımı' } as const;
+const TURLER = { karusel: 'Ürün karuselleri', hikaye: 'Hikâyeler', sablon: 'Günlük şablon paylaşımı' } as const;
 const SAATLER = { carouselTimes: 'Karusel saatleri', storyTimes: 'Hikâye saatleri', templateTimes: 'Şablon paylaşım saati' } as const;
 const when = (ts: number) => new Date(ts).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -44,7 +43,6 @@ export default function PaylasimPage() {
   const title = (id: string) => data.urunler.find((u) => u.id === id)?.title ?? 'Ürün';
   const waiting = data.items.filter((i) => i.status === 'bekliyor');
   const done = data.items.filter((i) => i.status === 'yayinlandi' || i.status === 'kismi' || i.status === 'hata').reverse();
-  const unapproved = data.urunler.filter((u) => !u.approved).length;
 
   const card = (item: Paylasim) => {
     const product = data.urunler.find((u) => u.id === item.productId);
@@ -92,7 +90,7 @@ export default function PaylasimPage() {
               </details>
             )}
             <div className="pl-actions">
-              <button className="is-primary" disabled={busy} onClick={async () => { if (await confirm({ title: 'Hemen paylaşılsın mı?', message: 'Bağlı tüm platformlarda yayınlanır.' })) void run(() => hemenAction(item.key), 'Gönderildi'); }}>Hemen paylaş</button>
+              <button className="is-primary" disabled={busy} onClick={async () => { if (await confirm({ title: 'Hemen paylaşılsın mı?', message: data.ayar.mode === 'canli' ? 'Bağlı tüm platformlarda yayınlanır.' : 'Önizlemede olsanız da GERÇEKTEN yayınlanır; eski otomasyon aynı ürünü ayrıca paylaşabilir.' })) void run(() => hemenAction(item.key), 'Gönderildi'); }}>Hemen paylaş</button>
               {item.kind !== 'hikaye' && <button disabled={busy} onClick={() => void run(() => ertleAction(item.key), 'Ertelendi')}>Ertele</button>}
               <button disabled={busy} onClick={async () => { if (await confirm({ title: 'İptal edilsin mi?', message: 'Bu paylaşım bir daha sıraya girmez.' })) void run(() => iptalAction(item.key), 'İptal edildi'); }}>İptal et</button>
             </div>
@@ -109,7 +107,6 @@ export default function PaylasimPage() {
       <h1>Paylaşım Paneli</h1>
       <p className="pl-state">
         {data.ayar.paused ? 'Durduruldu.' : data.ayar.mode === 'canli' ? 'Canlı: zamanı gelen paylaşımlar yayınlanır.' : 'Önizleme: sıra oluşur, hiçbir şey yayınlanmaz.'}
-        {unapproved > 0 && ` ${unapproved} ürün fiyat onayı bekliyor.`}
       </p>
       <nav className="pl-tabs">{TABS.map((t) => <button key={t} aria-current={t === tab} onClick={() => setTab(t)}>{t}</button>)}</nav>
 
@@ -118,13 +115,12 @@ export default function PaylasimPage() {
           <button disabled={busy} onClick={async () => { if (await confirm({ title: 'Sıra yeniden kurulsun mu?', message: 'Sıradaki metin, görsel ve erteleme değişiklikleriniz silinir.' })) void run(() => yenileAction(), 'Sıra yeniden kuruldu'); }}>Sırayı yeniden kur</button>
         </div>
       )}
-      {tab === 'Sırada' && (waiting.length ? waiting.map(card) : <p className="pl-empty">Sırada paylaşım yok. Fiyatları onaylayın ya da Ayarlar’dan günlük şablon paylaşımını açın.</p>)}
+      {tab === 'Sırada' && (waiting.length ? waiting.map(card) : <p className="pl-empty">Sırada paylaşım yok. Stokta görseli olan ürün yok ya da paylaşım türleri Ayarlar’dan kapalı.</p>)}
       {tab === 'Yayınlanan' && (done.length ? done.map(card) : <p className="pl-empty">Henüz yayın yok.</p>)}
 
-      {tab === 'Fiyatlar ve kapaklar' && data.urunler.map((u) => (
+      {tab === 'Kapaklar' && data.urunler.filter((u) => u.inStock).map((u) => (
         <article key={u.id} className="pl-card">
-          <header><strong>{u.title}</strong><span>{u.approved ? 'Onaylı' : 'Onay bekliyor'}</span></header>
-          <TierEditor key={JSON.stringify(u.tiers)} tiers={u.tiers} busy={busy} onSave={(t) => void run(() => kademeOnayAction(u.id, t), 'Fiyatlar onaylandı')} />
+          <header><strong>{u.title}</strong></header>
           <details>
             <summary>Kapak seç</summary>
             {u.groups.map((g) => (
@@ -178,25 +174,5 @@ export default function PaylasimPage() {
       )}
     </div>
     </>
-  );
-}
-
-function TierEditor({ tiers, busy, onSave }: { tiers: Kademe[]; busy: boolean; onSave: (t: Kademe[]) => void }) {
-  const [rows, setRows] = useState<Kademe[]>(tiers.length ? tiers : [{ label: '', price: '' }]);
-  const set = (i: number, patch: Partial<Kademe>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  return (
-    <div className="pl-tiers">
-      {rows.map((r, i) => (
-        <div key={i}>
-          <input aria-label="Kademe" value={r.label} onChange={(e) => set(i, { label: e.target.value })} />
-          <input aria-label="Fiyat" value={r.price} onChange={(e) => set(i, { price: e.target.value })} />
-          <button aria-label="Satırı sil" onClick={() => setRows(rows.filter((_, j) => j !== i))}>Sil</button>
-        </div>
-      ))}
-      <div className="pl-actions">
-        <button disabled={rows.length >= 7} onClick={() => setRows([...rows, { label: '', price: '' }])}>Satır ekle</button>
-        <button className="is-primary" disabled={busy} onClick={() => onSave(rows)}>Onayla</button>
-      </div>
-    </div>
   );
 }

@@ -1,18 +1,16 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
 import { requireAdmin } from './require-admin';
 import { getProductsServer } from './products-server';
-import { updateProduct } from './products-admin';
+import { readStandardTiers } from './indirim-ayar';
 import type { SocialPlatform } from './social-types';
-import { parsePriceLines, priceSourceKey } from './paylasim/fiyat';
 import { clearPending, clearTarget, getAyar, getGorsel, getItem, listItems, patchItem, saveAyar } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
 import { uzunMetin } from './paylasim/metin';
 import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
 import { slotTimes } from './paylasim/zaman';
-import { hemenYayinla, runPaylasimStep, urunSatiri } from './paylasim/tur';
-import { MAX_KADEME, type Ayar, type Kademe } from './paylasim/types';
+import { hemenYayinla, runPaylasimStep, urunSatiri, urunleriOku } from './paylasim/tur';
+import type { Ayar, PaylasimTur } from './paylasim/types';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -33,15 +31,17 @@ async function dene(job: () => Promise<unknown>): Promise<Sonuc> {
 export async function getPaylasimPanelAction() {
   await requireAdmin();
   const now = Date.now();
-  const [ayar, gorsel, items, products] = await Promise.all([getAyar(true), getGorsel(), listItems(now), getProductsServer()]);
+  const [ayar, gorsel, items, products, standard, stoktakiler] = await Promise.all([
+    getAyar(true), getGorsel(), listItems(now, 30), getProductsServer(), readStandardTiers(), urunleriOku(),
+  ]);
+  // Stokta olmayanlar da listelenir (eski paylaşımların adı için); görseller stoktakilerden gelir.
+  const stokta = new Map(stoktakiler.map((u) => [u.id, u]));
   const urunler = products.filter((p) => p.active !== false).map((p) => {
-    const u = urunSatiri(p);
+    const u = stokta.get(p.id) ?? urunSatiri(p, standard);
     return {
       id: u.id,
       title: u.title,
-      approved: u.tiers.length > 0,
-      tiers: u.tiers.length ? u.tiers : p.priceTiers?.length ? p.priceTiers : parsePriceLines(p.description),
-      suggestion: parsePriceLines(p.description),
+      inStock: stokta.has(p.id),
       images: productImages(u),
       groups: [{ key: groupKey(u.id, ''), name: 'Karışık', images: productImages(u) },
         ...u.colors.filter((c) => c.images.length).map((c) => ({ key: groupKey(u.id, c.name), name: c.name, images: c.images }))],
@@ -55,8 +55,8 @@ export async function getPaylasimPanelAction() {
       if (t) { captions[i.key] = i.caption || sablonMetni(t); sablonAdlari[i.productId] = t.ad; }
       continue;
     }
-    const p = products.find((x) => x.id === i.productId);
-    if (p && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(urunSatiri(p), i.color);
+    const u = stokta.get(i.productId);
+    if (u && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(u, i.color);
   }
   return { ayar, white: gorsel.white, items, urunler, captions, sablonAdlari };
 }
@@ -70,15 +70,25 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
     if (typeof patch.paused === 'boolean') clean.paused = patch.paused;
     if (patch.platforms) clean.platforms = patch.platforms;
     if (patch.kinds) clean.kinds = patch.kinds;
-    for (const k of ['carouselTimes', 'storyTimes', 'templateTimes'] as const) {
+    const changed: PaylasimTur[] = [];
+    const before = await getAyar(true);
+    for (const [k, kind] of [['carouselTimes', 'karusel'], ['storyTimes', 'hikaye'], ['templateTimes', 'sablon']] as const) {
       const v = patch[k];
       if (v) {
         const list = Array.from(new Set(v.filter((t) => TIME.test(t)))).sort();
         if (!list.length || list.length > 6) throw new Error('1 ile 6 arasında saat girin (ör. 11:00).');
         clean[k] = list;
+        if (list.join() !== before[k]?.join()) changed.push(kind);
       }
     }
+    // Canlıya alınırken saati geçmiş bekleyenler silinir: hepsi birden yayınlanmasın.
+    if (clean.mode === 'canli' && before.mode !== 'canli') {
+      const now = Date.now();
+      await clearPending((it) => it.at <= now);
+    }
     await saveAyar(clean);
+    // Saati değişen türün bekleyen sırası yeni saatlerle kurulur.
+    if (changed.length) await clearPending((it) => changed.includes(it.kind));
     await runPaylasimStepIfPreview();
   });
 }
@@ -136,8 +146,8 @@ export async function gorsellerAction(key: string, imageIds: string[]): Promise<
     const item = await getItem(key);
     if (!item || item.status !== 'bekliyor') throw new Error('Yalnız bekleyen paylaşım düzenlenir.');
     if (item.kind === 'sablon') throw new Error('Şablon paylaşımının görseli değiştirilmez; iptal edebilirsiniz.');
-    const p = (await getProductsServer()).find((x) => x.id === item.productId);
-    const allowed = new Set(p ? productImages(urunSatiri(p)) : []);
+    const u = (await urunleriOku()).find((x) => x.id === item.productId);
+    const allowed = new Set(u ? productImages(u) : []);
     const ids = imageIds.filter((id) => allowed.has(id)).slice(0, item.kind === 'hikaye' ? 1 : 10);
     if (!ids.length) throw new Error('En az bir görsel seçin.');
     await patchItem(key, { imageIds: ids });
@@ -152,18 +162,6 @@ export async function tekrarAction(key: string, platform: SocialPlatform): Promi
   return dene(async () => {
     await clearTarget(key, platform);
     return hemenYayinla(key);
-  });
-}
-
-export async function kademeOnayAction(productId: string, tiers: Kademe[]): Promise<Sonuc> {
-  return dene(async () => {
-    const p = (await getProductsServer()).find((x) => x.id === productId);
-    if (!p) throw new Error('Ürün bulunamadı.');
-    const clean = tiers.map((t) => ({ label: t.label.trim(), price: t.price.trim() })).filter((t) => t.label && t.price).slice(0, MAX_KADEME);
-    if (!clean.length) throw new Error('En az bir fiyat satırı girin.');
-    await updateProduct(productId, { slug: p.slug, priceTiers: clean, priceTiersSource: priceSourceKey(p.description) });
-    revalidateTag('products');
-    await sirayiYenidenKur();
   });
 }
 
