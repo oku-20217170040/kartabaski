@@ -1,4 +1,5 @@
 // Hazır taslaktan kurgu masasına: her sahne ayrı bir klip, her yazı düzenlenebilir bir katman olur (saf, testli).
+import { isDini } from '../dini';
 import { Plan, Scene, TextPlace, isArabic, sceneText } from '../model';
 import type { Rhythm } from '../ritim';
 import { isSign } from '../imza';
@@ -18,6 +19,7 @@ export function projectFromPlan(plan: Plan, rhythm: Rhythm | null, source: PlanS
   const p = emptyProject(plan.ratio, plan.name || source.title);
   if (source.design) p.designs = { [source.design.id]: source.design.value };
   p.mark = plan.watermark.on;
+  if (isDini(plan)) p.dini = true;
   const slots = timeline(plan, rhythm);
   const y = plan.ratio === '9:16' ? TALL : WIDE;
   p.clips = slots.map((s, i) => {

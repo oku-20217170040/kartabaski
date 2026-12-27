@@ -8,6 +8,7 @@ import { deleteGiftAction, getGiftPageAction, saveGiftAction, setGiftActiveActio
 import HediyelikListesi, { type GiftRow } from '@/components/admin/HediyelikListesi';
 import HediyelikCekmece, { EMPTY_FORM, type GiftForm } from '@/components/admin/HediyelikCekmece';
 import { filterGifts, sortGifts, summarize, tl, type GiftFilter } from '@/lib/hediyelik-panel';
+import { useHatirla } from '@/lib/geri';
 
 const FILTERS: { id: GiftFilter; label: string }[] = [
   { id: 'hepsi', label: 'Hepsi' }, { id: 'satista', label: 'Satışta' }, { id: 'degil', label: 'Satışta değil' }, { id: 'az', label: 'Az kalan' },
@@ -21,7 +22,7 @@ export default function HediyelikYonetimi() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<GiftFilter>('hepsi');
+  const [filter, setFilter] = useHatirla<GiftFilter>('hediye', 'hepsi');
 
   const load = useCallback(() => getGiftPageAction().then(setData).catch((e) => setError(errorMessage(e))), []);
   useEffect(() => { void load(); }, [load]);

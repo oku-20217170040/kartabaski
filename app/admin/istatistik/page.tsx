@@ -1,20 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import SiteStats from '@/components/admin/analytics/SiteStats';
 import GoogleStats from '@/components/admin/analytics/GoogleStats';
 import { IconChart, IconSearch } from '@/components/admin/icons';
 import './istatistik.css';
+import { useHatirla } from '@/lib/geri';
 
 // İstatistikler: iki sekme. "Site verileri" kendi anonim sayacımız; "Google Arama" Search Console.
 type Tab = 'site' | 'google';
 
 export default function IstatistikPage() {
-  const [tab, setTab] = useState<Tab>('site');
+  const [tab, setTab] = useHatirla<Tab>('istatistik', 'site');
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('tab') === 'google') setTab('google');
-  }, []);
+  }, [setTab]);
 
   const pick = (t: Tab) => {
     setTab(t);

@@ -11,6 +11,7 @@ import { VITRIN_PRODUCT_SLUG } from '@/lib/vitrin';
 import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { IconPalette } from '@/components/admin/icons';
+import { useHatirla } from '@/lib/geri';
 
 export default function AdminHazirTasarimlarPage() {
   const toast = useToast();
@@ -18,7 +19,7 @@ export default function AdminHazirTasarimlarPage() {
   const [designs, setDesigns] = useState<ConfiguratorDesign[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [filter, setFilter] = useState<DesignKind | ''>('');
+  const [filter, setFilter] = useHatirla<DesignKind | ''>('konfig', '');
   const kindOf = (d: ConfiguratorDesign): DesignKind => d.kind ?? 'gorsel';
   const shown = filter ? designs.filter((d) => kindOf(d) === filter) : designs;
 

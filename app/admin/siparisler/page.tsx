@@ -13,6 +13,7 @@ import { IconCart, IconRefresh, IconWhatsApp } from '@/components/admin/icons';
 import { customerWhatsappLink } from '@/lib/cart';
 import { trackingLink } from './takip-linki';
 import './siparisler.css';
+import { useHatirla } from '@/lib/geri';
 
 const fmt = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
 const formatDate = (ts: number) =>
@@ -24,7 +25,7 @@ export default function SiparislerPage() {
   const toast = useToast();
   const [rows, setRows] = useState<OrderRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>('tumu');
+  const [filter, setFilter] = useHatirla<Filter>('siparis', 'tumu');
   const [query, setQuery] = useState('');
 
   const load = useCallback(async () => {

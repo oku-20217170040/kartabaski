@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { listHavuzByOrder, removeHavuz } from './paylasim/depo';
 import crypto from 'crypto';
 import { adminDb } from './firebase-admin';
 import { sanitizeBroadcastVideo } from './social-video-utils';
@@ -75,7 +76,7 @@ export function musicTicket(now = Date.now()): VideoUploadTicket {
 }
 
 /** Dosya gerçekten gittiyse (ya da zaten yoksa) true. */
-async function destroyVideo(publicId: string): Promise<boolean> {
+export async function destroyVideo(publicId: string): Promise<boolean> {
   if (!MUSIC_ID_RE.test(publicId) && !/^karta-baski\/video\/[A-Za-z0-9_-]{1,160}$/.test(publicId)) return true;
   const { cloud, key, sign } = cloudinary();
   const params = { invalidate: 'true', public_id: publicId, timestamp: String(Math.round(Date.now() / 1000)) };
@@ -94,15 +95,17 @@ function parseVideo(token: string, raw: FirebaseFirestore.DocumentData | undefin
   return { token, title: String(raw.title ?? '').slice(0, 80), video, ...(raw.webm ? { webm: true } : {}), ...(raw.order ? { order: String(raw.order) } : {}), ...(raw.caption ? { caption: String(raw.caption).slice(0, MAX_CAPTION) } : {}), createdAt: Number(raw.createdAt) || 0 };
 }
 
+export async function siparisDurmali(token: string): Promise<void> {
+  const order = ORDER_TOKEN_RE.test(token) ? await adminDb.collection('siparis_talepleri').doc(token).get() : null;
+  if (!order?.exists || order.data()?.photosDeletedAt) throw new Error('Bu siparişin saklama süresi doldu, videosu kaydedilmez. Videoyu indirip gönderebilirsiniz.');
+}
+
 export async function saveVideo(input: { title: string; video: unknown; webm?: boolean; order?: string; caption?: string }): Promise<SavedVideo> {
   const caption = typeof input.caption === 'string' ? input.caption.trim().slice(0, MAX_CAPTION) : '';
   const video = sanitizeBroadcastVideo(input.video);
   if (!video) throw new Error('Video bilgisi geçersiz.');
   // Fotoğrafları silinen siparişin videosunu bir daha kimse silmez; bu yüzden kaydedilmez.
-  if (input.order && ORDER_TOKEN_RE.test(input.order)) {
-    const order = await adminDb.collection('siparis_talepleri').doc(input.order).get();
-    if (!order.exists || order.data()?.photosDeletedAt) throw new Error('Bu siparişin saklama süresi doldu, videosu kaydedilmez. Videoyu indirip gönderebilirsiniz.');
-  }
+  if (input.order && ORDER_TOKEN_RE.test(input.order)) await siparisDurmali(input.order);
   const token = crypto.randomBytes(16).toString('base64url');
   const doc = { title: String(input.title ?? '').trim().slice(0, 80), video, ...(input.webm ? { webm: true } : {}), ...(input.order && ORDER_TOKEN_RE.test(input.order) ? { order: input.order } : {}), ...(caption ? { caption } : {}), createdAt: Date.now() };
   await videos().doc(token).set(doc);
@@ -131,4 +134,9 @@ export async function deleteVideo(token: string): Promise<void> {
 export async function deleteOrderVideos(order: string): Promise<void> {
   const snap = await videos().where('order', '==', order).get();
   for (const d of snap.docs) await deleteVideo(d.id);
+  // Paylaşım havuzuna eklenmiş kopyalar da gider. Dosya silinemezse kayıt kalır ki yeniden denensin.
+  for (const h of await listHavuzByOrder(order)) {
+    if (!await destroyVideo(h.video.publicId)) throw new Error('Havuzdaki video dosyası silinemedi. Biraz sonra yeniden deneyin.');
+    await removeHavuz(h.id);
+  }
 }

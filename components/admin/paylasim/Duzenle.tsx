@@ -13,11 +13,13 @@ import { IconClose, IconSend } from '@/components/admin/icons';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { DURUM, KANAL, TUR, saat, type PanelProps } from './ortak';
 import { baslik, kucuk } from './Takvim';
+import { useGeriKapat } from '@/lib/geri';
 
 export default function Duzenle({ data, item, busy, run, onKapat }: PanelProps & { item: Paylasim; onKapat: () => void }) {
   const [gun, setGun] = useState(trDayKey(item.at));
   const [zaman, setZaman] = useState(saat(item.at));
   const { confirm, dialog } = useConfirm();
+  useGeriKapat(onKapat);
   const kapatRef = useRef<HTMLButtonElement>(null);
   const urun = data.urunler.find((u) => u.id === item.productId);
   const bekliyor = item.status === 'bekliyor';

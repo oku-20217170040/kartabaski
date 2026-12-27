@@ -14,6 +14,7 @@ import { buildRootMetadata } from '@/lib/seo-root';
 import { PHONE, SITE_NAME } from '@/lib/constants';
 import { SITE_URL, SOCIAL_LINKS, jsonLdString } from '@/lib/site';
 import { metaPixelScript } from '@/lib/meta-pixel';
+import ScrollHafizasi from '@/components/ScrollHafizasi';
 
 
 const DESCRIPTION = 'Kişiye özel kupa baskı. Türkiye geneli hızlı kargo. Bireysel ve kurumsal siparişler. Ücretsiz tasarım desteği.';
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="tr" suppressHydrationWarning>
       <body suppressHydrationWarning>
+        <ScrollHafizasi />
         <a href="#icerik" className="skip-link">İçeriğe geç</a>
           <HediyelikProvider value={hediyelik}><StokProvider value={tukenen}><CartProvider>
             <ErrorBoundary>

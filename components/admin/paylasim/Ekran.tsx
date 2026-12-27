@@ -10,6 +10,7 @@ import Takvim from './Takvim';
 import Duzenle from './Duzenle';
 import Ayarlar from './Ayarlar';
 import { CANLI_UYARISI, TUR, gunAdi, saat, type PanelProps } from './ortak';
+import { useHatirla } from '@/lib/geri';
 
 const SEKMELER = [
   { id: 'takvim', ad: 'Takvim', Icon: IconCalendar },
@@ -21,11 +22,11 @@ const SEKMELER = [
 /** Paylaşım Paneli'nin görünümü; veriyi ve kaydetmeyi sayfa verir. */
 export default function Ekran(props: PanelProps) {
   const { data, busy, run } = props;
-  const [sekme, setSekme] = useState<(typeof SEKMELER)[number]['id']>('takvim');
+  const [sekme, setSekme] = useHatirla<(typeof SEKMELER)[number]['id']>('paylasim', 'takvim');
   const [secili, setSecili] = useState<string | null>(null);
   const kapat = useCallback(() => setSecili(null), []);
   const { confirm, dialog } = useConfirm();
-  const [havuzAcildi, setHavuzAcildi] = useState(false);
+  const [havuzAcildi, setHavuzAcildi] = useState(sekme === 'video');
   const bugun = trDayKey(data.now);
   const takvim = data.items.filter((i) => trDayKey(i.at) >= bugun);
   const gecmis = data.items.filter((i) => trDayKey(i.at) < bugun && (i.status !== 'bekliyor' || Object.keys(i.targets).length)).reverse();

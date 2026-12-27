@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Product, CATEGORIES, Category } from '@/types';
 import ProductCard from '@/components/ProductCard';
@@ -17,6 +17,7 @@ import { getTitle, getCategory, getActive, getPriceMin, byFeaturedThenNewest } f
 import { buildMoodsWithCounts, isValidMoodId, matchesMood } from '@/lib/catalog-moods';
 import type { MoodId } from '@/lib/catalog-moods-types';
 import { LEGACY_CATEGORIES } from '@/types';
+import { useHatirla } from '@/lib/geri';
 
 const PAGE_SIZE = 12;
 
@@ -67,9 +68,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
   const rawTur = params.get('tur');
   const tur: Tur = gifts.length && (rawTur === 'kupa' || rawTur === 'hediyelik') ? rawTur : '';
 
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortOption>('featured');
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = useHatirla('vitrin-ara', '');
+  const [sort, setSort] = useHatirla<SortOption>('vitrin-sirala', 'featured');
+  const [page, setPage] = useHatirla('vitrin-sayfa', 1);
 
   const activeProducts = useMemo(() => initialProducts.filter(getActive), [initialProducts]);
   const moods = useMemo(() => buildMoodsWithCounts(initialProducts), [initialProducts]);
@@ -108,7 +109,14 @@ export default function ProductsClient({ initialProducts }: { initialProducts: P
     return [...group(false), ...group(true)];
   }, [filtered, gifts, gone, tur, category, activeMood, search, sort]);
 
-  useEffect(() => { setPage(1); }, [activeMood, category, search, sort, tur]);
+  // Süzgeç değişince ilk sayfa; geri dönünce hatırlanan sayfa kalır.
+  const suzgec = [activeMood, category, search, sort, rawTur].join('|');
+  const sonSuzgec = useRef(suzgec);
+  useEffect(() => {
+    if (sonSuzgec.current === suzgec) return;
+    sonSuzgec.current = suzgec;
+    setPage(1);
+  }, [suzgec, setPage]);
 
   const setTur = (next: Tur) => {
     const qs = new URLSearchParams(params.toString());

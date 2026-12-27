@@ -1,6 +1,6 @@
 import 'server-only';
-import { FieldValue } from 'firebase-admin/firestore';
 import type { HavuzVideo } from './havuz';
+import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '../firebase-admin';
 import type { SocialPlatform } from '../social-types';
 import { durumHesapla, yenilenecekler, type PlanSonuc } from './plan';
@@ -52,6 +52,14 @@ export async function listHavuz(): Promise<HavuzVideo[]> {
 export const getHavuz = async (id: string) => (await havuzCol().doc(id).get()).data() as HavuzVideo | undefined;
 export const saveHavuz = async (v: HavuzVideo) => { await havuzCol().doc(v.id).set(v); };
 export const deleteHavuz = async (id: string) => { await havuzCol().doc(id).delete(); };
+/** Otomatik seçimden çıkarılan parçalar. Tek tek eklenip çıkarılır: art arda işaretlemede değişiklik kaybolmaz. */
+export const getKapaliMuzik = async (): Promise<string[]> => ((await adminDb.collection('paylasim_ayar').doc('muzik').get()).data()?.kapali as string[] | undefined) ?? [];
+export const setMuzikKapali = async (id: string, kapali: boolean) => {
+  await adminDb.collection('paylasim_ayar').doc('muzik').set({ kapali: kapali ? FieldValue.arrayUnion(id) : FieldValue.arrayRemove(id) }, { merge: true });
+};
+export const listHavuzByOrder = async (order: string) => (await havuzCol().where('order', '==', order).get()).docs.map((x) => x.data() as HavuzVideo);
+/** Havuz kaydı ve sıradaki kopyası. */
+export const removeHavuz = async (id: string) => { await col().doc(`v|${id}`).delete(); await havuzCol().doc(id).delete(); };
 export const markHavuzYayin = async (id: string, at: number) => { await havuzCol().doc(id).set({ yayinAt: at }, { merge: true }); };
 export const putItem = async (it: Paylasim) => { await col().doc(it.key).set(it); };
 export const deleteItem = async (key: string) => { await col().doc(key).delete(); };

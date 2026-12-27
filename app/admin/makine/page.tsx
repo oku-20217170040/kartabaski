@@ -20,6 +20,7 @@ import {
 } from '@/lib/orders-utils';
 import { fmtDate, fmtPct, fmtTL } from '@/lib/finance-format';
 import type { OrderEditInput } from '@/lib/orders';
+import { useHatirla } from '@/lib/geri';
 
 type Filter = 'acik' | OrderStatus | 'tum';
 const FILTERS: [Filter, string][] = [
@@ -41,7 +42,7 @@ export default function MachinePage() {
   const [data, setData] = useState<MachineData | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>('acik');
+  const [filter, setFilter] = useHatirla<Filter>('makine', 'acik');
   const [modal, setModal] = useState<{ order?: Order } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [busyId, setBusyId] = useState<string | null>(null);

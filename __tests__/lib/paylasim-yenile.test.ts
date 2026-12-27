@@ -8,6 +8,7 @@ jest.mock('@/lib/paylasim/depo', () => ({
   getAyar: jest.fn(), clearPending: jest.fn(), clearTarget: jest.fn(), getGorsel: jest.fn(), getItem: jest.fn(), listItems: jest.fn(), patchItem: jest.fn(), saveAyar: jest.fn(),
 }));
 jest.mock('@/lib/paylasim/tur', () => ({ runPaylasimStep: jest.fn(), hemenYayinla: jest.fn(), urunSatiri: jest.fn(), urunleriOku: jest.fn() }));
+jest.mock('@/lib/video-admin', () => ({ destroyVideo: jest.fn(), siparisDurmali: jest.fn() }));
 
 import { yenileAction } from '@/lib/actions-paylasim';
 import { clearPending, getAyar } from '@/lib/paylasim/depo';

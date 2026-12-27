@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Pencere from '@/components/tasarim/Pencere';
 import { IDownload, IShare, IVideo } from '@/components/tasarim/ikonlar';
 import type { Plan } from '@/lib/video/model';
+import { useGeriKapat } from '@/lib/geri';
 import { videoFileName } from '@/lib/video/kayitli';
 import type { Cut, Engine } from './motor';
 import { QUALITIES, Quality, RecordError, Recording, recordVideo } from './kayit';
@@ -70,6 +71,7 @@ export default function Indir({ engine, cut, plan, change, title, admin, audio, 
     abort.current?.abort();
     onClose();
   };
+  useGeriKapat(leave);
 
   return (
     <Pencere title={done ? 'Videonuz hazır' : busy ? 'Video hazırlanıyor' : 'Videoyu oluştur'} onClose={leave}>

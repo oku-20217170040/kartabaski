@@ -13,6 +13,7 @@ import { useToast, errorMessage } from '@/components/admin/Toast';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { IconMessage, IconPlus, IconTrash } from '@/components/admin/icons';
 import './yorumlar.css';
+import { useHatirla } from '@/lib/geri';
 
 const TABS: [ReviewStatus, string][] = [
   ['bekliyor', 'Onay bekleyen'],
@@ -43,7 +44,7 @@ export default function AdminReviewsPage() {
   const toast = useToast();
   const { confirm, dialog } = useConfirm();
 
-  const [tab, setTab] = useState<ReviewStatus>('bekliyor');
+  const [tab, setTab] = useHatirla<ReviewStatus>('yorum', 'bekliyor');
   const [reviews, setReviews] = useState<Review[]>([]);
   const [invites, setInvites] = useState<InviteRow[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
