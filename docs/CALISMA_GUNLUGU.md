@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: "Bir kupa, bir hikâye" 1. bölümü Instagram'da yayınlandı
+
+**Neden:** Sahibi 1. bölümü seçtiği kapak ve onayladığı açıklamayla paylaşmamızı istedi.
+
+**Ne:** Bölüm 27 Aralık 2026 saat 20.34'te @kartabaskii hesabında Reels olarak yayınlandı: https://www.instagram.com/reel/DhdeUSatsfV/ Yorumlar için son gün 1 Ocak Cuma 20.00.
+
+**Nasıl:** `tools/sunucu/reels-paylas.js` eklendi: videoyu kendi kapak görseliyle (`cover_url`) gönderir. Konteynerin içinde çalışır; `hazirla` hiçbir şey yayınlamaz, `yayinla` aynı açıklama yayındaysa durur. Site kodu değişmediği için canlıya yeni sürüm alınmadı. Açıklama `tools/seri/bolum-1/aciklama.txt`.
+
+**Doğrulama:** Gönderi hesap listesinde en üstte; Instagram'ın döndürdüğü kapak görseline bakıldı.
+
+**Açık:** Kazanan 1 Ocak 20.00'den sonra belirlenecek, 2. bölüm onunla başlayacak. Paneldeki video paylaşımı hâlâ yalnız videodan kare seçiyor. Kampanya izni konusu sahibinin mali müşavirine soracağı iştir.
+
 ## 27 Aralık 2026 · Paylaşım Paneli canlıda
 
 - **Neden:** sahibinin isteği: canlıya alınsın.
@@ -20,7 +32,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** 1. bölümün kapağı tam kalite çizildi (1080 × 1920); tam boyda ve profil boyunda (3:4, 130 piksel) bakıldı, yazılar okunuyor. 2 ve 3 numaralı deneme kareleri de düşük kalitede çizildi.
 
-**Açık:** Bölüm paylaşılmadı. İki haneli numara denenmedi. `publishReel` ayrı kapak görseli almıyor (yalnız videodan kare seçiyor).
+**Açık:** İki haneli numara denenmedi. `publishReel` ayrı kapak görseli almıyor (yalnız videodan kare seçiyor).
 
 ## 27 Aralık 2026 · Paylaşım Paneli canlı öncesi denetim düzeltmeleri
 
