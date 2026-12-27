@@ -11,10 +11,10 @@ import { createPin, listBoards, pinterestConfigured } from '../pinterest';
 import { ensureBoard } from '../pinterest-auto';
 import { boardNameFor, pinTitle } from '../pinterest-utils';
 import { getTikTokState, sendPhotoDraft, tiktokConfigured } from '../tiktok';
-import { tiktokPhotoUrls } from '../tiktok-utils';
-import { sendTelegramText } from '../notify';
+import { tiktokPhotoUrls, tiktokStoryUrl } from '../tiktok-utils';
 import { clip, productUrl } from '../social-content-utils';
-import { hikayeUrl, kisaMetin, telegramMetni, uzunMetin } from './metin';
+import { hikayeUrl } from './hikaye';
+import { kisaMetin, telegramMetni, uzunMetin } from './metin';
 import { sablonBaglantisi, sablonGorseli, sablonKisa, sablonMetni, sablonTelegram, type SosyalSablon } from './sablon';
 import type { Paylasim, PaylasimUrun } from './types';
 
@@ -114,12 +114,17 @@ export async function yayinla(platform: SocialPlatform, item: Paylasim, u: Payla
       };
     }
     case 'tiktok': {
-      if (story) {
-        const ok = await sendTelegramText(`TikTok hikâyesi hazır: ${u.title}\nGörseli açıp TikTok'ta hikâye olarak paylaşın:\n${storyImage()}`);
-        if (!ok) return { atlandi: 'yönetici Telegram bağlı değil' };
-        return { remoteId: 'elle' };
-      }
       if (!tiktokConfigured() || !(await getTikTokState()).accessToken) return { atlandi: 'bağlı değil' };
+      // Hikâye de taslaktır (tek fotoğraf): TikTok'un arayüzünde hikâye gönderimi yok, paylaşan kişi hikâye yapar.
+      if (story) {
+        return {
+          remoteId: await sendPhotoDraft({
+            title: clip(`Hikâye: ${u.title}`, 90),
+            description: `Hikâye olarak paylaşın. ${productUrl(u.slug)}`,
+            photoUrls: [tiktokStoryUrl(SITE_URL, u.id, ids[0])],
+          }),
+        };
+      }
       const photoUrls = tiktokPhotoUrls(SITE_URL, ids);
       if (!photoUrls.length) return { atlandi: 'uygun fotoğraf yok' };
       return {

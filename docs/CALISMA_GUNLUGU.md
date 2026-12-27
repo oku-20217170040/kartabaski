@@ -2,6 +2,55 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşım Paneli canlı öncesi denetim düzeltmeleri
+
+- **Neden:** bağımsız denetim canlıya almadan önce çift yayın ve takılma riskleri buldu.
+- **Ne:** yanıtsız kalan gönderim "belirsiz" sayılır, yeniden denenmez, Telegram'a bildirilir; kayıt hatası gönderiyi yinelemez; yarım kalan paylaşım sıradaki yeri tutmaz; "Devam ettir" ve tür açma geciken paylaşımları siler; saat 07:00-23:30; TikTok taslak sınırı hata sayılmaz.
+- **Nasıl:** `lib/paylasim/hedef.ts`, `tur.ts`, `depo.ts`, `actions-paylasim.ts`, `zaman.ts`.
+- **Doğrulama:** 1734 test geçti. Gerçek yayın henüz denenmedi.
+- **Açık:** Instagram/Facebook'un hikâye görsel adresini kabul ettiği ilk canlı hikâyede görülecek. Hikâyedeki "Örnek baskı" kartı başka bir kupa modeli gösterebilir.
+
+## 27 Aralık 2026 · Paylaşım Paneli sağlık alarmı
+
+- **Neden:** canlıya alındıktan sonra yayın sessizce durursa kimse fark etmeyebilir.
+- **Ne:** canlıdayken 26 saattir hiçbir gönderi çıkmadıysa Telegram'a uyarı (günde bir, 09:00'dan sonra). Tek tek hedef hataları zaten ayrıca bildiriliyor.
+- **Nasıl:** `lib/paylasim/saglik.ts` (saf); son başarılı yayın zamanı görsel belgesinde tutulur, canlıya alınırken o ana kurulur.
+- **Doğrulama:** `__tests__/lib/paylasim-saglik.test.ts`; tüm testler geçti. Gerçek Telegram mesajı denenmedi.
+
+## 27 Aralık 2026: Paylaşım Paneli yeni ekranı ve hikâye şablonu (yayında değil)
+
+**Neden:** Sahibi panelin telefonda ve masaüstünde kolay olmasını, karusellerde hep aynı fotoğrafların gelmemesini ve hikâyelerin düz fotoğraf değil, alıcıyı harekete geçiren oturmuş bir şablon olmasını istedi.
+
+**Ne / nasıl (`ozellik/paylasim-tek-panel`):**
+- Ekran: Takvim / Geçmiş / Ayarlar (`components/admin/paylasim/`). Karta dokununca düzenleme açılır (telefonda alttan): fotoğraf, kapak, gün ve saat, açıklama, atla, hemen paylaş. Elle seçilen saat (`elle`) günlük sayıma girmez. Önizlemede üstte "Canlıya al" durur.
+- Karusel: kapak ve fotoğraf sırası her döngüde en uzun süredir kullanılmayandan başlar; aynı görüntünün iki kez yüklenmiş hali (içerik özeti) elenir. Düz beyaz eşiği 0,8'den 0,45'e indi (beyaz zeminli yakın çekim hikâyeye sızıyordu).
+- Hikâye (`lib/paylasim/hikaye.ts`): "Kişiye özel kupa baskı" etiketi, çağrı cümlesi, fotoğraf kartı, cümleye uyan baskılı örnek, ad ve fiyat, site adresi. Cümle, örnek ve renk fotoğrafa göre döner. 7 örnek görsel Cloudinary'de `karta-baski/ornek-baski/` klasörüne yüklendi (kaynak `public/sosyal`).
+
+**Doğrulama:** Ekran 375 ve 1280 genişlikte gerçek ürün verisiyle (yalnız okuyarak) açıldı, taşma yok; hikâye örnekleri Cloudinary'de üretilip bakıldı. Ekran ve ilk hikâye örnekleri Gemini (Neon) ile de denetlendi; bulguların çoğu uygulandı. Girişli panelde kaydetme düğmeleri ve gerçek yayın **test edilmedi**.
+
+**Açık kalanlar:**
+- Ürün fotoğraflarının çoğunda kupa boş; baskılı gerçek fotoğraf çekilirse hikâyeler güçlenir.
+- Neon'un iki önerisi yapılmadı: paylaşım başına kanal kapatma, takvimde 3 günden ilerisi.
+- Sırada: video havuzu, sağlık alarmı, canlıya alma.
+
+## 27 Aralık 2026: Paylaşım motoru 1. aşama — stoğa dayalı sıra, güncel fiyat, TikTok hikâye taslağı (yayında değil)
+
+**Neden:** Tek panelli sistemin ilk adımı: yalnız stoktaki ürünler, güncel fiyatla paylaşılsın.
+
+**Ne / nasıl (`ozellik/paylasim-tek-panel` dalı):**
+- `lib/paylasim/tur.ts` ürün, stok (baskı bekleyen düşülmüş) ve indirim basamağını okur; okunamazsa tur hata verir, tükenen paylaşılmaz. Fiyat onayı akışı ve `fiyat.ts` kaldırıldı.
+- Günde 1 karusel: en uzun süredir paylaşılmayan ürün; tek renk ↔ farklı renkler. Günde 3 hikâye: yalnız düz beyaz olmadığı ölçülen fotoğraf. Saat değişse de günlük sayı aşılmaz.
+- Tükenen rengin görseli bekleyen paylaşımdan çıkar. Eski planlayıcının bekleyen kayıtları ayıklanır; canlıya alırken saati geçmişler silinir.
+- TikTok hikâyesi tek fotoğraflı taslak (`/api/tiktok/media/hikaye/<ürün>/…`, görsel sunucuda kurulur).
+- Eski Facebook ve Threads özel gün kampanyaları yeni sistem canlıyken susar.
+
+**Doğrulama:** İlgili testler (1725) ve derleme geçti. `npm run lint` bu iç içe çalışma kopyasında ayar çakışması yüzünden çalışmıyor; üst ayar kapatılarak yapılan taramada değişen dosyalarda bulgu yok (tek hata dokunulmayan bir testte). Canlı veriyle yalnız okuyan denemede 15 ürün stokta, saatler 11:00 / 09:00, 14:00, 20:00; üretilen hikâye görseli açılıp bakıldı. Bağımsız bir denetçi ajan 8 bulgu verdi, yüksek ve orta olanlar düzeltildi. Gerçek paylaşım ve TikTok'a taslak gönderimi **test edilmedi**; panel ekranı tarayıcıda açılmadı.
+
+**Açık kalanlar:**
+- TikTok'un 24 saatte 5 taslak sınırına 1 karusel + 3 hikâye + 1 video tam dayanır; elle deneme eklenirse hata alınır.
+- Sayımı girilmemiş renk, sitedeki gibi stokta sayılır.
+- Sırada: yeni ekran (takvim, saat düzenleme), video havuzu, sağlık alarmı, canlıya alma.
+
 ## 27 Aralık 2026: Yönetici video stüdyosuna 20 trend şarkı MP3'ü eklendi (toplam 94 MP3)
 
 **Neden:** Sahibi, elindeki 20 trend şarkı MP3 dosyasının Trend Müzikler taslaklarına yerleştirilmesini, commit/push edilip canlıya alınmasını istedi.

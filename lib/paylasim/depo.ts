@@ -42,26 +42,32 @@ export async function yeniSistemAktif(): Promise<boolean> {
   }
 }
 
-export async function getGorsel(): Promise<{ white: Beyaz; usedAt: Record<string, number>; tukendiBildirildi: boolean }> {
+export async function getGorsel(): Promise<{ white: Beyaz; usedAt: Record<string, number>; karuselAt: Record<string, number>; coverAt: Record<string, number>; ozet: Record<string, string>; sonYayin?: number; uyariGunu?: string }> {
   const d = (await gorselRef().get()).data() ?? {};
-  return { white: (d.white ?? {}) as Beyaz, usedAt: (d.usedAt ?? {}) as Record<string, number>, tukendiBildirildi: !!d.tukendiBildirildi };
+  return { white: (d.white ?? {}) as Beyaz, usedAt: (d.usedAt ?? {}) as Record<string, number>, karuselAt: (d.karuselAt ?? {}) as Record<string, number>, coverAt: (d.coverAt ?? {}) as Record<string, number>, ozet: (d.ozet ?? {}) as Record<string, string>, sonYayin: d.sonYayin as number | undefined, uyariGunu: d.uyariGunu as string | undefined };
 }
 
-export const saveWhite = async (white: Beyaz) => { await gorselRef().set({ white }, { merge: true }); };
+export const saveOlcum = async (white: Beyaz, ozet: Record<string, string>) => { await gorselRef().set({ white, ozet }, { merge: true }); };
+export const saveSaglik = async (patch: { sonYayin?: number; uyariGunu?: string }) => { await gorselRef().set(patch, { merge: true }); };
 export const markUsed = async (ids: string[], at: number) => {
   await gorselRef().set({ usedAt: Object.fromEntries(ids.map((id) => [id, at])) }, { merge: true });
 };
-export const setTukendi = async (tukendiBildirildi: boolean) => { await gorselRef().set({ tukendiBildirildi }, { merge: true }); };
+export const markKarusel = async (group: string, cover: string, at: number) => {
+  await gorselRef().set({ karuselAt: { [group]: at }, coverAt: { [cover]: at } }, { merge: true });
+};
 
-/** Tüm karuseller (en fazla ~200 belge), tüm şablon paylaşımları (yinelenmesin; günde bir) ve son 3 günden itibaren hikâyeler. */
-export async function listItems(now: number): Promise<Paylasim[]> {
-  const [k, s, h] = await Promise.all([
-    col().where('kind', '==', 'karusel').get(),
+/**
+ * Bekleyenler, son `days` günden itibarenkiler ve tüm şablon paylaşımları (yinelenmesin; günde bir).
+ * Tur 30 dakikada bir çalışır: okuma sayısı küçük tutulur (Firestore günlük kotası).
+ */
+export async function listItems(now: number, days = 3): Promise<Paylasim[]> {
+  const [b, s, h] = await Promise.all([
+    col().where('status', '==', 'bekliyor').get(),
     col().where('kind', '==', 'sablon').get(),
-    col().where('at', '>=', now - 3 * 86400000).get(),
+    col().where('at', '>=', now - days * 86400000).get(),
   ]);
   const map = new Map<string, Paylasim>();
-  for (const d of [...k.docs, ...s.docs, ...h.docs]) map.set(d.id, d.data() as Paylasim);
+  for (const d of [...b.docs, ...s.docs, ...h.docs]) map.set(d.id, d.data() as Paylasim);
   return Array.from(map.values()).sort((a, b) => a.at - b.at);
 }
 
@@ -72,17 +78,17 @@ export async function getItem(key: string): Promise<Paylasim | null> {
 export async function applyPlan(p: PlanSonuc): Promise<void> {
   const batch = adminDb.batch();
   for (const key of p.remove) batch.delete(col().doc(key));
-  for (const m of p.move) batch.update(col().doc(m.key), { at: m.at });
+  for (const u of p.update) batch.update(col().doc(u.key), { imageIds: u.imageIds });
   for (const key of p.cancel) batch.update(col().doc(key), { status: 'iptal' });
   for (const c of p.close) batch.update(col().doc(c.key), { status: c.status });
   for (const it of p.create) batch.set(col().doc(it.key), it);
-  if (p.remove.length + p.move.length + p.cancel.length + p.close.length + p.create.length) await batch.commit();
+  if (p.remove.length + p.update.length + p.cancel.length + p.close.length + p.create.length) await batch.commit();
 }
 
-/** Henüz gönderilmemiş sırayı siler; planlayıcı yeniden doldurur. */
-export async function clearPending(): Promise<void> {
+/** Henüz gönderilmemiş sırayı (ya da `filter`e uyanları) siler; planlayıcı yeniden doldurur. */
+export async function clearPending(filter: (it: Paylasim) => boolean = () => true): Promise<void> {
   const snap = await col().where('status', '==', 'bekliyor').get();
-  const keys = yenilenecekler(snap.docs.map((d) => d.data() as Paylasim));
+  const keys = yenilenecekler(snap.docs.map((d) => d.data() as Paylasim).filter(filter));
   if (!keys.length) return;
   const batch = adminDb.batch();
   for (const key of keys) batch.delete(col().doc(key));
@@ -95,14 +101,17 @@ export const clearTarget = async (key: string, platform: SocialPlatform) => {
 };
 
 /** Hedefi kilitler. Yarım kalmış eski bir gönderim "belirsiz" sayılır ve kendiliğinden yeniden denenmez. */
-export async function claimTarget(key: string, platform: SocialPlatform, now: number): Promise<boolean> {
+export async function claimTarget(key: string, platform: SocialPlatform, now: number, platforms: SocialPlatform[]): Promise<boolean> {
   const ref = col().doc(key);
   return adminDb.runTransaction(async (tx) => {
     const it = (await tx.get(ref)).data() as Paylasim | undefined;
     if (!it || it.status === 'iptal') return false;
     const t = it.targets[platform];
     if (t?.status === 'gonderiliyor') {
-      if (now - (t.at ?? 0) > STALE_MS) tx.update(ref, { [`targets.${platform}.status`]: 'belirsiz' });
+      if (now - (t.at ?? 0) > STALE_MS) {
+        const targets = { ...it.targets, [platform]: { ...t, status: 'belirsiz' as const } };
+        tx.update(ref, { targets, status: durumHesapla(targets, platforms) });
+      }
       return false;
     }
     if (t && (t.status !== 'hata' && t.status !== 'bekliyor')) return false;

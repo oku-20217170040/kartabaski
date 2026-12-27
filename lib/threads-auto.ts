@@ -145,7 +145,7 @@ export async function runThreadsCycle(now = Date.now(), opts: ThreadsRunOpts = {
     }
 
     // 2) Özel gün kampanyası (kota dışı, yalnız paylaşım saatlerinde)
-    if (open && !opts.ignoreWindow) {
+    if (open && !opts.ignoreWindow && !devir) {
       const ac = activeCampaign(now);
       if (ac && campaignDue(meta.campaigns[ac.key], now)) {
         try {
