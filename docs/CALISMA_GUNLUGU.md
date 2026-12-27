@@ -15,7 +15,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** `video-trend`, `video-ilahi` ve `video-hikaye` Jest paketleri (42/42 test) ve ESLint (0 hata) geçti; sunucuda 94 MP3 dosyası doğrulandı.
 
-**Açık:** Trend Müzikler listesinde MP3'ü olmayan 6 şarkı (`cok-guzel-guluyorsun`, `yin-yang`, `atese-dustum`, `bi-tek-ben-anlarim`, `man-i-need`, `gata-only`) sessiz taslak olarak kalır.
+**Açık:** Trend Müzikler listesinde MP3'ü olmayan 6 şarkı (`cok-guzel-guluyorsun`, `yin-yang`, `atese-dustum`, `bi-tek-ben-anlarim`, `man-i-need`, `gata-only`) sessiz taslak olarak kalır. Canlı panelde giriş yapılarak denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına push edildi (`ee10a44`) ve Oracle sunucusunda canlıya alındı (`~/kartabaski/data/ilahi-ses` altında 94 MP3, 680 MB). Konteyner sağlıklı; ana sayfa 200, `/admin/video` 307, `/api/admin/ilahi-ses/tralala` oturumsuz 401 dönüyor; konteyner içinden 94 MP3 okunabiliyor. Geri dönüş imajı: `onceki-20261227-161717`.
 
 ## 27 Aralık 2026: Tek panelli paylaşım sistemi için kararlar (plan, kod yazılmadı)
 
