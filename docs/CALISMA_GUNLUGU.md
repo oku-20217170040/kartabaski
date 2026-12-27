@@ -16,7 +16,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** `video-ilahi` ve `video-hikaye` Jest paketleri (33/33 test) ve ESLint (0 hata) geçti; 74/74 MP3'ün varlığı yerelde ve sunucuda doğrulandı.
 
-**Açık:** `selam-olsun-hamza-ya` ve `kirklar-meclisi` dosyaları henüz yok (o hikâyelerde telifsiz fon müziği çalar).
+**Açık:** `selam-olsun-hamza-ya` ve `kirklar-meclisi` dosyaları henüz yok (o hikâyelerde telifsiz fon müziği çalar). Canlı panelde giriş yapılarak ve gerçek telefonda denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına alınıp push edildi (`e2ad222`) ve Oracle sunucusunda canlıya alındı (`~/kartabaski/data/ilahi-ses` altında 74 MP3, 555 MB). Konteyner sağlıklı; ana sayfa 200, `/admin/video` 307, `/api/admin/ilahi-ses/gulpembe` oturumsuz 401 dönüyor; konteyner içinden 74 MP3 okunabiliyor. Geri dönüş imajı: `onceki-20261227-091145`.
 
 ## 27 Aralık 2026: Video akışında ses görüntüyle birlikte başlıyor
 
