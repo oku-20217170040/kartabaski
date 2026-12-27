@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşılan videoların kalitesi
+
+- **Neden:** sahibi stüdyo videolarının paylaşıldığında kalitesiz göründüğünü söyledi.
+- **Ne:** platformlara gönderilen sürüm `q_auto:good` yerine `q_95` (`VIDEO_MAIN`, `lib/social-video-utils.ts`).
+- **Nasıl bulundu:** 15 sn'lik bir videoda asıl dosya 1080×1920 7,4 Mbps, gönderilen sürüm 1,3 Mbps ölçüldü (`ffprobe`); `q_95` ile 3,1 Mbps.
+- **Açık:** stüdyodan indirilen dosya zaten asıl kalitede; WhatsApp ve Instagram kendi sıkıştırmasını ayrıca uygular. Gözle karşılaştırma yapılmadı.
+
 ## 27 Aralık 2026 · Paylaşım Paneli video havuzu
 
 - **Neden:** sahibinin isteği: kancalı, kapaklı videolar otomatik üretilsin, seçtikçe sıraya girip bütün kanallardan paylaşılsın.
@@ -10,6 +17,26 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Doğrulama:** testler geçti; tarayıcıda iki video üretildi (1080×1920 MP4, 13 ve 16 sn) ve kareleri incelendi; sekme 375 px'de taşmıyor. Girişli panelde yükleme ve gerçek yayın denenmedi.
 - **Denetim:** bağımsız denetçi buldu, düzeltildi: şaka şablonlarından ayet / hadis videosu çıkabiliyordu; tükenen renk yine yayınlanabiliyordu; gönderilemeyen video takılıyor, kısmen gönderilen durdurulamıyordu.
 - **Açık:** silinen videolar Cloudinary'de kalır; video gönderen cron turu 290 sn'yi aşarsa günlükte zaman aşımı görünebilir.
+
+## 27 Aralık 2026: "Bir kupa, bir hikâye" 1. bölümü Instagram'da yayınlandı
+
+**Neden:** Sahibi 1. bölümü seçtiği kapak ve onayladığı açıklamayla paylaşmamızı istedi.
+
+**Ne:** Bölüm 27 Aralık 2026 saat 20.34'te @kartabaskii hesabında Reels olarak yayınlandı: https://www.instagram.com/reel/DhdeUSatsfV/ Yorumlar için son gün 1 Ocak Cuma 20.00.
+
+**Nasıl:** `tools/sunucu/reels-paylas.js` eklendi: videoyu kendi kapak görseliyle (`cover_url`) gönderir. Konteynerin içinde çalışır; `hazirla` hiçbir şey yayınlamaz, `yayinla` aynı açıklama yayındaysa durur. Site kodu değişmediği için canlıya yeni sürüm alınmadı. Açıklama `tools/seri/bolum-1/aciklama.txt`.
+
+**Doğrulama:** Gönderi hesap listesinde en üstte; Instagram'ın döndürdüğü kapak görseline bakıldı.
+
+**Açık:** Kazanan 1 Ocak 20.00'den sonra belirlenecek, 2. bölüm onunla başlayacak. Paneldeki video paylaşımı hâlâ yalnız videodan kare seçiyor. Kampanya izni konusu sahibinin mali müşavirine soracağı iştir.
+
+## 27 Aralık 2026 · Paylaşım Paneli canlıda
+
+- **Neden:** sahibinin isteği: canlıya alınsın.
+- **Ne:** PR #202 birleştirildi, sunucuya kuruldu, panel `canli` moda alındı. Geciken 16 eski kayıt silindi. Eski ürün, hikâye ve kampanya otomasyonları sustu.
+- **Nasıl:** "Yayınla" iş akışı. İlk deneme derlemede kaldı: betik dosyaları üstüne açıyor, depodan silinen `lib/paylasim/fiyat.ts` sunucuda kalmıştı. İki eski dosya sunucudan silinip yeniden yayınlandı.
+- **Doğrulama:** konteyner sağlıklı, ana sayfa 200, elle tur HTTP 200, 3 günlük sıra kuruldu (28 Aralık 09:00 ilk hikâye).
+- **Açık:** ilk gerçek gönderiler henüz görülmedi. Yayın betiği silinen dosyaları kaldırmıyor (bkz. `docs/YAYIN.md`).
 
 ## 27 Aralık 2026: "Bir kupa, bir hikâye" dizisinin sabit kapağı
 
@@ -21,7 +48,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** 1. bölümün kapağı tam kalite çizildi (1080 × 1920); tam boyda ve profil boyunda (3:4, 130 piksel) bakıldı, yazılar okunuyor. 2 ve 3 numaralı deneme kareleri de düşük kalitede çizildi.
 
-**Açık:** Bölüm paylaşılmadı. İki haneli numara denenmedi. `publishReel` ayrı kapak görseli almıyor (yalnız videodan kare seçiyor).
+**Açık:** İki haneli numara denenmedi. `publishReel` ayrı kapak görseli almıyor (yalnız videodan kare seçiyor).
 
 ## 27 Aralık 2026 · Paylaşım Paneli canlı öncesi denetim düzeltmeleri
 

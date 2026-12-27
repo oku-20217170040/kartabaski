@@ -257,7 +257,7 @@ export async function siraAction(id: string): Promise<Sonuc> {
     const key = `v|${v.id}`;
     // Kayıt 30 günden eski olabilir: listeye değil anahtara bakılır.
     const eski = await getItem(key);
-    if (eski && Object.values(eski.targets).some((t) => t?.status === 'ok' || t?.status === 'belirsiz')) {
+    if (eski && Object.values(eski.targets).some((t) => t?.status === 'tamam' || t?.status === 'belirsiz')) {
       throw new Error('Bu video bir kanala çıkmış olabilir; Geçmiş sekmesinden bakın.');
     }
     if (eski && eski.status === 'bekliyor') throw new Error('Video zaten sırada.');
@@ -273,7 +273,7 @@ export async function siraAction(id: string): Promise<Sonuc> {
 export async function siradanCikarAction(key: string): Promise<Sonuc> {
   return dene(async () => {
     const item = await getItem(key);
-    if (!item || item.kind !== 'video' || Object.values(item.targets).some((t) => t?.status === 'ok' || t?.status === 'belirsiz')) {
+    if (!item || item.kind !== 'video' || Object.values(item.targets).some((t) => t?.status === 'tamam' || t?.status === 'belirsiz')) {
       throw new Error('Kısmen gönderilmiş video sıradan çıkmaz; paylaşımı atlayın.');
     }
     await deleteItem(key);
