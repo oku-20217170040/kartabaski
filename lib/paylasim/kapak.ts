@@ -24,4 +24,5 @@ export function borderWhiteRatio(bytes: Uint8Array): number {
   return total ? white / total : 0;
 }
 
-export const isPlain = (bytes: Uint8Array): boolean => borderWhiteRatio(bytes) >= 0.8;
+// Ölçülen fotoğraflar iki uçta toplanır (tema: %0–10, düz beyaz: %90–100). Arada kalan yakın çekim beyaz zeminliler de düz sayılır.
+export const isPlain = (bytes: Uint8Array): boolean => borderWhiteRatio(bytes) >= 0.45;

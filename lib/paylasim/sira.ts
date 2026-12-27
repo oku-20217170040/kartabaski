@@ -24,28 +24,41 @@ export function stoklu(u: PaylasimUrun, gone: string[] = []): PaylasimUrun | nul
   return { ...u, colors, images: colors.some((c) => c.images.length) ? [] : u.images };
 }
 
-function pickCover(ids: string[], cover: string | undefined, white: Beyaz): string | undefined {
+/** Görsel kullanım geçmişi: döngü başa dönünce aynı fotoğraflar aynı sırayla gelmesin. */
+export interface Gecmis { gorsel?: Record<string, number>; kapak?: Record<string, number>; ozet?: Record<string, string> }
+
+/** Aynı fotoğraf iki kez yüklenmişse (içerik özeti aynı) yalnız ilki kalır. */
+const tekil = (ids: string[], ozet: Record<string, string> = {}) =>
+  ids.filter((id, i) => ids.findIndex((x) => x === id || (!!ozet[id] && ozet[x] === ozet[id])) === i);
+
+/** En uzun süredir kullanılmayan önde; eşitlerde ürünün kendi sırası korunur. */
+const eskiden = (ids: string[], at: Record<string, number> = {}) => [...ids].sort((a, b) => (at[a] ?? 0) - (at[b] ?? 0));
+
+/** Elle seçilen kapak sabittir; yoksa temalı fotoğraflardan en uzun süredir kapak olmayanı. */
+function pickCover(ids: string[], cover: string | undefined, white: Beyaz, gecmis: Gecmis): string | undefined {
   if (cover && ids.includes(cover)) return cover;
-  return ids.find((id) => white[id] === false) ?? ids[0];
+  const themed = ids.filter((id) => white[id] === false);
+  return eskiden(eskiden(themed.length ? themed : ids, gecmis.gorsel), gecmis.kapak)[0];
 }
 
-export function mixImages(u: PaylasimUrun, cover: string | undefined, white: Beyaz, max = KARUSEL_MAX): string[] {
-  const first = pickCover(productImages(u), cover, white);
+export function mixImages(u: PaylasimUrun, cover: string | undefined, white: Beyaz, gecmis: Gecmis = {}, max = KARUSEL_MAX): string[] {
+  const first = pickCover(productImages(u), cover, white, gecmis);
   if (!first) return [];
-  const groups = u.colors.some((c) => c.images.length) ? u.colors.map((c) => c.images) : [u.images];
+  const groups = (u.colors.some((c) => c.images.length) ? u.colors.map((c) => c.images) : [u.images])
+    .map((g) => eskiden(g, gecmis.gorsel));
   const out = [first];
   for (let i = 0; out.length < max && groups.some((g) => i < g.length); i++) {
     for (const g of groups) {
-      if (out.length < max && g[i] && !out.includes(g[i])) out.push(g[i]);
+      if (out.length < max && g[i] && tekil([...out, g[i]], gecmis.ozet).length > out.length) out.push(g[i]);
     }
   }
   return out;
 }
 
-export function colorImages(u: PaylasimUrun, color: string, cover: string | undefined, white: Beyaz, max = KARUSEL_MAX): string[] {
+export function colorImages(u: PaylasimUrun, color: string, cover: string | undefined, white: Beyaz, gecmis: Gecmis = {}, max = KARUSEL_MAX): string[] {
   const ids = unique(u.colors.find((c) => c.name === color)?.images ?? []);
-  const first = pickCover(ids, cover, white);
-  return first ? [first, ...ids.filter((x) => x !== first)].slice(0, max) : [];
+  const first = pickCover(ids, cover, white, gecmis);
+  return first ? tekil([first, ...eskiden(ids.filter((x) => x !== first), gecmis.gorsel)], gecmis.ozet).slice(0, max) : [];
 }
 
 export interface Aday { productId: string; color: string }

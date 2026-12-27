@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'crypto';
 import { readProducts } from '../products-server';
 import { readStandardTiers } from '../indirim-ayar';
 import { priceRows, tiersFor, type DiscountTier } from '../indirim';
@@ -12,7 +13,7 @@ import type { SocialPlatform } from '../social-types';
 import { isPlain, whiteProbeUrl } from './kapak';
 import { planla } from './plan';
 import { groupKey, productImages, stoklu, type Beyaz } from './sira';
-import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveWhite } from './depo';
+import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveOlcum } from './depo';
 import { sablonYayinla, yayinla, type YayinSonucu } from './yayin';
 import { SOSYAL_SABLONLAR } from './sablon';
 import { isDue } from './zaman';
@@ -42,19 +43,24 @@ export async function urunleriOku(): Promise<PaylasimUrun[]> {
     .filter((u) => productImages(u).length);
 }
 
-async function olcBeyaz(products: PaylasimUrun[], white: Beyaz): Promise<Beyaz> {
-  const missing = products.flatMap(productImages).filter((id) => !(id in white)).slice(0, PROBE_PER_RUN);
+/** Her fotoğraf bir kez küçük indirilip ölçülür: düz beyaz mı ve içeriği (aynı fotoğrafı ayıklamak için). */
+async function olcGorseller(products: PaylasimUrun[], white: Beyaz, ozet: Record<string, string>) {
+  const missing = products.flatMap(productImages).filter((id) => !(id in white && id in ozet)).slice(0, PROBE_PER_RUN);
   const found: Beyaz = {};
+  const izler: Record<string, string> = {};
   for (const id of missing) {
     try {
       const res = await fetch(whiteProbeUrl(cloud(), id), { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
-      if (res.ok) found[id] = isPlain(new Uint8Array(await res.arrayBuffer()));
+      if (!res.ok) continue;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      found[id] = isPlain(bytes);
+      izler[id] = createHash('sha1').update(bytes).digest('hex').slice(0, 12);
     } catch (e) {
       console.warn('[paylasim] kapak ölçümü', id, e);
     }
   }
-  if (Object.keys(found).length) await saveWhite(found);
-  return { ...white, ...found };
+  if (Object.keys(found).length) await saveOlcum(found, izler);
+  return { white: { ...white, ...found }, ozet: { ...ozet, ...izler } };
 }
 
 interface Is { title: string; send: (platform: SocialPlatform) => Promise<YayinSonucu> }
@@ -96,7 +102,7 @@ async function gonder(item: Paylasim, job: Is, ayar: Ayar, now: number, posted: 
 /** Paylaşılan görsel ve grup, sonraki seçimlerde en sona düşer. */
 async function siraya(item: Paylasim, at: number) {
   if (item.kind !== 'sablon') await markUsed(item.imageIds, at);
-  if (item.kind === 'karusel') await markKarusel(groupKey(item.productId, item.color), at);
+  if (item.kind === 'karusel') await markKarusel(groupKey(item.productId, item.color), item.imageIds[0], at);
 }
 
 export async function runPaylasimStep(now = Date.now()) {
@@ -106,10 +112,10 @@ export async function runPaylasimStep(now = Date.now()) {
   if (ayar.paused) return { skipped: 'durduruldu', posted, errors, planned: 0 };
 
   const [products, gorsel] = await Promise.all([urunleriOku(), getGorsel()]);
-  const white = await olcBeyaz(products, gorsel.white);
+  const { white, ozet } = await olcGorseller(products, gorsel.white, gorsel.ozet);
   const plan = planla({
-    products, items: await listItems(now), ayar, imageUsedAt: gorsel.usedAt, karuselUsedAt: gorsel.karuselAt,
-    white, now, templates: SOSYAL_SABLONLAR,
+    products, items: await listItems(now), ayar, imageUsedAt: gorsel.usedAt, karuselUsedAt: gorsel.karuselAt, coverUsedAt: gorsel.coverAt,
+    ozet, white, now, templates: SOSYAL_SABLONLAR,
   });
   await applyPlan(plan);
   const items = await listItems(now);

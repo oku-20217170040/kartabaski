@@ -13,7 +13,8 @@ import { boardNameFor, pinTitle } from '../pinterest-utils';
 import { getTikTokState, sendPhotoDraft, tiktokConfigured } from '../tiktok';
 import { tiktokPhotoUrls, tiktokStoryUrl } from '../tiktok-utils';
 import { clip, productUrl } from '../social-content-utils';
-import { hikayeUrl, kisaMetin, telegramMetni, uzunMetin } from './metin';
+import { hikayeUrl } from './hikaye';
+import { kisaMetin, telegramMetni, uzunMetin } from './metin';
 import { sablonBaglantisi, sablonGorseli, sablonKisa, sablonMetni, sablonTelegram, type SosyalSablon } from './sablon';
 import type { Paylasim, PaylasimUrun } from './types';
 

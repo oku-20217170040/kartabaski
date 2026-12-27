@@ -1,5 +1,5 @@
 import { cloudinaryUrl } from '@/lib/format';
-import { hikayeUrl } from '@/lib/paylasim/metin';
+import { hikayeUrl } from '@/lib/paylasim/hikaye';
 import { urunSatiri } from '@/lib/paylasim/tur';
 import { getCachedProducts } from '@/lib/products-cache';
 import { getStandardTiers } from '@/lib/indirim-ayar';

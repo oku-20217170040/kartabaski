@@ -6,9 +6,10 @@ import { readStandardTiers } from './indirim-ayar';
 import type { SocialPlatform } from './social-types';
 import { clearPending, clearTarget, getAyar, getGorsel, getItem, listItems, patchItem, saveAyar } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
+import { hikayeUrl } from './paylasim/hikaye';
 import { uzunMetin } from './paylasim/metin';
 import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
-import { slotTimes } from './paylasim/zaman';
+import { saatHatasi, slotTimes } from './paylasim/zaman';
 import { hemenYayinla, runPaylasimStep, urunSatiri, urunleriOku } from './paylasim/tur';
 import type { Ayar, PaylasimTur } from './paylasim/types';
 
@@ -49,6 +50,8 @@ export async function getPaylasimPanelAction() {
   });
   const captions: Record<string, string> = {};
   const sablonAdlari: Record<string, string> = {};
+  const hikayeler: Record<string, string> = {}; // anahtar → yayınlanacak hikâye görseli
+  const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
   for (const i of items) {
     if (i.kind === 'sablon') {
       const t = SOSYAL_SABLONLAR.find((x) => x.id === i.productId);
@@ -57,8 +60,9 @@ export async function getPaylasimPanelAction() {
     }
     const u = stokta.get(i.productId);
     if (u && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(u, i.color);
+    if (u && i.kind === 'hikaye' && i.imageIds[0]) hikayeler[i.key] = hikayeUrl(cloud, i.imageIds[0], u);
   }
-  return { ayar, white: gorsel.white, items, urunler, captions, sablonAdlari };
+  return { ayar, items, urunler, captions, sablonAdlari, hikayeler, now };
 }
 
 export type PanelData = Awaited<ReturnType<typeof getPaylasimPanelAction>>;
@@ -88,7 +92,7 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
     }
     await saveAyar(clean);
     // Saati değişen türün bekleyen sırası yeni saatlerle kurulur.
-    if (changed.length) await clearPending((it) => changed.includes(it.kind));
+    if (changed.length) await clearPending((it) => changed.includes(it.kind) && !it.elle);
     await runPaylasimStepIfPreview();
   });
 }
@@ -169,5 +173,26 @@ export async function kapakAction(key: string, imageId: string): Promise<Sonuc> 
   return dene(async () => {
     const ayar = await getAyar(true);
     await saveAyar({ covers: { ...ayar.covers, [key]: imageId } });
+  });
+}
+
+/** Tek paylaşımın günü ve saati. */
+export async function saatAction(key: string, at: number): Promise<Sonuc> {
+  return dene(async () => {
+    const item = await getItem(key);
+    if (!item || item.status !== 'bekliyor' || Object.keys(item.targets).length) throw new Error('Yalnız henüz gönderilmemiş paylaşımın saati değişir.');
+    const problem = saatHatasi(at, Date.now());
+    if (problem) throw new Error(problem);
+    await patchItem(key, { at, elle: true });
+  });
+}
+
+/** Atlanan paylaşımı saati geçmediyse sıraya geri alır. */
+export async function geriAction(key: string): Promise<Sonuc> {
+  return dene(async () => {
+    const item = await getItem(key);
+    if (!item || item.status !== 'iptal') throw new Error('Yalnız atlanan paylaşım geri alınır.');
+    if (item.at <= Date.now()) throw new Error('Saati geçmiş paylaşım geri alınamaz.');
+    await patchItem(key, { status: 'bekliyor' });
   });
 }

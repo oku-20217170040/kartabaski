@@ -34,11 +34,29 @@ describe('kapak', () => {
 describe('görsel seçimi', () => {
   const u = urun('a', 1, [['Siyah', ['s1', 's2', 's3']], ['Mavi', ['m1', 'm2']]], ['ana']);
   it('karışık karusel temalı kapakla başlar, renkleri sırayla dolaşır, tekrar etmez', () => {
-    const ids = mixImages(u, undefined, { ana: true, s1: true, s2: false }, 5);
+    const ids = mixImages(u, undefined, { ana: true, s1: true, s2: false }, {}, 5);
     expect(ids).toEqual(['s2', 's1', 'm1', 'm2', 's3']);
   });
   it('elle seçilen kapak geçerlidir', () => {
     expect(colorImages(u, 'Mavi', 'm2', {})).toEqual(['m2', 'm1']);
+  });
+});
+
+describe('fotoğraf çeşitliliği', () => {
+  const u = urun('a', 1, [['Siyah', ['s1', 's2', 's3']]]);
+  const white = { s1: false, s2: false, s3: false };
+  it('döngü başa dönünce kapak ve sıra değişir', () => {
+    expect(colorImages(u, 'Siyah', undefined, white)).toEqual(['s1', 's2', 's3']);
+    expect(colorImages(u, 'Siyah', undefined, white, { kapak: { s1: 5 } })).toEqual(['s2', 's1', 's3']);
+    expect(colorImages(u, 'Siyah', undefined, white, { kapak: { s1: 5, s2: 6 }, gorsel: { s1: 6, s2: 6, s3: 6 } })[0]).toBe('s3');
+  });
+  it('aynı fotoğrafın ikinci yüklemesi karusele girmez', () => {
+    const ozet = { s1: 'x', s2: 'x' };
+    expect(colorImages(u, 'Siyah', undefined, white, { ozet })).toEqual(['s1', 's3']);
+    expect(mixImages(u, undefined, white, { ozet })).toEqual(['s1', 's3']);
+  });
+  it('sığmayan fotoğraflar sonraki döngüde öne geçer', () => {
+    expect(mixImages(u, undefined, white, { gorsel: { s1: 9, s2: 9 } }, 2)[0]).toBe('s3');
   });
 });
 

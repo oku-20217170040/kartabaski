@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Paylaşım Paneli yeni ekranı ve hikâye şablonu (yayında değil)
+
+**Neden:** Sahibi panelin telefonda ve masaüstünde kolay olmasını, karusellerde hep aynı fotoğrafların gelmemesini ve hikâyelerin düz fotoğraf değil, alıcıyı harekete geçiren oturmuş bir şablon olmasını istedi.
+
+**Ne / nasıl (`ozellik/paylasim-tek-panel`):**
+- Ekran: Takvim / Geçmiş / Ayarlar (`components/admin/paylasim/`). Karta dokununca düzenleme açılır (telefonda alttan): fotoğraf, kapak, gün ve saat, açıklama, atla, hemen paylaş. Elle seçilen saat (`elle`) günlük sayıma girmez. Önizlemede üstte "Canlıya al" durur.
+- Karusel: kapak ve fotoğraf sırası her döngüde en uzun süredir kullanılmayandan başlar; aynı görüntünün iki kez yüklenmiş hali (içerik özeti) elenir. Düz beyaz eşiği 0,8'den 0,45'e indi (beyaz zeminli yakın çekim hikâyeye sızıyordu).
+- Hikâye (`lib/paylasim/hikaye.ts`): "Kişiye özel kupa baskı" etiketi, çağrı cümlesi, fotoğraf kartı, cümleye uyan baskılı örnek, ad ve fiyat, site adresi. Cümle, örnek ve renk fotoğrafa göre döner. 7 örnek görsel Cloudinary'de `karta-baski/ornek-baski/` klasörüne yüklendi (kaynak `public/sosyal`).
+
+**Doğrulama:** Ekran 375 ve 1280 genişlikte gerçek ürün verisiyle (yalnız okuyarak) açıldı, taşma yok; hikâye örnekleri Cloudinary'de üretilip bakıldı. Ekran ve ilk hikâye örnekleri Gemini (Neon) ile de denetlendi; bulguların çoğu uygulandı. Girişli panelde kaydetme düğmeleri ve gerçek yayın **test edilmedi**.
+
+**Açık kalanlar:**
+- Ürün fotoğraflarının çoğunda kupa boş; baskılı gerçek fotoğraf çekilirse hikâyeler güçlenir.
+- Neon'un iki önerisi yapılmadı: paylaşım başına kanal kapatma, takvimde 3 günden ilerisi.
+- Sırada: video havuzu, sağlık alarmı, canlıya alma.
+
 ## 27 Aralık 2026: Paylaşım motoru 1. aşama — stoğa dayalı sıra, güncel fiyat, TikTok hikâye taslağı (yayında değil)
 
 **Neden:** Tek panelli sistemin ilk adımı: yalnız stoktaki ürünler, güncel fiyatla paylaşılsın.

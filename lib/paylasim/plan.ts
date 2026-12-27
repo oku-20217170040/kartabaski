@@ -15,6 +15,8 @@ export interface PlanGirdi {
   now: number;
   templates?: SosyalSablon[];
   karuselUsedAt?: Record<string, number>; // grup anahtarı → son yayın
+  coverUsedAt?: Record<string, number>; // görsel → son kapak olduğu an
+  ozet?: Record<string, string>; // görsel → içerik özeti (aynı fotoğrafı ayıklamak için)
 }
 export interface PlanSonuc {
   create: Paylasim[];
@@ -29,11 +31,11 @@ const stamp = (at: number) => new Date(at + TR_OFFSET_MS).toISOString().slice(0,
 /** Gün → o güne düşen paylaşım sayısı: saat ayarı değişse de günlük sayı aşılmaz. */
 function gunSay(list: Paylasim[]): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const i of list) out[trDayKey(i.at)] = (out[trDayKey(i.at)] ?? 0) + 1;
+  for (const i of list.filter((x) => !x.elle)) out[trDayKey(i.at)] = (out[trDayKey(i.at)] ?? 0) + 1;
   return out;
 }
 
-export function planla({ products, items, ayar, imageUsedAt, white, now, templates = [], karuselUsedAt = {} }: PlanGirdi): PlanSonuc {
+export function planla({ products, items, ayar, imageUsedAt, white, now, templates = [], karuselUsedAt = {}, coverUsedAt = {}, ozet = {} }: PlanGirdi): PlanSonuc {
   const out: PlanSonuc = { create: [], update: [], cancel: [], close: [], remove: [] };
   const byId = new Map(products.map((p) => [p.id, p]));
   const templateIds = new Set(templates.map((t) => t.id));
@@ -73,6 +75,13 @@ export function planla({ products, items, ayar, imageUsedAt, white, now, templat
     usedGroups[g] = Math.max(usedGroups[g] ?? 0, k.at);
   }
   const karuselKeys = new Set(karuseller.map((k) => k.key));
+  // Sıradakiler de sayılır: art arda gelen iki karusel aynı fotoğraflarla kurulmaz.
+  const gecmis = { gorsel: { ...imageUsedAt }, kapak: { ...coverUsedAt }, ozet };
+  const isle = (ids: string[], at: number) => {
+    for (const id of ids) gecmis.gorsel[id] = Math.max(gecmis.gorsel[id] ?? 0, at);
+    if (ids[0]) gecmis.kapak[ids[0]] = Math.max(gecmis.kapak[ids[0]] ?? 0, at);
+  };
+  for (const k of karuseller) isle(k.imageIds, k.at);
   for (const at of ayar.kinds.karusel ? slotTimes(ayar.carouselTimes, now, UFUK_GUN) : []) {
     const day = trDayKey(at);
     const key = `k|${stamp(at)}`;
@@ -85,9 +94,10 @@ export function planla({ products, items, ayar, imageUsedAt, white, now, templat
     const cover = ayar.covers[group];
     usedGroups[group] = at;
     gunluk[day] = (gunluk[day] ?? 0) + 1;
+    const imageIds = pick.color ? colorImages(u, pick.color, cover, white, gecmis) : mixImages(u, cover, white, gecmis);
+    isle(imageIds, at);
     out.create.push({
-      key, kind: 'karusel', productId: pick.productId, color: pick.color,
-      imageIds: pick.color ? colorImages(u, pick.color, cover, white) : mixImages(u, cover, white),
+      key, kind: 'karusel', productId: pick.productId, color: pick.color, imageIds,
       at, status: 'bekliyor', caption: '', targets: {}, createdAt: now,
     });
   }

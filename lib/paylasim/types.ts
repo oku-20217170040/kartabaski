@@ -16,6 +16,7 @@ export interface Paylasim {
   caption: string; // '' = yayın anında otomatik
   targets: Partial<Record<SocialPlatform, Hedef>>;
   createdAt: number;
+  elle?: boolean; // saati elle seçildi: günlük sayıma ve saat ayarı yenilemesine girmez
 }
 
 export interface UrunRenk { name: string; images: string[] }

@@ -42,17 +42,17 @@ export async function yeniSistemAktif(): Promise<boolean> {
   }
 }
 
-export async function getGorsel(): Promise<{ white: Beyaz; usedAt: Record<string, number>; karuselAt: Record<string, number> }> {
+export async function getGorsel(): Promise<{ white: Beyaz; usedAt: Record<string, number>; karuselAt: Record<string, number>; coverAt: Record<string, number>; ozet: Record<string, string> }> {
   const d = (await gorselRef().get()).data() ?? {};
-  return { white: (d.white ?? {}) as Beyaz, usedAt: (d.usedAt ?? {}) as Record<string, number>, karuselAt: (d.karuselAt ?? {}) as Record<string, number> };
+  return { white: (d.white ?? {}) as Beyaz, usedAt: (d.usedAt ?? {}) as Record<string, number>, karuselAt: (d.karuselAt ?? {}) as Record<string, number>, coverAt: (d.coverAt ?? {}) as Record<string, number>, ozet: (d.ozet ?? {}) as Record<string, string> };
 }
 
-export const saveWhite = async (white: Beyaz) => { await gorselRef().set({ white }, { merge: true }); };
+export const saveOlcum = async (white: Beyaz, ozet: Record<string, string>) => { await gorselRef().set({ white, ozet }, { merge: true }); };
 export const markUsed = async (ids: string[], at: number) => {
   await gorselRef().set({ usedAt: Object.fromEntries(ids.map((id) => [id, at])) }, { merge: true });
 };
-export const markKarusel = async (group: string, at: number) => {
-  await gorselRef().set({ karuselAt: { [group]: at } }, { merge: true });
+export const markKarusel = async (group: string, cover: string, at: number) => {
+  await gorselRef().set({ karuselAt: { [group]: at }, coverAt: { [cover]: at } }, { merge: true });
 };
 
 /**
