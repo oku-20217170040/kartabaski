@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşım Paneli canlıda
+
+- **Neden:** sahibinin isteği: canlıya alınsın.
+- **Ne:** PR #202 birleştirildi, sunucuya kuruldu, panel `canli` moda alındı. Geciken 16 eski kayıt silindi. Eski ürün, hikâye ve kampanya otomasyonları sustu.
+- **Nasıl:** "Yayınla" iş akışı. İlk deneme derlemede kaldı: betik dosyaları üstüne açıyor, depodan silinen `lib/paylasim/fiyat.ts` sunucuda kalmıştı. İki eski dosya sunucudan silinip yeniden yayınlandı.
+- **Doğrulama:** konteyner sağlıklı, ana sayfa 200, elle tur HTTP 200, 3 günlük sıra kuruldu (28 Aralık 09:00 ilk hikâye).
+- **Açık:** ilk gerçek gönderiler henüz görülmedi. Yayın betiği silinen dosyaları kaldırmıyor (bkz. `docs/YAYIN.md`).
+
 ## 27 Aralık 2026: "Bir kupa, bir hikâye" dizisinin sabit kapağı
 
 **Neden:** Sahibi ilk bölümü paylaşmadan önce bütün bölümlerde kullanılacak, 1, 2, 3 diye sıralanan bir kapak istedi. Üç stil gösterildi; gece masasını seçti.
