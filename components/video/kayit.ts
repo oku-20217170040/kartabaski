@@ -1,5 +1,5 @@
 // Kurguyu dosyaya çevirir. Tarayıcı destekliyorsa kare kare MP4 (H.264 + AAC); desteklemiyorsa ekran kaydı gibi gerçek zamanlı.
-import { isPhoto } from '@/lib/video/model';
+import { photosOf } from '@/lib/video/model';
 import { photoOf, readyPhoto } from './resim';
 import { RATIOS } from '@/lib/video/model';
 import type { Cut, Engine } from './motor';
@@ -28,9 +28,10 @@ export async function recordVideo(o: RecordOptions): Promise<Recording> {
   // Telefon ekranı kapanırsa üretim durur.
   try { lock = await navigator.wakeLock?.request('screen'); } catch { /* izin verilmezse önemli değil */ }
   try {
-    const ground = o.cut.plan.background.kind;
-    await readyPhoto(ground);
-    if (isPhoto(ground) && !photoOf(ground)) throw new RecordError('Zemin fotoğrafı inmedi. Bağlantınızı kontrol edip yeniden deneyin.');
+    const grounds = photosOf(o.cut.plan);
+    const masa = Boolean(o.cut.plan.hikaye);
+    await Promise.all(grounds.map((g) => readyPhoto(g, masa)));
+    if (grounds.some((g) => !photoOf(g, masa))) throw new RecordError('Zemin fotoğrafı inmedi. Bağlantınızı kontrol edip yeniden deneyin.');
     const mb = await import('mediabunny');
     const { width, height } = videoSize(o.cut, o.quality);
     const bitrate = Math.round(width * height * 30 * 0.13);

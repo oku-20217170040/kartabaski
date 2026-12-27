@@ -222,3 +222,14 @@ a.std-more { color: inherit; text-decoration: none; }
 .vid-ilahi-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 8px; }
 .vid-ilahi-iki button { display: grid; align-content: start; gap: 3px; padding: 3px; border: 2px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 .vid-ilahi-iki button[aria-pressed="true"] { border-color: var(--ink); background: var(--paper-2); }
+
+/* ── Hikâyeler ── */
+.vid-basliklar.is-kime { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vid-duygu { flex-wrap: wrap; }
+.vid-akis.is-hikaye button { display: grid; gap: 2px; color: inherit; text-align: left; }
+.vid-akis.is-hikaye b { font-size: 14px; font-weight: 800; line-height: 1.25; }
+.vid-akis.is-hikaye small { font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+.vid-hik-sarki { display: grid; gap: 6px; }
+.vid-hik-sarki p { display: flex; align-items: center; gap: 8px; }
+.vid-hik-sarki p svg { flex: none; }
+.vid-hik-sarki p span { display: grid; min-width: 0; }

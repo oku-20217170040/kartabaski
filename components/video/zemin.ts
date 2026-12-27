@@ -13,6 +13,8 @@ export interface Paint {
   /** Videonun uzunluğu (saniye). */
   seconds: number;
   power: number;
+  /** Hikâye: zeminin önünde kupanın durduğu masa vardır. */
+  masa?: boolean;
   a: string; b: string;
   accent: string;
 }
@@ -96,20 +98,20 @@ function nightStars({ ctx, w, h, t }: Paint, count: number, low: number) {
 }
 
 /** Aydınlık fotoğraflar beyaz yazı için daha çok koyulaşır; ötekiler olduğu gibi kalır. */
-const BRIGHT: PhotoId[] = ['r-avlu', 'r-sabah', 'r-pencere'];
+const BRIGHT: PhotoId[] = ['r-avlu', 'r-sabah', 'r-pencere', 'r-dukkan', 'r-hastane', 'r-sinif', 'r-kitaplik', 'r-sofra', 'r-kapi', 'r-koy', 'r-zeytin', 'r-durak', 'r-sahil', 'r-park', 'r-kudus'];
 
 /** Fotoğraf: çok yavaş yaklaşır; yazının geldiği üst bölüm zemin rengiyle koyulaşır. */
-const photo = (kind: PhotoId) => ({ ctx, w, h, t, seconds, a }: Paint) => {
-  const image = photoOf(kind);
+const photo = (kind: PhotoId) => ({ ctx, w, h, t, seconds, a, masa }: Paint) => {
+  const image = photoOf(kind, masa);
   if (!image) return;
   const run = Math.min(1, t / Math.max(1, seconds));
-  const k = Math.max(w / image.naturalWidth, h / image.naturalHeight) * (1.03 + 0.1 * run);
+  const k = Math.max(w / image.naturalWidth, h / image.naturalHeight) * (masa ? 1.02 + 0.04 * run : 1.03 + 0.1 * run);
   const iw = image.naturalWidth * k; const ih = image.naturalHeight * k;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, (w - iw) / 2 + (run - 0.5) * w * 0.02, (h - ih) / 2, iw, ih);
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  const dim = BRIGHT.includes(kind) ? 1 : 0.4;
-  g.addColorStop(0, alpha(a, 0.5 * dim)); g.addColorStop(0.36, alpha(a, 0.4 * dim)); g.addColorStop(0.62, alpha(a, 0.1 * dim)); g.addColorStop(1, alpha(a, 0.4 * dim));
+  const dim = (BRIGHT.includes(kind) ? 1 : 0.4) * (masa ? 0.7 : 1);
+  g.addColorStop(0, alpha(a, 0.5 * dim)); g.addColorStop(0.36, alpha(a, 0.4 * dim)); g.addColorStop(0.62, alpha(a, 0.1 * dim)); g.addColorStop(1, alpha(a, (masa ? 0.15 : 0.4) * dim));
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 };
 

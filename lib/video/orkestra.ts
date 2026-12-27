@@ -5,13 +5,14 @@ import type { Beat, Voice } from './ritim';
 import { Frame, spring } from './hareket';
 
 /** Kendi saati olan hareketler: ilk andaki çarpma ve iniş gecikmez. */
-const TIMED = new Set<MoveId>(['carpma', 'siluet', 'patlama', 'imza', 'dusus']);
+const TIMED = new Set<MoveId>(['carpma', 'siluet', 'patlama', 'imza', 'dusus', 'elbirak', 'elal']);
 export const isTimed = (move: MoveId) => TIMED.has(move);
 /** Sesi kendisi oynayan hareketler: üstüne ikinci bir ezilme binmez. */
 const PLAYERS = new Set<MoveId>(['davul', 'orkestra', 'sutun', 'plak', 'konusan', 'yanki']);
 
 export function conduct(frame: Frame, beat: Beat, power: number, move: MoveId): Frame {
-  if (power <= 0) return frame;
+  // Elin tuttuğu kupa ritme göre oynamaz.
+  if (power <= 0 || frame.hand) return frame;
   const { bass, mid, high } = beat; const c = frame.camera;
   const many = frame.actors.length > 1;
   const actors = PLAYERS.has(move) ? frame.actors : frame.actors.map((a, i) => {

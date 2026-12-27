@@ -2,6 +2,133 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Hikâye şablonlarında el ve yazı düzeltildi, yayına hazırlandı
+
+**Neden:** Sahibi 262 hikâye şablonunun canlıya alınmasını istedi. Şablonlardaki el eski tutuştaydı ve kupaya gömülüyordu; uzun kupalarda yazı kupanın üstüne biniyordu.
+
+**Ne / nasıl:**
+- `public/video-esya/el.glb`, serinin ilk bölümündeki yeni tutuşla yeniden üretildi (`tools/seri/film.py`, `el-glb`).
+- Hikâyelerde kupanın ağzı yazının altında kalır: motor gerekirse kamerayı geri çeker (`components/video/motor.ts`, `ceiling`). Öteki şablonlar değişmedi.
+- Ana daldaki kota düzeltmesiyle birleştirildi.
+
+**Doğrulama:** Jest, site kodunda tip denetimi, ESLint. El 8 kupada, hikâyelerin bütün sahneleri 7 hikâyede tarayıcıda bakıldı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi, gerçek telefonda denenmedi. Dizinin ilk bölümü paylaşılmadı.
+
+## 26 Aralık 2026: İlk bölümün anlatımı heyecanlı sohbet diline çevrildi
+
+**Neden:** Sahibi sesin daha düzgün, konuşma dilinde ve heyecanlı olmasını, tonlamanın güçlenmesini istedi. Metin değişebilir, sahneler yeniden çizilmeyecek dedi.
+
+**Ne:**
+- Metin arkadaşa anlatır gibi yazıldı ("Bakın, bu kupanın sahibi yok!", "Peki kendine? Hiç kalmıyor!", "Hadi, cuma akşamına kadar yorumlara yazın!").
+- Ses Gemini TTS'nin hazır "Fenrir" sesi. Üç ses denendi, Neon konuşma dilinde buna 9, ötekilere 8 ve 6 verdi. Üç okumanın sahne sahne en iyisi birleştirildi.
+- Düzey cümle cümle değil kayıt kayıt eşitleniyor: heyecanlı cümle yüksek, dokunaklı cümle alçak kalıyor. `metin.json` satırına `db` eklenebiliyor.
+- Kapanıştaki site adresi büyütüldü.
+
+**Nasıl:** Okumalar Google AI Studio'nun konuşma sayfasında ücretsiz üretildi; metin Google'a gider, gizli bilgi yazılmaz. Google üretilen içerik üzerinde hak istemez ([şartlar](https://ai.google.dev/gemini-api/terms)). İndirilen WAV dosyalarının başlığında bayt hızı iki kat yazılı olduğu için kesimler kayıyordu; dosyalar önce ffmpeg ile yeniden yazılır. Görüntü kareleri aynı kaldı (`kurgu.mjs --ses`).
+
+**Doğrulama:** Video 1080 × 1920, 49,1 saniye, 28 MB, −17,4 LUFS; siyah kare ve bir saniyeden uzun sessizlik yok. On iki karede yazı ve sahne eşleşmesi gözle denetlendi. Neon ses karışımını dinledi: paylaşımı engelleyen kusur yok (konuşma dili 8, heyecan 7, tonlama 7, his 8). Ardından iki sert nefes kesildi ve bir cümle 3,5 dB yükseltildi; bu son hâl Neon'a yeniden dinletilmedi.
+
+**Açık:** Paylaşılmadı, dal birleştirilmedi. Sesi sahibi dinleyecek.
+
+## 26 Aralık 2026: İlk bölüme hisli erkek ses, elleri ölçen denetim
+
+**Neden:** Sahibi sesi aşırı monoton buldu, erkek ses ve yorum için bir son gün istedi; tepsi sahnesinde elin eşyaya gömüldüğünü gösterdi. Neon son sürümde aynı kusuru kutu, bardak ve kupa tutuşlarında da buldu.
+
+**Ne:**
+- Ses: "Ahmet" yerine VoxCPM2 (Apache-2.0) ile tarif edilmiş yapay erkek anlatıcı; gerçek kişinin sesi değildir. Sabit ses örneği `tools/seri/anlatici.flac`. Son çağrıya "Cuma akşamına kadar yoruma yazın" eklendi.
+- Eller: tepsi, tabak ve bardak tutuşu hesaplanıyor. Kupayı bırakan elin parmakları önce açılıyor, sonra el çekiliyor (`Kavrayan`). Bardaklarla havalanan çay tabakları kaldırıldı.
+- Denetim: `DENET=1` ile Blender çizim yapmadan her karede elin eşyaya kaç birim girdiğini yazar. Önceki tutuş kupa duvarını bütün sahnelerde deliyordu, küçük karede görünmüyordu.
+
+**Nasıl:** `tools/seri/ses-colab.py` Google Colab T4 makinesinde sahne sahne altışar okuma üretir, Whisper doğru okunanları ayırır, en hislisini Neon dinleyerek seçer; `metin.json` içindeki `al` aralıkları `ses.py` ile yerleştirilir. Tek başına okutulan çok kısa cümleler bozuk çıktığı için sahne bütün okutulur.
+
+**Doğrulama:** El ölçümü kutu, öğrenci ve tepsi sahnelerinde temiz; tabak bırakılırken bir karede 0,013 birimlik temas kaldı. Ölçüm her kareye değil 2-5 karede bire bakar. Kareler arası sıçrama taramasında yeni işaret yok. Video 1080 × 1920, 49,2 saniye, 28 MB, siyah kare ve bir saniyeden uzun sessizlik yok, −17,6 LUFS. Neon son sürümü izledi: "paylaşımı engelleyen kusur yok", doğallık 7/10.
+
+**Açık:** Paylaşılmadı, dal birleştirilmedi. İsteğe bağlı: "girdi" ve "boş" sözlerinin sonu, tabağın masaya ani oturması, son karedeki site adresinin küçüklüğü. Ödüllü yorum yarışması için mali müşavir ya da avukat görüşü alınmadı. Stüdyodaki el modeli (`public/video-esya/el.glb`) eski tutuşla üretilmiş, yenilenmedi.
+
+## 26 Aralık 2026: İlk bölüm Neon'un eleştirisiyle düzeltildi
+
+**Neden:** Sahibi, bölümü Neon'a izletip geri bildirimine göre en iyi sürümü istedi.
+
+**Ne:** Her eleştiri önce karelerde denetlendi, haklı olanlar uygulandı:
+- Açılış: ilk cümle ilk karede ekranda; kamera kupanın yazılı yüzüne daha erken varıyor.
+- Altyazı zemini koyulaştı (pencere önünde sarı kelimeler zor okunuyordu).
+- Çay tepsisi: karo aralarından sızan gök ışığı iki parlak çizgi yapıyordu, altlarına koyu zemin kondu.
+- Son sahne: on beş saniye durağandı; "Anneye mi, öğrenciye mi, amcaya mı" sorularında tabağa, kitaplara ve çaya yakın plana geçiyor.
+- Çağrı: "Kime ve neden? Yoruma yazın!" Süre 47'den 49 saniyeye çıktı.
+- Uygulanmayan: elin kupaya gömüldüğü (karelerde görünmüyor) ve adresin Instagram yazılarıyla çakıştığı eleştirisi.
+
+**Nasıl:** `film.py` (plan a, f, g), `kurgu.mjs`, `metin.json`, `planlar.txt`. Blender 25'er karelik parçalarla ve işlemcinin yarısıyla çalıştırıldı: uzun çalışmada kupa kararıyor, tam güçte bilgisayar ısınıyor.
+
+**Doğrulama:** Kareler arası sıçrama taraması yapıldı, işaretlenen kareler tek tek bakıldı (kamera geçişleri ve hızlı eller). Bitmiş videodan iki saniyede bir kare incelendi; 1080 × 1920, 49,2 saniye, siyah kare ve uzun sessizlik yok, ses −16,8 LUFS.
+
+**Açık:** Paylaşılmadı. Sesi kulakla sahibi dinleyecek; ikinci sürüm Neon'a yeniden izletilmedi.
+
+## 26 Aralık 2026: 262 hikâye şablonu lansman filmi havasına çevrildi
+
+**Neden:** Sahibi, hikâyeleri satır satır yazıyla anlatan şablonları beğenmedi; ürün lansmanı ve tanıtımı hissi istedi. Önce tek örnek yapıldı, onaylanınca hepsi aynı dile çevrildi.
+
+**Ne:**
+- Akış: karanlıktan çıkan kupa ve merak cümlesi, geniş plan, baskıya yazısız yakın çekim, ikinci cümle, kupayı alan el ve son, renk geçidi, "kime" sorusuna göre kapanış satırı, KAR-TA imzası. Beş cümleden videoda yalnız ikisi görünür (`tools/hikaye/lansman.txt`, elle seçildi).
+- Fotoğraf ve masa zemini yerine koyu stüdyo ışığı; her duygunun dönüşümlü renkleri ve kamera hareketi var.
+- Hüzün, hastalık, yas ve Filistin hikâyeleri (`agir`) aynı dille ama sakin: tanıtım satırı, renk geçidi ve imza yok.
+- Şarkılar yeniden gözden geçirildi, 60'a yakın hikâyenin şarkısı değişti: 262 hikâye, 74 şarkı, yalnız bağlantı.
+- Dar yazı tiplerinde "ç" kuyruğu alttaki harfe değiyordu; satır arası artık harfin ölçüsünden gelir (`components/video/yazi.ts`).
+
+**Nasıl:** `hikayePlan` (`lib/video/hikayeler.ts`) planı kurar. Masalı kamera ve masa gölgesi yalnız fotoğraf zeminde çalışır (`motor.ts`).
+
+**Doğrulama:** Jest'in tamamı (1662) geçti. Altı hikâye altı ayrı kupada dikey, biri kare boyutta tarayıcıda bakıldı; bir hikâye 1080 × 1920 sesli dışa aktarılıp kareleri incelendi. 74 YouTube bağlantısı tek tek yoklandı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. Canlıda değil: sahibi söyleyince yayınlanacak.
+
+## 26 Aralık 2026: İlk bölüm üç boyutlu yeniden yapıldı, hikâye şablonlarına el geldi
+
+**Neden:** Sahibi ilk bölümde kupanın takılarak döndüğünü, anlatımın tekdüze olduğunu söyledi. Olayı yazının değil görüntünün anlatmasını, kupanın olayın içinde olmasını istedi. Seri yalnız Instagram'da, haftada iki bölüm, numaralı ve sabit kapaklı olacak; en çok beğenilen yorum kazanacak, sahibine kupa gidecek.
+
+**Ne:**
+- `tools/seri/bolum-1`: altı üç boyutlu sahne (lamba altında kupa, kutu ve boş adres, sofra, gece çalışma masası, avluda çay tepsisi, seçim), 47 saniye, saniyede 30 ayrı kare. Eski çizim ve kurgu betikleri silindi.
+- Anlatımda satır satır hız, perde ve durak (`ses.py`); yeni son: "En çok beğenilen yorum kazanır."
+- Kapak şablonu: `kapak.mjs`, her bölümde yalnız kare, numara ve başlık değişir.
+- 262 hikâye şablonunun ilk sahnesinde bir el kupayı masaya bırakır, son sahnesinde alıp kaldırır. Termosta kılıftan tutar; tabaklı fincanda el görünmez.
+
+**Nasıl:** `tools/seri/film.py` Blender'da sahne parçalarını kurar. El, parmak boğumlarını kupaya değene kadar büküp kendisi kavrar; aynı el `public/video-esya/el.glb` olarak şablonlara verildi. Eevee motoru bu bilgisayarda bazı karelerde ışığı düşürdüğü için Cycles kullanıldı.
+
+**Doğrulama:** Jest'in tamamı (1661), site kodunda tip denetimi ve ESLint geçti. El latte, lüks, büyük, cam, kahve, termos ve tabaklı kupada tarayıcıda bakıldı; bir hikâye 1080 × 1920 sesli dışa aktarılıp kareleri incelendi.
+
+**Açık:** Şablonların orta sahnelerini hâlâ yazı anlatıyor; kutu, kapı, tepsi gibi olaylar sırada. 262 hikâyenin hepsi tek tek izlenmedi, telefonda denenmedi. İlk hediyeden önce kampanya izni mali müşavire ya da avukata sorulmalı. Aynı gün canlıda Firestore günlük okuma kotası doldu, bazı ürün sayfaları 404 verdi; sonradan PR 197 ile düzeltildi ve canlıya alındı (son başarılı ürün listesi sunucuda saklanır, kota dolunca o gösterilir; kotanın kendisi büyümedi). Şablonlar ve seri canlıda değil: sahibi yayını durdurdu.
+
+## 26 Aralık 2026: 262 hikâye video şablonu oldu, "Bir kupa, bir hikâye" ilk bölümü
+
+**Neden:** Sahibi, defterdeki hikâyelerin hepsinin gerçekçi görünen şablona dönüşmesini, her birine uygun şarkının bağlantısıyla bulunmasını ve çizim dizisinin ilk bölümünü görmek istedi. Müşteri de hikâyeyi kendi kupasıyla seçebilecek.
+
+**Ne:**
+- Video stüdyosunda "Hikâyeler" sekmesi (yönetici ve müşteri): üstte "Kime?", altında duygu süzgeci, arama ve hikâye kartları. Kupa, tasarımın kendisidir; zemin hikâyeyle değişir.
+- Yönetici kartında şarkı adı, YouTube ve TikTok bağlantısı, "Paylaşım metni". Müşteri şarkıları görmez, telifsiz fon müziği alır. Hüzün ve Filistin hikâyelerinin metninde satış cümlesi yoktur.
+- Liste: `docs/HIKAYE_SARKILARI.md` (262 hikâye, 76 şarkı).
+- 16 yeni fotoğraf zemin: ikisi kendi üretimimiz, 14'ü CC0 (Wikimedia Commons).
+- `tools/seri/`: çizim dizisi için ses, kupa, çizim ve kurgu betikleri; `bolum-1` 42 saniye.
+
+**Nasıl:** Metin tek yerde, defterde durur; `tools/hikaye/cevir.mjs` defteri, `esles.txt` ve `sarkilar.json` ile birleştirip `lib/video/hikayeler.json` ve şarkı listesini yazar. Plan `lib/video/hikayeler.ts` içinde kurulur. Kupa havada durmasın diye `tools/hikaye/zemin.py` her mekânı hafif bulanıklaştırıp önüne ahşap masa koyar; motor hikâyede kamerayı masayı gören açıda tutar ve masaya temas gölgesi çizer.
+
+**Doğrulama:** Jest'in tamamı, tip denetimi ve ESLint geçti. Hikâyeler masaüstünde yönetici, 360 pikselde müşteri olarak açılıp bakıldı; taşma yok. Bir hikâye tarayıcıda gerçekten dışa aktarıldı (1080 × 1920, 18,7 sn, sesli) ve kareleri incelendi. 76 YouTube bağlantısının başlığı tek tek karşılaştırıldı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi. TikTok bağlantıları arama açar. Gerçek telefonda ve girişli canlı panelde denenmedi. Seri seslendirmesinde yalnız metin Microsoft'un ses hizmetine gider. Henüz canlıda değil.
+
+## 26 Aralık 2026: Dini videolar için 183 hikâye, kısa sözler ve TikTok araştırması
+
+**Neden:** Sahibi, dini video şablonlarının yalnız hareket eden kupa olmamasını, izleyiciyi tutan bir olay anlatmasını istedi. Yelpaze geniş olacak: hüzün, sevinç, tebessüm, tevhid ve dava, Filistin, okumak ve ilim. Neyin tuttuğuna TikTok ve Instagram'dan bakılacak.
+
+**Ne:**
+- `docs/DINI_HIKAYELER.md`: 183 kısa hikâye, duyguya ve 17 konuya göre dizinli. Her birinde duygu, kupadaki yazı, eşleşen ilahi ya da fon müziği, merak bırakan açılış, beş sahne ve son var.
+- `docs/DINI_ARASTIRMA.md`: tutan ve tutmayan kalıplar, süreler, stüdyo listesinde olmayan 13 ilahi, fon müzikleri, kıraat önerileri.
+- `docs/DINI_SOZLER.md`: 88 kısa söz ve öğüt.
+
+**Nasıl:** TikTok'un herkese açık on etiket sayfasında görünen videoların izlenme, paylaşma, kaydetme ve süreleri okundu. Metinler kendi kurgumuzdur (67 bilinen bir kıssanın uyarlaması); hadis ve şarkı sözü yoktur, ayete değinen 130, 151 ve 153'te kaynak yazar. Filistin bölümünde acı gösterilmez, altına satış cümlesi konmaz.
+
+**Doğrulama:** Betikle bakıldı: numaralar sıralı, açılışlar 70, sahneler 80 karakteri geçmiyor, açılışlar tekrar etmiyor, ilahi adları listelerle aynı.
+
+**Açık:** Hiçbiri henüz şablona çevrilmedi; stüdyo kodu değişmedi. TikTok sayfaları rastgele örnek değildir, Instagram'da yalnız bir sayfaya bakıldı. Yeni ilahilerin tempo ve nakaratı ölçülmedi. Dükkân, gar, hastane koridoru, sahil, sınıf ve kütüphane zemini gerekiyor.
+
 ## 26 Aralık 2026: Veritabanı kotası dolunca ürün sayfaları kapanmıyor
 
 **Neden:** 26 Aralık gecesi Firestore'un günlük okuma kotası doldu. Okuma hatası "böyle ürün yok" sayıldığı ve bu cevap bir saat önbellekte kaldığı için birçok ürün sayfası 404 verdi; kota yenilendikten sonra da bir süre kapalı kaldı.

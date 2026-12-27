@@ -495,7 +495,7 @@ export function ZeminPaneli({ plan, change }: Base) {
       <div className="vid-field"><span className="std-sub">Zemin</span>
         <div className="vid-moves" role="group" aria-label="Zemin">
           {entries(BACKGROUNDS).map(([kind, name]) => (
-            <button key={kind} type="button" aria-pressed={plan.background.kind === kind} onClick={() => change((p) => ({ ...p, background: { ...p.background, kind } }))}><Desen plan={plan} kind={kind} /><small>{name}</small></button>
+            <button key={kind} type="button" aria-pressed={plan.background.kind === kind} onClick={() => change((p) => ({ ...p, background: { ...p.background, kind }, scenes: p.scenes.map(({ zemin: _zemin, ...s }) => s) }))}><Desen plan={plan} kind={kind} /><small>{name}</small></button>
           ))}
         </div>
       </div>

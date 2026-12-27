@@ -36,6 +36,8 @@ export interface Frame {
   print: number;
   /** 1: ışıklar kapalı, yalnız kenar ışığı. */
   dark?: number;
+  /** Kupayı kulpsuz yanından tutan el; `away` 0 kavramış, 1 kadrajdan çıkmış. */
+  hand?: { away: number };
 }
 
 export interface MoveContext {
@@ -161,6 +163,16 @@ const MOVE: Record<Exclude<MoveId, keyof typeof HOOK_MOVE>, (c: MoveContext) => 
   nabiz: (c) => one({ turn: FRONT + 0.3 * Math.sin(c.sec * 0.9), scale: 1 + 0.12 * c.beat.pulse * (0.3 + 0.7 * c.power) }, { zoom: lerp(0.95, 1.02, c.p), tilt: 0.16 }),
   detay: ({ p, aspect }) => one({ turn: FRONT + lerp(0.62, -0.62, smooth(p)) }, { zoom: (aspect < 0.9 ? 1.35 : 2) + 0.25 * Math.sin(Math.PI * p), tilt: 0.03, y: lerp(0.07, -0.03, p) }),
   tepeden: ({ p }) => { const e = smooth(seg(p, 0.1, 0.75)); return one({ turn: FRONT + 1.4 * (1 - e) }, { tilt: lerp(1.25, 0.2, e), zoom: lerp(0.92, 1.05, e) }); },
+  // El kupayı masaya indirir, bırakır, çekilir. Süreler saniyedir: el uzun sahnede de insan hızında kalır.
+  elbirak: ({ sec, len, p }) => {
+    const k = Math.min(1, len / 2.8); const down = smooth(seg(sec, 0, 1.25 * k)); const up = 1 - down;
+    return { ...one({ turn: FRONT + lerp(0.1, -0.08, smooth(p)), x: 0.12 * up, y: 0.26 * up, rz: -0.05 * up }, { zoom: lerp(0.9, 1.06, smooth(p)), tilt: lerp(0.3, 0.2, p) }), hand: { away: smooth(seg(sec, 1.45 * k, 2.45 * k)) } };
+  },
+  // El uzanır, kupayı kavrar, kendine doğru kaldırır.
+  elal: ({ sec, len, p }) => {
+    const k = Math.min(1, len / 3.2); const up = smooth(seg(sec, 1.35 * k, 2.9 * k));
+    return { ...one({ turn: FRONT + lerp(-0.08, 0.06, smooth(p)), y: 0.24 * up, z: 0.2 * up, rx: 0.07 * up }, { zoom: lerp(1, 1.04, p), tilt: lerp(0.24, 0.2, p) }), hand: { away: 1 - smooth(seg(sec, 0.15 * k, 1.15 * k)) } };
+  },
   dolly: ({ p }) => one({ turn: FRONT + lerp(-0.3, 0.2, p) }, { fov: lerp(52, 10, smooth(p)), tilt: 0.12, zoom: lerp(1.02, 1.1, p) }),
   havada: ({ sec, p }) => one({ y: 0.14 + 0.07 * Math.sin(sec * 1.8), rz: 0.1 * Math.sin(sec * 1.1), rx: 0.08 * Math.cos(sec * 1.3), turn: FRONT + lerp(-0.7, 0.7, smooth(p)) }, { tilt: 0.1, zoom: 1.03 }),
   belir: ({ p }) => { const e = smooth(seg(p, 0.3, 0.68)); return { ...one({ turn: FRONT + 0.7 * (1 - out(p)) }, { zoom: lerp(0.98, 1.14, smooth(p)), tilt: 0.16 }), print: e }; },

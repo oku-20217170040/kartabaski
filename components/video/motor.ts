@@ -10,14 +10,15 @@ import { mugPalette, printGround } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { Mug, buildMug } from '@/components/mug3d/kupa';
 import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
-import { CAST, LightId, Plan, isPhoto, sceneText } from '@/lib/video/model';
+import { CAST, LightId, Plan, groundOf, isPhoto, sceneText } from '@/lib/video/model';
 import { Beat, Rhythm, beatAt, flow, steadyRhythm } from '@/lib/video/ritim';
 import { Slot, slotAt, timeline } from '@/lib/video/zaman';
 import { Frame, poseOf } from '@/lib/video/hareket';
 import { isRhythmPlan } from '@/lib/video/ritim-kurgu';
+import { loadHand } from './el';
 import { conduct, isTimed } from '@/lib/video/orkestra';
 import { Paint, drawBackground, drawBurst, drawParticles, noise } from './zemin';
-import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable } from './yazi';
+import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable, textBox } from './yazi';
 import { SIGN_COLORS, isSign } from '@/lib/video/imza';
 
 export interface MugSource {
@@ -71,6 +72,9 @@ export function createEngine() {
   const touch = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   touch.frustumCulled = false;
   scene.add(touch);
+
+  /** Kupayı tutan el; ilk gereken kurguda yüklenir. */
+  let hand: THREE.Group | null = null;
 
   let model: MugModel | null = null;
   let source: MugSource | null = null;
@@ -157,17 +161,40 @@ export function createEngine() {
     rims.forEach((r, i) => { r.intensity = l.rim + dark * 34 + (beat ? power * 15 * (i ? beat.high.k : beat.mid.k) : 0); r.color.set(id === 'sicak' ? '#FFB45E' : i ? b : a); });
   };
 
-  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number) => {
+  /** Masaya düşen gölge: kupanın dibinde koyu, ışığın tersine (sağa) doğru yumuşar. Kamera drawMugs içinde kurulmuştur. */
+  const tableShadow = (ctx: CanvasRenderingContext2D, a: Frame['actors'][number] | undefined, w: number, h: number) => {
+    if (!a) return;
+    const r = Math.min(mugs[0]!.size3d.left, mugs[0]!.size3d.right) * a.scale;
+    const at = (x: number, z: number) => { const v = new THREE.Vector3(a.x + x, 0, a.z + z).project(camera); return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h }; };
+    const mid = at(0, 0); const rx = at(r, 0).x - mid.x; const ry = Math.max(rx * 0.12, at(0, r).y - mid.y);
+    // Kupa kalktıkça gölge açılır ve silinir.
+    const near = Math.max(0, 1 - Math.max(0, a.y) * 1.9);
+    if (near < 0.02) return;
+    ([[0.18, 1.75, 1.7, 0.42 * near], [0.03, 1.12, 1.35, 0.7 * near ** 2]] as const).forEach(([dx, kx, ky, power]) => {
+      ctx.save();
+      ctx.translate(mid.x + dx * rx, mid.y); ctx.scale(rx * kx, ry * ky);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, `rgba(20,10,4,${power})`); g.addColorStop(0.55, `rgba(20,10,4,${power * 0.85})`); g.addColorStop(1, 'rgba(20,10,4,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+  };
+
+  /** `masa`: kupa fotoğraftaki masada durur; kamera masayı gören açıdadır, gölge koyudur. `ceiling`: kupanın ağzı kadrajda bu çizginin (0 üst, 1 alt) üstüne çıkmaz. */
+  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number, masa = false, ceiling = 0) => {
     const size = renderer.getSize(new THREE.Vector2());
     if (size.x < w || size.y < h) renderer.setSize(Math.max(size.x, w), Math.max(size.y, h), false);
     renderer.setViewport(0, 0, w, h);
     renderer.setScissor(0, 0, w, h);
     copies.flat().forEach((c) => { c.root.visible = false; c.shadow.visible = false; });
+    if (hand) hand.visible = false;
 
     const { top, right } = mugs[0]!.size3d;
     const middle = top * (model!.saucer ? 0.36 : 0.47);
     const used = new Map<number, number>();
-    for (const a of frame.actors) {
+    for (const actor of frame.actors) {
+      // Tabaklı fincanı el taşımaz: havada kalmasın diye masadan hiç kalkmaz.
+      const a = frame.hand && model!.saucer ? { ...actor, x: 0, y: 0, z: 0, rx: 0, rz: 0 } : actor;
       // Kurulmamış renk varsa ilk kupayla sürdürülür.
       const want = a.mug % Math.max(1, colors.length);
       const index = mugs[want] ? want : 0;
@@ -186,9 +213,19 @@ export function createEngine() {
       const lift = a.y + middle * (1 - a.scale);
       const dark = 0.62 * Math.max(0, 1 - Math.max(0, lift) * 1.3) * Math.max(0, 1 - Math.abs(a.rz) * 1.4) * (a.y < -0.05 ? 0 : 1);
       c.shadow.visible = dark > 0.02;
-      c.shadow.material.opacity = dark * mugs[index]!.shadowPower;
+      c.shadow.material.opacity = masa ? Math.min(1, dark * 1.6) : dark * mugs[index]!.shadowPower;
       c.shadow.position.set(a.x, -0.004, a.z);
       c.shadow.scale.setScalar(a.scale * (1 + Math.max(0, lift) * 0.5));
+    }
+    const held = frame.actors[0];
+    if (hand && frame.hand && held && !model!.saucer && frame.hand.away < 1) {
+      const { away } = frame.hand; const radius = Math.min(mugs[0]!.size3d.left, right) * held.scale;
+      // Termosta el alttaki kılıftan tutar, yazıyı kapatmaz.
+      const grip = top > radius * 3 ? 0.3 : 0.5;
+      hand.visible = true;
+      // Parmaklar kupanın arkasındadır: el yalnız yana kayarak ayrılır, kupanın içinden geçmez.
+      hand.position.set(held.x + radius - 0.5 + 2.3 * away, held.y + top * grip - 0.47 + 0.25 * away * away, held.z);
+      hand.rotation.set(held.rx, 0, held.rz);
     }
     mugs.forEach((m) => {
       if (!m) return;
@@ -196,7 +233,7 @@ export function createEngine() {
       if (model!.finish !== 'magic') m.fadePrint(frame.print);
     });
 
-    const cam = frame.camera;
+    const cam = masa ? { ...frame.camera, tilt: Math.max(0.3, frame.camera.tilt) } : frame.camera;
     camera.fov = cam.fov;
     camera.aspect = w / h;
     const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
@@ -204,11 +241,21 @@ export function createEngine() {
     const halfWidth = cam.halfWidth ?? Math.max(0.72, right * 1.08, top * 0.45);
     const distance = Math.max(halfHeight / (t * room), halfWidth / (t * camera.aspect)) / cam.zoom;
     const x = cam.x; const y = middle + cam.y;
-    camera.position.set(x, y + Math.sin(cam.tilt) * distance, Math.cos(cam.tilt) * distance);
-    camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0);
-    camera.lookAt(x, y, 0);
-    camera.setViewOffset(w, h, 0, -shift * h, w, h);
-    camera.updateProjectionMatrix();
+    const aim = (far: number) => {
+      camera.position.set(x, y + Math.sin(cam.tilt) * far, Math.cos(cam.tilt) * far);
+      camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0);
+      camera.lookAt(x, y, 0);
+      camera.setViewOffset(w, h, 0, -shift * h, w, h);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+    };
+    aim(distance);
+    if (ceiling) {
+      // Uzun ya da yukarı kalkan kupa yazıya binmesin: ağzı yazının altında kalana kadar kamera geri çekilir.
+      const lip = () => Math.min(...frame.actors.flatMap((a) => [-1, 1].map((side) => (1 - new THREE.Vector3(a.x, middle + a.y + (top - middle) * a.scale, a.z + side * right * 0.7 * a.scale).project(camera).y) / 2)));
+      let far = distance; const centre = 0.5 + shift;
+      for (let i = 0; i < 4; i += 1) { far *= Math.max(1, (centre - lip()) / (centre - ceiling)); aim(far); }
+    }
     renderer.render(scene, camera);
   };
 
@@ -239,7 +286,9 @@ export function createEngine() {
     const b = flip ? plan.background.a : plan.background.b;
     const ink = readable(plan.ink, a);
     const sign = isSign(slot.scene);
-    const paint: Paint = { ctx, w, h, t, beat, rhythm, seconds: plan.seconds, power: plan.power, a, b, accent: plan.accent };
+    // Hikâyenin masalı kamerası yalnız fotoğraf zeminde; stüdyo ışığında kupa serbesttir.
+    const masa = Boolean(plan.hikaye) && isPhoto(groundOf(plan, slot.scene)) && !sign;
+    const paint: Paint = { ctx, w, h, t, beat, rhythm, seconds: plan.seconds, power: plan.power, a, b, accent: plan.accent, masa };
 
     // Geçiş, sınırın iki yanına yayılır.
     const next = cut.slots[slot.index + 1];
@@ -270,14 +319,14 @@ export function createEngine() {
       ctx.translate(-w / 2, -h / 2);
     }
 
+    const ground = groundOf(plan, slot.scene);
     if (sign) drawSignField(ctx, w, h, sec);
-    else drawBackground(plan.background.kind, paint, mugs[0]!.prints.front.sheet);
+    else drawBackground(ground, paint, mugs[0]!.prints.front.sheet);
     if (!bare && !sign) drawBurst(paint);
     const text = bare ? '' : sceneText(slot.scene, plan.name);
     // Hook ve yakın çekim yazıları vurgu renginde kutudadır: kupanın üstüne gelse de okunur.
     const close = slot.scene.place !== 'arka' && (slot.scene.move === 'detay' || slot.scene.move === 'kesit');
     // Hareketli desenin üstünde düz yazı okunmaz; sesten türeyen renkte ses çubukları da yazıya değebilir.
-    const ground = plan.background.kind;
     const busy = plan.textStyle === 'duz' && (ground === 'tablo' || ground === 'pist' || (isRhythmPlan(plan) && (ground === 'ses' || ground === 'iz' || ground === 'ekolayzer')));
     const boxed = plan.textStyle === 'kutu' || slot.scene.hook || close || busy;
     const words = () => {
@@ -308,7 +357,8 @@ export function createEngine() {
     const place = text ? slot.scene.place : null;
     const wide = aspect > 0.75;
     const shift = sign ? 0.07 : place === 'dev' ? (wide ? 0.13 : 0.1) : place === 'ust' ? (wide ? 0.085 : 0.035) : place === 'alt' ? (wide ? -0.085 : -0.05) : 0;
-    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92);
+    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa, plan.hikaye && (place === 'ust' || place === 'dev') ? textBox(place, aspect).y + textBox(place, aspect).h * 0.58 : 0);
+    if (masa) tableShadow(ctx, frame.actors[0], w, h);
     const gl = renderer.domElement;
     ctx.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
 
@@ -383,6 +433,11 @@ export function createEngine() {
     async prepare(plan: Pick<Plan, 'scenes'>): Promise<boolean> {
       const count = Math.max(1, ...plan.scenes.map((s) => { const c = CAST[s.move]; return c?.from === 'renk' ? c.count : 1; }));
       let added = false;
+      if (!hand && plan.scenes.some((s) => s.move === 'elbirak' || s.move === 'elal')) {
+        const made = await loadHand().catch(() => null);
+        if (dead || !made) return false;
+        if (!hand) { hand = made; hand.visible = false; scene.add(hand); added = true; }
+      }
       for (let i = 1; i < Math.min(count, colors.length); i += 1) {
         if (dead) return false;
         if (!mugs[i]) { added = true; await need(i); }
@@ -394,7 +449,7 @@ export function createEngine() {
     sheet: () => mugs[0]?.prints.front.sheet ?? null,
     dispose() {
       dead = true; job += 1;
-      clear(); unlight?.(); shade.dispose(); touch.geometry.dispose(); touch.material.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      clear(); unlight?.(); hand?.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); shade.dispose(); touch.geometry.dispose(); touch.material.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

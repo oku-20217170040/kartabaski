@@ -1,0 +1,4 @@
+bolum-*/ses/
+bolum-*/video/
+*.mp4
+__pycache__/

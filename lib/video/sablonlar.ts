@@ -282,7 +282,7 @@ export const TEMPLATES: VideoTemplate[] = [...LIST.map((r): VideoTemplate => ({
 })), ...diniTemplates()];
 
 /** İmzayı kullanıcı mı kapattı? Kendisi imzasız olan şablon (Sonsuz Dönüş, ilahi taslakları) sayılmaz. */
-export const signOff = (now: Plan) => !now.sign && !now.tempo && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
+export const signOff = (now: Plan) => !now.sign && !now.tempo && !now.hikaye && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
 
 /** Şablona geçerken kullanıcının kendi seçimleri (ad, boyut, filigran, istenirse müzik) korunur. */
 export function applyTemplate(t: VideoTemplate, now: Plan | null, keepMusic = false): Plan {
@@ -316,7 +316,7 @@ export const pick = <T,>(list: T[], random: () => number): T => list[Math.floor(
 
 /** "Sürpriz yap": başka bir şablon, yarı yarıya başka renkler ve aynı türden başka bir müzik. Dini görünümler yalnız kendi aralarında gezilir. */
 export function surprise(now: Plan, musicOf: (id: string | null) => string[], random: () => number = Math.random): Plan {
-  const plan = applyTemplate(pick(TEMPLATES.filter((t) => t.id !== now.template && isDini(t.plan) === isDini(now)), random), now);
+  const plan = applyTemplate(pick(TEMPLATES.filter((t) => t.id !== now.template && isDini(t.plan) === (isDini(now) && !now.hikaye)), random), now);
   if (isDini(plan)) return plan;
   if (random() < 0.5) {
     const p = pick(PALETTES, random);
