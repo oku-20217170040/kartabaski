@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: 262 hikâye şablonu yayına alındı, dizi için ayrı skill
+
+**Neden:** Sahibi şablonların canlıya alınmasını ve "Bir kupa, bir hikâye" dizisinin sesi ile görünüşünü sabitleyen ayrı bir skill istedi.
+
+**Ne / nasıl:**
+- PR 196 ana dala birleştirildi, Oracle sunucusuna `yayinla.sh` ile alındı; önceki imaj geri dönüş için etiketlendi.
+- `kupa-dizisi` skill'i (sahibinin bilgisayarında): bölüm kalıbı, Fenrir sesi ve tarifi, görünüş, denetim. Kararlar: aynı kupa dolaşır, önce metin onaylanır, 45-50 saniye, duygu karışık. `kupa-hikayesi` skill'i yalnız şablonlara kaldı.
+
+**Doğrulama:** Konteyner sağlıklı; ana sayfa, ürün, tasarım, sepet, şablonlar ve panel girişi 200 döndü. Canlıda 375 pikselde "Hikâyeler" sekmesi açıldı, bir hikâye oynatıldı, taşma yok; müşteri ekranında şarkı bağlantısı görünmüyor.
+
+**Açık:** Girişli yönetici panelinde ve gerçek telefonda denenmedi; 262 hikâyenin hepsi tek tek izlenmedi. Dizi paylaşılmadı.
+
 ## 27 Aralık 2026: Hikâye şablonlarında el ve yazı düzeltildi, yayına hazırlandı
 
 **Neden:** Sahibi 262 hikâye şablonunun canlıya alınmasını istedi. Şablonlardaki el eski tutuştaydı ve kupaya gömülüyordu; uzun kupalarda yazı kupanın üstüne biniyordu.
