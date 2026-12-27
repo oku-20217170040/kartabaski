@@ -10,7 +10,7 @@ import { mugPalette, printGround } from '@/lib/mug3d';
 import { PrintContent, drawPrint, whenFontReady } from '@/lib/mug-print';
 import { Mug, buildMug } from '@/components/mug3d/kupa';
 import { lightStudio, shadowTexture } from '@/components/mug3d/studyo';
-import { CAST, LightId, Plan, groundOf, isPhoto, sceneText } from '@/lib/video/model';
+import { CAST, LightId, Plan, TextPlace, groundOf, isPhoto, sceneText } from '@/lib/video/model';
 import { Beat, Rhythm, beatAt, flow, steadyRhythm } from '@/lib/video/ritim';
 import { Slot, slotAt, timeline } from '@/lib/video/zaman';
 import { Frame, poseOf } from '@/lib/video/hareket';
@@ -32,7 +32,13 @@ export interface MugSource {
 }
 
 /** Çizime hazır kurgu. */
-export interface Cut { plan: Plan; rhythm: Rhythm; slots: Slot[]; font: VideoFont }
+export interface Cut {
+  plan: Plan; rhythm: Rhythm; slots: Slot[]; font: VideoFont;
+  /** Kurgu masası: ilk kupanın renk sırası (`colors` içinde). */
+  tint?: number;
+  /** Kurgu masası: yazı ayrı katmandadır, sahne yalnız yerini açık bırakır. */
+  room?: TextPlace;
+}
 
 export const makeCut = (plan: Plan, rhythm: Rhythm | null, font: VideoFont): Cut => {
   const r = rhythm ?? steadyRhythm(plan.seconds, plan.tempo);
@@ -181,7 +187,7 @@ export function createEngine() {
   };
 
   /** `masa`: kupa fotoğraftaki masada durur; kamera masayı gören açıdadır, gölge koyudur. `ceiling`: kupanın ağzı kadrajda bu çizginin (0 üst, 1 alt) üstüne çıkmaz. */
-  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number, masa = false, ceiling = 0) => {
+  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number, masa = false, ceiling = 0, tint = 0) => {
     const size = renderer.getSize(new THREE.Vector2());
     if (size.x < w || size.y < h) renderer.setSize(Math.max(size.x, w), Math.max(size.y, h), false);
     renderer.setViewport(0, 0, w, h);
@@ -196,8 +202,8 @@ export function createEngine() {
       // Tabaklı fincanı el taşımaz: havada kalmasın diye masadan hiç kalkmaz.
       const a = frame.hand && model!.saucer ? { ...actor, x: 0, y: 0, z: 0, rx: 0, rz: 0 } : actor;
       // Kurulmamış renk varsa ilk kupayla sürdürülür.
-      const want = a.mug % Math.max(1, colors.length);
-      const index = mugs[want] ? want : 0;
+      const want = (a.mug + tint) % Math.max(1, colors.length);
+      const index = mugs[want] ? want : mugs[tint] ? tint : 0;
       const nth = used.get(index) ?? 0;
       used.set(index, nth + 1);
       const c = copy(index, nth);
@@ -354,10 +360,10 @@ export function createEngine() {
     if (cast?.from === 'ayni') frame.actors.forEach((x) => { x.mug = 0; });
     if (sign) light('studyo', plan.accent, b); else light(plan.light, plan.accent, b, frame.dark, beat, plan.power);
     // Yazıya yer açılır: üstteyse kupa aşağı, alttaysa yukarı kayar.
-    const place = text ? slot.scene.place : null;
+    const place = text ? slot.scene.place : cut.room ?? null;
     const wide = aspect > 0.75;
     const shift = sign ? 0.07 : place === 'dev' ? (wide ? 0.13 : 0.1) : place === 'ust' ? (wide ? 0.085 : 0.035) : place === 'alt' ? (wide ? -0.085 : -0.05) : 0;
-    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa, plan.hikaye && (place === 'ust' || place === 'dev') ? textBox(place, aspect).y + textBox(place, aspect).h * 0.58 : 0);
+    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa, plan.hikaye && (place === 'ust' || place === 'dev') ? textBox(place, aspect).y + textBox(place, aspect).h * 0.58 : 0, sign ? 0 : cut.tint);
     if (masa) tableShadow(ctx, frame.actors[0], w, h);
     const gl = renderer.domElement;
     ctx.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
@@ -430,7 +436,7 @@ export function createEngine() {
       await need(0);
     },
     /** Kurgudaki çok kupalı hareketlerin renklerini hazırlar. */
-    async prepare(plan: Pick<Plan, 'scenes'>): Promise<boolean> {
+    async prepare(plan: Pick<Plan, 'scenes'>, tint = 0): Promise<boolean> {
       const count = Math.max(1, ...plan.scenes.map((s) => { const c = CAST[s.move]; return c?.from === 'renk' ? c.count : 1; }));
       let added = false;
       if (!hand && plan.scenes.some((s) => s.move === 'elbirak' || s.move === 'elal')) {
@@ -438,13 +444,16 @@ export function createEngine() {
         if (dead || !made) return false;
         if (!hand) { hand = made; hand.visible = false; scene.add(hand); added = true; }
       }
-      for (let i = 1; i < Math.min(count, colors.length); i += 1) {
+      for (let k = 0; k < Math.min(count, colors.length); k += 1) {
+        const i = (k + tint) % colors.length;
         if (dead) return false;
         if (!mugs[i]) { added = true; await need(i); }
       }
       return added;
     },
     render,
+    /** Verilen rengin sırası; listede yoksa ilk renk. */
+    tintOf: (color: string) => Math.max(0, colors.indexOf(color)),
     /** Ön yüz baskısının tuvali (oto mod baskın rengi buradan okur). */
     sheet: () => mugs[0]?.prints.front.sheet ?? null,
     dispose() {

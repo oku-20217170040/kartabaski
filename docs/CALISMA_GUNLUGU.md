@@ -2,6 +2,26 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Kurgu masası (CapCut ve Canva benzeri video düzenleme)
+
+**Neden:** Sahibi, stüdyonun düzenlenebilir ve kullanışlı bir video aracı olmasını istedi: CapCut'ın çizelgesi, Canva'nın kolaylığı, AutoCut gibi otomatik kurgu, seçilen kupanın bütün renklerine toplu video, kapak ve kolay müzik değiştirme.
+
+**Ne (yalnız yönetici, `/admin/video`):**
+- Başlangıç: "Otomatik kur", "Şablondan başla", "Boş video" ve yarım kalan taslaklar. Eski stüdyodan ve siparişten "Kurguda aç" / "Kurgula" ile de girilir.
+- Çizelge: video, fotoğraf, 3B kupa sahnesi; bölme, kırpma, taşıma, hız, kadraj, çoğaltma, geri alma. Üstüne yazı, çıkartma, fotoğraf ve ikinci video katmanı.
+- 26 geçiş, 22 efekt, filtreler ve renk ayarı (WebGL), hazır yazı stilleri, 18 ses efekti (tarayıcıda üretilir), ses kaydı, vuruş işaretleri ve "Müziğe uydur".
+- Otomatik kurma: her basışta en az kullanılan hareket, zemin, geçiş, yazı ve müziği seçer; hafızası cihazdadır. Bütün renkler tek videoda ya da her renge ayrı video.
+- Müzik kitaplığı: site müzikleri, yüklenenler ve sunucudaki `data/ilahi-ses` klasörü. **Klasöre konan her MP3 kod değişmeden listeye girer.** Telifli şarkıyı otomatik kurma kendiliğinden seçmez.
+- Kapak: videodan kare ya da ayrı görsel, üstüne yazı; istenirse videonun ilk karesi olur, JPG iner.
+
+**Nasıl:** saf kurallar `lib/video/kurgu/` (`proje.ts` çizelge, `oto-kurgu.ts`, `katalog.ts`, `muzik.ts`, `sesler.ts`, `cevir.ts` şablondan kurguya), ekran `components/video/kurgu/` (`Merkez.tsx`, `Masa.tsx`, `Cizelge.tsx`, `cizim.ts`, `gl.ts`, `uret.ts`, `kurgu.css`). Projeler ve eklenen dosyalar cihazın IndexedDB'sinde durur (`depo.ts`). Önizleme ile dosya aynı çizimi kullanır.
+
+**Denemede bulunup düzeltilenler:** telefonda panel kapanınca çizelgenin başka ana kayması; otomatik videonun bazen müziksiz kalması; gece ışığında açık zemindeki kupanın gri görünmesi; fotoğraf üstünde okunmayan yazı.
+
+**Doğrulama:** 1.714 Jest testi (45'i yeni), tip denetimi, ESLint (0 hata) ve üretim derlemesi geçti. Derlenmiş sürümde tarayıcıda 390 ve 1366 pikselde denendi (360 pikselde yalnız yerleşim): art arda 8 otomatik video 8 kez müzikli kuruldu; 15 saniyelik 1080×1920 video yaklaşık 7 saniyede üretildi (H.264 + AAC). Klasördeki 74 MP3'ün okunan süresi gerçek süreyle eşleşti.
+
+**Açık:** Girişli panelde, gerçek telefonda ve klasördeki şarkılarla denenmedi; iki parmakla büyütme ve ses kaydı da denenmedi. Canlıya alınmadı. İlk sürümde anahtar kare ve otomatik altyazı yok; taslaklar yalnız yapıldığı cihazda durur.
+
 ## 27 Aralık 2026: Yönetici video stüdyosuna 46 yeni hikâye şarkısı (toplam 74/76 MP3) eklendi
 
 **Neden:** Sahibi, 262 hikâye şablonundaki şarkıların MP3 kayıtlarının da yönetici video stüdyosunda ilgili yerlere yerleştirilmesini istedi.

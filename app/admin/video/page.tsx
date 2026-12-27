@@ -10,6 +10,7 @@ import { IconLink, IconMegaphone, IconTrash, IconWhatsApp } from '@/components/a
 import { VideoPageData, deleteVideoAction, getVideoPageAction, listVideosAction } from '@/lib/actions-video';
 import { formatDuration, videoPosterUrl } from '@/lib/social-video-utils';
 import { savedVideoUrl, videoPageUrl } from '@/lib/video/kayitli';
+import Merkez from '@/components/video/kurgu/Merkez';
 import YeniVideo from './YeniVideo';
 import '@/components/tasarim/studyo.css';
 import '@/components/video/video.css';
@@ -22,6 +23,8 @@ export default function VideoAdminPage() {
   const [error, setError] = useState('');
   /** Telefonda iki bölüm sekmeyle gezilir; masaüstünde ikisi alt alta durur. */
   const [part, setPart] = useState<'yeni' | 'kayitli'>('yeni');
+  /** Aşağıdan kurgu masası kapanınca taslak listesi yenilenir. */
+  const [stamp, setStamp] = useState(0);
   useEffect(() => { getVideoPageAction().then(setData, (e) => setError(errorMessage(e))); }, []);
   const refresh = useCallback(() => { listVideosAction().then((videos) => setData((d) => d && { ...d, videos }), (e) => toast.error(errorMessage(e))); }, [toast]);
 
@@ -38,14 +41,15 @@ export default function VideoAdminPage() {
   return (
     <div className={`vs-page is-${part}`}>
       <div className="admin-header"><h1>Video Stüdyosu</h1></div>
-      <p className="adm-card-sub">Bir müşteri tasarımı seçin ya da kendiniz hazırlayın, sonra Oto video’ya basın.</p>
+      <p className="adm-card-sub">Videoyu otomatik kurun, bir şablondan başlayın ya da aşağıdan müşteri tasarımı seçin.</p>
       <div className="adm-seg vs-parts" role="group" aria-label="Bölüm">
         <button type="button" aria-pressed={part === 'yeni'} onClick={() => setPart('yeni')}>Yeni video</button>
         <button type="button" aria-pressed={part === 'kayitli'} onClick={() => setPart('kayitli')}>Kayıtlı videolar{data?.videos.length ? ` (${data.videos.length})` : ''}</button>
       </div>
       {error && <div className="adm-alert" role="alert">{error}</div>}
       {!data && !error && <p>Yükleniyor…</p>}
-      {data && <YeniVideo data={data} onSaved={refresh} />}
+      {data && data.mugs.length > 0 && <Merkez key={stamp} mugs={data.mugs} onSaved={refresh} ask={(name) => confirm({ title: 'Taslak silinsin mi?', message: `"${name}" bu cihazdan kalıcı olarak silinir. Geri alınamaz.`, confirmLabel: 'Kalıcı olarak sil', danger: true })} />}
+      {data && <YeniVideo data={data} onSaved={refresh} onDraft={() => setStamp((n) => n + 1)} />}
       {data && (
         <section className="card adm-card-pad vs-saved" aria-labelledby="kayitli-videolar">
           <h2 id="kayitli-videolar" className="adm-card-title">Kayıtlı videolar</h2>

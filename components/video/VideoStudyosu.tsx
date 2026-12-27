@@ -22,7 +22,7 @@ import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-
 import { LOCAL_TRACK, VideoLibrary, isLocalTrack, trackUrl } from '@/lib/video/kayitli';
 import { addVideoTemplateAction, getVideoLibraryAction, removeTrackAction, removeVideoTemplateAction } from '@/lib/actions-video';
 import { MAX_TRACK_BYTES, MAX_VIDEO_BYTES, isVideoFile } from './ses';
-import type { MugSource } from './motor';
+import type { Cut, MugSource } from './motor';
 import { mixFor, readyFont, useCut, useEngine, useMusic, usePlan, usePlayer } from './use-studyo';
 import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPaneli, SahnePaneli, YaziPaneli, ZeminPaneli, clock } from './paneller';
 import Indir from './Indir';
@@ -76,12 +76,15 @@ export interface StudioProps {
   /** Oto modla açılır: kurgu tasarıma göre hazır gelir. */
   auto?: boolean;
   onClose: () => void;
+  /** Kurguyu ayrıntılı düzenleme masasında açar (yalnız yönetici). */
+  onEdit?: (made: ToMasa) => void;
 }
+export interface ToMasa { plan: Plan; color: string; rhythm: Cut['rhythm'] | null; music: { name: string; total: number; start: number } | null }
 
 /** Müziğe göre kurguyu belirleyen seçimler. */
 const rhythmKey = (p: { music: Pick<Plan['music'], 'id' | 'start'>; seconds: number }) => `${p.music.id}|${p.music.start}|${p.seconds}`;
 
-export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose }: StudioProps) {
+export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose, onEdit }: StudioProps) {
   const admin = mod === 'yonetici';
   // Alttaki ekran yeniden çizilse de video açıldığı andaki tasarımla sürer.
   const [first] = useState(opened);
@@ -367,6 +370,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           <div className="std-top-actions">
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); undo(); }} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /><span>Geri al</span></button>
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); redo(); }} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /><span>Yinele</span></button>
+            {admin && onEdit && <button type="button" className="std-icon-btn" disabled={!ready || music.loading} onClick={() => { pause(); const t = tracks.find((x) => x.id === plan.music.id); onEdit({ plan, color, rhythm: cut.rhythm, music: t && !local && music.sound && !music.sound.part ? { name: t.ad, total: music.sound.buffer.duration, start } : null }); }} aria-label="Ayrıntılı kurgula" title="Ayrıntılı kurgula"><IFilm /><span>Kurgula</span></button>}
             <button type="button" className="std-buy" disabled={!ready || music.loading} onClick={() => { pause(); setMaking(true); }}><IDownload size={20} /> <span>{admin ? 'İndir, paylaş' : 'Videoyu indir'}</span></button>
           </div>
         </header>

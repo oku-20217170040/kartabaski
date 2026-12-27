@@ -8,6 +8,14 @@ export const FPS = 30;
 export const QUALITIES = { hizli: { label: 'Hızlı', side: 720 }, yuksek: { label: 'Yüksek', side: 1080 } } as const;
 export type Quality = keyof typeof QUALITIES;
 
+/** Kare kare üretilen herhangi bir video: stüdyo ve kurgu masası aynı yolu kullanır. */
+export interface Production {
+  width: number; height: number; seconds: number; bitrate: number; audio: AudioBuffer | null; signal: AbortSignal; onProgress: (part: number) => void;
+  /** `exact`: karenin görüntüleri tam o ana getirilir (beklenebilir). */
+  draw: (canvas: HTMLCanvasElement, t: number, exact: boolean) => void | Promise<void>;
+  live?: boolean;
+}
+
 export interface RecordOptions { engine: Engine; cut: Cut; audio: AudioBuffer | null; quality: Quality; signal: AbortSignal; onProgress: (part: number) => void; /** Kodlayıcı hata verdiyse ekran kaydı yolu denenir. */ live?: boolean }
 export interface Recording { blob: Blob; type: 'video/mp4' | 'video/webm'; width: number; height: number; seconds: number }
 
@@ -24,29 +32,41 @@ export function videoSize(cut: Cut, quality: Quality) {
 }
 
 export async function recordVideo(o: RecordOptions): Promise<Recording> {
+  const grounds = photosOf(o.cut.plan);
+  const masa = Boolean(o.cut.plan.hikaye);
+  await Promise.all(grounds.map((g) => readyPhoto(g, masa)));
+  if (grounds.some((g) => !photoOf(g, masa))) throw new RecordError('Zemin fotoğrafı inmedi. Bağlantınızı kontrol edip yeniden deneyin.');
+  const { width, height } = videoSize(o.cut, o.quality);
+  try {
+    return await produce({
+      width, height, seconds: o.cut.plan.seconds, bitrate: bitrateFor(width, height), audio: o.audio, signal: o.signal, onProgress: o.onProgress, live: o.live,
+      draw: (canvas, t, exact) => { o.engine.exact(exact); o.engine.render(canvas, o.cut, t); },
+    });
+  } finally { o.engine.exact(false); }
+}
+
+export const bitrateFor = (width: number, height: number) => Math.round(width * height * 30 * 0.13);
+
+/** Tarayıcı destekliyorsa kare kare MP4, desteklemiyorsa gerçek zamanlı kayıt. */
+export async function produce(o: Production): Promise<Recording> {
   let lock: { release: () => Promise<void> } | null = null;
   // Telefon ekranı kapanırsa üretim durur.
   try { lock = await navigator.wakeLock?.request('screen'); } catch { /* izin verilmezse önemli değil */ }
   try {
-    const grounds = photosOf(o.cut.plan);
-    const masa = Boolean(o.cut.plan.hikaye);
-    await Promise.all(grounds.map((g) => readyPhoto(g, masa)));
-    if (grounds.some((g) => !photoOf(g, masa))) throw new RecordError('Zemin fotoğrafı inmedi. Bağlantınızı kontrol edip yeniden deneyin.');
     const mb = await import('mediabunny');
-    const { width, height } = videoSize(o.cut, o.quality);
-    const bitrate = Math.round(width * height * 30 * 0.13);
-    if (!o.live && 'VideoEncoder' in window && await mb.canEncodeVideo('avc', { width, height })) return await encode(mb, o, width, height, bitrate);
-    return await realtime(o, width, height, bitrate);
+    if (!o.live && 'VideoEncoder' in window && await mb.canEncodeVideo('avc', { width: o.width, height: o.height })) return await encode(mb, o);
+    return await realtime(o);
   } finally {
     void lock?.release().catch(() => undefined);
   }
 }
 
-async function encode(mb: typeof import('mediabunny'), o: RecordOptions, width: number, height: number, bitrate: number): Promise<Recording> {
+async function encode(mb: typeof import('mediabunny'), o: Production): Promise<Recording> {
+  const { width, height, bitrate } = o;
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   canvas.getContext('2d', { alpha: false });
-  const { seconds } = o.cut.plan;
+  const { seconds } = o;
   const target = new mb.BufferTarget();
   const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const video = new mb.CanvasSource(canvas, { codec: 'avc', bitrate });
@@ -58,14 +78,13 @@ async function encode(mb: typeof import('mediabunny'), o: RecordOptions, width: 
     output.addAudioTrack(audio);
   }
   try {
-    o.engine.exact(true);
     await output.start();
     if (audio && o.audio) { await audio.add(o.audio); audio.close(); }
     const frames = Math.round(seconds * FPS);
     let pause = performance.now();
     for (let i = 0; i < frames; i += 1) {
       if (o.signal.aborted) throw stopped();
-      o.engine.render(canvas, o.cut, i / FPS);
+      await o.draw(canvas, i / FPS, true);
       await video.add(i / FPS, 1 / FPS);
       if (performance.now() - pause > 60) {
         o.onProgress((i + 1) / frames);
@@ -79,19 +98,18 @@ async function encode(mb: typeof import('mediabunny'), o: RecordOptions, width: 
   } catch (e) {
     await output.cancel().catch(() => undefined);
     throw e;
-  } finally {
-    o.engine.exact(false);
   }
   o.onProgress(1);
   return { blob: new Blob([target.buffer!], { type: 'video/mp4' }), type: 'video/mp4', width, height, seconds };
 }
 
-async function realtime(o: RecordOptions, width: number, height: number, bitrate: number): Promise<Recording> {
+async function realtime(o: Production): Promise<Recording> {
+  const { width, height, bitrate } = o;
   const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t));
   if (!type) throw new RecordError('Tarayıcınız video oluşturmayı desteklemiyor. Güncel Chrome, Edge ya da Safari ile deneyin.');
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
-  o.engine.render(canvas, o.cut, 0);
+  await o.draw(canvas, 0, true);
   const stream = canvas.captureStream(FPS);
   const ctx = new AudioContext();
   // Ses izni beklenirken söz hiç çözülmeyebilir.
@@ -110,7 +128,7 @@ async function realtime(o: RecordOptions, width: number, height: number, bitrate
   const parts: Blob[] = [];
   recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
   const done = new Promise<void>((ok, no) => { recorder.onstop = () => ok(); recorder.onerror = () => no(new Error('Video kaydedilemedi.')); });
-  const { seconds } = o.cut.plan;
+  const { seconds } = o;
   try {
     recorder.start(500);
     const t0 = ctx.currentTime;
@@ -121,7 +139,7 @@ async function realtime(o: RecordOptions, width: number, height: number, bitrate
         if (o.signal.aborted) { no(stopped()); return; }
         if (document.hidden) { no(new RecordError('Ekrandan ayrıldığınız için video yarım kaldı. Yeniden deneyin ve bu ekranı açık tutun.')); return; }
         if (t >= seconds) { ok(); return; }
-        o.engine.render(canvas, o.cut, t);
+        void o.draw(canvas, t, false);
         o.onProgress(t / seconds);
         requestAnimationFrame(tick);
       };

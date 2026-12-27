@@ -36,3 +36,16 @@ export function cutMp3(b: Uint8Array, from: number, seconds: number): { bytes: U
   }
   return a < 0 ? null : { bytes: b.subarray(a, Math.min(i, b.length)), start };
 }
+
+/** Dosyanın süresi: baştaki çerçeve ve varsa Xing / Info başlığındaki çerçeve sayısı; yoksa sabit bit hızından. `head` dosyanın başıdır. */
+export function mp3Seconds(head: Uint8Array, size: number): number {
+  let i = tagSize(head);
+  while (i < head.length && !frameAt(head, i)) i += 1;
+  const f = frameAt(head, i);
+  if (!f) return 0;
+  for (let k = i + 4; k < Math.min(head.length - 12, i + 64); k += 1) {
+    const mark = String.fromCharCode(head[k], head[k + 1], head[k + 2], head[k + 3]);
+    if ((mark === 'Xing' || mark === 'Info') && head[k + 7] & 1) return ((head[k + 8] << 24 | head[k + 9] << 16 | head[k + 10] << 8 | head[k + 11]) >>> 0) * f.seconds;
+  }
+  return ((size - i) / f.size) * f.seconds;
+}

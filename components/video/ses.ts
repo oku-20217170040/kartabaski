@@ -10,6 +10,15 @@ export const MAX_TRACK_BYTES = 25 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
 export const isVideoFile = (f: Pick<File, 'type' | 'name'>) => f.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name);
 
+/** Geçiş ve patlama seslerinin hışırtısı; her seferinde aynıdır. */
+export function noiseBuffer(ctx: BaseAudioContext, seconds = 0.7): AudioBuffer {
+  const noise = ctx.createBuffer(1, Math.ceil(RATE * seconds), RATE);
+  const d = noise.getChannelData(0);
+  let seed = 7;
+  for (let i = 0; i < d.length; i += 1) { seed = (seed * 16807) % 2147483647; d[i] = (seed / 2147483647) * 2 - 1; }
+  return noise;
+}
+
 const TOO_LONG = 'Ses en fazla 12 dakika olabilir.';
 
 /** `part`: parçanın yalnız bir bölümü indirildiyse o bölümün parçadaki yeri ve parçanın bütün süresi. */
@@ -115,7 +124,7 @@ export function peaks(r: Rhythm, count: number): number[] {
   });
 }
 
-function whoosh(ctx: OfflineAudioContext, noise: AudioBuffer, at: number, volume: number) {
+export function whoosh(ctx: OfflineAudioContext, noise: AudioBuffer, at: number, volume: number) {
   const src = ctx.createBufferSource(); src.buffer = noise;
   const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 0.9;
   const from = Math.max(0, at - 0.24);
@@ -131,7 +140,7 @@ function whoosh(ctx: OfflineAudioContext, noise: AudioBuffer, at: number, volume
 }
 
 /** KAR-TA sesi: porselen "tın" ve üstünde kısa bir nota. */
-function chime(ctx: OfflineAudioContext, at: number, note: number, volume: number) {
+export function chime(ctx: OfflineAudioContext, at: number, note: number, volume: number) {
   // Porselenin uyumsuz üst sesleri çabuk söner, nota kalır.
   const parts: [ratio: number, gain: number, seconds: number][] = [[1, 0.5, 1.1], [2, 0.16, 0.6], [2.76, 0.2, 0.22], [5.4, 0.16, 0.12], [8.93, 0.1, 0.06]];
   for (const [ratio, level, seconds] of parts) {
@@ -172,10 +181,7 @@ export async function mixSound(sound: Sound | null, o: { start: number; seconds:
     src.start(0, Math.max(0, o.start - (sound.part?.from ?? 0)) % sound.buffer.duration);
   }
   if (o.cuts.length) {
-    const noise = ctx.createBuffer(1, RATE * 0.7, RATE);
-    const d = noise.getChannelData(0);
-    let seed = 7;
-    for (let i = 0; i < d.length; i += 1) { seed = (seed * 16807) % 2147483647; d[i] = (seed / 2147483647) * 2 - 1; }
+    const noise = noiseBuffer(ctx);
     o.cuts.forEach((at) => whoosh(ctx, noise, Math.max(0.25, at), 0.3));
   }
   if (o.sign !== undefined) {
