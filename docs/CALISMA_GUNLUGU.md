@@ -2,6 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Video akışında ses görüntüyle birlikte başlıyor
+
+**Neden:** Sahibi, yönetici stüdyosunda kaydırılan bazı videolarda sesin görüntüden çok sonra geldiğini söyledi. İlahi kaydının tamamı (3-17 MB) inip çözülmeden ses çıkmıyor, görüntü ise beklemeden başlıyordu.
+
+**Ne / nasıl:**
+- `/api/admin/ilahi-ses/[id]?bas=&sure=` yalnız videoda çalan bölümü verir; `lib/video/mp3-kes.ts` MP3'ü yeniden kodlamadan çerçeve sınırından keser, gerçek başlangıç `X-Ses-Bas` başlığındadır. Düzenlemeye geçince kaydın bütünü iner, o sırada bölüm çalar.
+- Ekrandaki videonun sesi hazır olunca sıradaki iki ve önceki videonun sesi de hazırlanır (`useMusic`, `ahead`).
+- Yeni kurguda görüntü ilk karede sesi bekler, ikisi aynı anda başlar (`usePlayer.restart`). Ses 6 saniyede gelmezse sessiz oynar, gelince baştan birlikte alınır.
+- Tarayıcı sese dokunmadan izin vermiyorsa "Ses için dokunun" yazar; o dokunuş videoyu durdurmaz.
+
+**Doğrulama:** Yerelde 375 pikselde: 16,8 MB'lık kayıt yerine 0,8 MB indi; hazır videoda kaydırmadan yaklaşık yarım saniye sonra ses videonun 0. saniyesinden başladı; 3 ve 9 saniyelik yapay gecikmede de 0. saniyeden birlikte başladı.
+
+**Açık:** Girişli yönetici panelinde ve gerçek telefonda (özellikle iPhone) denenmedi.
+
 ## 27 Aralık 2026: 262 hikâye şablonu yayına alındı, dizi için ayrı skill
 
 **Neden:** Sahibi şablonların canlıya alınmasını ve "Bir kupa, bir hikâye" dizisinin sesi ile görünüşünü sabitleyen ayrı bir skill istedi.

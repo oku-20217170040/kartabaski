@@ -81,6 +81,13 @@ export const ilahiPlanId = (id: string, hava: Hava) => `ilahi-${id}-${hava}`;
 export const ilahiTrackId = (id: string) => `ilahi-ses-${id}`;
 export const ilahiAudioUrl = (id: string) => `/api/admin/ilahi-ses/${id}`;
 
+/** Uzun kaydın yalnız videoda çalan bölümünün adresi; ilahi değilse ya da yeri belli değilse null. */
+export function ilahiPart(track: Pick<Track, 'tur' | 'url' | 'sure'>, plan: Pick<Plan, 'music' | 'seconds'>): string | null {
+  if (track.tur !== 'ilahi' || plan.music.start === null) return null;
+  const from = Math.min(plan.music.start, Math.max(0, track.sure - plan.seconds));
+  return `${track.url}?bas=${from.toFixed(2)}&sure=${(plan.seconds + 0.5).toFixed(2)}`;
+}
+
 /** Şarkının seçilen havadaki kurgusu: her kesim bir ölçü başına oturur. */
 export function ilahiPlan(s: Ilahi, hava: Hava = s.hava): Plan {
   const tempo = s.bpm;
