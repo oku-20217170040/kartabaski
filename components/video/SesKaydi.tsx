@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { IMic } from '@/components/tasarim/ikonlar';
 
-const MAX = 28;
-
 /** Mikrofondan ses kaydı: söz, kahkaha, alkış, kaşık sesi. Kayıt cihazdan çıkmaz. */
-export default function SesKaydi({ busy, onState, onDone }: { busy: boolean; onState: (on: boolean) => void; onDone: (f: File) => void }) {
+export default function SesKaydi({ busy, max = 28, finish = 'Bitir ve türet', onState, onDone }: { busy: boolean; /** En uzun kayıt (saniye). */ max?: number; finish?: string; onState: (on: boolean) => void; onDone: (f: File) => void }) {
   const [seconds, setSeconds] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
@@ -41,7 +39,7 @@ export default function SesKaydi({ busy, onState, onDone }: { busy: boolean; onS
         if (parts.length) done.current(new File(parts, 'ses-kaydi', { type: recorder.mimeType || 'audio/webm' }));
       };
       const from = performance.now();
-      const timer = window.setInterval(() => { const s = (performance.now() - from) / 1000; setSeconds(Math.floor(s)); if (s >= MAX) stop(); }, 200);
+      const timer = window.setInterval(() => { const s = (performance.now() - from) / 1000; setSeconds(Math.floor(s)); if (s >= max) stop(); }, 200);
       job.current = { recorder, stream: live, timer };
       recorder.start(); setSeconds(0);
     } catch (e) {
@@ -54,7 +52,7 @@ export default function SesKaydi({ busy, onState, onDone }: { busy: boolean; onS
   return (
     <>
       <button type="button" className={`std-more vid-mic${on ? ' is-on' : ''}`} disabled={busy || asking} onClick={on ? stop : () => void start()}>
-        <IMic size={20} /> {on ? `Bitir ve türet · ${seconds} sn` : asking ? 'Mikrofon izni bekleniyor…' : 'Ses kaydedin'}
+        <IMic size={20} /> {on ? `${finish} · ${seconds} sn` : asking ? 'Mikrofon izni bekleniyor…' : 'Ses kaydedin'}
       </button>
       {error && <p className="std-error vid-mic-error" role="alert">{error}</p>}
     </>

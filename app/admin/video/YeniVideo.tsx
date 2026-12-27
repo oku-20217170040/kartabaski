@@ -5,13 +5,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import VideoStudyosu from '@/components/video/VideoLazy';
+import Masa from '@/components/video/kurgu/MasaLazy';
+import { takeDesign } from '@/components/video/kurgu/tasarim-al';
+import { projectFromPlan } from '@/lib/video/kurgu/cevir';
+import { Project, emptyProject } from '@/lib/video/kurgu/proje';
+import { mugClip } from '@/lib/video/kurgu/oto-kurgu';
+import { PALETTES } from '@/lib/video/sablonlar';
+import type { ToMasa } from '@/components/video/VideoStudyosu';
 import Mug3D from '@/components/mug3d/Mug3DLazy';
 import { errorMessage } from '@/components/admin/Toast';
 import { IconCamera, IconSearch, IconSparkles, IconUpload, IconVideo } from '@/components/admin/icons';
 import { OrderDesign, VideoMug, VideoPageData, listOrderDesignsAction } from '@/lib/actions-video';
 import { newId } from '@/lib/cart-files';
 import { SIDES, SIDE_LABELS, type SideId } from '@/lib/design-sides';
-import { IClose, IPencil, IUpload, IVideo, MugGlyph } from '@/components/tasarim/ikonlar';
+import { IClose, IFilm, IPencil, IUpload, IVideo, MugGlyph } from '@/components/tasarim/ikonlar';
 import { Panel } from '@/components/tasarim/Studyo';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { MAX_LINE_PHOTOS, lineFiles, orderImageUrl } from '@/lib/siparis-types';
@@ -42,7 +49,8 @@ function thumbOf({ item, token, gone }: OrderDesign): string | null {
   return ready ? cloudinaryThumb(ready) : null;
 }
 
-export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSaved: () => void }) {
+export default function YeniVideo({ data, onSaved, onDraft }: { data: VideoPageData; onSaved: () => void; onDraft: () => void }) {
+  const [masa, setMasa] = useState<{ first: Project; start?: 'oto' } | null>(null);
   const [from, setFrom] = useState<'siparis' | 'kendi'>('siparis');
   const [slug, setSlug] = useState((data.mugs.find((m) => m.model === 'latte') ?? data.mugs[0])?.slug ?? '');
   const [color, setColor] = useState('');
@@ -137,8 +145,25 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
     ? !chosen ? 'Listeden bir müşteri tasarımı seçin.' : loading ? (order.fromPdf ? 'PDF kupaya giydiriliyor…' : 'Tasarım yükleniyor…') : order.error || (has ? '' : 'Bu siparişte hazır tasarım yok; bir görsel seçin.')
     : loading ? 'Tasarım yükleniyor…' : has ? (slots ? 'Şablonda boş fotoğraf yeri var; fotoğraf eklemezseniz videoda boş kalır.' : isEmptySide(sides.front) ? 'Ön yüz boş: video boş kupayla başlar.' : '') : 'Şablon seçin, fotoğraf ekleyin ya da yazı yazın.';
 
-  const studio = open && (
+  /** Tasarım kopyalanır, kupaya giyilmiş hâlde kurgu masasında açılır; `made` verilirse stüdyodaki kurgu da gelir. */
+  const toMasa = async (made?: ToMasa) => {
+    try {
+      const color = made?.color ?? shown ?? '';
+      const design = has ? await takeDesign(model, isOrder || !isEmptySide(sides.front) ? front : null, back, isOrder ? chosen?.no ?? 'Sipariş' : name || 'Tasarım') : null;
+      const from1 = { slug: mug.slug, title: mug.title, color, design };
+      if (made) setMasa({ first: projectFromPlan(made.plan, made.rhythm, from1, made.music) });
+      else {
+        const p = emptyProject('9:16', isOrder && chosen ? `${mug.title}, ${chosen.no}` : mug.title);
+        setMasa({ start: 'oto', first: { ...p, designs: design ? { [design.id]: design.value } : {}, clips: [mugClip({ slug: mug.slug, color, design: design?.id ?? null }, { move: 'yarim', ground: 'isik', ...PALETTES[0] }, 3, '9:16')] } });
+      }
+      setOpen(null);
+    } catch (e) { setProblem(errorMessage(e)); }
+  };
+  const studio = masa ? (
+    <Masa {...masa} mugs={mugs} onSaved={onSaved} phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined} onClose={() => { setMasa(null); onDraft(); }} />
+  ) : open && (
     <VideoStudyosu
+      onEdit={(made) => void toMasa(made)}
       mod="yonetici" auto={open === 'oto'} title={mug.title} onSaved={onSaved} onClose={() => setOpen(null)}
       phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined}
       source={{ model, color: shown, colors: mug.colors, front, back }}
@@ -155,7 +180,7 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
         <h2 className="adm-card-title">Müşteri tasarımından yapın</h2>
         <Siparisler selected={null} onPick={choose} />
         {chosen && (
-          <TamEkran title={chosen.name || chosen.no} subtitle={mug.title} ready={has && !loading} onVideo={() => setOpen('oto')} onClose={() => setChosen(null)}
+          <TamEkran title={chosen.name || chosen.no} subtitle={mug.title} ready={has && !loading} onVideo={() => setOpen('oto')} onEdit={() => void toMasa()} onClose={() => setChosen(null)}
             panel={(
               <>
                 {mug.colors.length > 1 && (
@@ -280,9 +305,10 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
             {mug.colors.map((c) => <button key={c} type="button" aria-label={c} title={c} aria-pressed={c === shown} onClick={() => setColor(c)}><i style={{ background: swatchColor(model, c) }} /></button>)}
           </div>
         )}
-        <div className="vs-go adm-savebar is-pair">
+        <div className="vs-go adm-savebar">
           <button type="button" className="btn btn-primary" disabled={!has || loading} onClick={() => setOpen('oto')}><IconSparkles size={20} /> Oto video</button>
           <button type="button" className="btn btn-secondary" disabled={!has || loading} onClick={() => setOpen('elle')}><IconVideo size={20} /> Kendim yapayım</button>
+          <button type="button" className="btn btn-secondary" disabled={!has || loading} onClick={() => void toMasa()}><IFilm size={20} /> Kurguda aç</button>
         </div>
         {isOrder && chosen && <p className="adm-card-sub">Video bitince WhatsApp mesajı {chosen.name || 'müşteri'} için hazır gelir. <Link href={`/admin/siparisler/${chosen.token}`}>Siparişi aç</Link></p>}
       </div>
@@ -293,7 +319,7 @@ export default function YeniVideo({ data, onSaved }: { data: VideoPageData; onSa
 }
 
 /** Telefonda seçilen siparişin kupası: üstte "Videoyu yap", altta renk ve kupa. Geri tuşu listeye döner. */
-function TamEkran({ title, subtitle, ready, onVideo, onClose, panel, children }: { title: string; subtitle: string; ready: boolean; onVideo: () => void; onClose: () => void; panel: React.ReactNode; children: React.ReactNode }) {
+function TamEkran({ title, subtitle, ready, onVideo, onEdit, onClose, panel, children }: { title: string; subtitle: string; ready: boolean; onVideo: () => void; onEdit: () => void; onClose: () => void; panel: React.ReactNode; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [wide, setWide] = useState(true);
   useEffect(() => { const d = dialog.current; if (d && !d.open) d.showModal?.(); }, []);
@@ -305,7 +331,7 @@ function TamEkran({ title, subtitle, ready, onVideo, onClose, panel, children }:
         <header className="std-top">
           <button type="button" className="std-icon-btn" onClick={onClose} aria-label="Listeye dön" title="Listeye dön"><IClose /></button>
           <div className="std-title is-shown"><h1>{title}</h1><p>{subtitle}</p></div>
-          <div className="std-top-actions"><button type="button" className="std-buy" disabled={!ready} onClick={onVideo}><IVideo size={20} /> <span>Videoyu yap</span></button></div>
+          <div className="std-top-actions"><button type="button" className="std-icon-btn" disabled={!ready} onClick={onEdit} aria-label="Kurguda aç" title="Kurguda aç"><IFilm /><span>Kurguda aç</span></button><button type="button" className="std-buy" disabled={!ready} onClick={onVideo}><IVideo size={20} /> <span>Videoyu yap</span></button></div>
         </header>
         <div className="std-work vs-stage">{children}{!wide && <button type="button" className="std-chip vs-change" onClick={() => setWide(true)}>Kupayı değiştir</button>}</div>
         {wide && <Panel title="Kupa ve renk" onClose={() => setWide(false)}>{panel}</Panel>}
