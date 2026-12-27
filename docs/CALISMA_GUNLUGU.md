@@ -2,6 +2,64 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Yeniden açılan kanalların doğrulanması ve otomasyon planı (yalnız bakıldı)
+
+**Neden:** Sahibi, kanallar açıldıktan sonra çok yönlü bir otomasyon planı istedi.
+
+**Ne / nasıl:** Firestore durumu ve sunucudan bağlantı denemesi salt okunur yapıldı, paylaşım kodu incelendi. Ayar, kanal ve sunucu değiştirilmedi, paylaşım yapılmadı.
+
+**Doğrulama:** Instagram, Facebook, Threads ve Telegram bağlantısı 200 döndü. 15:00 turunda Facebook ve Threads ikişer paylaşım yaptı; Instagram'da 14:56 gönderisi yayında, 18:15 ve 19:35 taslakları sırada. Sunucu diski %36.
+
+**Açık kalanlar:**
+- Paylaşım Paneli fiyatı ürün açıklamasındaki satırlardan alıyor; bakılan 3 üründe satır yok, kayıtlı kademeler eski. Canlıya almadan önce fiyat kaynağı ürün fiyatı + adet indirimi yapılmalı.
+- Platform içi paylaşım hataları uyarı üretmiyor (`notifyCronFailures` yalnız adım hatasında çalışıyor).
+- `docs/CALISMA_GUNLUGU.md` ve `docs/ADMIN_PANEL.md` git'te "birleşmemiş" (UU) durumda; çakışma işareti yok, commit öncesi çözülmeli.
+
+## 27 Aralık 2026: Sosyal medya otomasyonları yeniden etkinleştirildi (Instagram, Facebook, Threads, Telegram, TikTok Sandbox)
+
+**Neden:** 27 Aralık durum denetiminde altı platformun da kapalı olduğu görüldü; sahibi çalışan kanalların güvenli biçimde yeniden açılmasını, Meta/TikTok/Pinterest engel durumlarının kesinleştirilmesini ve Paylaşım Panelinin denetlenmesini istedi.
+
+**Ne:**
+- **Meta (Instagram, Facebook, Threads):** `developers.facebook.com` üzerinde KAR-TA BASKI hesabındaki kısıtlamanın kalktığı görüldü (`KartaBaski Paylasim`, uyarı yok). Sunucudan salt okunur GET testleri üçünde de 200 döndü (`graph.facebook.com` ve `graph.threads.net`). Kullanıcının onayıyla üç platformda da 1'er deneme paylaşımı (`Elite Kupa`, 367₺) yapıldı, üçü de başarıyla yayınlandı ve üçünün otomasyonu `/admin/sosyal-medya` üzerinden açıldı.
+- **Telegram (`@kartabaski`):** Kullanıcının onayıyla otomasyon açıldı. Mevcut tüm modeller zaten paylaşıldığı için (`Sıradaki model: 0`, son paylaşım 24 Ara 10:00 `t.me/kartabaski/34`) elle denemede yeni gönderi çıkmadı (`0 gönderi paylaşıldı`); yeni ürün veya blog yazısı eklendiğinde otomatik paylaşım tetiklenecek.
+- **TikTok (Sandbox):** Üretim uygulaması (`KartaBaski`) reddedilmiş (*"Applications intended strictly for personal, testing, or internal company use are not eligible for production approval"*). Sahibi, taslakların TikTok gelen kutusuna gitmeye devam etmesi ve elle yayınlanması için **sandbox ile devam etme** kararı verdi. `/admin/tiktok` üzerinde bağlantı testi (`Kar-Ta Baskı`) ve son 6 taslağın teslim durumu (`Teslim edildi`) doğrulandı; mevcut 23 model zaten gönderildiği için kuyruk `0`. Otomasyon `/admin/sosyal-medya` üzerinden açıldı ve TikTok `/admin/paylasim` ayarlarında açık bırakıldı.
+- **Pinterest:** `KartaBaski Paylasim` (`1645713`) hâlâ **Trial** erişimde, 3 Aralık'ta gönderilen **Standard** başvurusu bekliyor (`kartabaski@gmail.com` tüm klasörlerde onay/ret e-postası yok; 1 Aralık onayı yalnız Trial içindi). Kullanıcının onayıyla Pinterest Geliştirici Desteğine (`help.pinterest.com`, API Access) 24 gündür bekleyen başvuru için takip talebi gönderildi (Talep No: `17285174`). Sunucuda `PINTEREST_API_BASE` sandbox olarak bırakıldı; otomasyon **kapalı** tutuldu.
+- **Paylaşım Paneli (`/admin/paylasim`):** Ayarlarda Instagram, Facebook, Threads, Telegram ve TikTok seçili; Pinterest kapalı. Bekleyen 9 öğeden 6 karuselin tarihinin geçtiği (6–8 Ara) ve 6'sının da taslak fiyatının güncel Firestore ürün fiyatlarından eski olduğu tespit edildi; 23 ürün fiyat onayı beklediği için panel **Önizleme** kipinde bırakıldı (canlıya alınmadı).
+
+**Nasıl:** Tarayıcıdan yönetim paneli ve geliştirici portalları denetlendi; sunucuda (`kartabaski` konteyneri) salt okunur Node betiğiyle Meta belirteçleri ve Firestore ürün fiyatları karşılaştırıldı. Kod ve sunucu `.env` dosyası değiştirilmedi, commit/yayın yapılmadı.
+
+**Doğrulama:**
+- Facebook deneme gönderisi yayınlandı: `https://www.facebook.com/1402386622968283_122119952007554931` (`27 Ara 14:39`).
+- Threads deneme gönderisi yayınlandı: `https://www.threads.com/@kartabaskii/post/Dhc161QCtEQ` (`27 Ara 14:40`).
+- Instagram deneme gönderisi (`Elite Kupa` karusel) panelde `"Instagram hesabında yayınlandı"` / `Yayınlandı` olarak doğrulandı (`27 Ara 14:56`).
+- TikTok bağlantı testi (`Kar-Ta Baskı`, `ok: true`) ve son 6 taslağın teslim durumu doğrulandı.
+- `/admin/sosyal-medya` ve `/admin/paylasim` ayarları sayfa yenileme sonrası ekran görüntüsüyle doğrulandı (Instagram, Facebook, Threads, Telegram, TikTok Açık; Pinterest Kapalı; Paylaşım Paneli Önizleme).
+
+**Açık kalanlar:**
+- Telegram ve TikTok'ta kuyruk boş olduğu için bugün yeni gönderi çıkmadı; ilk yeni ürün/blog paylaşımı `@kartabaski` kanalında ve TikTok gelen kutusunda görülerek doğrulanmalı.
+- Pinterest Standard onayı gelince `.env`'den `PINTEREST_API_BASE` silinip konteyner yeniden oluşturulacak, panelden yeniden bağlanılıp onay sonrası açılacak.
+- Paylaşım Paneli (`/admin/paylasim`) canlıya alınmadan önce 23 ürünün fiyatları güncellenip onaylanmalı ve 6 tarihi geçmiş karusel temizlenmeli (canlıya alınca eski ürün/hikâye otomasyonu susar).
+
+## 27 Aralık 2026: Yönetici video stüdyosuna “Trend Müzikler” şablon seçeneği ve 24 trend şarkı kurgusu eklendi
+
+**Neden:** Sahibi, sosyal medyada (Instagram Reels ve TikTok) en çok kullanılan güncel şarkıların bulunup yönetici panelinde “Trend Müzikler” şablon seçeneği olarak eklenmesini ve her şarkıya uygun üst düzey yaratıcı içerikler hazırlanmasını istedi.
+
+**Ne:**
+- Güncel Instagram Reels ve TikTok Türkiye/global trendlerinden 24 şarkılık veri seti oluşturuldu (15 yerli viral + 9 global viral; telifli ses dosyası barındırılmaz, şarkı sözü alıntılanmaz, yılbaşı içeriği yoktur).
+- Her şarkı için BPM hızına oturan iki ayrı yaratıcı kurgu (`Viral akım` ve `Estetik lansman`), özgün kaydırma durdurucu açılış kancası (`hook`), 3 çarpıcı sahne cümlesi, özel renk/zemin/font/parçacık kombinasyonu, çekim/akım ipucu ve hazır paylaşım metni eklendi (toplam 48 hazır taslak).
+- Yönetici video stüdyosunda (`/admin/video`):
+  - **Taslaklar / Şablonlar** paneline kategori süzgeçli **Trend Müzikler** seçeneği eklendi.
+  - **Müzik** paneline **Trend Müzikler** sekmesi eklendi (canlı 3D kupa önizlemeli iki stil seçimi, şarkı adı ve paylaşım metni kopyalama, TikTok arama bağlantısı, cihazdan ses ekleme).
+  - Telefondaki kaydırılabilir **Akış** (`Akis`) ekranına **Trend Müzikler** grubu ve alt çubuktan `Viral akım` / `Estetik lansman` geçişi eklendi.
+  - Video indirme / paylaşım ekranında (`Indir`) hangi şarkının hangi saniyeden ekleneceğini gösteren `TrendSarkiNotu` ve `YoneticiPaylas` için otomatik viral açıklama bağlandı.
+- Yalnız yönetici oturumunda görünür; müşteri ekranında (`mod="musteri"`) gösterilmez.
+
+**Nasıl:** `lib/video/trend-muzikler.ts`, `lib/video/model.ts` (`Plan.trend`), `lib/video/dini.ts` (`isDini` trend ayrımı), `lib/video/sablonlar.ts`, `lib/video/akis.ts`, `components/video/TrendMuzikler.tsx`, `components/video/paneller.tsx`, `components/video/VideoStudyosu.tsx`, `components/video/Akis.tsx`, `components/video/video.css`, `__tests__/lib/video-trend.test.ts`, `docs/ADMIN_PANEL.md`.
+
+**Doğrulama:** Jest video test paketleri (12 suite / 1503 test, yeni `video-trend.test.ts` dahil) ve ESLint (0 hata) geçti; yerelde `/admin/video` içinde 24 trend şablonu ve 7 kategori süzgeci tarayıcıda doğrulandı.
+
+**Açık:** Gerçek telefonda denenmedi.
+
 ## 27 Aralık 2026: Kurgu masası (CapCut ve Canva benzeri video düzenleme)
 
 **Neden:** Sahibi, stüdyonun düzenlenebilir ve kullanışlı bir video aracı olmasını istedi: CapCut'ın çizelgesi, Canva'nın kolaylığı, AutoCut gibi otomatik kurgu, seçilen kupanın bütün renklerine toplu video, kapak ve kolay müzik değiştirme.
@@ -23,6 +81,22 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **Açık:** Girişli panelde, gerçek telefonda ve klasördeki şarkılarla denenmedi; iki parmakla büyütme ve ses kaydı da denenmedi. İlk sürümde anahtar kare ve otomatik altyazı yok; taslaklar yalnız yapıldığı cihazda durur.
 
 **Yayın:** Sahibinin onayıyla PR 200 `main` dalına alındı ve aynı gün Oracle sunucusunda canlıya çıktı. Konteyner sağlıklı; ana sayfa, ürün, kategori, şablon, sepet ve blog 200, `/admin/video` oturumsuz 307, `/api/admin/ilahi-ses/gulpembe` oturumsuz 401; konteynerde 74 MP3 görünüyor.
+
+## 27 Aralık 2026: Paylaşım kanallarının durum denetimi (yalnız bakıldı)
+
+**Neden:** Sahibi hangi kanalların çalıştığını görüp paylaşım planı yapmak istedi.
+
+**Ne / nasıl:** Veritabanındaki otomasyon ayarları ve etkinlik günlüğü salt okunur okundu; sunucuda her kanalın bağlantısı yalnız okuma istekleriyle denendi. Hiçbir ayar değiştirilmedi.
+
+**Bulgu:**
+- Altı platformun otomasyon düğmesi de kapalı. Paylaşım Paneli önizleme kipinde, 18 öğe bekliyor.
+- Instagram, Facebook, Threads: "API access blocked" (Meta kısıtlaması sürüyor). Son başarılı paylaşımlar 1 Aralık.
+- Telegram: bağlantı çalışıyor, otomasyon kapalı.
+- TikTok: sunucuda hâlâ sandbox anahtarı. Pinterest: hâlâ sandbox API satırı.
+- Telegram, TikTok ve Pinterest için kayıtlı son başarılı paylaşım 24 Aralık 10:00.
+- 26 Aralık sabahı tüm platform turları veritabanı okuma kotası yüzünden hata verdi.
+
+**Açık:** Düğmeleri kimin ne zaman kapattığı belirlenemedi. TikTok inceleme ve Pinterest Standard sonuçları bilinmiyor. İlk 30 Pin'in yayınlandığı doğrulanmadı.
 
 ## 27 Aralık 2026: Yönetici video stüdyosuna 46 yeni hikâye şarkısı (toplam 74/76 MP3) eklendi
 

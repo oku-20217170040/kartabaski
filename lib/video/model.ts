@@ -126,6 +126,8 @@ export const PlanSchema = z.object({
   tempo: z.number().min(40).max(200).optional(),
   /** İlahi taslağının kimliği: başka adla kaydedilince de şarkısı bilinir. */
   ilahi: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+  /** Trend müzik taslağının kimliği: başka adla kaydedilince de şarkısı ve stili bilinir. */
+  trend: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   /** Hikâye şablonunun kimliği. */
   hikaye: z.string().regex(/^h-[0-9]{1,4}$/).optional(),
   /** Yazılardaki `{ad}`. */

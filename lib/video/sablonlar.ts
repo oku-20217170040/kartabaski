@@ -282,7 +282,7 @@ export const TEMPLATES: VideoTemplate[] = [...LIST.map((r): VideoTemplate => ({
 })), ...diniTemplates()];
 
 /** İmzayı kullanıcı mı kapattı? Kendisi imzasız olan şablon (Sonsuz Dönüş, ilahi taslakları) sayılmaz. */
-export const signOff = (now: Plan) => !now.sign && !now.tempo && !now.hikaye && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
+export const signOff = (now: Plan) => !now.sign && !now.ilahi && !now.hikaye && TEMPLATES.find((x) => x.id === now.template)?.plan.sign !== false;
 
 /** Şablona geçerken kullanıcının kendi seçimleri (ad, boyut, filigran, istenirse müzik) korunur. */
 export function applyTemplate(t: VideoTemplate, now: Plan | null, keepMusic = false): Plan {

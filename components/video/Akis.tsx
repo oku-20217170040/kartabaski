@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { IClose, IDown, IMusic } from '@/components/tasarim/ikonlar';
 import { AKIS_GRUPLARI, AkisGrubu, AkisKaresi, akisKareleri } from '@/lib/video/akis';
 import { HAVALAR, Hava } from '@/lib/video/ilahiler';
+import { TREND_STILLER, TrendStil } from '@/lib/video/trend-muzikler';
 import { Plan, RATIOS } from '@/lib/video/model';
 import type { VideoTemplate } from '@/lib/video/sablonlar';
 import { Engine, makeCut } from './motor';
@@ -40,7 +41,7 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
   const [base] = useState(plan);
   const [grup, setGrup] = useState<AkisGrubu>('size');
   const [at, setAt] = useState(0);
-  const [havalar, setHavalar] = useState<Record<string, Hava>>({});
+  const [havalar, setHavalar] = useState<Record<string, Hava | TrendStil>>({});
   const list = useRef<HTMLDivElement>(null);
   const items = useMemo<AkisKaresi[]>(() => {
     if (!ready) return [];
@@ -56,14 +57,15 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
     return made.get(key)!;
   };
   const item = items[Math.min(at, items.length - 1)];
-  const hava = item?.ilahi ? havalar[item.id] ?? item.ilahi.hava : null;
+  const hava = item?.ilahi ? (havalar[item.id] as Hava | undefined) ?? item.ilahi.hava : null;
+  const stil = item?.trend ? (havalar[item.id] as TrendStil | undefined) ?? item.trend.stil : null;
 
   const show = useRef(onShow);
   show.current = onShow;
   const shown = useRef('');
   useEffect(() => {
     if (!item) return;
-    const key = `${grup}:${item.id}:${hava}`;
+    const key = `${grup}:${item.id}:${hava ?? stil ?? ''}`;
     if (shown.current === key) return;
     shown.current = key;
     show.current(planOf(item), [items[at + 1], items[at + 2], items[at - 1]].filter(Boolean).map(planOf));
@@ -103,13 +105,18 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
         {item && (
           <>
             <div className="vid-sec-ad" aria-live="polite">
-              <b>{item.ilahi && <IMusic size={18} />}<span>{item.label}</span></b>
+              <b>{(item.ilahi || item.trend) && <IMusic size={18} />}<span>{item.label}</span></b>
               <small>{item.alt}</small>
             </div>
             <button type="button" className="std-icon-btn vid-sec-sonraki" disabled={at >= items.length - 1} onClick={() => go(at + 1)} aria-label="Sonraki taslak"><IDown /></button>
             {hava && (
               <div className="vid-sec-hava" role="group" aria-label="Videonun havası">
                 {(Object.entries(HAVALAR) as [Hava, string][]).map(([id, name]) => <button key={id} type="button" aria-pressed={hava === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
+              </div>
+            )}
+            {stil && (
+              <div className="vid-sec-hava" role="group" aria-label="Kurgu stili">
+                {(Object.entries(TREND_STILLER) as [TrendStil, string][]).map(([id, name]) => <button key={id} type="button" aria-pressed={stil === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
               </div>
             )}
             <button type="button" className="btn vid-sec-kullan" onClick={() => onUse(item.id === 'sizin')}>{item.id === 'sizin' ? 'Düzenlemeye dön' : 'Bunu kullan'}</button>

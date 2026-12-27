@@ -23,7 +23,9 @@ import Kare from './Kare';
 import BaglantiylaEkle from './BaglantiylaEkle';
 import SesKaydi from './SesKaydi';
 import Ilahiler from './Ilahiler';
+import TrendMuzikler from './TrendMuzikler';
 import { ILAHI_TEMPLATES, ilahiOf } from '@/lib/video/ilahiler';
+import { TREND_KATEGORILER, TREND_TEMPLATES, TrendKategori, filterTrend, trendOf, trendPlan, trendPlanId } from '@/lib/video/trend-muzikler';
 
 export type Change = (next: (p: Plan) => Plan, tag?: string) => void;
 interface Base { plan: Plan; change: Change }
@@ -69,8 +71,17 @@ interface TemplateProps extends Base {
 export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, onAuto, onRhythm, onSave, onRemove }: TemplateProps) {
   const { w, h } = RATIOS[plan.ratio];
   const width = 220; const height = Math.round((width * h) / w);
-  const [group, setGroup] = useState<TemplateGroup | 'hepsi' | 'kendi' | 'ilahi'>('hepsi');
-  const list = useMemo(() => (group === 'ilahi' ? ILAHI_TEMPLATES : [...own, ...TEMPLATES].filter((t) => group === 'hepsi' || (group === 'kendi' ? t.own : inGroup(t.id, group)))), [own, group]);
+  const [group, setGroup] = useState<TemplateGroup | 'hepsi' | 'kendi' | 'trend' | 'ilahi'>('hepsi');
+  const [trendKat, setTrendKat] = useState<TrendKategori>('hepsi');
+  const list = useMemo<VideoTemplate[]>(() => {
+    if (group === 'trend') {
+      return trendKat === 'hepsi'
+        ? TREND_TEMPLATES
+        : filterTrend(trendKat).map((s) => ({ id: trendPlanId(s.id, s.stil), label: s.ad, plan: trendPlan(s) }));
+    }
+    if (group === 'ilahi') return ILAHI_TEMPLATES;
+    return [...own, ...TEMPLATES].filter((t) => group === 'hepsi' || (group === 'kendi' ? t.own : inGroup(t.id, group)));
+  }, [own, group, trendKat]);
   const cuts = useMemo(() => list.map((t) => {
     const p: Plan = { ...t.plan, ratio: plan.ratio, name: plan.name, watermark: { ...t.plan.watermark, on: false } };
     const cut = makeCut(p, null, videoFont(p.font));
@@ -90,20 +101,31 @@ export function SablonPaneli({ plan, engine, version, own, onPick, onSurprise, o
         <button type="button" className="std-more" onClick={onSurprise}><IShuffle size={20} /> Sürpriz yap</button>
       </div>
       <div className="std-chips" role="group" aria-label="Şablon türü">
-        {([['hepsi', 'Hepsi'], ...(own.length ? [['kendi', 'Kaydettiklerim'] as const] : []), ...(onSave ? [['ilahi', 'İlahiye göre'] as const] : []), ...entries(TEMPLATE_GROUPS)] as [typeof group, string][]).map(([id, name]) => (
+        {([['hepsi', 'Hepsi'], ...(own.length ? [['kendi', 'Kaydettiklerim'] as const] : []), ...(onSave ? [['trend', 'Trend Müzikler'] as const, ['ilahi', 'İlahiye göre'] as const] : []), ...entries(TEMPLATE_GROUPS)] as [typeof group, string][]).map(([id, name]) => (
           <button key={id} type="button" className="std-chip" aria-pressed={group === id} onClick={() => setGroup(id)}>{name}</button>
         ))}
       </div>
+      {group === 'trend' && (
+        <div className="std-chips" role="group" aria-label="Trend müzik kategorisi">
+          {(entries(TREND_KATEGORILER) as [TrendKategori, string][]).map(([id, name]) => (
+            <button key={id} type="button" className="std-chip" aria-pressed={trendKat === id} onClick={() => setTrendKat(id)}>{name}</button>
+          ))}
+        </div>
+      )}
       <div className="vid-templates">
-        {cuts.map(({ t, cut, at }) => (
-          <div key={t.id} className="vid-template">
-            <button type="button" aria-pressed={plan.template === t.id} onClick={() => onPick(t)}>
-              <Kare engine={engine} cut={cut} at={at} width={width} height={height} version={version} />
-              <b>{t.label}</b>
-            </button>
-            {t.own && onRemove && <button type="button" className="vid-remove" aria-label={`${t.label} şablonunu sil`} onClick={() => onRemove(t.id)}><ITrash size={18} /></button>}
-          </div>
-        ))}
+        {cuts.map(({ t, cut, at }) => {
+          const tr = trendOf(t.plan);
+          return (
+            <div key={t.id} className="vid-template">
+              <button type="button" aria-pressed={plan.template === t.id} onClick={() => onPick(t)}>
+                <Kare engine={engine} cut={cut} at={at} width={width} height={height} version={version} />
+                <b>{t.label}</b>
+                {tr && <small>{tr.s.kim.split(',')[0]} · {tr.s.bpm} BPM</small>}
+              </button>
+              {t.own && onRemove && <button type="button" className="vid-remove" aria-label={`${t.label} şablonunu sil`} onClick={() => onRemove(t.id)}><ITrash size={18} /></button>}
+            </div>
+          );
+        })}
       </div>
       {onSave && <button type="button" className="std-chip vid-row" onClick={onSave}><ISave size={20} /> Bu kurguyu şablon olarak kaydet</button>}
     </>
@@ -220,16 +242,18 @@ interface MusicProps extends Base {
 
 export function MuzikPaneli({ rhythm, onRecorded, onRecording, plan, change, tracks, sound, loading, error, start, onFile, link, adding, onRhythm, follow, onFollow, onKeep, keeping, onRemove, engine, version, onSong }: MusicProps) {
   const now = tracks.find((t) => t.id === plan.music.id);
-  const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi' | 'ilahi'>(onSong && ilahiOf(plan) ? 'ilahi' : 'hepsi');
+  const [mood, setMood] = useState<MusicMood | 'kendi' | 'hepsi' | 'trend' | 'ilahi'>(onSong && trendOf(plan) ? 'trend' : onSong && ilahiOf(plan) ? 'ilahi' : 'hepsi');
   const set = (patch: Partial<Plan['music']>, tag?: string) => change((p) => ({ ...p, music: { ...p.music, ...patch } }), tag);
   const own = tracks.some((t) => t.tur === 'kendi');
   const shown = tracks.filter((t) => t.tur !== 'ilahi' && (mood === 'hepsi' || t.tur === mood));
   const tabs = onSong && (
-    <div className="vid-iki" role="group" aria-label="Müzik kaynağı">
+    <div className="vid-iki is-uc" role="group" aria-label="Müzik kaynağı">
+      <button type="button" aria-pressed={mood === 'trend'} onClick={() => setMood('trend')}>Trend Müzikler</button>
       <button type="button" aria-pressed={mood === 'ilahi'} onClick={() => setMood('ilahi')}>İlahiler</button>
-      <button type="button" aria-pressed={mood !== 'ilahi'} onClick={() => setMood((m) => (m === 'ilahi' ? 'hepsi' : m))}>Müzik ve sesim</button>
+      <button type="button" aria-pressed={mood !== 'ilahi' && mood !== 'trend'} onClick={() => setMood((m) => (m === 'ilahi' || m === 'trend' ? 'hepsi' : m))}>Müzik ve sesim</button>
     </div>
   );
+  if (mood === 'trend' && onSong) return <>{tabs}<TrendMuzikler plan={plan} engine={engine} version={version} adding={adding} onPick={onSong} onFile={onFile} />{error && <p className="std-error" role="alert">{error}</p>}</>;
   if (mood === 'ilahi' && onSong) return <>{tabs}<Ilahiler plan={plan} engine={engine} version={version} adding={adding} onPick={onSong} onFile={onFile} />{error && <p className="std-error" role="alert">{error}</p>}</>;
   return (
     <>

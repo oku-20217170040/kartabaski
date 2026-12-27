@@ -118,7 +118,7 @@ export const GORUNUMLER: Gorunum[] = [
 const looks = new Map(GORUNUMLER.map((g) => [g.id, g]));
 export const DINI_IDS = GORUNUMLER.map((g) => g.id);
 /** Görünümlerden biri, içinde söz duran kurgu (kaydedilmiş dini şablonun kendi kimliği vardır) ya da ilahi temposuyla kurulmuş taslak. */
-export const isDini = (plan: Pick<Plan, 'template' | 'soz' | 'tempo' | 'hikaye'>) => looks.has(plan.template) || Boolean(plan.soz || plan.tempo || plan.hikaye);
+export const isDini = (plan: Pick<Plan, 'template' | 'soz' | 'tempo' | 'hikaye' | 'trend'>) => !plan.trend && (looks.has(plan.template) || Boolean(plan.soz || plan.tempo || plan.hikaye));
 
 const CALM: MoveId[] = ['salinim', 'yorunge', 'dolly', 'havada'];
 const pick = <T,>(list: T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length];

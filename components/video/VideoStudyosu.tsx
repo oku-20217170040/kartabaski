@@ -16,6 +16,7 @@ import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/s
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
 import { isDini, sozCaption, sozIn } from '@/lib/video/dini';
 import { ilahiOf } from '@/lib/video/ilahiler';
+import { trendCaption, trendOf } from '@/lib/video/trend-muzikler';
 import { SITE_URL } from '@/lib/site';
 import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
@@ -28,6 +29,7 @@ import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPa
 import Indir from './Indir';
 import Akis from './Akis';
 import { SarkiNotu } from './Ilahiler';
+import { TrendSarkiNotu } from './TrendMuzikler';
 import { ALL_SARKI_TRACKS, hikayeCaption, hikayeOf, sarkiTrackOf } from '@/lib/video/hikayeler';
 import { uploadTrack } from './muzik-yukle';
 
@@ -233,6 +235,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const soz = sozIn(plan);
   const song = ilahiOf(plan);
+  const trend = trendOf(plan);
   const hikaye = hikayeOf(plan);
   const [recording, setRecording] = useState(false);
   const added = useRef(0);
@@ -252,9 +255,11 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       const track: Track = { id, ad: recorded ? (added.current > 1 ? `Ses kaydım ${added.current}` : 'Ses kaydım') : file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Müziğim', tur: 'kendi', sure, url: '' };
       setLocals((l) => [{ file, track, recorded }, ...l].slice(0, 3));
       change((p) => ({ ...p, music: { ...p.music, id, start: null } }));
-      if (byMusic && !isDini(planRef.current)) {
+      if (byMusic && !isDini(planRef.current) && !planRef.current.trend) {
         setWaiting({ key: rhythmKey({ music: { id, start: null }, seconds: planRef.current.seconds }), join: true, fit: true });
         setNotice('Video sesinizden türüyor. Önceki haline Geri al ile dönebilirsiniz.');
+      } else if (planRef.current.trend) {
+        setNotice('Ses trend kurgusuna eklendi. Sahneler şarkının temposunda korundu.');
       }
     } catch (e) {
       setNotice(e instanceof Error && /^(Ses en|Bu ses|Bu videoda)/.test(e.message) ? e.message : 'Bu dosya açılamadı. MP3, M4A, WAV ya da MP4 deneyin.');
@@ -407,7 +412,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
           audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{hikaye && <HikayeSarkisi h={hikaye} hasTrack={Boolean(sarkiTrackOf(hikaye.sarki))} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
+          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{trend && !plan.music.id && <TrendSarkiNotu song={trend.s} />}{hikaye && <HikayeSarkisi h={hikaye} hasTrack={Boolean(sarkiTrackOf(hikaye.sarki))} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : trend ? trendCaption(trend.s, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
         />
       )}
     </dialog>
