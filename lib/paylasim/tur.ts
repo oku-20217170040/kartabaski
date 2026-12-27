@@ -12,6 +12,7 @@ import type { Product } from '@/types';
 import type { SocialPlatform } from '../social-types';
 import { isPlain, whiteProbeUrl } from './kapak';
 import { planla } from './plan';
+import { gonderilebilir, hataDurumu } from './hedef';
 import { saglikUyarisi } from './saglik';
 import { trDayKey } from '../tr-time';
 import { groupKey, productImages, stoklu, type Beyaz } from './sira';
@@ -83,20 +84,25 @@ function gonderiIsi(item: Paylasim, products: PaylasimUrun[]): Is | null {
 async function gonder(item: Paylasim, job: Is, ayar: Ayar, now: number, posted: string[], errors: string[]) {
   const platforms = PLATFORMLAR[item.kind].filter((p) => ayar.platforms[p]);
   for (const platform of platforms) {
-    if (!(await claimTarget(item.key, platform, now))) continue;
+    if (!(await claimTarget(item.key, platform, now, platforms))) continue;
+    let out: YayinSonucu;
     try {
-      const out = await job.send(platform);
-      if ('atlandi' in out) {
-        await finishTarget(item.key, platform, { status: 'atlandi', error: out.atlandi }, platforms);
-      } else {
-        await finishTarget(item.key, platform, { status: 'tamam', remoteId: out.remoteId }, platforms);
-        posted.push(`${item.key}@${platform}`);
-      }
+      out = await job.send(platform);
     } catch (e) {
       const error = e instanceof Error ? e.message : 'bilinmeyen hata';
-      const t = await finishTarget(item.key, platform, { status: 'hata', error }, platforms);
+      const status = hataDurumu(error);
+      const t = await finishTarget(item.key, platform, { status, error }, platforms);
       errors.push(`${job.title.slice(0, 24)} ${platform}: ${error.slice(0, 120)}`);
-      if (t && t.attempts >= MAX_DENEME) await notifyAdmin('Paylaşım başarısız', `${job.title} (${platform}): ${error}\n${SITE_URL}/admin/paylasim`);
+      if (status === 'belirsiz') await notifyAdmin('Paylaşım belirsiz', `${job.title} (${platform}): yanıt alınamadı, gönderi çıkmış olabilir. Hesabı kontrol edin.\n${SITE_URL}/admin/paylasim`);
+      else if (status === 'hata' && t && t.attempts >= MAX_DENEME) await notifyAdmin('Paylaşım başarısız', `${job.title} (${platform}): ${error}\n${SITE_URL}/admin/paylasim`);
+      continue;
+    }
+    // Gönderme try bloğunun dışında: kayıt hatası gönderiyi yeniden denetmesin (hedef "gonderiliyor" kalır, sonra belirsiz olur).
+    if ('atlandi' in out) {
+      await finishTarget(item.key, platform, { status: 'atlandi', error: out.atlandi }, platforms);
+    } else {
+      posted.push(`${item.key}@${platform}`);
+      await finishTarget(item.key, platform, { status: 'tamam', remoteId: out.remoteId }, platforms);
     }
   }
 }
@@ -126,7 +132,8 @@ export async function runPaylasimStep(now = Date.now()) {
 
   // İşi kalmayanlar (ürün tükendi) önce elenir: tur başına iki paylaşımlık yeri tutmasın.
   const due = items
-    .filter((i) => i.status === 'bekliyor' && ayar.kinds[i.kind] && isDue(i.at, now))
+    .filter((i) => i.status === 'bekliyor' && ayar.kinds[i.kind] && isDue(i.at, now)
+      && gonderilebilir(i, PLATFORMLAR[i.kind].filter((p) => ayar.platforms[p])))
     .flatMap((item) => {
       const job = gonderiIsi(item, products);
       return job ? [{ item, job }] : [];

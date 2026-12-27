@@ -37,7 +37,7 @@ function Saatler({ data, busy, run, kind, alan, ad, not }: PanelProps & (typeof 
         <div className="pl-saatler">
           {list.map((t, i) => (
             <span key={i}>
-              <input type="time" min="07:00" aria-label={`${ad} saati ${i + 1}`} value={t}
+              <input type="time" min="07:00" max="23:30" aria-label={`${ad} saati ${i + 1}`} value={t}
                 onChange={(e) => setList(list.map((x, j) => (j === i ? e.target.value : x)))} />
               {list.length > 1 && (
                 <button type="button" className="pl-ikon" aria-label="Saati kaldır"
@@ -49,7 +49,7 @@ function Saatler({ data, busy, run, kind, alan, ad, not }: PanelProps & (typeof 
             <button type="button" className="btn btn-secondary adm-btn-icon-label" onClick={() => setList([...list, '12:00'])}><IconPlus size={16} /> Saat ekle</button>
           )}
           {degisti && (
-            <button type="button" className="btn btn-primary" disabled={busy || list.some((t) => !t || t < '07:00')}
+            <button type="button" className="btn btn-primary" disabled={busy || list.some((t) => !t || t < '07:00' || t > '23:30')}
               onClick={() => void run(() => saveAyarAction({ [alan]: list }), 'Saatler kaydedildi')}>Saatleri kaydet</button>
           )}
         </div>

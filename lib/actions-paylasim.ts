@@ -79,8 +79,8 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
     for (const [k, kind] of [['carouselTimes', 'karusel'], ['storyTimes', 'hikaye'], ['templateTimes', 'sablon']] as const) {
       const v = patch[k];
       if (v) {
-        const list = Array.from(new Set(v.filter((t) => TIME.test(t)))).sort();
-        if (!list.length || list.length > 6) throw new Error('1 ile 6 arasında saat girin (ör. 11:00).');
+        const list = Array.from(new Set(v.filter((t) => TIME.test(t) && t >= '07:00' && t <= '23:30'))).sort();
+        if (!list.length || list.length > 6) throw new Error('07:00 ile 23:30 arasında 1-6 saat girin (ör. 11:00).');
         clean[k] = list;
         if (list.join() !== before[k]?.join()) changed.push(kind);
       }
@@ -90,6 +90,14 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
       const now = Date.now();
       await clearPending((it) => it.at <= now);
       await saveSaglik({ sonYayin: now }); // sağlık alarmı sayacı canlıya alma anından başlar
+    }
+    // Devam ettirilince ya da bir tür yeniden açılınca geciken paylaşımlar topluca çıkmasın.
+    const resumed = clean.paused === false && before.paused;
+    const opened = clean.kinds ? (Object.keys(clean.kinds) as PaylasimTur[]).filter((k) => clean.kinds![k] && !before.kinds[k]) : [];
+    if (resumed || opened.length) {
+      const now = Date.now();
+      await clearPending((it) => it.at <= now && (resumed || opened.includes(it.kind)));
+      if (resumed) await saveSaglik({ sonYayin: now });
     }
     await saveAyar(clean);
     // Saati değişen türün bekleyen sırası yeni saatlerle kurulur.

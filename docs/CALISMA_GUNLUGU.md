@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşım Paneli canlı öncesi denetim düzeltmeleri
+
+- **Neden:** bağımsız denetim canlıya almadan önce çift yayın ve takılma riskleri buldu.
+- **Ne:** yanıtsız kalan gönderim "belirsiz" sayılır, yeniden denenmez, Telegram'a bildirilir; kayıt hatası gönderiyi yinelemez; yarım kalan paylaşım sıradaki yeri tutmaz; "Devam ettir" ve tür açma geciken paylaşımları siler; saat 07:00-23:30; TikTok taslak sınırı hata sayılmaz.
+- **Nasıl:** `lib/paylasim/hedef.ts`, `tur.ts`, `depo.ts`, `actions-paylasim.ts`, `zaman.ts`.
+- **Doğrulama:** 1734 test geçti. Gerçek yayın henüz denenmedi.
+- **Açık:** Instagram/Facebook'un hikâye görsel adresini kabul ettiği ilk canlı hikâyede görülecek. Hikâyedeki "Örnek baskı" kartı başka bir kupa modeli gösterebilir.
+
 ## 27 Aralık 2026 · Paylaşım Paneli sağlık alarmı
 
 - **Neden:** canlıya alındıktan sonra yayın sessizce durursa kimse fark etmeyebilir.

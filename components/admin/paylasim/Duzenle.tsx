@@ -111,7 +111,7 @@ export default function Duzenle({ data, item, busy, run, onKapat }: PanelProps &
             <fieldset className="pl-zaman">
               <legend>Yayın günü ve saati</legend>
               <input type="date" aria-label="Gün" value={gun} min={trDayKey(data.now)} onChange={(e) => setGun(e.target.value)} />
-              <input type="time" aria-label="Saat" value={zaman} min="07:00" onChange={(e) => setZaman(e.target.value)} />
+              <input type="time" aria-label="Saat" value={zaman} min="07:00" max="23:30" onChange={(e) => setZaman(e.target.value)} />
               <button type="button" className="btn btn-primary" disabled={busy || !saatDegisti || !gun || !zaman} onClick={saatKaydet}>Saati kaydet</button>
               <p className="pl-not">Seçtiğiniz saatten en geç 30 dakika sonra yayınlanır.</p>
             </fieldset>

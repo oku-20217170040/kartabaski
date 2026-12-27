@@ -101,14 +101,17 @@ export const clearTarget = async (key: string, platform: SocialPlatform) => {
 };
 
 /** Hedefi kilitler. Yarım kalmış eski bir gönderim "belirsiz" sayılır ve kendiliğinden yeniden denenmez. */
-export async function claimTarget(key: string, platform: SocialPlatform, now: number): Promise<boolean> {
+export async function claimTarget(key: string, platform: SocialPlatform, now: number, platforms: SocialPlatform[]): Promise<boolean> {
   const ref = col().doc(key);
   return adminDb.runTransaction(async (tx) => {
     const it = (await tx.get(ref)).data() as Paylasim | undefined;
     if (!it || it.status === 'iptal') return false;
     const t = it.targets[platform];
     if (t?.status === 'gonderiliyor') {
-      if (now - (t.at ?? 0) > STALE_MS) tx.update(ref, { [`targets.${platform}.status`]: 'belirsiz' });
+      if (now - (t.at ?? 0) > STALE_MS) {
+        const targets = { ...it.targets, [platform]: { ...t, status: 'belirsiz' as const } };
+        tx.update(ref, { targets, status: durumHesapla(targets, platforms) });
+      }
       return false;
     }
     if (t && (t.status !== 'hata' && t.status !== 'bekliyor')) return false;
