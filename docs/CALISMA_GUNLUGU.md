@@ -2,6 +2,19 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Hikâye şablonlarında el ve yazı düzeltildi, yayına hazırlandı
+
+**Neden:** Sahibi 262 hikâye şablonunun canlıya alınmasını istedi. Şablonlardaki el eski tutuştaydı ve kupaya gömülüyordu; uzun kupalarda yazı kupanın üstüne biniyordu.
+
+**Ne / nasıl:**
+- `public/video-esya/el.glb`, serinin ilk bölümündeki yeni tutuşla yeniden üretildi (`tools/seri/film.py`, `el-glb`).
+- Hikâyelerde kupanın ağzı yazının altında kalır: motor gerekirse kamerayı geri çeker (`components/video/motor.ts`, `ceiling`). Öteki şablonlar değişmedi.
+- Ana daldaki kota düzeltmesiyle birleştirildi.
+
+**Doğrulama:** Jest, site kodunda tip denetimi, ESLint. El 8 kupada, hikâyelerin bütün sahneleri 7 hikâyede tarayıcıda bakıldı.
+
+**Açık:** 262 hikâyenin hepsi tek tek izlenmedi, gerçek telefonda denenmedi. Dizinin ilk bölümü paylaşılmadı.
+
 ## 26 Aralık 2026: İlk bölümün anlatımı heyecanlı sohbet diline çevrildi
 
 **Neden:** Sahibi sesin daha düzgün, konuşma dilinde ve heyecanlı olmasını, tonlamanın güçlenmesini istedi. Metin değişebilir, sahneler yeniden çizilmeyecek dedi.
@@ -115,6 +128,20 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **Doğrulama:** Betikle bakıldı: numaralar sıralı, açılışlar 70, sahneler 80 karakteri geçmiyor, açılışlar tekrar etmiyor, ilahi adları listelerle aynı.
 
 **Açık:** Hiçbiri henüz şablona çevrilmedi; stüdyo kodu değişmedi. TikTok sayfaları rastgele örnek değildir, Instagram'da yalnız bir sayfaya bakıldı. Yeni ilahilerin tempo ve nakaratı ölçülmedi. Dükkân, gar, hastane koridoru, sahil, sınıf ve kütüphane zemini gerekiyor.
+
+## 26 Aralık 2026: Veritabanı kotası dolunca ürün sayfaları kapanmıyor
+
+**Neden:** 26 Aralık gecesi Firestore'un günlük okuma kotası doldu. Okuma hatası "böyle ürün yok" sayıldığı ve bu cevap bir saat önbellekte kaldığı için birçok ürün sayfası 404 verdi; kota yenilendikten sonra da bir süre kapalı kaldı.
+
+**Ne / nasıl:**
+- `lib/products-cache.ts`: sayfaların ortak önbellekli okuması. Saklanan işlev hatada boş cevap döndürmez, hata verir; böylece kesinti önbelleğe yazılmaz.
+- `lib/son-urunler.ts`: her başarılı okumada ürün listesinin kopyası diske yazılır. Veritabanı cevap vermezse sayfalar bu kopyadan açılır. Kopya `son-urunler` Docker birimindedir, yeni yayında silinmez; ilk kopya derlemeden gelir.
+- 404 artık yalnız gerçekten olmayan ürün içindir. Kopya da yoksa geçici hata verilir.
+- Kota doluyken yapılan derleme boş mağazayla tamamlanmaz, durur; eski sürüm yayında kalır.
+
+**Doğrulama:** `__tests__/lib/urun-kopya.test.ts` kota hatasını taklit eder; Jest, tip denetimi ve ESLint çalıştırıldı.
+
+**Açık:** Kotanın kendisi büyümedi. Kota doluyken sipariş, panel ve yorumlar yine çalışmaz; kalıcı çözüm Firebase'in ücretli planıdır (sahibinin kararı). Gece yedeği ve sık yayın okumaları artırır.
 
 ## 26 Aralık 2026: Yönetici video stüdyosuna 28 ilahi MP3 sesi eklendi
 

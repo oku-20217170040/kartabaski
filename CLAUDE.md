@@ -39,6 +39,7 @@ Gift section (`/hediyelik`, ready-made items without printing; collection `hediy
 ### Data Flow
 
 - `app/page.tsx` (Server Component) calls `lib/products.ts` → Firestore, wrapped with `unstable_cache` (tags: `['products']`)
+- Pages read products only through `lib/products-cache.ts`: cached functions must throw on a read error, never return empty / null (that caches an outage as 404); the last good list on disk (`lib/son-urunler.ts`) is the fallback
 - When a product is created/updated/deleted, `revalidateTag('products')` is called via Server Actions in `lib/actions.ts`
 - Product images are hosted on Cloudinary; use `cloudinaryUrl()` and `cloudinaryThumb()` helpers from `lib/products.ts`
 - Pure helpers (`cloudinaryUrl`, `cloudinaryThumb`, `formatPriceRange`, `whatsappLink`) live in `lib/format.ts` (re-exported from `lib/products.ts`); site URL in `lib/site.ts` (`SITE_URL`)

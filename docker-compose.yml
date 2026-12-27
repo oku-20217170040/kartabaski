@@ -11,6 +11,8 @@ services:
     volumes:
       # Siparişte kullanılan yazı tipleri yeni sürümde de dursun.
       - yazi-tipleri:/app/.next/cache/yazi-tipleri
+      # Veritabanı cevap vermezken mağazayı açık tutan ürün kopyası yayından yayına dursun.
+      - son-urunler:/app/.next/cache/son-urunler
       # Yönetici video stüdyosu ilahi MP3'leri (depoya girmez, sunucuda tutulur).
       - ./data/ilahi-ses:/app/data/ilahi-ses:ro
     networks:
@@ -18,6 +20,7 @@ services:
 
 volumes:
   yazi-tipleri:
+  son-urunler:
 
 networks:
   web:

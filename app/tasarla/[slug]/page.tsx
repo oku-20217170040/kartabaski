@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { getProductBySlugServer } from '@/lib/products-server';
+import { getCachedProductBySlug } from '@/lib/products-cache';
 import { getActive } from '@/lib/product-utils';
 import { adminDb } from '@/lib/firebase-admin';
 import { CUP_SLUG_PREFIX, cupToProduct } from '@/lib/configurator-lines';
@@ -33,7 +33,7 @@ interface Props {
 
 /** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
 async function findProduct(slug: string): Promise<Product | null> {
-  if (!slug.startsWith(CUP_SLUG_PREFIX)) return getProductBySlugServer(slug);
+  if (!slug.startsWith(CUP_SLUG_PREFIX)) return getCachedProductBySlug(slug);
   const id = slug.slice(CUP_SLUG_PREFIX.length);
   if (!/^[A-Za-z0-9_-]{1,60}$/.test(id)) return null;
   const snap = await adminDb.collection('configurator_cups').doc(id).get();

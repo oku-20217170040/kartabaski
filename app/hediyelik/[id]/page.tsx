@@ -8,8 +8,7 @@ import Galeri from '@/components/hediyelik/Galeri';
 import KargoTarihi from '@/components/KargoTarihi';
 import HediyeSeridi from '@/components/hediyelik/HediyeSeridi';
 import ProductCard from '@/components/ProductCard';
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from '@/lib/products-server';
+import { getCachedProducts as getProducts } from '@/lib/products-cache';
 import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
 import { soldOutLast } from '@/lib/stok';
 import { getSoldOut } from '@/lib/stok-sunucu';
@@ -21,8 +20,6 @@ import { getGiftsOpen, giftsVisible, readGifts } from '@/lib/hediyelik-sunucu';
 import { formatPriceRange } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
-
-const getProducts = unstable_cache(() => getProductsServer(), ['products'], { tags: ['products'], revalidate: 3600 });
 
 interface Props { params: { id: string } }
 

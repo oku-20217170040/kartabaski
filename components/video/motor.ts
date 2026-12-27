@@ -18,7 +18,7 @@ import { isRhythmPlan } from '@/lib/video/ritim-kurgu';
 import { loadHand } from './el';
 import { conduct, isTimed } from '@/lib/video/orkestra';
 import { Paint, drawBackground, drawBurst, drawParticles, noise } from './zemin';
-import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable } from './yazi';
+import { VideoFont, drawSignField, drawSignText, drawText, drawWatermark, readable, textBox } from './yazi';
 import { SIGN_COLORS, isSign } from '@/lib/video/imza';
 
 export interface MugSource {
@@ -180,8 +180,8 @@ export function createEngine() {
     });
   };
 
-  /** `masa`: kupa fotoğraftaki masada durur; kamera masayı gören açıdadır, gölge koyudur. */
-  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number, masa = false) => {
+  /** `masa`: kupa fotoğraftaki masada durur; kamera masayı gören açıdadır, gölge koyudur. `ceiling`: kupanın ağzı kadrajda bu çizginin (0 üst, 1 alt) üstüne çıkmaz. */
+  const drawMugs = (frame: Frame, w: number, h: number, shift: number, room: number, masa = false, ceiling = 0) => {
     const size = renderer.getSize(new THREE.Vector2());
     if (size.x < w || size.y < h) renderer.setSize(Math.max(size.x, w), Math.max(size.y, h), false);
     renderer.setViewport(0, 0, w, h);
@@ -241,11 +241,21 @@ export function createEngine() {
     const halfWidth = cam.halfWidth ?? Math.max(0.72, right * 1.08, top * 0.45);
     const distance = Math.max(halfHeight / (t * room), halfWidth / (t * camera.aspect)) / cam.zoom;
     const x = cam.x; const y = middle + cam.y;
-    camera.position.set(x, y + Math.sin(cam.tilt) * distance, Math.cos(cam.tilt) * distance);
-    camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0);
-    camera.lookAt(x, y, 0);
-    camera.setViewOffset(w, h, 0, -shift * h, w, h);
-    camera.updateProjectionMatrix();
+    const aim = (far: number) => {
+      camera.position.set(x, y + Math.sin(cam.tilt) * far, Math.cos(cam.tilt) * far);
+      camera.up.set(Math.sin(cam.roll), Math.cos(cam.roll), 0);
+      camera.lookAt(x, y, 0);
+      camera.setViewOffset(w, h, 0, -shift * h, w, h);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+    };
+    aim(distance);
+    if (ceiling) {
+      // Uzun ya da yukarı kalkan kupa yazıya binmesin: ağzı yazının altında kalana kadar kamera geri çekilir.
+      const lip = () => Math.min(...frame.actors.flatMap((a) => [-1, 1].map((side) => (1 - new THREE.Vector3(a.x, middle + a.y + (top - middle) * a.scale, a.z + side * right * 0.7 * a.scale).project(camera).y) / 2)));
+      let far = distance; const centre = 0.5 + shift;
+      for (let i = 0; i < 4; i += 1) { far *= Math.max(1, (centre - lip()) / (centre - ceiling)); aim(far); }
+    }
     renderer.render(scene, camera);
   };
 
@@ -347,7 +357,7 @@ export function createEngine() {
     const place = text ? slot.scene.place : null;
     const wide = aspect > 0.75;
     const shift = sign ? 0.07 : place === 'dev' ? (wide ? 0.13 : 0.1) : place === 'ust' ? (wide ? 0.085 : 0.035) : place === 'alt' ? (wide ? -0.085 : -0.05) : 0;
-    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa);
+    drawMugs(frame, w, h, shift, place === 'dev' ? (wide ? 0.62 : 0.56) : sign ? 0.7 : place === 'ust' || place === 'alt' ? (wide ? 0.74 : 0.62) : 0.92, masa, plan.hikaye && (place === 'ust' || place === 'dev') ? textBox(place, aspect).y + textBox(place, aspect).h * 0.58 : 0);
     if (masa) tableShadow(ctx, frame.actors[0], w, h);
     const gl = renderer.domElement;
     ctx.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from '@/lib/products-server';
+import { getCachedProducts as getProducts } from '@/lib/products-cache';
 import { getSoldOut } from '@/lib/stok-sunucu';
 import { soldOutLast } from '@/lib/stok';
 import { byFeaturedThenNewest, getActive } from '@/lib/product-utils';
@@ -27,11 +26,6 @@ import { HOME_FAQ as FAQ } from '@/lib/faq';
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL, types: { 'application/rss+xml': `${SITE_URL}/feed.xml` } },
 };
-
-const getProducts = unstable_cache(() => getProductsServer(), ['products'], {
-  tags: ['products'],
-  revalidate: 3600,
-});
 
 const WA_HREF = `${WHATSAPP_BASE}?text=${encodeURIComponent(DEFAULT_WA_TEXT)}`;
 

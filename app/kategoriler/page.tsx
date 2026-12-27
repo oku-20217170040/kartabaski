@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { unstable_cache } from 'next/cache';
-import { getProductsServer } from '@/lib/products-server';
+import { getCachedProducts as getProducts } from '@/lib/products-cache';
 import { cloudinaryUrl } from '@/lib/format';
 import { getActive, getCategory } from '@/lib/product-utils';
 import Navbar from '@/components/Navbar';
@@ -14,11 +13,6 @@ export const metadata: Metadata = {
   description: 'Kupa, kahve fincanı ve özel tasarım baskı ürünlerini kategoriye göre inceleyin.',
   alternates: { canonical: '/kategoriler' },
 };
-
-const getProducts = unstable_cache(() => getProductsServer(), ['products'], {
-  tags: ['products'],
-  revalidate: 3600,
-});
 
 export default async function KategorilerPage() {
   const products = (await getProducts()).filter(getActive);

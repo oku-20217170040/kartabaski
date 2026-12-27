@@ -16,7 +16,7 @@ RUN npm install --no-save sharp
 # NEXT_PUBLIC_* değerleri derleme anında koda gömülür: sunucudaki .env burada okunur.
 # Bu katman son imaja girmez (çok aşamalı derleme), sırlar imajda kalmaz.
 ENV DOCKER_BUILD=1 NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN npm run build && mkdir -p .next/cache/son-urunler
 
 FROM node:24-alpine AS runner
 WORKDIR /app
@@ -26,6 +26,8 @@ COPY --from=builder --chown=app:app /app/public ./public
 COPY --from=builder --chown=app:app /app/.next/standalone ./
 COPY --from=builder --chown=app:app /app/.next/static ./.next/static
 # yazi-tipleri ve data/ilahi-ses docker-compose birimleriyle bağlanır.
+# Derlemede okunan ürünler yeni birimin ilk kopyası olur.
+COPY --from=builder --chown=app:app /app/.next/cache/son-urunler ./.next/cache/son-urunler
 RUN mkdir -p .next/cache/yazi-tipleri data/ilahi-ses && chown -R app:app .next data
 USER app
 EXPOSE 3000
