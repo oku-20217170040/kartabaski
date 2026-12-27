@@ -11,7 +11,7 @@ const col = () => adminDb.collection('paylasim');
 const ayarRef = () => adminDb.collection('paylasim_ayar').doc('main');
 const gorselRef = () => adminDb.collection('paylasim_ayar').doc('gorsel');
 const havuzCol = () => adminDb.collection('paylasim_havuz');
-const HAVUZ_LISTE = 40;
+const HAVUZ_LISTE = 200;
 const STALE_MS = 10 * 60_000;
 
 let cache: { at: number; value: Ayar } | null = null;

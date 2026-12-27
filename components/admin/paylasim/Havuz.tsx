@@ -25,7 +25,9 @@ function Kutu({ data, busy, run, v }: PanelProps & { v: HavuzVideo }) {
       )}
       <strong>{v.hook || urun?.title}</strong>
       <span>{urun?.title ?? 'Ürün'}{urun && !urun.inStock ? ' · stokta yok' : ''}</span>
-      {item ? (
+      {item && item.status !== 'bekliyor' ? (
+        <span><b>Gönderilemedi.</b> Geçmiş sekmesinden bakın.</span>
+      ) : item ? (
         <span><b>Sırada:</b> {gunAdi(item.at)} {saat(item.at)}</span>
       ) : (
         <button type="button" className="btn btn-primary" disabled={busy || !urun?.inStock} onClick={() => void run(() => siraAction(v.id), 'Sıraya eklendi')}>Sıraya ekle</button>

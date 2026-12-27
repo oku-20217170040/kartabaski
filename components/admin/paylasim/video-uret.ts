@@ -11,7 +11,7 @@ import { mugModelFor } from '@/lib/mug3d';
 import { AssetStore } from '@/lib/tasarim/varliklar';
 import { TEMPLATES as BASKI_SABLONLARI, applyTemplate as baskiyaUygula } from '@/lib/tasarim/sablonlar';
 import { TRACKS } from '@/lib/video/muzikler';
-import { autoPlan, nameIn, vividColor } from '@/lib/video/oto';
+import { autoPlan, nameIn, occasionOf, vividColor } from '@/lib/video/oto';
 import { bestStart } from '@/lib/video/ritim';
 import { TEMPLATES, applyTemplate } from '@/lib/video/sablonlar';
 import type { BroadcastVideo } from '@/lib/social-broadcast-types';
@@ -62,7 +62,9 @@ export async function videoCiz(is: UretimIsi, signal: AbortSignal, adim: Adim) {
   try {
     await engine.load(source);
     const temel = { ...applyTemplate(TEMPLATES[0], null), name: nameIn(texts) };
-    const oto = autoPlan({ texts, color: baskinRenk(engine.sheet()), hasPhoto: false }, temel, muzik);
+    // Otomatik havuza dini görünüm girmez: şaka yazısında "sabır" geçince ayetli kurgu seçilmesin.
+    const konu = occasionOf({ texts, hasPhoto: false }) === 'dini' ? [] : texts;
+    const oto = autoPlan({ texts: konu, color: baskinRenk(engine.sheet()), hasPhoto: false }, temel, muzik);
     // Yalnız sitedeki telifsiz parçalar kullanılır.
     const parca = TRACKS.find((t) => t.id === oto.music.id) ?? TRACKS[0];
     const plan = { ...oto, ratio: '9:16' as const, music: { ...oto.music, id: parca.id } };
@@ -84,6 +86,8 @@ export async function videoUret(is: UretimIsi, signal: AbortSignal, adim: Adim):
   const { kayit, coverAt, hook } = await videoCiz(is, signal, adim);
   const webm = kayit.type === 'video/webm';
   const file = new File([kayit.blob], `havuz.${webm ? 'webm' : 'mp4'}`, { type: kayit.type });
+  if (signal.aborted) throw new Error('Durduruldu.');
   const video = await uploadVideoFile(await createVideoUploadAction(), file, (p) => adim('Yükleniyor', p));
+  if (signal.aborted) throw new Error('Durduruldu.');
   return { video: { ...video, coverAt }, hook };
 }

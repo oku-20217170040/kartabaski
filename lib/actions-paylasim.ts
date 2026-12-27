@@ -10,6 +10,7 @@ import { hikayeUrl } from './paylasim/hikaye';
 import { uzunMetin } from './paylasim/metin';
 import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
 import { saatHatasi, slotTimes } from './paylasim/zaman';
+import { kisMevsimi } from './kis-satiri';
 import { bosVideoSaati, uretimSec, videoMetni, type UretimIsi } from './paylasim/havuz';
 import { sanitizeBroadcastVideo } from './social-video-utils';
 import { hemenYayinla, runPaylasimStep, urunSatiri, urunleriOku } from './paylasim/tur';
@@ -254,17 +255,27 @@ export async function siraAction(id: string): Promise<Sonuc> {
     const [ayar, items, v] = await Promise.all([getAyar(true), listItems(now), getHavuz(id)]);
     if (!v || v.yayinAt) throw new Error('Video havuzda yok.');
     const key = `v|${v.id}`;
-    if (items.some((i) => i.key === key && i.status !== 'iptal')) throw new Error('Video zaten sırada.');
+    // Kayıt 30 günden eski olabilir: listeye değil anahtara bakılır.
+    const eski = await getItem(key);
+    if (eski && Object.values(eski.targets).some((t) => t?.status === 'ok' || t?.status === 'belirsiz')) {
+      throw new Error('Bu video bir kanala çıkmış olabilir; Geçmiş sekmesinden bakın.');
+    }
+    if (eski && eski.status === 'bekliyor') throw new Error('Video zaten sırada.');
+    const urun = (await urunleriOku()).find((u) => u.id === v.productId);
+    if (!urun || (v.color && !urun.colors.some((c) => c.name === v.color))) throw new Error('Videodaki ürün ya da renk stokta yok.');
+    if (SOSYAL_SABLONLAR.find((s) => s.id === v.sablonId)?.grup === 'Kış' && !kisMevsimi(now)) throw new Error('Kış videosu yalnız Kasım ile Şubat arasında paylaşılır.');
     const at = bosVideoSaati(ayar.videoTimes, items, now);
     if (!at) throw new Error('Boş saat bulunamadı.');
-    await putItem({ key, kind: 'video', productId: v.productId, color: '', imageIds: [], video: v.video, hook: v.hook, at, status: 'bekliyor', caption: '', targets: {}, createdAt: now });
+    await putItem({ key, kind: 'video', productId: v.productId, color: v.color, imageIds: [], video: v.video, hook: v.hook, at, status: 'bekliyor', caption: '', targets: {}, createdAt: now });
   });
 }
 
 export async function siradanCikarAction(key: string): Promise<Sonuc> {
   return dene(async () => {
     const item = await getItem(key);
-    if (!item || item.kind !== 'video' || Object.keys(item.targets).length) throw new Error('Yalnız henüz gönderilmemiş video sıradan çıkar.');
+    if (!item || item.kind !== 'video' || Object.values(item.targets).some((t) => t?.status === 'ok' || t?.status === 'belirsiz')) {
+      throw new Error('Kısmen gönderilmiş video sıradan çıkmaz; paylaşımı atlayın.');
+    }
     await deleteItem(key);
   });
 }

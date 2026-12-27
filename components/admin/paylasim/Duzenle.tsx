@@ -152,7 +152,7 @@ export default function Duzenle({ data, item, busy, run, onKapat }: PanelProps &
           <footer>
             {bekliyor ? (
               <>
-                {item.kind === 'video' ? (
+                {item.kind === 'video' && !Object.keys(item.targets).length ? (
                   <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(() => siradanCikarAction(item.key), 'Havuza döndü')}>Sıradan çıkar</button>
                 ) : (
                   <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(() => iptalAction(item.key), 'Atlandı; yerine yenisi konmaz')}>Bu paylaşımı atla</button>
