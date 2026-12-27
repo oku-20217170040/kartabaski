@@ -31,7 +31,8 @@ interface Props {
   own: VideoTemplate[]; auto: (n: number, now: Plan) => Plan;
   /** Oynayan önizleme; yalnız ekrandaki karede durur. */
   live: React.ReactNode;
-  onShow: (p: Plan) => void; onUse: (edited: boolean) => void; onClose: () => void;
+  /** `ahead`: sırayla gelecek kurgular; sesleri önceden hazırlanır. */
+  onShow: (p: Plan, ahead: Plan[]) => void; onUse: (edited: boolean) => void; onClose: () => void;
 }
 
 /** Telefonda ilk ekran: hazır videolar parmakla kaydırılır, beğenilen tek düğmeyle alınır. */
@@ -65,7 +66,7 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
     const key = `${grup}:${item.id}:${hava}`;
     if (shown.current === key) return;
     shown.current = key;
-    show.current(planOf(item));
+    show.current(planOf(item), [items[at + 1], items[at + 2], items[at - 1]].filter(Boolean).map(planOf));
   });
 
   const timer = useRef(0);

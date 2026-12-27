@@ -12,7 +12,12 @@ export const isVideoFile = (f: Pick<File, 'type' | 'name'>) => f.type.startsWith
 
 const TOO_LONG = 'Ses en fazla 12 dakika olabilir.';
 
-export interface Sound { buffer: AudioBuffer; rhythm: Rhythm }
+/** `part`: parçanın yalnız bir bölümü indirildiyse o bölümün parçadaki yeri ve parçanın bütün süresi. */
+export interface Sound { buffer: AudioBuffer; rhythm: Rhythm; part?: { from: number; total: number } }
+/** Parçanın bütün süresi. */
+export const fullLength = (s: Sound) => s.part?.total ?? s.buffer.duration;
+/** İstenen bölüm eldeki seste var mı? */
+export const covers = (s: Sound, start: number, seconds: number) => !s.part || (start >= s.part.from && start + seconds <= s.part.from + s.buffer.duration + 0.5);
 
 /** Uzun dosya çözülmeden geri çevrilir (çözülünce gigabaytlar tutar). Süresi okunamayan dosya `decodeSound`a kalır. */
 export async function checkLength(file: File): Promise<void> {
@@ -95,7 +100,10 @@ async function measured(raw: AudioBuffer, recorded = false): Promise<Sound> {
 }
 
 /** Videoya düşen bölümün ritmi (zamanlar videonun başından). */
-export const rhythmFor = (sound: Sound, start: number, seconds: number): Rhythm => sliceRhythm(loopRhythm(sound.rhythm, start + seconds), start, seconds);
+export const rhythmFor = (sound: Sound, start: number, seconds: number): Rhythm => {
+  const at = Math.max(0, start - (sound.part?.from ?? 0));
+  return sliceRhythm(loopRhythm(sound.rhythm, at + seconds), at, seconds);
+};
 
 /** Dalga formu için `count` sütunluk ses gücü. */
 export function peaks(r: Rhythm, count: number): number[] {
@@ -148,7 +156,7 @@ export async function mixSound(sound: Sound | null, o: { start: number; seconds:
     const src = ctx.createBufferSource();
     src.buffer = sound.buffer;
     // Ses imzaya kadar yetiyorsa baştan başlamaz: söz bitince video da biter.
-    src.loop = sound.buffer.duration < (o.sign ?? o.seconds) - 0.4;
+    src.loop = !sound.part && sound.buffer.duration < (o.sign ?? o.seconds) - 0.4;
     const gain = ctx.createGain();
     const fade = Math.min(1.1, o.seconds * 0.12);
     gain.gain.setValueAtTime(0, 0);
@@ -161,7 +169,7 @@ export async function mixSound(sound: Sound | null, o: { start: number; seconds:
     } else gain.gain.setValueAtTime(o.volume, o.seconds - fade);
     gain.gain.linearRampToValueAtTime(0, o.seconds);
     src.connect(gain).connect(ctx.destination);
-    src.start(0, o.start % sound.buffer.duration);
+    src.start(0, Math.max(0, o.start - (sound.part?.from ?? 0)) % sound.buffer.duration);
   }
   if (o.cuts.length) {
     const noise = ctx.createBuffer(1, RATE * 0.7, RATE);

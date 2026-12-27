@@ -116,7 +116,12 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const { engine, ready, version, error: engineError } = useEngine(source, plan);
   useEffect(() => { if (engine?.slow) setNotice('Tarayıcınızın grafik hızlandırması kapalı: önizleme takılır, indirme uzun sürer. Chrome’da Ayarlar, Sistem bölümünden açabilirsiniz.'); }, [engine]);
-  const music = useMusic(plan, tracks);
+  const desktop = useMediaQuery('(min-width: 900px)');
+  // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer, sonra düzenler.
+  const [choosing, setChoosing] = useState(admin);
+  const feed = choosing && desktop === false;
+  const [ahead, setAhead] = useState<Plan[]>([]);
+  const music = useMusic(plan, tracks, feed, feed ? ahead : undefined);
   const { cut, start, fontTick } = useCut(plan, music.sound);
 
   const dialog = useRef<HTMLDialogElement>(null);
@@ -124,7 +129,6 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const range = useRef<HTMLInputElement>(null);
   const label = useRef<HTMLSpanElement>(null);
   const head = useRef<HTMLElement>(null);
-  const desktop = useMediaQuery('(min-width: 900px)');
   const { w, h } = RATIOS[plan.ratio];
   const side = desktop ? 640 : 480;
   const k = side / Math.min(w, h);
@@ -137,8 +141,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     if (label.current) label.current.textContent = `${clock(t)} / ${clock(cut.plan.seconds)}`;
     if (head.current) head.current.style.left = `${(t / cut.plan.seconds) * 100}%`;
   }, [engine, cut]);
-  const player = usePlayer({ cut, sound: music.sound, start, draw, ready });
-  const { play, pause, seek, playing } = player;
+  const player = usePlayer({ cut, sound: music.sound, start, draw, ready, loading: music.loading });
+  const { play, restart, pause, seek, playing } = player;
   const [scene, setScene] = useState(0);
 
   const musicOf = useCallback((id: string | null) => { const mood = TRACKS.find((t) => t.id === id)?.tur; return TRACKS.filter((t) => t.tur === mood).map((t) => t.id); }, []);
@@ -171,8 +175,8 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     before.current = { seconds, sfx, to: base.seconds };
     const next = rhythmPlan(base, rhythm, input, seeded(rhythm.key, n));
     change(() => next, '', join);
-    setScene(0); void play(0);
-  }, [music.sound, engine, first, change, play]);
+    setScene(0); restart();
+  }, [music.sound, engine, first, change, restart]);
   const follow = useCallback((next: (p: Plan) => Plan, tag?: string) => {
     const after = next(plan);
     if (isRhythmPlan(plan) && rhythmKey(after) !== rhythmKey(plan)) setWaiting(after.music.id ? { key: rhythmKey(after), join: true } : null);
@@ -198,7 +202,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const planned = useRef(false);
   // Telefonda oto videolar akışın ilk kareleridir.
   useEffect(() => { if (auto && ready && desktop && !planned.current) { planned.current = true; makeAuto(); } }, [auto, ready, desktop, makeAuto]);
-  useEffect(() => { if (ready && !music.loading && !begun.current) { begun.current = true; void play(0); } }, [ready, music.loading, play]);
+  useEffect(() => { if (ready && !begun.current) { begun.current = true; restart(); } }, [ready, restart]);
   useEffect(() => {
     const d = dialog.current;
     if (d && !d.open) d.showModal?.();
@@ -206,14 +210,11 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const [tab, setTab] = useState<Tab | null>(admin ? null : 'sablon');
   const [making, setMaking] = useState(false);
-  // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer, sonra düzenler.
-  const [choosing, setChoosing] = useState(admin);
   const [used, setUsed] = useState(false);
-  const feed = choosing && desktop === false;
   /** Oto videolar stüdyo açık kaldıkça aynı kalır. */
   const [seed] = useState(() => Date.now());
   const autoOf = useCallback((n: number, now: Plan) => autoPlan({ ...contentOf(first), color: dominant(engine?.sheet() ?? null) }, now, musicOf, seeded(seed, n)), [first, engine, musicOf, seed]);
-  const showDraft = (next: Plan) => { setWaiting(null); planned.current = true; peek(next); setScene(0); void play(0); };
+  const showDraft = (next: Plan, coming: Plan[]) => { setWaiting(null); planned.current = true; begun.current = true; peek(next); setAhead(coming); setScene(0); restart(); };
   const openFeed = () => {
     if (adding) { setNotice('Sesiniz hazırlanıyor, birazdan yeniden deneyin.'); return; }
     hold(); setTab(null); setChoosing(true);
@@ -224,7 +225,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const dirty = feed ? used : canUndo;
   const close = () => { if (!dirty || window.confirm('Video stüdyosundan çıkılsın mı? Yaptığınız kurgu silinir.')) onClose(); };
 
-  const pickTemplate = (t: VideoTemplate) => { setWaiting(null); change((p) => applyTemplate(t, p, isLocalTrack(p.music.id))); setScene(0); void play(0); };
+  const pickTemplate = (t: VideoTemplate) => { setWaiting(null); change((p) => applyTemplate(t, p, isLocalTrack(p.music.id))); setScene(0); restart(); };
   const pickScene = (i: number) => { setScene(i); const s = cut.slots[Math.min(i, cut.slots.length - 1)]; if (s) seek(s.from + 0.01); };
 
   const soz = sozIn(plan);
@@ -302,21 +303,21 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
     sablon: () => (
       <SablonPaneli
         plan={plan} change={edit} engine={engine} version={version} own={own} onPick={pickTemplate}
-        onSurprise={() => { setWaiting(null); change((p) => surprise(p, musicOf)); setScene(0); void play(0); }}
+        onSurprise={() => { setWaiting(null); change((p) => surprise(p, musicOf)); setScene(0); restart(); }}
         onRhythm={askRhythm}
-        onAuto={admin ? () => { makeAuto(); setScene(0); void play(0); } : undefined}
+        onAuto={admin ? () => { makeAuto(); setScene(0); restart(); } : undefined}
         onSave={admin ? saveTemplate : undefined}
         onRemove={admin ? (id) => { if (window.confirm('Bu şablon silinsin mi?')) void run(async () => setLibrary(await removeVideoTemplateAction(id)), 'Şablon silinemedi.'); } : undefined}
       />
     ),
-    hikaye: () => <HikayePaneli plan={plan} change={edit} engine={engine} version={version} admin={admin} onPlay={() => { setWaiting(null); setScene(0); void play(0); }} />,
-    dini: () => <DiniPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => { setWaiting(null); setScene(0); void play(0); }} />,
+    hikaye: () => <HikayePaneli plan={plan} change={edit} engine={engine} version={version} admin={admin} onPlay={() => { setWaiting(null); setScene(0); restart(); }} />,
+    dini: () => <DiniPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => { setWaiting(null); setScene(0); restart(); }} />,
     hook: () => <HookPaneli plan={plan} change={edit} engine={engine} version={version} onPlay={() => void play(0)} />,
     sahne: () => <SahnePaneli plan={plan} change={edit} engine={engine} version={version} selected={scene} onSelect={pickScene} />,
     muzik: () => (
       <MuzikPaneli
         rhythm={cut.rhythm} onRecorded={(f) => void addFile(f, true)} onRecording={(on) => { setRecording(on); if (on) pause(); }}
-        plan={plan} change={follow} tracks={tracks} onRhythm={askRhythm} follow={byMusic} onFollow={setByMusic} sound={music.sound} loading={music.loading} error={music.error} start={start}
+        plan={plan} change={follow} tracks={tracks} onRhythm={askRhythm} follow={byMusic} onFollow={setByMusic} sound={music.sound?.part ? null : music.sound} loading={music.loading || Boolean(music.sound?.part)} error={music.error} start={start}
         onFile={(f) => void addFile(f)} link={admin} adding={adding} engine={engine} version={version} onSong={admin ? pickTemplate : undefined} onKeep={admin && local && !local.recorded && local.file.size <= MAX_TRACK_BYTES ? () => void keepTrack() : undefined} keeping={keeping}
         onRemove={admin ? (id) => { if (window.confirm('Bu müzik kitaplıktan silinsin mi? Onu kullanan kayıtlı şablonlar müziksiz kalır.')) void run(async () => setLibrary(await removeTrackAction(id)), 'Müzik silinemedi.'); } : undefined}
       />
@@ -338,9 +339,11 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
 
   const toast = notice && (<div className="std-toasts"><p className="std-toast" role="status">{notice}<button type="button" className="std-icon-btn" onClick={() => setNotice('')} aria-label="Kapat"><IClose size={18} /></button></p></div>);
   const screen = engineError ? <p className="std-error" role="alert">{engineError}</p> : (
-    <button type="button" className="vid-screen" style={{ ['--oran' as string]: w / h }} onClick={() => (playing ? pause() : void play())} aria-label={playing ? 'Durdur' : 'Oynat'}>
+    <button type="button" className="vid-screen" style={{ ['--oran' as string]: w / h }} onClick={() => { if (player.muted) { player.unmute(); return; } if (playing) pause(); else void play(); }} aria-label={player.muted ? 'Sesi aç' : playing ? 'Durdur' : 'Oynat'}>
       <canvas ref={canvas} width={width} height={height} />
       {!ready && <span className="vid-wait">Kupa hazırlanıyor…</span>}
+      {ready && player.waiting && <span className="vid-wait is-ses">Ses hazırlanıyor…</span>}
+      {ready && !player.waiting && player.muted && Boolean(plan.music.id) && <span className="vid-wait is-dokun">Ses için dokunun</span>}
       {ready && !playing && <span className="vid-play"><IPlay size={34} /></span>}
     </button>
   );
