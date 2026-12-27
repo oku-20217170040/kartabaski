@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşım Paneli sağlık alarmı
+
+- **Neden:** canlıya alındıktan sonra yayın sessizce durursa kimse fark etmeyebilir.
+- **Ne:** canlıdayken 26 saattir hiçbir gönderi çıkmadıysa Telegram'a uyarı (günde bir, 09:00'dan sonra). Tek tek hedef hataları zaten ayrıca bildiriliyor.
+- **Nasıl:** `lib/paylasim/saglik.ts` (saf); son başarılı yayın zamanı görsel belgesinde tutulur, canlıya alınırken o ana kurulur.
+- **Doğrulama:** `__tests__/lib/paylasim-saglik.test.ts`; tüm testler geçti. Gerçek Telegram mesajı denenmedi.
+
 ## 27 Aralık 2026: Paylaşım Paneli yeni ekranı ve hikâye şablonu (yayında değil)
 
 **Neden:** Sahibi panelin telefonda ve masaüstünde kolay olmasını, karusellerde hep aynı fotoğrafların gelmemesini ve hikâyelerin düz fotoğraf değil, alıcıyı harekete geçiren oturmuş bir şablon olmasını istedi.

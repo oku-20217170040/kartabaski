@@ -4,7 +4,7 @@ import { requireAdmin } from './require-admin';
 import { getProductsServer } from './products-server';
 import { readStandardTiers } from './indirim-ayar';
 import type { SocialPlatform } from './social-types';
-import { clearPending, clearTarget, getAyar, getGorsel, getItem, listItems, patchItem, saveAyar } from './paylasim/depo';
+import { clearPending, clearTarget, getAyar, getGorsel, getItem, listItems, patchItem, saveAyar, saveSaglik } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
 import { hikayeUrl } from './paylasim/hikaye';
 import { uzunMetin } from './paylasim/metin';
@@ -89,6 +89,7 @@ export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
     if (clean.mode === 'canli' && before.mode !== 'canli') {
       const now = Date.now();
       await clearPending((it) => it.at <= now);
+      await saveSaglik({ sonYayin: now }); // sağlık alarmı sayacı canlıya alma anından başlar
     }
     await saveAyar(clean);
     // Saati değişen türün bekleyen sırası yeni saatlerle kurulur.

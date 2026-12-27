@@ -12,8 +12,10 @@ import type { Product } from '@/types';
 import type { SocialPlatform } from '../social-types';
 import { isPlain, whiteProbeUrl } from './kapak';
 import { planla } from './plan';
+import { saglikUyarisi } from './saglik';
+import { trDayKey } from '../tr-time';
 import { groupKey, productImages, stoklu, type Beyaz } from './sira';
-import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveOlcum } from './depo';
+import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveOlcum, saveSaglik } from './depo';
 import { sablonYayinla, yayinla, type YayinSonucu } from './yayin';
 import { SOSYAL_SABLONLAR } from './sablon';
 import { isDue } from './zaman';
@@ -134,6 +136,11 @@ export async function runPaylasimStep(now = Date.now()) {
     await gonder(item, job, ayar, now, posted, errors);
     await siraya(item, now);
   }
+  if (posted.length) await saveSaglik({ sonYayin: now });
+  else {
+    const uyari = saglikUyarisi({ ayar, now, sonYayin: gorsel.sonYayin, uyariGunu: gorsel.uyariGunu });
+    if (uyari && (await notifyAdmin('Paylaşım durdu', `${uyari}\n${SITE_URL}/admin/paylasim`))) await saveSaglik({ uyariGunu: trDayKey(now) });
+  }
   return { posted, errors, planned: plan.create.length };
 }
 
@@ -146,6 +153,9 @@ export async function hemenYayinla(key: string) {
   const job = gonderiIsi(item, products);
   if (!job) throw new Error(item.kind === 'sablon' ? 'Şablon görseli artık yok' : 'Ürün paylaşıma uygun değil (pasif ya da stokta yok)');
   await gonder(item, job, ayar, Date.now(), posted, errors);
-  if (posted.length) await siraya(item, Date.now());
+  if (posted.length) {
+    await siraya(item, Date.now());
+    await saveSaglik({ sonYayin: Date.now() });
+  }
   return { posted, errors };
 }
