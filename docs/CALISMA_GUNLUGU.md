@@ -2,6 +2,14 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Yayında silinen dosyalar sunucudan da kalkıyor
+
+- **Neden:** yayın paketi dosyaların üstüne açılıyordu; silinen `lib/paylasim/fiyat.ts` sunucuda kalıp ilk yayını derlemede düşürdü.
+- **Ne:** `tools/sunucu/yayinla.sh` önceki yayının dosya listesini tutuyor, listede olup yeni pakette olmayanları siliyor. `.env*`, `data/`, `docker-compose.yml` ve elle konan dosyalar korunuyor. `tools/yayin/anahtar-kur.sh` ilk listeyi depo geçmişinden yazıyor.
+- **Nasıl:** paket önce geçici dosyaya alınıp denetleniyor; liste sunucu klasörünün dışında (`~/kartabaski-yayin.liste`).
+- **Doğrulama:** betik sunucuya dokunmadan, yerelde sahte `HOME`, sahte `sudo` ve `flock` ile denendi: silinen, adı değişen ve boşluklu / Türkçe adlı dosyalar kalktı; `.env`, `data/`, `docker-compose.yml` ve elle konan dosyalar kaldı; yarım pakette (blok sınırında kesilen dahil) hiçbir şey değişmedi. Bağımsız denetçi blok sınırı açığını buldu, düzeltildi. Sunucuda denenmedi.
+- **Açık:** canlıya alınmadı. PR birleştikten sonra sunucu anahtarı olan bilgisayarda `bash tools/yayin/anahtar-kur.sh` yeniden çalıştırılmalı; yoksa sunucudaki eski betik çalışmaya devam eder. Geçmişte silinen 287 dosyanın çoğu büyük olasılıkla sunucuda duruyor (bakılmadı); ilk yayın onları kaldıracak.
+
 ## 27 Aralık 2026 · Paylaşılan videoların kalitesi
 
 - **Neden:** sahibi stüdyo videolarının paylaşıldığında kalitesiz göründüğünü söyledi.

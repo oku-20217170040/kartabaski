@@ -6,16 +6,17 @@ Vercel Hobby planı 11 Kasım 2026'da kota aşımı yüzünden durduruldu; site 
 - Derleme: `Dockerfile` (Node 24, Next 14 standalone, `sharp`; `DOCKER_BUILD=1` iken `output: 'standalone'`). `.env` sunucuda (yerel `.env.local` kopyası), `NEXT_PUBLIC_*` derleme anında gömülür.
 - Canlı adres: https://www.kartabaski.com (13 Kas 2026'da yayına alındı; `kartabaski.com` → www'ye 301). Porkbun DNS (serhatsatici hesabı): apex A → 132.145.224.255, `www` CNAME → `kartabaski.com`. Caddy dosyası `~/edge/sites/kartabaski.caddy`. Geçici sslip.io adresi hâlâ çalışır (noindex). MX/SPF kayıtlarına dokunma.
 - Veri Firebase (`kartabaski-fcf0e`) ve Cloudinary'de; sunucuda yalnız veritabanı yedekleri durur (aşağıda).
-- Güncelleme: `git archive HEAD | ssh … 'tar -x -C ~/kartabaski'` sonra `sudo docker compose up -d --build`.
+- Güncelleme: **Yayınla** düğmesi (aşağıda). Elle: `git archive HEAD | ssh … 'tar -x -C ~/kartabaski'` sonra `sudo docker compose up -d --build`. Elle yol dosya silmez ve yayın listesini güncellemez: listedeki bir dosyayı sonraki Yayınla kaldırır; yalnız elle gönderilip Yayınla görmeden depodan silinen dosya sunucudan elle silinir.
 - `railway.toml` eski seçenek olarak duruyor, kullanılmıyor.
 
 ## Yayınla düğmesi (GitHub Actions)
 
 - GitHub > **Actions > Yayınla > Run workflow** (dal: `main`). Telefondan ya da bulut oturumundan da çalışır. Kendiliğinden yayın yoktur.
 - Kurulum, bir kez, sunucu anahtarı olan bilgisayarda: `bash tools/yayin/anahtar-kur.sh`. Ayrı bir anahtar üretir; sunucuda yalnız `~/kartabaski-yayinla.sh` betiğini çalıştırabilir, gizli yarısı GitHub'da `YAYIN_SSH_ANAHTARI` olarak durur.
-- `.env` ve `docker-compose.yml` bu yolla değişmez: ikisinden biri değişecekse yayın elle yapılır. `tools/sunucu/yayinla.sh` değişirse kurulum komutu yeniden çalıştırılır.
+- **Silinen dosyalar:** depodan silinen (ya da adı değişen) dosya sunucudan da silinir. Betik her yayının dosya listesini `~/kartabaski-yayin.liste` dosyasında tutar ve yalnız o listede olup yeni pakette olmayanları kaldırır. `.env*`, `data/`, `docker-compose.yml` ve sunucuda elle duran (depoda hiç izlenmemiş) her şey kalır. Silinen her dosya yayın günlüğünde yazar. Paket yarım gelirse hiçbir şey değişmez.
+  - İlk kurulum: `anahtar-kur.sh` sunucuda liste yoksa depo geçmişinden bir liste yazar; sonraki ilk yayın geçmişte silinip sunucuda kalmış dosyaları da kaldırır. Liste silinirse o yayında hiçbir dosya silinmez.
+- `.env` ve `docker-compose.yml` bu yolla değişmez: ikisinden biri değişecekse yayın elle yapılır. `tools/sunucu/yayinla.sh` değişirse kurulum komutu güncel `main` üzerinde yeniden çalıştırılır (birleştirmek tek başına sunucudaki betiği değiştirmez).
 - Depoya yazma yetkisi olan herkes bu düğmeyle sunucuda kod çalıştırabilir: yazma yetkisi vermeden önce bunu düşünün.
-- Dikkat: yayın dosyaları sunucudakinin üstüne açar, depodan **silinen** dosya sunucuda kalır ve derlemeyi bozabilir. Dosya silen bir yayından önce aynı dosyayı `~/kartabaski` içinden de silin.
 - Geri dönüş: her yayın öncesi imaj `kartabaski-kartabaski:onceki-<tarih-saat>` adıyla etiketlenir (günlükte yazar). Sunucuda: `sudo docker tag <o ad> kartabaski-kartabaski:latest && cd ~/kartabaski && sudo docker compose up -d`.
 
 ## Veritabanı yedeği
