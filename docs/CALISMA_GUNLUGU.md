@@ -13,7 +13,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - TikTok hikâyesi tek fotoğraflı taslak (`/api/tiktok/media/hikaye/<ürün>/…`, görsel sunucuda kurulur).
 - Eski Facebook ve Threads özel gün kampanyaları yeni sistem canlıyken susar.
 
-**Doğrulama:** İlgili testler (1725) ve derleme geçti, lint çalıştı. Canlı veriyle yalnız okuyan denemede 15 ürün stokta, saatler 11:00 / 09:00, 14:00, 20:00; üretilen hikâye görseli açılıp bakıldı. Bağımsız bir denetçi ajan 8 bulgu verdi, yüksek ve orta olanlar düzeltildi. Gerçek paylaşım ve TikTok'a taslak gönderimi **test edilmedi**; panel ekranı tarayıcıda açılmadı.
+**Doğrulama:** İlgili testler (1725) ve derleme geçti. `npm run lint` bu iç içe çalışma kopyasında ayar çakışması yüzünden çalışmıyor; üst ayar kapatılarak yapılan taramada değişen dosyalarda bulgu yok (tek hata dokunulmayan bir testte). Canlı veriyle yalnız okuyan denemede 15 ürün stokta, saatler 11:00 / 09:00, 14:00, 20:00; üretilen hikâye görseli açılıp bakıldı. Bağımsız bir denetçi ajan 8 bulgu verdi, yüksek ve orta olanlar düzeltildi. Gerçek paylaşım ve TikTok'a taslak gönderimi **test edilmedi**; panel ekranı tarayıcıda açılmadı.
 
 **Açık kalanlar:**
 - TikTok'un 24 saatte 5 taslak sınırına 1 karusel + 3 hikâye + 1 video tam dayanır; elle deneme eklenirse hata alınır.
