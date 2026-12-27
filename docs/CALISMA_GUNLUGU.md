@@ -20,7 +20,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** 1.714 Jest testi (45'i yeni), tip denetimi, ESLint (0 hata) ve üretim derlemesi geçti. Derlenmiş sürümde tarayıcıda 390 ve 1366 pikselde denendi (360 pikselde yalnız yerleşim): art arda 8 otomatik video 8 kez müzikli kuruldu; 15 saniyelik 1080×1920 video yaklaşık 7 saniyede üretildi (H.264 + AAC). Klasördeki 74 MP3'ün okunan süresi gerçek süreyle eşleşti.
 
-**Açık:** Girişli panelde, gerçek telefonda ve klasördeki şarkılarla denenmedi; iki parmakla büyütme ve ses kaydı da denenmedi. Canlıya alınmadı. İlk sürümde anahtar kare ve otomatik altyazı yok; taslaklar yalnız yapıldığı cihazda durur.
+**Açık:** Girişli panelde, gerçek telefonda ve klasördeki şarkılarla denenmedi; iki parmakla büyütme ve ses kaydı da denenmedi. İlk sürümde anahtar kare ve otomatik altyazı yok; taslaklar yalnız yapıldığı cihazda durur.
+
+**Yayın:** Sahibinin onayıyla PR 200 `main` dalına alındı ve aynı gün Oracle sunucusunda canlıya çıktı. Konteyner sağlıklı; ana sayfa, ürün, kategori, şablon, sepet ve blog 200, `/admin/video` oturumsuz 307, `/api/admin/ilahi-ses/gulpembe` oturumsuz 401; konteynerde 74 MP3 görünüyor.
 
 ## 27 Aralık 2026: Yönetici video stüdyosuna 46 yeni hikâye şarkısı (toplam 74/76 MP3) eklendi
 
