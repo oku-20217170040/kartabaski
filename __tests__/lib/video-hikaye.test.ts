@@ -1,7 +1,7 @@
 import { existsSync } from 'fs';
 import { join } from 'path';
 import { isDini, SOZLER, wearSoz } from '@/lib/video/dini';
-import { DUYGULAR, HIKAYELER, KIMLER, KIME_FOTO, Kime, SARKILAR, hikayeAra, hikayeCaption, hikayeOf, hikayePlan, karisik, tiktokOf, wearHikaye } from '@/lib/video/hikayeler';
+import { ALL_SARKI_TRACKS, DUYGULAR, HIKAYELER, HIKAYE_TRACKS, KIMLER, KIME_FOTO, Kime, SARKILAR, hikayeAra, hikayeCaption, hikayeOf, hikayePlan, karisik, sarkiTrackOf, tiktokOf, wearHikaye } from '@/lib/video/hikayeler';
 import { ILAHILER } from '@/lib/video/ilahiler';
 import { MAX_VIDEO_TEXT, PHOTOS, PlanSchema, photosOf } from '@/lib/video/model';
 import { steadyRhythm } from '@/lib/video/ritim';
@@ -42,6 +42,19 @@ describe('hikâye şablonları', () => {
     });
     ILAHILER.forEach((s) => expect(SARKILAR[s.id]).toBeDefined());
     expect(tiktokOf(SARKILAR.elbet)).toContain('https://www.tiktok.com/search?q=');
+    expect(HIKAYE_TRACKS).toHaveLength(46);
+    expect(ALL_SARKI_TRACKS).toHaveLength(74);
+    ALL_SARKI_TRACKS.forEach((t) => {
+      expect(t.url).toMatch(/^\/api\/admin\/ilahi-ses\/[a-z0-9-]+$/);
+      expect(sarkiTrackOf(t.id.replace(/^ilahi-ses-/, ''))).toEqual(t);
+    });
+    const audioDir = join(process.cwd(), 'data/ilahi-ses');
+    if (existsSync(audioDir)) {
+      ALL_SARKI_TRACKS.forEach((t) => {
+        const id = t.id.replace(/^ilahi-ses-/, '');
+        expect([id, existsSync(join(audioDir, `${id}.mp3`))]).toEqual([id, true]);
+      });
+    }
   });
 
   it('lansman filmi gibidir: karanlıktan çıkar, baskıya yaklaşır, el alır, ürün tanıtımı ve imzayla biter', () => {

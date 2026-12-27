@@ -2,7 +2,9 @@
 // Metinler docs/DINI_HIKAYELER.md, eşleşmeler tools/hikaye/; veri `node tools/hikaye/cevir.mjs` ile üretilir, elle değiştirilmez.
 import SARKI from './hikaye-sarkilari.json';
 import DATA from './hikayeler.json';
+import { ILAHI_TRACKS, ilahiAudioUrl, ilahiTrackId } from './ilahiler';
 import type { MoveId, PhotoId, Plan, Scene } from './model';
+import type { Track } from './muzikler';
 import { SIGN_SECONDS } from './imza';
 import { hookSeconds } from './zaman';
 
@@ -32,6 +34,28 @@ export interface Sarki { ad: string; kim: string; yt: string }
 export const SARKILAR = SARKI as Record<string, Sarki>;
 export const youtubeOf = (s: Sarki) => `https://youtu.be/${s.yt}`;
 export const tiktokOf = (s: Sarki) => `https://www.tiktok.com/search?q=${encodeURIComponent(`${s.ad} ${s.kim}`)}`;
+
+/** İlahi dışındaki hikâye şarkılarının yönetici MP3 süreleri (saniye). */
+const HIKAYE_SURELER: Record<string, number> = {
+  'ask-cek-gonlum': 240, 'yalan-dunya': 327, sultanim: 195, 'bir-damla-aska-geldim': 171,
+  'nazar-eyle': 222, 'ne-kaldi': 320, 'bu-yarali-gonul-resule-hasret': 403, 'taleal-bedru': 238,
+  'aldanma-gonul-aldanma': 234, 'canim-kurban-olsun-senin-yoluna': 252, 'taweel-al-shawq': 339,
+  'on-the-nature-of-daylight': 396, 'annem-candan': 273, gulpembe: 311, 'arkadasim-esek': 161,
+  'kol-dugmeleri': 259, 'nane-limon': 268, 'sari-cizmeli': 241, domates: 265, 'hayat-bayram': 204,
+  arkadas: 237, memleketim: 177, samanyolu: 287, 'mavi-boncuk': 162, elbet: 309, kucugum: 232,
+  islak: 283, 'kara-tren': 299, gesi: 212, 'uzun-ince': 200, ogretmenim: 112, 'daha-dun': 162,
+  kanatlar: 193, river: 210, 'kiss-rain': 232, nuvole: 362, experience: 316, comptine: 141,
+  monkeys: 130, sneaky: 142, thousand: 288, palestine: 339, falastin: 317, 'aksa-genc': 232,
+  'aksa-kuskaya': 160, forgotten: 325,
+};
+
+/** Yalnız yönetici video stüdyosunda çalan hikâye şarkıları (28 ilahi + 46 hikâye şarkısı). */
+export const HIKAYE_TRACKS: Track[] = Object.entries(HIKAYE_SURELER).map(([id, sure]) => ({
+  id: ilahiTrackId(id), ad: SARKILAR[id]?.ad ?? id, tur: 'ilahi', sure, url: ilahiAudioUrl(id),
+}));
+export const ALL_SARKI_TRACKS: Track[] = [...ILAHI_TRACKS, ...HIKAYE_TRACKS];
+const trackBySarki = new Map(ALL_SARKI_TRACKS.map((t) => [t.id, t]));
+export const sarkiTrackOf = (id: string): Track | undefined => trackBySarki.get(ilahiTrackId(id));
 
 const byId = new Map(HIKAYELER.map((h) => [h.id, h]));
 /** Kurgu bir hikâyeden kurulduysa o hikâye. */

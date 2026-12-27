@@ -2,6 +2,22 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: Yönetici video stüdyosuna 46 yeni hikâye şarkısı (toplam 74/76 MP3) eklendi
+
+**Neden:** Sahibi, 262 hikâye şablonundaki şarkıların MP3 kayıtlarının da yönetici video stüdyosunda ilgili yerlere yerleştirilmesini istedi.
+
+**Ne:**
+- `lib/video/hikaye-sarkilari.json` içindeki 76 şarkının 74'ü (mevcut 28 ilahi + 46 yeni hikâye şarkısı) `data/ilahi-ses/<id>.mp3` altına yerleştirildi (yalnız 2 şarkı gönderilen listede yoktu: `selam-olsun-hamza-ya`, `kirklar-meclisi`).
+- `/api/admin/ilahi-ses/[id]` uç noktası tüm `SARKILAR` kimliklerini tanıyacak şekilde genişletildi (yalnız yönetici oturumuyla erişilir, oturumsuz 401 döner; `?bas=&sure=` kesimi tüm hikâye şarkılarında da çalışır).
+- Yönetici panelinde Hikâyeler sekmesinden bir hikâye seçildiğinde, ilgili şarkının MP3'ü varsa videoya otomatik eklenir (ilahiyse nakarat saniyesinden başlar); müşteri ekranında yine yalnız telifsiz fon müziği (`h.fon`) çalar.
+- `.dockerignore` dosyasına `data/ilahi-ses` eklendi; sesler `docker-compose.yml` hacmiyle sunucudan bağlandığı için derleme bağlamına kopyalanmaz.
+
+**Nasıl:** `app/api/admin/ilahi-ses/[id]/route.ts`, `lib/video/hikayeler.ts` (`HIKAYE_SURELER`, `HIKAYE_TRACKS`, `ALL_SARKI_TRACKS`, `sarkiTrackOf`), `components/video/VideoStudyosu.tsx`, `components/video/HikayePaneli.tsx`, `.dockerignore`, `__tests__/lib/video-hikaye.test.ts`.
+
+**Doğrulama:** `video-ilahi` ve `video-hikaye` Jest paketleri (33/33 test) ve ESLint (0 hata) geçti; 74/74 MP3'ün varlığı yerelde ve sunucuda doğrulandı.
+
+**Açık:** `selam-olsun-hamza-ya` ve `kirklar-meclisi` dosyaları henüz yok (o hikâyelerde telifsiz fon müziği çalar).
+
 ## 27 Aralık 2026: Video akışında ses görüntüyle birlikte başlıyor
 
 **Neden:** Sahibi, yönetici stüdyosunda kaydırılan bazı videolarda sesin görüntüden çok sonra geldiğini söyledi. İlahi kaydının tamamı (3-17 MB) inip çözülmeden ses çıkmıyor, görüntü ise beklemeden başlıyordu.

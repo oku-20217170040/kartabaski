@@ -13,3 +13,4 @@ tsconfig.tsbuildinfo
 .env.local
 public/ort
 public/suslar
+data/ilahi-ses

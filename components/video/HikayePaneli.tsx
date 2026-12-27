@@ -3,8 +3,8 @@
 import { useMemo, useState } from 'react';
 import { ICheck, ICopy, ILink, IMusic, ISearch } from '@/components/tasarim/ikonlar';
 import { SITE_URL } from '@/lib/site';
-import { DUYGULAR, Duygu, Hikaye, KIMLER, KIME_FOTO, Kime, SARKILAR, hikayeAra, hikayeCaption, hikayeOf, karisik, tiktokOf, wearHikaye, youtubeOf } from '@/lib/video/hikayeler';
-import { ILAHI_TRACKS, ilahiTrackId } from '@/lib/video/ilahiler';
+import { DUYGULAR, Duygu, Hikaye, KIMLER, KIME_FOTO, Kime, SARKILAR, hikayeAra, hikayeCaption, hikayeOf, karisik, sarkiTrackOf, tiktokOf, wearHikaye, youtubeOf } from '@/lib/video/hikayeler';
+import { ILAHILER } from '@/lib/video/ilahiler';
 import { Plan, RATIOS } from '@/lib/video/model';
 import { Engine, makeCut } from './motor';
 import type { Change } from './paneller';
@@ -19,8 +19,8 @@ function Kopyala({ text, children }: { text: string; children: React.ReactNode }
   return <button type="button" className="std-chip" onClick={() => { navigator.clipboard.writeText(text).then(() => setDone(text), () => setDone('')); }}>{ok ? <ICheck size={20} /> : <ICopy size={20} />} {ok ? 'Kopyalandı' : children}</button>;
 }
 
-/** Hikâyeye uyan bilinen şarkı: ses dosyası yoktur, bağlantısı ve adı verilir (yalnız yönetici). */
-export function HikayeSarkisi({ h }: { h: Hikaye }) {
+/** Hikâyeye uyan bilinen şarkı (yalnız yönetici). */
+export function HikayeSarkisi({ h, hasTrack }: { h: Hikaye; hasTrack?: boolean }) {
   const s = SARKILAR[h.sarki];
   return (
     <div className="vid-hik-sarki">
@@ -30,7 +30,7 @@ export function HikayeSarkisi({ h }: { h: Hikaye }) {
         <a className="std-chip" href={tiktokOf(s)} target="_blank" rel="noopener noreferrer"><ILink size={20} /> TikTok</a>
         <Kopyala text={`${s.ad} ${s.kim}`}>Şarkı adını kopyala</Kopyala>
       </div>
-      <small>Paylaşırken uygulamanın müzik listesinden ekleyin. Videoda şimdilik telifsiz fon müziği çalar.</small>
+      <small>{hasTrack ? 'Şarkı yönetici stüdyosunda yüklüdür; videoya otomatik eklenir.' : 'Paylaşırken uygulamanın müzik listesinden ekleyin. Videoda şimdilik telifsiz fon müziği çalar.'}</small>
     </div>
   );
 }
@@ -55,7 +55,16 @@ export default function HikayePaneli({ plan, change, engine, version, admin, onP
     // Kareler yalnız süzgece, ada ve boyuta bağlıdır.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [list, shown, ratio, name]);
-  const track = admin && now ? ILAHI_TRACKS.find((t) => t.id === ilahiTrackId(now.sarki)) : undefined;
+  const track = admin && now ? sarkiTrackOf(now.sarki) : undefined;
+  const pickHikaye = (s: Hikaye) => {
+    const t = admin ? sarkiTrackOf(s.sarki) : undefined;
+    const ilahi = admin ? ILAHILER.find((x) => x.id === s.sarki) : undefined;
+    change((p) => {
+      const next = wearHikaye(p, s);
+      return t ? { ...next, music: { ...next.music, id: t.id, start: ilahi?.nakarat ?? null } } : next;
+    });
+    onPlay();
+  };
 
   return (
     <>
@@ -63,9 +72,9 @@ export default function HikayePaneli({ plan, change, engine, version, admin, onP
         <div className="vid-soz">
           <b>{now.ad}</b>
           <p>Kupaya yazılabilecek söz: “{now.kupada}”</p>
-          {admin && <HikayeSarkisi h={now} />}
+          {admin && <HikayeSarkisi h={now} hasTrack={Boolean(track)} />}
           <div className="vid-actions">
-            {track && plan.music.id !== track.id && <button type="button" className="std-chip" onClick={() => { change((p) => ({ ...p, music: { ...p.music, id: track.id, start: null } })); onPlay(); }}><IMusic size={20} /> Şarkıyı videoya koy</button>}
+            {track && plan.music.id !== track.id && <button type="button" className="std-chip" onClick={() => { const ilahi = ILAHILER.find((x) => x.id === now.sarki); change((p) => ({ ...p, music: { ...p.music, id: track.id, start: ilahi?.nakarat ?? null } })); onPlay(); }}><IMusic size={20} /> Şarkıyı videoya koy</button>}
             {admin && <Kopyala text={hikayeCaption(now, SITE_URL)}>Paylaşım metni</Kopyala>}
           </div>
         </div>
@@ -87,7 +96,7 @@ export default function HikayePaneli({ plan, change, engine, version, admin, onP
       <p className="std-note" aria-live="polite">{list.length ? `${list.length} hikâye. Dokunun, kupanızla oynasın.` : 'Bu seçimle hikâye bulunamadı.'}</p>
       <div className="vid-akis is-hikaye">
         {cards.map(({ s, cut, at }) => (
-          <button key={s.id} type="button" aria-pressed={now?.id === s.id} onClick={() => { change((p) => wearHikaye(p, s)); onPlay(); }}>
+          <button key={s.id} type="button" aria-pressed={now?.id === s.id} onClick={() => pickHikaye(s)}>
             <Kare engine={engine} cut={cut} at={at} width={width} height={height} version={version} />
             <b>{s.ad}</b><small>{DUYGULAR[s.duygu]}</small>
           </button>

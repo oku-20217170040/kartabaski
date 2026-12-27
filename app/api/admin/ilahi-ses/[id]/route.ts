@@ -2,12 +2,13 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/require-admin';
+import { SARKILAR } from '@/lib/video/hikayeler';
 import { ILAHILER } from '@/lib/video/ilahiler';
 import { cutMp3 } from '@/lib/video/mp3-kes';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_IDS = new Set(ILAHILER.map((s) => s.id));
+const VALID_IDS = new Set([...ILAHILER.map((s) => s.id), ...Object.keys(SARKILAR)]);
 const AUDIO_DIR = join(process.cwd(), 'data', 'ilahi-ses');
 
 /** Yalnız yönetici oturumuna ilahi MP3 dosyasını verir (herkese açık değildir). `?bas=&sure=` ile yalnız o bölüm gider. */

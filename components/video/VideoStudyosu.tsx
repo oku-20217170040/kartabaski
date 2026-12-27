@@ -15,7 +15,7 @@ import { TRACKS, Track } from '@/lib/video/muzikler';
 import { TEMPLATES, VideoTemplate, applyTemplate, surprise } from '@/lib/video/sablonlar';
 import { AutoInput, autoPlan, nameIn, vividColor } from '@/lib/video/oto';
 import { isDini, sozCaption, sozIn } from '@/lib/video/dini';
-import { ILAHI_TRACKS, ilahiOf } from '@/lib/video/ilahiler';
+import { ilahiOf } from '@/lib/video/ilahiler';
 import { SITE_URL } from '@/lib/site';
 import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
@@ -28,7 +28,7 @@ import { BoyutPaneli, EfektPaneli, HookPaneli, KupaPaneli, MuzikPaneli, SablonPa
 import Indir from './Indir';
 import Akis from './Akis';
 import { SarkiNotu } from './Ilahiler';
-import { hikayeCaption, hikayeOf } from '@/lib/video/hikayeler';
+import { ALL_SARKI_TRACKS, hikayeCaption, hikayeOf, sarkiTrackOf } from '@/lib/video/hikayeler';
 import { uploadTrack } from './muzik-yukle';
 
 const HikayePaneli = dynamic(() => import('./HikayePaneli'), { ssr: false });
@@ -109,7 +109,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const tracks = useMemo<Track[]>(() => [
     ...locals.map((l) => l.track),
     ...library.muzikler.map((t): Track => ({ id: t.id, ad: t.ad, tur: 'kendi', sure: t.sure, url: trackUrl(t.publicId) })),
-    ...(admin ? ILAHI_TRACKS : []),
+    ...(admin ? ALL_SARKI_TRACKS : []),
     ...TRACKS,
   ], [admin, locals, library.muzikler]);
   const own = useMemo<VideoTemplate[]>(() => library.sablonlar.map((t) => ({ ...t, own: true, plan: { ...t.plan, template: t.id } })), [library.sablonlar]);
@@ -403,7 +403,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
         <Indir
           engine={engine} cut={cut} title={title} admin={admin} change={change} plan={plan}
           audio={async () => { await Promise.all([engine.prepare(plan), readyFont(plan)]); return mixFor(cut, music.sound, start); }} warning={music.error} onClose={() => setMaking(false)}
-          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{hikaye && <HikayeSarkisi h={hikaye} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
+          extra={admin ? (r) => <>{song && !plan.music.id && <SarkiNotu song={song.s} />}{hikaye && <HikayeSarkisi h={hikaye} hasTrack={Boolean(sarkiTrackOf(hikaye.sarki))} />}<YoneticiPaylas recording={r} title={[title, plan.name].filter(Boolean).join(' · ')} caption={hikaye ? hikayeCaption(hikaye, SITE_URL) : soz ? sozCaption(soz, SITE_URL) : undefined} phone={phone} order={order} onSaved={onSaved} /></> : undefined}
         />
       )}
     </dialog>
