@@ -1,11 +1,14 @@
+import { existsSync } from 'fs';
+import { join } from 'path';
 import { AKIS_GRUPLARI, akisKareleri } from '@/lib/video/akis';
 import { applySoz, isDini, sozOf, SOZLER, wearSoz } from '@/lib/video/dini';
 import { applyHook } from '@/lib/video/hook';
+import { ilahiTrackId } from '@/lib/video/ilahiler';
 import { MAX_SECONDS, PlanSchema } from '@/lib/video/model';
 import { steadyRhythm } from '@/lib/video/ritim';
 import { TEMPLATES, applyTemplate } from '@/lib/video/sablonlar';
 import {
-  TREND_KATEGORILER, TREND_SARKILAR, TREND_STILLER, TREND_TEMPLATES, TrendKategori, TrendStil,
+  TREND_KATEGORILER, TREND_SARKILAR, TREND_STILLER, TREND_TEMPLATES, TREND_TRACKS, TrendKategori, TrendStil,
   filterTrend, trendCaption, trendNakaratAt, trendOf, trendPlan,
 } from '@/lib/video/trend-muzikler';
 import { hookSeconds, timeline } from '@/lib/video/zaman';
@@ -22,11 +25,25 @@ describe('trend müzik taslakları', () => {
       expect(PlanSchema.safeParse(plan).success).toBe(true);
       expect(trendOf(plan)).toEqual({ s, stil });
       expect(plan.seconds).toBeLessThanOrEqual(MAX_SECONDS);
-      expect(plan.music.id).toBeNull();
+      if (s.sure) {
+        expect(plan.music.id).toBe(ilahiTrackId(s.id));
+        expect(plan.music.start).toBe(s.nakarat);
+        expect(s.nakarat).toBeLessThan(s.sure);
+      } else {
+        expect(plan.music.id).toBeNull();
+      }
       expect(plan.sign).toBe(true);
       expect(isDini(plan)).toBe(false);
     });
     expect(TREND_TEMPLATES).toHaveLength(TREND_SARKILAR.length);
+    expect(TREND_TRACKS).toHaveLength(20);
+    const audioDir = join(process.cwd(), 'data/ilahi-ses');
+    if (existsSync(audioDir)) {
+      TREND_TRACKS.forEach((t) => {
+        const id = t.id.replace(/^ilahi-ses-/, '');
+        expect([id, existsSync(join(audioDir, `${id}.mp3`))]).toEqual([id, true]);
+      });
+    }
   });
 
   it('açılış ve her cümle okunacak kadar kalır, kesimler vuruşlara oturur', () => {

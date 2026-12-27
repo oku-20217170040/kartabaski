@@ -55,7 +55,7 @@ export default function TrendMuzikler({ plan, engine, version, adding, onPick, o
 
   return (
     <div className="vid-field">
-      <p className="std-note">Taslaklar şarkının BPM hızına ve akımına göre kuruldu. İndirip Instagram Reels ya da TikTok’ta ilgili sesi seçin veya kendi kaydınızı ekleyin.</p>
+      <p className="std-note">Taslaklar şarkının BPM hızına ve akımına göre kuruldu; yüklü şarkıların sesi giriş saniyesinden başlayarak kendiliğinden eklenir.</p>
       <div className="std-chips" role="group" aria-label="Trend müzik kategorisi">
         {(Object.entries(TREND_KATEGORILER) as [TrendKategori, string][]).map(([id, name]) => (
           <button key={id} type="button" className="std-chip" aria-pressed={kategori === id} onClick={() => setKategori(id)}>{name}</button>
