@@ -51,6 +51,23 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - Sayımı girilmemiş renk, sitedeki gibi stokta sayılır.
 - Sırada: yeni ekran (takvim, saat düzenleme), video havuzu, sağlık alarmı, canlıya alma.
 
+## 27 Aralık 2026: Yönetici video stüdyosuna 20 trend şarkı MP3'ü eklendi (toplam 94 MP3)
+
+**Neden:** Sahibi, elindeki 20 trend şarkı MP3 dosyasının Trend Müzikler taslaklarına yerleştirilmesini, commit/push edilip canlıya alınmasını istedi.
+
+**Ne:**
+- 20 trend şarkı MP3'ü (125,2 MB; mükerrer `Mystical Magical (1)` atlandı) `data/ilahi-ses/<id>.mp3` altına ve Oracle sunucusuna (`~/kartabaski/data/ilahi-ses/`, toplam 94 MP3 · 680 MB) yerleştirildi.
+- Mevcut 18 trend şarkısına ek olarak listedeki 2 yeni şarkı (`napiyosun-mesela` — BLOK3, `dvd` — Motive) kendi özgün taslaklarıyla `TREND_SARKILAR` listesine eklendi (toplam 26 trend şarkısı, 20'si doğrudan MP3 sesli).
+- `TREND_TRACKS` yönetici video stüdyosunun `tracks` listesine bağlandı; yüklü 20 trend şarkısının taslakları (`trendPlan`) giriş saniyesinden (`nakarat`) başlayarak kendi MP3'üyle açılır ve indirilir (müşteri ekranına gitmez; `/api/admin/ilahi-ses/[id]` oturumsuz 401 döner).
+
+**Nasıl:** `lib/video/trend-muzikler.ts` (`sure`, `TREND_TRACKS`, `napiyosun-mesela`, `dvd`, `trendPlan`), `components/video/VideoStudyosu.tsx`, `components/video/TrendMuzikler.tsx`, `__tests__/lib/video-trend.test.ts`.
+
+**Doğrulama:** `video-trend`, `video-ilahi` ve `video-hikaye` Jest paketleri (42/42 test) ve ESLint (0 hata) geçti; sunucuda 94 MP3 dosyası doğrulandı.
+
+**Açık:** Trend Müzikler listesinde MP3'ü olmayan 6 şarkı (`cok-guzel-guluyorsun`, `yin-yang`, `atese-dustum`, `bi-tek-ben-anlarim`, `man-i-need`, `gata-only`) sessiz taslak olarak kalır. Canlı panelde giriş yapılarak denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına push edildi (`ee10a44`) ve Oracle sunucusunda canlıya alındı (`~/kartabaski/data/ilahi-ses` altında 94 MP3, 680 MB). Konteyner sağlıklı; ana sayfa 200, `/admin/video` 307, `/api/admin/ilahi-ses/tralala` oturumsuz 401 dönüyor; konteyner içinden 94 MP3 okunabiliyor. Geri dönüş imajı: `onceki-20261227-161717`.
+
 ## 27 Aralık 2026: Tek panelli paylaşım sistemi için kararlar (plan, kod yazılmadı)
 
 **Neden:** Sahibi stoğa dayalı, çok kanallı ve kolay yönetilen bir paylaşım sistemi istiyor.
@@ -124,6 +141,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **Doğrulama:** Jest video test paketleri (12 suite / 1503 test, yeni `video-trend.test.ts` dahil) ve ESLint (0 hata) geçti; yerelde `/admin/video` içinde 24 trend şablonu ve 7 kategori süzgeci tarayıcıda doğrulandı.
 
 **Açık:** Gerçek telefonda denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına alınıp push edildi (`c4fda95`) ve Oracle sunucusunda canlıya alındı. Konteyner sağlıklı; ana sayfa 200, `/admin/video` oturumsuz 307 dönüyor. Geri dönüş imajı: `kartabaski-kartabaski:onceki-20261227-124823`.
 
 ## 27 Aralık 2026: Kurgu masası (CapCut ve Canva benzeri video düzenleme)
 

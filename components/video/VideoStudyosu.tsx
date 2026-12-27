@@ -31,6 +31,7 @@ import Akis from './Akis';
 import { SarkiNotu } from './Ilahiler';
 import { TrendSarkiNotu } from './TrendMuzikler';
 import { ALL_SARKI_TRACKS, hikayeCaption, hikayeOf, sarkiTrackOf } from '@/lib/video/hikayeler';
+import { TREND_TRACKS } from '@/lib/video/trend-muzikler';
 import { uploadTrack } from './muzik-yukle';
 
 const HikayePaneli = dynamic(() => import('./HikayePaneli'), { ssr: false });
@@ -114,7 +115,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const tracks = useMemo<Track[]>(() => [
     ...locals.map((l) => l.track),
     ...library.muzikler.map((t): Track => ({ id: t.id, ad: t.ad, tur: 'kendi', sure: t.sure, url: trackUrl(t.publicId) })),
-    ...(admin ? ALL_SARKI_TRACKS : []),
+    ...(admin ? [...ALL_SARKI_TRACKS, ...TREND_TRACKS] : []),
     ...TRACKS,
   ], [admin, locals, library.muzikler]);
   const own = useMemo<VideoTemplate[]>(() => library.sablonlar.map((t) => ({ ...t, own: true, plan: { ...t.plan, template: t.id } })), [library.sablonlar]);

@@ -2,10 +2,12 @@
 // Yalnız yönetici panelinde görünür. Telifli ses dosyası barındırılmaz ve şarkı sözü alıntılanmaz; tüm ekran metinleri özgündür.
 // Taslaklar şarkının BPM hızına göre ölçü başlarına oturur; yönetici şarkıyı Instagram/TikTok’ta ya da kendi kaydından ekler (saf, testli).
 import { hookBeats } from './zaman';
+import { ilahiAudioUrl, ilahiTrackId } from './ilahiler';
 import { SIGN_SECONDS } from './imza';
 import {
   BackgroundId, LightId, MAX_SECONDS, MoveId, ParticleId, Plan, Scene, TextAnimId, TextStyleId, TransitionId,
 } from './model';
+import type { Track } from './muzikler';
 import type { VideoTemplate } from './sablonlar';
 
 export const TREND_STILLER = { viral: 'Viral akım', estetik: 'Estetik lansman' } as const;
@@ -30,6 +32,8 @@ export interface TrendSarki {
   kategori: 'hype' | 'akim' | 'estetik' | 'duygusal';
   /** Şarkının dakikadaki vuruş sayısı (BPM). */
   bpm: number;
+  /** Yönetici MP3 kaydının süresi (saniye); varsa taslak bu sesle açılır. */
+  sure?: number;
   /** Reels / TikTok’ta önerilen başlangıç (nakarat / beat drop) saniyesi. */
   nakarat: number;
   /** Şarkının doğal havasına en yakın varsayılan kurgu stili. */
@@ -61,7 +65,7 @@ const D = '#121214';
 export const TREND_SARKILAR: TrendSarki[] = [
   {
     id: 'tralala', ad: 'TRALALA', kim: 'Manifest', bolge: 'yerli', kategori: 'akim',
-    bpm: 128, nakarat: 34, stil: 'viral',
+    bpm: 128, sure: 229, nakarat: 34, stil: 'viral',
     bg: ['pist', '#1A0B24', '#E83E8C', true], ink: W, accent: '#FFC51B', font: 'bungee', light: 'gece', particles: 'sim', textStyle: 'kutu',
     ac: 'carpma', son: 'patlama',
     hook: 'Sıradan kupayı bırakın',
@@ -71,13 +75,23 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'sebebi-yar', ad: 'Sebebi Yar', kim: 'BLOK3', bolge: 'yerli', kategori: 'estetik',
-    bpm: 102, nakarat: 42, stil: 'estetik',
+    bpm: 102, sure: 198, nakarat: 42, stil: 'estetik',
     bg: ['spot', '#0E1230', '#1D47C4'], ink: W, accent: '#FFC51B', font: 'anton', light: 'gece',
     ac: 'siluet', son: 'rampa',
     hook: 'Gece kahvesinin hakkı bu',
     satir: ['Karanlıkta parlayan tek detay', 'İsminiz, tarzınız, kupanız', '{ad} için özel üretildi'],
     ipucu: 'Koyu stüdyo ışığı ve ağır çekim geçişlerle lüks gece moduna uyum sağlar.',
     aciklama: 'Gece kahvesi de tarz ister. İsminize özel baskılı kupa ile detay farkını yaşayın.',
+  },
+  {
+    id: 'napiyosun-mesela', ad: 'Napıyosun Mesela?', kim: 'BLOK3', bolge: 'yerli', kategori: 'akim',
+    bpm: 118, sure: 188, nakarat: 36, stil: 'viral',
+    bg: ['pist', '#121214', '#CF3128', true], ink: W, accent: '#FFC51B', font: 'anton', light: 'gece', particles: 'kivilcim',
+    ac: 'carpma', son: 'davul',
+    hook: 'Hâlâ düz kupa mı alıyorsunuz?',
+    satir: ['Bir adım öne geçin artık', 'İsminiz net, duruşunuz farklı', 'Masanın yıldızı hazır'],
+    ipucu: 'Soru kancasıyla merak uyandırır; hızlı kesimlerle güçlü Reels girişi sağlar.',
+    aciklama: 'Hâlâ sıradan kupalarla mı devam? Kendi tasarımınızla masanın havasını değiştirin.',
   },
   {
     id: 'cok-guzel-guluyorsun', ad: 'Çok Güzel Gülüyorsun', kim: 'BLOK3, Poizi', bolge: 'yerli', kategori: 'duygusal',
@@ -91,7 +105,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'duser-aklima', ad: 'Düşer Aklıma', kim: 'Semicenk', bolge: 'yerli', kategori: 'duygusal',
-    bpm: 96, nakarat: 48, stil: 'estetik',
+    bpm: 96, sure: 157, nakarat: 48, stil: 'estetik',
     bg: ['film', '#121214', '#34343B'], ink: W, accent: '#F26A1B', font: 'cinzel', light: 'gece',
     ac: 'siluet', son: 'kapak',
     hook: 'Aklınıza düşen ilk isim kim?',
@@ -110,8 +124,18 @@ export const TREND_SARKILAR: TrendSarki[] = [
     aciklama: 'Zıtlıklar birbirini tamamlar. Biri size, biri en yakınınıza özel çift tasarım.',
   },
   {
+    id: 'dvd', ad: 'DVD', kim: 'Motive', bolge: 'yerli', kategori: 'hype',
+    bpm: 130, sure: 233, nakarat: 32, stil: 'viral',
+    bg: ['izgara', '#0E1230', '#5B2A86', true], ink: W, accent: '#FFC51B', font: 'bebas-neue', light: 'gece', particles: 'sim',
+    ac: 'firil', son: 'basamak',
+    hook: 'Eski tarz değil, yeni klasik',
+    satir: ['Her açıdan kusursuz baskı', 'Parlak yüzey, canlı renkler', 'Koleksiyonluk tek parça'],
+    ipucu: 'Retro-modern ızgara zeminde yüksek tempolu hızlı geçişlerle öne çıkar.',
+    aciklama: 'Yeni nesil klasik: parlak yüzey, canlı renkler ve tamamen size özel tasarım.',
+  },
+  {
     id: 'hileli', ad: 'Hileli', kim: 'Manifest, Ajda Pekkan', bolge: 'yerli', kategori: 'hype',
-    bpm: 124, nakarat: 44, stil: 'viral',
+    bpm: 124, sure: 224, nakarat: 44, stil: 'viral',
     bg: ['spot', '#1B2257', '#F26A1B'], ink: W, accent: '#FFC51B', font: 'abril-fatface', light: 'sicak', particles: 'sim',
     ac: 'patlama', son: 'donus',
     hook: 'Bu kadar şık olmak hileli',
@@ -121,7 +145,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'ara-beni', ad: 'Ara Beni', kim: 'Hadise', bolge: 'yerli', kategori: 'akim',
-    bpm: 120, nakarat: 36, stil: 'viral',
+    bpm: 120, sure: 144, nakarat: 36, stil: 'viral',
     bg: ['gunes', '#CF3128', '#F26A1B'], ink: W, accent: '#FFC51B', font: 'paytone-one', textStyle: 'golge',
     ac: 'firil', son: 'dans',
     hook: 'Mesaj atma, kupa gönder',
@@ -131,7 +155,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'ha-leylim', ad: 'Ha Leylim', kim: 'Mabel Matiz', bolge: 'yerli', kategori: 'estetik',
-    bpm: 112, nakarat: 45, stil: 'estetik',
+    bpm: 112, sure: 294, nakarat: 45, stil: 'estetik',
     bg: ['tablo', '#EFEFEC', '#1D47C4'], ink: D, accent: '#CF3128', font: 'righteous', textStyle: 'kutu',
     ac: 'dolly', son: 'yorunge',
     hook: 'Sanat galerisi değil, masanız',
@@ -141,7 +165,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'eller-uzer', ad: 'Eller Üzer', kim: 'Serkan Nişancı', bolge: 'yerli', kategori: 'akim',
-    bpm: 126, nakarat: 32, stil: 'viral',
+    bpm: 126, sure: 195, nakarat: 32, stil: 'viral',
     bg: ['ekolayzer', '#FFC51B', '#F26A1B'], ink: D, accent: '#1D47C4', font: 'luckiest-guy', particles: 'konfeti', textStyle: 'golge',
     ac: 'patlama', son: 'dalgalan',
     hook: 'Ekip toplandıysa kupalar havaya',
@@ -151,7 +175,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'havhavhav', ad: 'Havhavhav', kim: 'Lvbel C5', bolge: 'yerli', kategori: 'hype',
-    bpm: 136, nakarat: 26, stil: 'viral',
+    bpm: 136, sure: 126, nakarat: 26, stil: 'viral',
     bg: ['sok', '#CF3128', '#121214', true], ink: W, accent: '#FFC51B', font: 'anton', light: 'gece', particles: 'kivilcim',
     ac: 'carpma', son: 'davul',
     hook: 'Konuşan çok, bu kupa tek',
@@ -171,7 +195,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'askin-olayim', ad: 'Aşkın Olayım', kim: 'Simge', bolge: 'yerli', kategori: 'duygusal',
-    bpm: 118, nakarat: 41, stil: 'viral',
+    bpm: 118, sure: 236, nakarat: 41, stil: 'viral',
     bg: ['bokeh', '#8E1B22', '#CF3128'], ink: W, accent: '#FFC51B', font: 'alfa-slab-one', light: 'sicak', particles: 'kalp',
     ac: 'belir', son: 'ikili',
     hook: 'Kalbini kazanan o hediye',
@@ -181,7 +205,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'belki', ad: 'Belki', kim: 'Dedublüman', bolge: 'yerli', kategori: 'estetik',
-    bpm: 94, nakarat: 54, stil: 'estetik',
+    bpm: 94, sure: 180, nakarat: 54, stil: 'estetik',
     bg: ['dalga', '#1B4D5C', '#0E1230'], ink: W, accent: '#9ED0E6', font: 'montserrat', light: 'gece',
     ac: 'dolly', son: 'havada',
     hook: 'Belki de aradığınız hediye bu',
@@ -201,7 +225,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'renklensin', ad: 'Renklensin', kim: 'Reynmen', bolge: 'yerli', kategori: 'akim',
-    bpm: 116, nakarat: 39, stil: 'viral',
+    bpm: 116, sure: 198, nakarat: 39, stil: 'viral',
     bg: ['serit', '#1D47C4', '#2B58DA', true], ink: W, accent: '#FFC51B', font: 'grandstander', particles: 'konfeti',
     ac: 'patlama', son: 'gecit',
     hook: 'Masanız biraz renklensin',
@@ -211,7 +235,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'mystical-magical', ad: 'Mystical Magical', kim: 'Benson Boone', bolge: 'global', kategori: 'estetik',
-    bpm: 114, nakarat: 43, stil: 'estetik',
+    bpm: 114, sure: 166, nakarat: 43, stil: 'estetik',
     bg: ['uzay', '#1C1040', '#F26A1B'], ink: W, accent: '#FFC51B', font: 'abril-fatface', light: 'sicak', particles: 'sim',
     ac: 'siluet', son: 'sarmal',
     hook: 'Günün başrolü bu kupa',
@@ -231,7 +255,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'nokia', ad: 'NOKIA', kim: 'Drake', bolge: 'global', kategori: 'hype',
-    bpm: 128, nakarat: 28, stil: 'viral',
+    bpm: 128, sure: 265, nakarat: 28, stil: 'viral',
     bg: ['isik', '#0E1230', '#34343B', true], ink: W, accent: '#F26A1B', font: 'archivo-black', light: 'gece', particles: 'kivilcim',
     ac: 'carpma', son: 'basamak',
     hook: 'Herkes soracak: nereden aldın?',
@@ -241,7 +265,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'shake-it-to-the-max', ad: 'Shake It To The Max', kim: 'MOLIY, Silent Addy', bolge: 'global', kategori: 'hype',
-    bpm: 116, nakarat: 24, stil: 'viral',
+    bpm: 116, sure: 185, nakarat: 24, stil: 'viral',
     bg: ['ekolayzer', '#5B2A86', '#F26A1B'], ink: W, accent: '#FFC51B', font: 'bungee', particles: 'nota', textStyle: 'kutu',
     ac: 'patlama', son: 'sutun',
     hook: 'Ritim başladı, kupalar sahnede',
@@ -251,7 +275,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'die-with-a-smile', ad: 'Die With A Smile', kim: 'Lady Gaga, Bruno Mars', bolge: 'global', kategori: 'duygusal',
-    bpm: 79, nakarat: 50, stil: 'estetik',
+    bpm: 79, sure: 252, nakarat: 50, stil: 'estetik',
     bg: ['film', '#4A1022', '#7A1330'], ink: W, accent: '#F5A9B8', font: 'great-vibes', light: 'sicak', particles: 'sim',
     ac: 'ikili', son: 'ikili',
     hook: 'İki kupa, tek hikâye',
@@ -261,7 +285,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'espresso', ad: 'Espresso', kim: 'Sabrina Carpenter', bolge: 'global', kategori: 'akim',
-    bpm: 104, nakarat: 33, stil: 'viral',
+    bpm: 104, sure: 201, nakarat: 33, stil: 'viral',
     bg: ['dalga', '#D9A36A', '#7B4A2B'], ink: '#2E170D', accent: W, font: 'caveat-brush', light: 'sicak', particles: 'cekirdek',
     ac: 'tepeden', son: 'nabiz',
     hook: 'Uykuyu açan o meşhur kupa',
@@ -271,7 +295,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'birds-of-a-feather', ad: 'Birds of a Feather', kim: 'Billie Eilish', bolge: 'global', kategori: 'duygusal',
-    bpm: 105, nakarat: 46, stil: 'estetik',
+    bpm: 105, sure: 231, nakarat: 46, stil: 'estetik',
     bg: ['bokeh', '#2E5E8C', '#9ED0E6'], ink: W, accent: '#FFC51B', font: 'grandstander', light: 'sicak', particles: 'yildiz',
     ac: 'havada', son: 'ayna',
     hook: 'Hep yan yana olmak isteyenlere',
@@ -281,7 +305,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'timeless', ad: 'Timeless', kim: 'The Weeknd, Playboi Carti', bolge: 'global', kategori: 'hype',
-    bpm: 120, nakarat: 34, stil: 'viral',
+    bpm: 120, sure: 256, nakarat: 34, stil: 'viral',
     bg: ['izgara', '#1C1040', '#E83E8C'], ink: W, accent: '#9ED0E6', font: 'audiowide', light: 'gece',
     ac: 'siluet', son: 'sarmal',
     hook: 'Modası geçmeyen tek tasarım',
@@ -392,8 +416,9 @@ export function trendPlan(s: TrendSarki, stil: TrendStil = s.stil): Plan {
       vignette: s.light === 'gece',
     },
     power: energetic ? 0.95 : 0.45,
-    // Telifli şarkı dosyası barındırılmaz; yönetici Instagram/TikTok’tan ya da kendi kaydından ekler.
-    music: { id: null, start: null, volume: 1, sfx: energetic },
+    music: s.sure
+      ? { id: ilahiTrackId(s.id), start: s.nakarat, volume: 1, sfx: energetic }
+      : { id: null, start: null, volume: 1, sfx: energetic },
     sign: true,
     watermark: { on: true, place: 'alt' },
   };
@@ -404,6 +429,11 @@ export const TREND_TEMPLATES: VideoTemplate[] = TREND_SARKILAR.map((s) => ({
   id: trendPlanId(s.id, s.stil),
   label: s.ad,
   plan: trendPlan(s),
+}));
+
+/** Yönetici video stüdyosunda çalan trend şarkı sesleri (yalnız yönetici oturumuyla erişilir). */
+export const TREND_TRACKS: Track[] = TREND_SARKILAR.filter((s): s is TrendSarki & { sure: number } => typeof s.sure === 'number').map((s) => ({
+  id: ilahiTrackId(s.id), ad: s.ad, tur: 'ilahi', bpm: s.bpm, sure: s.sure, url: ilahiAudioUrl(s.id),
 }));
 
 const byPlan = new Map(
