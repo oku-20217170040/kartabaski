@@ -2,6 +2,18 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026: "Bir kupa, bir hikâye" dizisinin sabit kapağı
+
+**Neden:** Sahibi ilk bölümü paylaşmadan önce bütün bölümlerde kullanılacak, 1, 2, 3 diye sıralanan bir kapak istedi. Üç stil gösterildi; gece masasını seçti.
+
+**Ne:** Filmin gece masası; bölüm numarası kupanın üstünde, üstte dizi adı, altta sarı soru başlığı. Yalnız numara ve başlık değişir. Eski sarı çerçeveli kapağın yerini aldı.
+
+**Nasıl:** `tools/seri/film.py` içine `kapak` planı eklendi (`kupa(baski=…)`); `tools/seri/kapak.mjs` numarayı kupaya basar, Blender'da çizer, yazıyı koyar. `--yazi` yalnız yazıyı yeniler. Kural `kupa-dizisi` skill'inde.
+
+**Doğrulama:** 1. bölümün kapağı tam kalite çizildi (1080 × 1920); tam boyda ve profil boyunda (3:4, 130 piksel) bakıldı, yazılar okunuyor. 2 ve 3 numaralı deneme kareleri de düşük kalitede çizildi.
+
+**Açık:** Bölüm paylaşılmadı. İki haneli numara denenmedi. `publishReel` ayrı kapak görseli almıyor (yalnız videodan kare seçiyor).
+
 ## 27 Aralık 2026 · Paylaşım Paneli canlı öncesi denetim düzeltmeleri
 
 - **Neden:** bağımsız denetim canlıya almadan önce çift yayın ve takılma riskleri buldu.

@@ -147,7 +147,7 @@ def torna(ad, cizgi, m, adim=128, ebeveyn=None, at=(0, 0, 0)):
     return o
 
 
-def kupa(ebeveyn=None):
+def kupa(ebeveyn=None, baski='baski.png'):
     """Lüks Kupa: gövde ölçüsü ve kulp ürün modelinden, üstünde bölümün baskısı. Yazı -Y yönüne bakar."""
     p = bos('kupa', ebeveyn=ebeveyn)
     beyaz, renk = mat('govde', '#F4F0E6', 0.14, 0.7), mat('kulp', '#C22A22', 0.14, 0.7)
@@ -169,7 +169,7 @@ def kupa(ebeveyn=None):
     me.shade_smooth()
     bm = mat('baski', '#FFFFFF', 0.16, 0.7)
     tx = bm.node_tree.nodes.new('ShaderNodeTexImage')
-    tx.image = bpy.data.images.load(os.path.join(BOLUM, 'kupa', 'baski.png'))
+    tx.image = bpy.data.images.load(os.path.join(BOLUM, 'kupa', baski))
     bm.node_tree.links.new(tx.outputs['Color'], bsdf(bm).inputs['Base Color'])
     bm.node_tree.links.new(tx.outputs['Alpha'], bsdf(bm).inputs['Alpha'])
     bm.surface_render_method = 'BLENDED'
@@ -600,6 +600,20 @@ def plan_tutus():
 
 
 exec(compile(open(os.path.join(BOLUM, 'film.py'), encoding='utf-8').read(), 'bolum', 'exec'))
+
+
+def plan_kapak():
+    """Dizi kapağı: filmin gece masası, bölüm numarası kupanın üstünde (kapak.mjs çağırır)."""
+    gece_masasi()
+    kopya_lamba((0, 0.3, 3.7))
+    alan((-5, 4, 4), (0, 0, 0.6), (3, 4), 150, '#6F8BFF')
+    alan((0.6, -6, 3.0), (0, 0, 0.5), (2.6, 2.4), 430, '#FFEBD2')
+    kupa(baski='numara.png')
+    kam = Kamera(82, 5)
+    return lambda t: kam.kur((0, -7.2, 1.55), (-0.09, 0, 0.44), (0, -0.5, 0.5), el_titre=0)
+
+
+PLANLAR['kapak'] = plan_kapak
 
 if PLAN == 'el-glb':
     # Video stüdyosundaki el: kupayı yandan kavrar, kupanın ortası (0,0,0), birim gövde çapıdır.
