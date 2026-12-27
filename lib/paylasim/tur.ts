@@ -12,11 +12,14 @@ import type { Product } from '@/types';
 import type { SocialPlatform } from '../social-types';
 import { isPlain, whiteProbeUrl } from './kapak';
 import { planla } from './plan';
+import { videoMetni } from './havuz';
+import { createVideoSource, publishVideoToPlatform, type VideoSource } from '../social-video';
+import type { BroadcastVideo, SocialBroadcast } from '../social-broadcast-types';
 import { gonderilebilir, hataDurumu } from './hedef';
 import { saglikUyarisi } from './saglik';
 import { trDayKey } from '../tr-time';
 import { groupKey, productImages, stoklu, type Beyaz } from './sira';
-import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveOlcum, saveSaglik } from './depo';
+import { applyPlan, claimTarget, finishTarget, getAyar, getGorsel, getItem, listItems, markKarusel, markUsed, saveOlcum, saveSaglik, markHavuzYayin } from './depo';
 import { sablonYayinla, yayinla, type YayinSonucu } from './yayin';
 import { SOSYAL_SABLONLAR } from './sablon';
 import { isDue } from './zaman';
@@ -68,6 +71,16 @@ async function olcGorseller(products: PaylasimUrun[], white: Beyaz, ozet: Record
 
 interface Is { title: string; send: (platform: SocialPlatform) => Promise<YayinSonucu> }
 
+/** Hızlı Paylaşım'ın video gönderimi kullanılır; sonuç panelin biçimine çevrilir. */
+async function videoYayinla(platform: SocialPlatform, item: Paylasim, u: PaylasimUrun, video: BroadcastVideo, source: VideoSource): Promise<YayinSonucu> {
+  const metin = videoMetni(item.hook ?? '', u, item.caption);
+  const yayin = { id: item.key, instagramStory: false, captions: { title: u.title, mainCaption: metin.uzun, shortCaption: metin.kisa } } as SocialBroadcast;
+  const { target } = await publishVideoToPlatform(platform, yayin, video, source, Date.now());
+  if (target.status === 'posted') return { remoteId: target.remoteId ?? 'gönderi' };
+  if (target.status === 'skipped') return { atlandi: target.error ?? 'atlandı' };
+  throw new Error(target.error ?? 'Video gönderilemedi');
+}
+
 /** Paylaşımın adı ve gönderme işi; konusu (ürün ya da şablon) kalmadıysa null. */
 function gonderiIsi(item: Paylasim, products: PaylasimUrun[]): Is | null {
   if (item.kind === 'sablon') {
@@ -76,6 +89,12 @@ function gonderiIsi(item: Paylasim, products: PaylasimUrun[]): Is | null {
   }
   const u = products.find((x) => x.id === item.productId);
   if (!u) return null;
+  if (item.kind === 'video') {
+    const video = item.video;
+    if (!video) return null;
+    const source = createVideoSource(video);
+    return { title: u.title, send: (p) => videoYayinla(p, item, u, video, source) };
+  }
   const available = new Set(productImages(u));
   const imageIds = item.imageIds.filter((id) => available.has(id));
   return imageIds.length ? { title: u.title, send: (p) => yayinla(p, { ...item, imageIds }, u) } : null;
@@ -109,7 +128,8 @@ async function gonder(item: Paylasim, job: Is, ayar: Ayar, now: number, posted: 
 
 /** Paylaşılan görsel ve grup, sonraki seçimlerde en sona düşer. */
 async function siraya(item: Paylasim, at: number) {
-  if (item.kind !== 'sablon') await markUsed(item.imageIds, at);
+  if (item.kind === 'video') await markHavuzYayin(item.key.slice(2), at);
+  else if (item.kind !== 'sablon') await markUsed(item.imageIds, at);
   if (item.kind === 'karusel') await markKarusel(groupKey(item.productId, item.color), item.imageIds[0], at);
 }
 
@@ -141,7 +161,8 @@ export async function runPaylasimStep(now = Date.now()) {
     .slice(0, 2);
   for (const { item, job } of due) {
     await gonder(item, job, ayar, now, posted, errors);
-    await siraya(item, now);
+    // Hiçbir yere çıkamayan video havuzda kalır.
+    if (item.kind !== 'video' || posted.some((x) => x.startsWith(`${item.key}@`))) await siraya(item, now);
   }
   if (posted.length) await saveSaglik({ sonYayin: now });
   else {

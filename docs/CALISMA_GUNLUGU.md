@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 27 Aralık 2026 · Paylaşım Paneli video havuzu
+
+- **Neden:** sahibinin isteği: kancalı, kapaklı videolar otomatik üretilsin, seçtikçe sıraya girip bütün kanallardan paylaşılsın.
+- **Ne:** "Videolar" sekmesi: "Havuzu doldur" stoktaki ürünlerden 4 video üretir; "Sıraya ekle" ilk boş video saatine (19:30, Ayarlar'dan değişir) koyar. Kanallar: Instagram Reels, Facebook, Threads, Telegram, TikTok taslağı.
+- **Nasıl:** `lib/paylasim/havuz.ts`, `components/admin/paylasim/{Havuz.tsx,video-uret.ts}`, koleksiyon `paylasim_havuz`, yayın Hızlı Paylaşım'ın video göndericisiyle. Tasarım günlük şablon listesinden (Dini ve mevsim dışı hariç), müzik yalnız telifsiz parçalar.
+- **Doğrulama:** testler geçti; tarayıcıda iki video üretildi (1080×1920 MP4, 13 ve 16 sn) ve kareleri incelendi; sekme 375 px'de taşmıyor. Girişli panelde yükleme ve gerçek yayın denenmedi.
+
 ## 27 Aralık 2026: "Bir kupa, bir hikâye" dizisinin sabit kapağı
 
 **Neden:** Sahibi ilk bölümü paylaşmadan önce bütün bölümlerde kullanılacak, 1, 2, 3 diye sıralanan bir kapak istedi. Üç stil gösterildi; gece masasını seçti.

@@ -8,9 +8,10 @@ import { IconClose, IconPlus, IconRefresh } from '@/components/admin/icons';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { CANLI_UYARISI, KANAL, type PanelProps } from './ortak';
 
-const TURLER: { kind: PaylasimTur; alan: 'carouselTimes' | 'storyTimes' | 'templateTimes'; ad: string; not: string }[] = [
+const TURLER: { kind: PaylasimTur; alan: 'carouselTimes' | 'storyTimes' | 'templateTimes' | 'videoTimes'; ad: string; not: string }[] = [
   { kind: 'karusel', alan: 'carouselTimes', ad: 'Ürün karuseli', not: 'Stoktaki ürünler; bir gün tek renk, bir gün farklı renkler.' },
   { kind: 'hikaye', alan: 'storyTimes', ad: 'Hikâye', not: 'Düz beyaz olmayan fotoğraflar. TikTok’a taslak gider.' },
+  { kind: 'video', alan: 'videoTimes', ad: 'Video', not: 'Videolar sekmesinden sıraya eklediğiniz videolar.' },
   { kind: 'sablon', alan: 'templateTimes', ad: 'Hazır şablon görseli', not: 'Tasarım şablonlarından kare görsel.' },
 ];
 

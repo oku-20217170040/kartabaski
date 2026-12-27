@@ -4,7 +4,8 @@ import { useCallback, useState } from 'react';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { saveAyarAction } from '@/lib/actions-paylasim';
 import { trDayKey } from '@/lib/tr-time';
-import { IconCalendar, IconCheck, IconCog } from '@/components/admin/icons';
+import { IconCalendar, IconCheck, IconCog, IconVideo } from '@/components/admin/icons';
+import Havuz from './Havuz';
 import Takvim from './Takvim';
 import Duzenle from './Duzenle';
 import Ayarlar from './Ayarlar';
@@ -12,6 +13,7 @@ import { CANLI_UYARISI, TUR, gunAdi, saat, type PanelProps } from './ortak';
 
 const SEKMELER = [
   { id: 'takvim', ad: 'Takvim', Icon: IconCalendar },
+  { id: 'video', ad: 'Videolar', Icon: IconVideo },
   { id: 'gecmis', ad: 'Geçmiş', Icon: IconCheck },
   { id: 'ayarlar', ad: 'Ayarlar', Icon: IconCog },
 ] as const;
@@ -23,6 +25,7 @@ export default function Ekran(props: PanelProps) {
   const [secili, setSecili] = useState<string | null>(null);
   const kapat = useCallback(() => setSecili(null), []);
   const { confirm, dialog } = useConfirm();
+  const [havuzAcildi, setHavuzAcildi] = useState(false);
   const bugun = trDayKey(data.now);
   const takvim = data.items.filter((i) => trDayKey(i.at) >= bugun);
   const gecmis = data.items.filter((i) => trDayKey(i.at) < bugun && (i.status !== 'bekliyor' || Object.keys(i.targets).length)).reverse();
@@ -56,12 +59,13 @@ export default function Ekran(props: PanelProps) {
 
       <nav className="pl-sekmeler">
         {SEKMELER.map(({ id, ad, Icon }) => (
-          <button key={id} type="button" aria-current={sekme === id} onClick={() => setSekme(id)}><Icon size={18} /> {ad}</button>
+          <button key={id} type="button" aria-current={sekme === id} onClick={() => { setSekme(id); if (id === 'video') setHavuzAcildi(true); }}><Icon size={18} /> {ad}</button>
         ))}
       </nav>
 
       {sekme === 'takvim' && <Takvim data={data} items={takvim} onSec={setSecili} bos="Sırada paylaşım yok. Stokta fotoğraflı ürün olduğundan ve türlerin Ayarlar’da açık olduğundan emin olun." />}
       {sekme === 'gecmis' && <Takvim data={data} items={gecmis} onSec={setSecili} bos="Henüz yayın yok." />}
+      {havuzAcildi && <div hidden={sekme !== 'video'}><Havuz {...props} /></div>}
       {sekme === 'ayarlar' && <Ayarlar {...props} />}
 
       {item && <Duzenle key={item.key} {...props} item={item} onKapat={kapat} />}

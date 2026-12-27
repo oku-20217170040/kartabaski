@@ -55,10 +55,10 @@ export function planla({ products, items, ayar, imageUsedAt, white, now, templat
     if ((gone(it) || legacy(it)) && !started(it)) out.remove.push(it.key);
     else if (isMissed(it.at, now)) {
       if (started(it)) out.close.push({ key: it.key, status: Object.values(it.targets).some((t) => t?.status === 'tamam') ? 'kismi' : 'hata' });
-      // Günü geçen karusel taşınmaz: yenisi güncel stoktan seçilir.
-      else if (it.kind === 'karusel') out.remove.push(it.key);
+      // Günü geçen karusel taşınmaz: yenisi güncel stoktan seçilir. Video havuza döner.
+      else if (it.kind === 'karusel' || it.kind === 'video') out.remove.push(it.key);
       else out.cancel.push(it.key);
-    } else if (it.kind !== 'sablon' && !started(it)) {
+    } else if (it.kind !== 'sablon' && it.kind !== 'video' && !started(it)) {
       const available = new Set(productImages(byId.get(it.productId)!));
       const imageIds = it.imageIds.filter((id) => available.has(id));
       if (!imageIds.length) out.remove.push(it.key);
