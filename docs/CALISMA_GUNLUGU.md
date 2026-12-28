@@ -2,6 +2,12 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 28 Aralık 2026 · Okuma sayacı canlıya alındı
+
+- **Ne:** PR #211 birleşti, `Yayınla` başarılı (20.16-20.23 TSİ).
+- **Doğrulama:** konteyner sağlıklı; ana sayfa, sepet, şablonlar, kategoriler, meta akışı 200; günlükte kota hatası yok. Birleştirmeden sonra Vercel dağıtımı açılmadı (GitHub dağıtım kaydı yok). İlk sayaç dökümü (açılıştan sonraki 10 dk, 395 okuma): ürün 115, blog 115, stok 58, paylaşım 56, sipariş talebi 8, diğerleri küçük.
+- **Açık:** bu döküm yeni açılmış, önbelleği boş sunucununki; günlük hıza çevrilmez. Bir günlük `[okuma]` satırları toplanınca en büyük tüketici ele alınacak (10 dakikada ürün koleksiyonu beş kez okunmuş görünüyor).
+
 ## 28 Aralık 2026 · Silinen dosya temizliğinin sunucu kurulumu doğrulandı
 
 - **Neden:** PR #207'nin sunucuda geçerli olması için `tools/yayin/anahtar-kur.sh` çalışmalıydı.
