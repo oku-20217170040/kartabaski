@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 28 Aralık 2026 — Havuz istekleri ve geri dönüş canlıya alındı
+
+**Neden:** PR #208 birleşti ama ilk yayın, Firestore günlük kotası dolu olduğu için derlemede (`/` ön hazırlığında `RESOURCE_EXHAUSTED`) durmuştu; eski sürüm çalışmaya devam etti.
+
+**Ne / nasıl:** Kota sıfırlandıktan sonra `Yayınla` yeniden çalıştırıldı (19:30 TSİ).
+
+**Doğrulama:** yayın başarılı, konteyner sağlıklı; ana sayfa, şablonlar, kategoriler, sepet 200; yeni konteyner günlüğünde kota hatası yok; canlıda şablon sayfasından geri dönüş aynı kaydırma konumuna (900) geldi. Bugünkü 09:00, 11:00, 14:00 ve 16:00 paylaşımları bütün hedeflerde gönderilmiş.
+
+**Açık:** girişli panelde havuza yükleme, stüdyodan ekleme ve videoyu düzenleme denenmedi. Kota dolmasının nedeni ayrı oturumda araştırılıyor; kota doluyken yayın derlemesi de başarısız olur.
+
 ## 27 Aralık 2026 — Havuz istekleri, müzik seçimi, stüdyodan havuza ekleme, geri dönüşte aynı yer
 
 **Neden:** Havuz yalnız hazır kurallarla dolabiliyordu; stüdyoda yapılan video havuza konamıyor, geri dönünce sayfa başa atıyordu.
