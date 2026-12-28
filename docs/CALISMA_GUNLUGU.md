@@ -9,8 +9,18 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Bulgu (kanıtlanamayan):** kotanın ne kadarını neyin tükettiği ölçülemedi: veritabanının okuma ölçümüne sunucu anahtarının yetkisi yok. Yerel geliştirme sunucuları ve panel kullanımı da aynı veritabanını okuyor. Ziyaretçi sayfaları önbelleği kullanıyor; `force-dynamic` önbelleği kapatmıyor (Next 14.2.35 kodundan bakıldı). Gece yedeği de bütün veritabanını okur (27 Aralık'ta 765 belge) ve ayrı süreç olduğu için sayaçta görünmez.
 - **Ne / nasıl:** `lib/okuma-sayaci.ts` sunucudaki okumaları koleksiyon bazında sayıp günlüğe `[okuma]` satırı yazar (500 okumada ya da 10 dakikada bir; `lib/firebase-admin.ts`). `vercel.json` Vercel'in git dağıtımlarını kapatır. `lib/paylasim/tur.ts` sıra değişmediyse yeniden okumaz. `app/meta-feed.xml` önbellekli listeyi kullanır.
 - **Beklenen düşüş (tahmin, ölçülmedi):** yoğun yayın gününde Vercel derlemelerinden 6-12 bin (derleme başına 300-600 varsayımıyla), turdan günde yaklaşık 2 bin. Toplam 50 binlik kotanın tamamını açıklamıyor.
-- **Doğrulama:** Jest (1748) geçti, değişen dosyalarda tip denetimi ve ESLint temiz. Sayaç gerçek kütüphaneyle ağa çıkmadan denendi. Canlı veritabanıyla derleme yapılmadı.
+- **Doğrulama:** Jest (1749) geçti, değişen dosyalarda tip denetimi ve ESLint temiz. Sayaç gerçek kütüphaneyle ağa çıkmadan denendi. Canlı veritabanıyla derleme yapılmadı.
 - **Açık:** canlıya alınmadı. Yeniden yayında sayacın son 10 dakikalık dökümü yazılmadan kaybolabilir. Vercel kapatması ana dala girince geçerli olur; eski daldan açılan push yine derlenir (tam kapatmak için Vercel'de depo bağlantısı kesilebilir). Yayından sonra `sudo docker logs kartabaski 2>&1 | grep "\[okuma\]"` ile gerçek döküm okunup kalan tüketici bulunmalı.
+
+## 28 Aralık 2026 — Havuz istekleri ve geri dönüş canlıya alındı
+
+**Neden:** PR #208 birleşti ama ilk yayın, Firestore günlük kotası dolu olduğu için derlemede (`/` ön hazırlığında `RESOURCE_EXHAUSTED`) durmuştu; eski sürüm çalışmaya devam etti.
+
+**Ne / nasıl:** Kota sıfırlandıktan sonra `Yayınla` yeniden çalıştırıldı (19:30 TSİ).
+
+**Doğrulama:** yayın başarılı, konteyner sağlıklı; ana sayfa, şablonlar, kategoriler, sepet 200; yeni konteyner günlüğünde kota hatası yok; canlıda şablon sayfasından geri dönüş aynı kaydırma konumuna (900) geldi. Bugünkü 09:00, 11:00, 14:00 ve 16:00 paylaşımları bütün hedeflerde gönderilmiş.
+
+**Açık:** girişli panelde havuza yükleme, stüdyodan ekleme ve videoyu düzenleme denenmedi. Kota dolmasının nedeni ayrı oturumda araştırılıyor; kota doluyken yayın derlemesi de başarısız olur.
 
 ## 27 Aralık 2026 — Havuz istekleri, müzik seçimi, stüdyodan havuza ekleme, geri dönüşte aynı yer
 
