@@ -23,6 +23,8 @@ npm run test:coverage # Jest with coverage report
 - Canlıya alma (Oracle Docker): `docs/YAYIN.md` ve `docs/DEVAM_NOTLARI.md` bölüm 5
 - Veritabanı yedeği ve geri yükleme: `docs/YAYIN.md` (`tools/sunucu/yedek.js`, `geri-yukle.js`)
 
+- Firestore okuma kotası: hangi koleksiyonun okuduğu sunucu günlüğündeki `[okuma]` satırlarında (`lib/okuma-sayaci.ts`)
+
 ## Kurallar
 
 - **Her işi not alın.** İş bitince (kod, sunucu, dış hizmet ya da araştırma; yarım kalsa da) `docs/CALISMA_GUNLUGU.md` dosyasının en üstüne neden / ne / nasıl / doğrulama / açık kalanlar kaydı ekleyin. Kayıt aynı iş dalında commit edilir. Depo herkese açık: anahtar, giriş bilgisi, müşteri ya da kişi bilgisi yazılmaz.
@@ -232,7 +234,7 @@ Cloudinary cloud name is read from env variable, with fallback to `dwulzfmlu`.
 | Platform | Purpose |
 |---|---|
 | **Oracle Cloud (Docker)** | Production hosting since Nov 2026 (`kartabaski.com`), see `docs/YAYIN.md` |
-| **Vercel** | Former hosting (Hobby plan paused 11 Nov 2026) |
+| **Vercel** | Former hosting (Hobby plan paused 11 Nov 2026); git deployments are off (`vercel.json`): each build read the live database |
 | **Railway** | Unused alternative (`railway.toml`) |
 | **Firebase** | Auth + Firestore database (project: `kartabaski-fcf0e`) |
 | **Cloudinary** | Image hosting & optimization (cloud: `dwulzfmlu`) |

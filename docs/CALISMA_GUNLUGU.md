@@ -2,6 +2,16 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 28 Aralık 2026 · Firestore günlük okuma kotası: sayaç ve gereksiz okumalar
+
+- **Neden:** 27 Aralık akşamı günlük okuma kotası yine doldu (`RESOURCE_EXHAUSTED`); ilk hata 22.30'da (TSİ). Site son kopyadan açık kaldı, zamanlanmış tur adımları hata verdi.
+- **Bulgu (kanıtlı):** Vercel artık siteyi sunmadığı halde her push'ta önizleme ve ana dal derlemesi yapıyordu; projede canlı veritabanı anahtarı tanımlı. 27 Aralık 11.00'den sonra depoda 20 dağıtım kaydı var, ayrıca sunucu yayınları aynı veritabanını okuyor. Paylaşım turu her seferinde sırayı iki kez okuyordu (yedekteki sayılarla bir okuma yaklaşık 75 belge). Meta ürün akışı her istekte ürünleri baştan okuyordu.
+- **Bulgu (kanıtlanamayan):** kotanın ne kadarını neyin tükettiği ölçülemedi: veritabanının okuma ölçümüne sunucu anahtarının yetkisi yok. Yerel geliştirme sunucuları ve panel kullanımı da aynı veritabanını okuyor. Ziyaretçi sayfaları önbelleği kullanıyor; `force-dynamic` önbelleği kapatmıyor (Next 14.2.35 kodundan bakıldı). Gece yedeği de bütün veritabanını okur (27 Aralık'ta 765 belge) ve ayrı süreç olduğu için sayaçta görünmez.
+- **Ne / nasıl:** `lib/okuma-sayaci.ts` sunucudaki okumaları koleksiyon bazında sayıp günlüğe `[okuma]` satırı yazar (500 okumada ya da 10 dakikada bir; `lib/firebase-admin.ts`). `vercel.json` Vercel'in git dağıtımlarını kapatır. `lib/paylasim/tur.ts` sıra değişmediyse yeniden okumaz. `app/meta-feed.xml` önbellekli listeyi kullanır.
+- **Beklenen düşüş (tahmin, ölçülmedi):** yoğun yayın gününde Vercel derlemelerinden 6-12 bin (derleme başına 300-600 varsayımıyla), turdan günde yaklaşık 2 bin. Toplam 50 binlik kotanın tamamını açıklamıyor.
+- **Doğrulama:** Jest (1748) geçti, değişen dosyalarda tip denetimi ve ESLint temiz. Sayaç gerçek kütüphaneyle ağa çıkmadan denendi. Canlı veritabanıyla derleme yapılmadı.
+- **Açık:** canlıya alınmadı. Yeniden yayında sayacın son 10 dakikalık dökümü yazılmadan kaybolabilir. Vercel kapatması ana dala girince geçerli olur; eski daldan açılan push yine derlenir (tam kapatmak için Vercel'de depo bağlantısı kesilebilir). Yayından sonra `sudo docker logs kartabaski 2>&1 | grep "\[okuma\]"` ile gerçek döküm okunup kalan tüketici bulunmalı.
+
 ## 27 Aralık 2026 — Havuz istekleri, müzik seçimi, stüdyodan havuza ekleme, geri dönüşte aynı yer
 
 **Neden:** Havuz yalnız hazır kurallarla dolabiliyordu; stüdyoda yapılan video havuza konamıyor, geri dönünce sayfa başa atıyordu.
