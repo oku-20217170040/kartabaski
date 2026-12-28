@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 28 Aralık 2026 · Silinen dosya temizliğinin sunucu kurulumu doğrulandı
+
+- **Neden:** PR #207'nin sunucuda geçerli olması için `tools/yayin/anahtar-kur.sh` çalışmalıydı.
+- **Ne:** kurulum komutu güncel `main` üzerinden çalıştırıldı (yayın anahtarı yenilendi). Yeni betik sunucuda bundan önce de kuruluymuş: 27 Aralık 20.35 UTC yayın günlüğünde silme satırı var.
+- **Doğrulama (salt okunur):** sunucudaki betik depodakiyle aynı; geçmişte silinen 287 dosyadan sunucuda kalan yok; `.env`, `docker-compose.yml` ve `data/ilahi-ses` yerinde. Kurulum sırasında süren yayın başarıyla bitti, site 200.
+- **Açık:** 27 Aralık 20.35 UTC yayını başarısız olmuştu; günlüğünde derleme sırasında Firestore kota hatası (`RESOURCE_EXHAUSTED`) var.
+
 ## 27 Aralık 2026 — Havuz istekleri, müzik seçimi, stüdyodan havuza ekleme, geri dönüşte aynı yer
 
 **Neden:** Havuz yalnız hazır kurallarla dolabiliyordu; stüdyoda yapılan video havuza konamıyor, geri dönünce sayfa başa atıyordu.
