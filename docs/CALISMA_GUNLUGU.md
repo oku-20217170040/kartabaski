@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 28 Aralık 2026 · Silinen dosya temizliğinin sunucu kurulumu doğrulandı
+
+- **Neden:** PR #207'nin sunucuda geçerli olması için `tools/yayin/anahtar-kur.sh` çalışmalıydı.
+- **Ne:** kurulum komutu güncel `main` üzerinden çalıştırıldı (yayın anahtarı yenilendi). Yeni betik sunucuda bundan önce de kuruluymuş: 27 Aralık 20.35 UTC yayın günlüğünde silme satırı var.
+- **Doğrulama (salt okunur):** sunucudaki betik depodakiyle aynı; geçmişte silinen 287 dosyadan sunucuda kalan yok; `.env`, `docker-compose.yml` ve `data/ilahi-ses` yerinde. Kurulum sırasında süren yayın başarıyla bitti, site 200.
+- **Açık:** 27 Aralık 20.35 UTC yayını başarısız olmuştu; günlüğünde derleme sırasında Firestore kota hatası (`RESOURCE_EXHAUSTED`) var.
+
 ## 28 Aralık 2026 · Firestore günlük okuma kotası: sayaç ve gereksiz okumalar
 
 - **Neden:** 27 Aralık akşamı günlük okuma kotası yine doldu (`RESOURCE_EXHAUSTED`); ilk hata 22.30'da (TSİ). Site son kopyadan açık kaldı, zamanlanmış tur adımları hata verdi.
@@ -11,6 +18,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Beklenen düşüş (tahmin, ölçülmedi):** yoğun yayın gününde Vercel derlemelerinden 6-12 bin (derleme başına 300-600 varsayımıyla), turdan günde yaklaşık 2 bin. Toplam 50 binlik kotanın tamamını açıklamıyor.
 - **Doğrulama:** Jest (1749) geçti, değişen dosyalarda tip denetimi ve ESLint temiz. Sayaç gerçek kütüphaneyle ağa çıkmadan denendi. Canlı veritabanıyla derleme yapılmadı.
 - **Açık:** canlıya alınmadı. Yeniden yayında sayacın son 10 dakikalık dökümü yazılmadan kaybolabilir. Vercel kapatması ana dala girince geçerli olur; eski daldan açılan push yine derlenir (tam kapatmak için Vercel'de depo bağlantısı kesilebilir). Yayından sonra `sudo docker logs kartabaski 2>&1 | grep "\[okuma\]"` ile gerçek döküm okunup kalan tüketici bulunmalı.
+
 
 ## 28 Aralık 2026 — Havuz istekleri ve geri dönüş canlıya alındı
 
