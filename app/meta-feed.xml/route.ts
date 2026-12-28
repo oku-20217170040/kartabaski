@@ -1,4 +1,4 @@
-import { getProductsServer } from '@/lib/products-server';
+import { getCachedProducts } from '@/lib/products-cache';
 import { buildMetaFeedXml } from '@/lib/meta-feed';
 import { SITE_URL } from '@/lib/site';
 
@@ -7,7 +7,8 @@ import { SITE_URL } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const products = await getProductsServer();
+  // Önbellekli liste: her istek ürün koleksiyonunu baştan okumasın (Firestore günlük kotası).
+  const products = await getCachedProducts().catch(() => []);
   // Ürün verisi okunamazsa boş feed yayınlanmaz: Meta boş feed görürse kataloğu boşaltabilir.
   if (products.length === 0) {
     return new Response('Feed şu an kullanılamıyor', { status: 503, headers: { 'Retry-After': '300' } });

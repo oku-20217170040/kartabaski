@@ -141,12 +141,15 @@ export async function runPaylasimStep(now = Date.now()) {
 
   const [products, gorsel] = await Promise.all([urunleriOku(), getGorsel()]);
   const { white, ozet } = await olcGorseller(products, gorsel.white, gorsel.ozet);
+  const before = await listItems(now);
   const plan = planla({
-    products, items: await listItems(now), ayar, imageUsedAt: gorsel.usedAt, karuselUsedAt: gorsel.karuselAt, coverUsedAt: gorsel.coverAt,
+    products, items: before, ayar, imageUsedAt: gorsel.usedAt, karuselUsedAt: gorsel.karuselAt, coverUsedAt: gorsel.coverAt,
     ozet, white, now, templates: SOSYAL_SABLONLAR,
   });
   await applyPlan(plan);
-  const items = await listItems(now);
+  // Sıra değişmediyse yeniden okunmaz: tur 30 dakikada bir çalışır (Firestore günlük kotası).
+  const changed = Object.values(plan).some((list) => list.length > 0);
+  const items = changed ? await listItems(now) : before;
 
   if (ayar.mode !== 'canli') return { skipped: 'önizleme modu', posted, errors, planned: plan.create.length };
 
