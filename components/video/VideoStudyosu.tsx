@@ -311,7 +311,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
       tarif: async () => {
         // Cihazdan eklenen ses sunucuda yoktur: tarif onu taşımaz.
         const temiz: Plan = isLocalTrack(plan.music.id) ? { ...plan, music: { ...plan.music, id: null, start: null } } : plan;
-        if (havuz?.sablonId) return { tur: 'sablon', sablonId: havuz.sablonId, isim: havuz.isim ?? '', plan: temiz };
+        if (havuz?.sablonId) return { tur: 'sablon', sablonId: havuz.sablonId, isim: havuz.isim ?? '', tek: havuz.tek, plan: temiz };
         return onTaslak ? { tur: 'kurgu', projeId: await onTaslak(made()) } : null;
       },
     };

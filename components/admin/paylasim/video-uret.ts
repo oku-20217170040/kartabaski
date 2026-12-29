@@ -39,7 +39,7 @@ function baskinRenk(sheet: HTMLCanvasElement | null): string | null {
 }
 
 /** Şablonu ürünün kupasına giydirir; yazı tipleri ve süsler hazır olana dek bekler. */
-export async function sablonKupasi(is: Pick<UretimIsi, 'title' | 'color' | 'colors' | 'sablonId'>, isim = ''): Promise<{ source: MugSource; texts: string[] }> {
+export async function sablonKupasi(is: Pick<UretimIsi, 'title' | 'color' | 'colors' | 'sablonId'>, isim = '', tek = false): Promise<{ source: MugSource; texts: string[] }> {
   const sablon = BASKI_SABLONLARI.find((t) => t.id === is.sablonId);
   const model = mugModelFor(is.title);
   if (!sablon || !model) throw new Error('Şablon ya da kupa modeli bulunamadı.');
@@ -52,9 +52,10 @@ export async function sablonKupasi(is: Pick<UretimIsi, 'title' | 'color' | 'colo
     await bekle(100);
   }
   const texts = layers.flatMap((l) => (l.kind === 'text' ? [l.text] : []));
+  const yuz = { text: '', font: 'duz' as const, photo: null, layers, assets: store.assets([]) };
   return {
     texts,
-    source: { model, color: is.color || undefined, colors: is.colors, front: { text: '', font: 'duz', photo: null, layers, assets: store.assets([]) }, back: null },
+    source: { model, color: is.color || undefined, colors: is.colors, front: yuz, back: tek ? null : yuz },
   };
 }
 
@@ -76,7 +77,7 @@ async function sesiAc(ses: UretimSesi, signal: AbortSignal): Promise<{ sound: So
 /** Yalnız çizim: dosya, kapak anı ve videoyu yeniden açmaya yarayan tarif. */
 export async function videoCiz(is: UretimIsi, istek: Istek, ses: UretimSesi, signal: AbortSignal, adim: Adim) {
   adim('Hazırlanıyor', 0);
-  const { source, texts } = await sablonKupasi(is, istek.isim);
+  const { source, texts } = await sablonKupasi(is, istek.isim, istek.tek);
   const { sound, parca } = await sesiAc(ses, signal);
   const engine = createEngine();
   try {
@@ -109,7 +110,7 @@ export async function videoCiz(is: UretimIsi, istek: Istek, ses: UretimSesi, sig
     const ilk = cut.slots[0];
     const muzik: HavuzMuzik | null = parca ? { ...parca, telifli: telifliMi(parca.id) } : null;
     // Cihazdaki dosya sunucuda yoktur: tarif onu taşımaz.
-    const tarif: Tarif = { tur: 'sablon', sablonId: is.sablonId, isim, plan: parca?.id === 'cihaz' ? { ...plan, music: { ...plan.music, id: null } } : plan };
+    const tarif: Tarif = { tur: 'sablon', sablonId: is.sablonId, isim, plan: parca?.id === 'cihaz' ? { ...plan, music: { ...plan.music, id: null } } : plan, ...(istek.tek ? { tek: true } : {}) };
     return {
       kayit, muzik, tarif,
       coverAt: ilk.from + (ilk.to - ilk.from) * 0.7,

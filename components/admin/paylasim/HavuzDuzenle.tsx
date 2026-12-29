@@ -31,7 +31,7 @@ export default function HavuzDuzenle({ data, video, kapat, kaydedildi }: { data:
       }
       const urun = data.urunler.find((u) => u.id === video.productId);
       if (!urun) throw new Error('Videodaki ürün artık yok.');
-      const { source } = await sablonKupasi({ title: urun.title, color: video.color || (urun.colors[0] ?? ''), colors: urun.colors, sablonId: tarif.sablonId }, tarif.isim);
+      const { source } = await sablonKupasi({ title: urun.title, color: video.color || (urun.colors[0] ?? ''), colors: urun.colors, sablonId: tarif.sablonId }, tarif.isim, tarif.tek);
       return { tur: 'studyo', source, title: urun.title } as const;
     };
     ac().then((a) => { if (!iptal) setAcik(a); }, (e) => { if (!iptal) { toast.error(e instanceof Error ? e.message : 'Video açılamadı.'); kapat(); } });
@@ -49,7 +49,7 @@ export default function HavuzDuzenle({ data, video, kapat, kaydedildi }: { data:
   return (
     <VideoStudyosu
       mod="yonetici" title={acik.title} source={acik.source} initial={tarif.plan} onClose={kapat}
-      havuz={{ urun: video.productId, color: video.color, sablonId: tarif.sablonId, isim: tarif.isim, degistir: video.id, onDone: kaydedildi }}
+      havuz={{ urun: video.productId, color: video.color, sablonId: tarif.sablonId, isim: tarif.isim, tek: tarif.tek, degistir: video.id, onDone: kaydedildi }}
     />
   );
 }

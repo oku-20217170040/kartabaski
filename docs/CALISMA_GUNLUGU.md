@@ -2,6 +2,13 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 30 Aralık 2026 · Şablon görselleri 3B modelden, havuz videosu iki yüze baskı, panelde üst üste binme
+
+- **Neden:** günlük şablon paylaşımındaki kupalar PNG fotoğraftı; havuz videosu tasarımı yalnız ön yüze basıyordu; Paylaşım Paneli'nde video kartları ve ürün seçimi üst üste biniyordu.
+- **Ne / nasıl:** `tools/vitrin-uret/sayfa.tsx` sosyal görselleri `createStudio` ile üç boyutlu Lüks Kupa'da çiziyor; `public/sosyal` 87 görsel aynı listeyle yeniden üretildi. İstekte "Baskı: İki yüze (varsayılan) / Yalnız ön yüze"; seçim tarifte `tek` olarak saklanıyor. `paylasim.css`: kart sütunu daralabiliyor, telefonda iki sütun, ürün ızgarasında satırlar ezilmiyor.
+- **Doğrulama:** Jest 1749 geçti, test dışı tip denetimi temiz. Yerelde sahte veriyle geçici sayfada 360px ve masaüstü yerleşimi, gerçek motorla iki ve tek yüz kareleri, 87 görselin toplu görünümü bakıldı. Girişli panelde denenmedi; canlı veritabanı okunmadı.
+- **Açık:** canlıya alınmadı. Hikâye görselindeki "Örnek baskı" köşesi Cloudinary `karta-baski/ornek-baski/` kopyalarını kullanır: eski PNG görünüm, yeniden yüklenmedi. Havuzdaki eski videolar tek yüz; "Düzenle" ile açılıp güncellenirse iki yüz olur.
+
 ## 28 Aralık 2026 · Okuma sayacı canlıya alındı
 
 - **Ne:** PR #211 birleşti, `Yayınla` başarılı (20.16-20.23 TSİ).

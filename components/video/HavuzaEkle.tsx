@@ -17,6 +17,7 @@ export interface HavuzBilgi {
   color?: string;
   sablonId?: string;
   isim?: string;
+  tek?: boolean;
   dini?: boolean;
   hook?: string;
   muzik?: { id: string; ad: string } | null;

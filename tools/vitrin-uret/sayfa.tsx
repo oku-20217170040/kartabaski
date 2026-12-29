@@ -6,13 +6,13 @@
  *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
  *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
  *   Vitrin görselleri kupasızdır (yalnız tasarım).
- *   4. Sosyal medya görselleri (kupa üzerinde) için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
+ *   4. Sosyal medya görselleri (tasarım üç boyutlu kupa modelinde) için `await window.__sosyal()`: `public/sosyal/` ve
+ *      `lib/sosyal-sablon.json`. Listeyi değiştirmeden yalnız görselleri yenilemek için kimlikleri verin:
+ *      `await window.__sosyal(liste.map((x) => x.id))`.
  */
-import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import MugPreview from '@/components/MugPreview';
-import type { Assets } from '@/lib/tasarim/ciz';
-import type { Layer } from '@/lib/tasarim/model';
+import { useEffect } from 'react';
+import { createStudio, type Studio } from '@/components/mug3d/raf-render';
+import { mugModelFor } from '@/lib/mug3d';
 import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
 import { TEMPLATES, TEMPLATE_GROUPS, Template, photoSlots, previewLayers, templatesIn } from '@/lib/tasarim/sablonlar';
 import { AssetStore } from '@/lib/tasarim/varliklar';
@@ -27,6 +27,9 @@ const ALL_OF = ['Kış', 'Teşekkür'];
 const FLAT = { w: 560, h: 440 };
 /** Sosyal medya görseli kare ve büyüktür. */
 const SOCIAL = 1080;
+/** Sosyal medya görselindeki kupa (üç boyutlu model) ve dönüşü: kulp solda, ön yüz tam karşıda. */
+const SOCIAL_MUG = 'Lüks Kupa';
+const SOCIAL_TURN = 0;
 /** Paylaşım sırasına girecek karışık başlıklar (kış ve teşekkür ayrıca bütünüyle girer). */
 const SOCIAL_GROUPS = ['Trend ve meme', 'Telefon ekranı', 'Oyun dünyası', 'Fiş ve etiket', 'Retro ve poster', 'Grafik ve gösterge', 'Doğum günü', 'Sevgili ve çift', 'Öğretmen', 'Anneler', 'Babalar', 'Kahve ve çay'];
 const SOCIAL_PER_GROUP = 4;
@@ -45,10 +48,8 @@ function pick(group: string): Template[] {
 }
 
 export default function Page() {
-  const [job, setJob] = useState<{ mug: number; layers: Layer[]; assets: Assets } | null>(null);
-  const stage = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
+    let studio: Studio | null = null;
     let store: AssetStore | null = null;
     /** Yazı tipleri ve süsler inene kadar bekler. */
     const prepare = async (t: Template) => {
@@ -87,48 +88,57 @@ export default function Page() {
       return canvas.toDataURL('image/webp', 0.86);
     };
 
-    /** Sosyal medya görseli: tasarım kupa fotoğrafının üstünde, kare. */
-    const shoot = async (t: Template, mug: number) => {
+    /** Sosyal medya görseli: tasarım üç boyutlu kupa modelinin üstünde, kare. */
+    const shoot = async (t: Template, color: string) => {
       const { layers, assets } = await prepare(t);
-      flushSync(() => setJob({ mug, layers, assets }));
-      // Kupa fotoğrafı yüklenip baskı çizilene kadar beklenir. (`img.decode` arka planda asılı kalabiliyor.)
-      let photo: HTMLImageElement | null = null;
-      for (let n = 0; n < 400; n += 1) {
-        await sleep(15);
-        photo = stage.current!.querySelector('img');
-        if (photo?.complete && photo.naturalWidth && photo.src.includes(VITRIN_MUGS[mug].file)) break;
+      const model = mugModelFor(SOCIAL_MUG)!;
+      studio ??= createStudio();
+      const mug = await studio.mug(model.id);
+      await mug.set(color, { text: '', font: 'duz', photo: null, layers, assets });
+      // Geniş tuvale çizilir (kulp kırpılmasın), sonra kupanın sınırlarına göre kareye ortalanır.
+      const big = document.createElement('canvas');
+      big.width = SOCIAL * 2;
+      big.height = SOCIAL;
+      studio.paint(`${model.id}:thumb`, big, { turn: SOCIAL_TURN });
+      const pixels = big.getContext('2d')!.getImageData(0, 0, big.width, big.height).data;
+      let left = big.width; let right = 0; let top = big.height; let bottom = 0;
+      for (let y = 0; y < big.height; y += 1) {
+        for (let x = 0; x < big.width; x += 1) {
+          // Silik gölge sınırı büyütmesin.
+          if (pixels[(y * big.width + x) * 4 + 3] < 40) continue;
+          left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
       }
-      const print = stage.current!.querySelector('canvas')!;
+      // Gölgenin silik kenarı da içeri girsin: sınırda kesilirse düz bir çizgi görünür.
+      const pay = Math.round((right - left) * 0.08);
+      left = Math.max(0, left - pay); top = Math.max(0, top - pay);
+      right = Math.min(big.width - 1, right + pay); bottom = Math.min(big.height - 1, bottom + pay);
+      const boy = { w: right - left + 1, h: bottom - top + 1 };
+      const k = (SOCIAL * 0.94) / Math.max(boy.w, boy.h);
       const canvas = document.createElement('canvas');
       canvas.width = SOCIAL;
       canvas.height = SOCIAL;
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const w = canvas.width * 0.9;
-      const h = (w * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width;
-      const x = (canvas.width - w) / 2;
-      const y = (canvas.height - h) / 2;
+      ctx.fillRect(0, 0, SOCIAL, SOCIAL);
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(photo!, x, y, w, h);
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.drawImage(print, x, y, w, h);
-      return canvas.toDataURL('image/jpeg', 0.86);
+      ctx.drawImage(big, left, top, boy.w, boy.h, (SOCIAL - boy.w * k) / 2, (SOCIAL - boy.h * k) / 2, boy.w * k, boy.h * k);
+      return canvas.toDataURL('image/jpeg', 0.88);
     };
 
     Object.assign(window, {
-      __sosyal: async () => {
+      __sosyal: async (only?: string[]) => {
         const yeni = ALL_OF.flatMap((g) => templatesIn(g).filter((t) => !photoSlots(t)));
         const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
         const list = [];
-        const all = [...yeni, ...diger];
+        const all = only ? only.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t): t is Template => Boolean(t)) : [...yeni, ...diger];
         for (let n = 0; n < all.length; n += 1) {
           const t = all[n];
-          const data = await shoot(t, n % VITRIN_MUGS.length);
+          const data = await shoot(t, VITRIN_MUGS[n % VITRIN_MUGS.length].color);
           await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ social: `${t.id}.jpg`, data }) });
           list.push({ id: t.id, ad: t.ad, grup: t.grup, slug: slug(t.grup) });
         }
-        await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
+        if (!only) await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
         return list.length;
       },
       __uret: async (from = 0, to = TEMPLATE_GROUPS.length) => {
@@ -153,11 +163,5 @@ export default function Page() {
     });
   }, []);
 
-  return (
-    <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'grid', placeItems: 'center' }}>
-      <div ref={stage} style={{ width: 504 }}>
-        {job && <MugPreview mug={VITRIN_MUGS[job.mug]} text="" font="duz" photo={null} layers={job.layers} assets={job.assets} />}
-      </div>
-    </main>
-  );
+  return <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff' }} />;
 }

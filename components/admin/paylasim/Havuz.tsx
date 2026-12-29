@@ -69,6 +69,7 @@ function ozet(istek: Istek, data: PanelProps['data'], parcaAdi: string) {
     istek.urunler.length ? `${istek.urunler.length} ürün` : '',
     istek.renk, istek.grup, istek.hava,
     istek.saniye ? `${istek.saniye} sn` : '',
+    istek.tek ? 'tek yüz baskı' : 'iki yüz baskı',
     istek.isim, istek.yazi ? 'kendi cümleniz' : '',
     istek.muzik === 'oto' ? '' : istek.muzik === 'sessiz' ? 'sessiz' : istek.muzik === 'cihaz' ? 'cihazdan müzik' : parcaAdi,
   ].filter(Boolean).join(' · ');

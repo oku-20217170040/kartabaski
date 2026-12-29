@@ -266,11 +266,11 @@ export interface HavuzGirdi {
 }
 
 function temizTarif(raw: unknown): Tarif | null {
-  const t = raw as { tur?: string; sablonId?: string; isim?: string; plan?: unknown; projeId?: string } | null | undefined;
+  const t = raw as { tur?: string; sablonId?: string; isim?: string; plan?: unknown; projeId?: string; tek?: boolean } | null | undefined;
   if (t?.tur === 'kurgu' && typeof t.projeId === 'string') return { tur: 'kurgu', projeId: t.projeId.slice(0, 60) };
   if (t?.tur !== 'sablon') return null;
   const plan = PlanSchema.safeParse(t.plan);
-  return plan.success ? { tur: 'sablon', sablonId: String(t.sablonId).slice(0, 80), isim: String(t.isim ?? '').slice(0, 40), plan: plan.data as Plan } : null;
+  return plan.success ? { tur: 'sablon', sablonId: String(t.sablonId).slice(0, 80), isim: String(t.isim ?? '').slice(0, 40), plan: plan.data as Plan, ...(t.tek ? { tek: true } : {}) } : null;
 }
 
 export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
