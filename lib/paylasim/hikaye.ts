@@ -1,6 +1,7 @@
 // Hikâye görseli (testli, saf): sabit bir fotoğraf kartı; fotoğrafa göre değişen çağrı, ona uyan baskılı örnek ve renk.
 // Cloudinary'de kurulur.
 import { overlayText } from '../instagram-utils';
+import { mugModelFor, type MugModelId } from '../mug3d';
 import { clip } from '../social-content-utils';
 import type { PaylasimUrun } from './types';
 
@@ -8,7 +9,7 @@ import type { PaylasimUrun } from './types';
 export const HIKAYE = { etiketUst: 190, baslikUst: 300, kartUst: 530, kartBoy: 1040, fotoEn: 892, fotoBoy: 870, dugmeUst: 1610 } as const;
 
 /**
- * Çağrı cümlesi ve ona uyan baskılı örnek (`public/sosyal` görselleri, Cloudinary `karta-baski/ornek-baski/`).
+ * Çağrı cümlesi ve köşedeki örnek baskıda ona uyan hazır şablonun kimliği.
  * Ziyaretçiye "siz" denir; yıl başı, sahte aciliyet ve adet basamağı yazılmaz.
  */
 export const CAGRILAR = [
@@ -37,10 +38,30 @@ function sira(s: string): number {
   return (h ^ (h >>> 13)) >>> 0;
 }
 
-export function hikayeUrl(cloud: string, imageId: string, u: PaylasimUrun): string {
+export interface HikayeOrnegi { kimlik: string; sablon: string; model: MugModelId; renk: string }
+
+const sade = (s: string) => s.toLocaleLowerCase('tr-TR')
+  .replace(/[çğıöşü]/g, (c) => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' })[c] ?? c)
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/**
+ * Köşedeki örnek, fotoğraftaki ürünün kendi 3B modelidir: aynı kupa, fotoğrafın rengi, çağrıya uyan tasarım.
+ * Modeli olmayan üründe örnek gösterilmez.
+ */
+export function hikayeOrnegi(imageId: string, u: PaylasimUrun): HikayeOrnegi | null {
+  const model = mugModelFor(u.title);
+  if (!model) return null;
+  const sablon = CAGRILAR[sira(imageId) % CAGRILAR.length][1];
+  const renk = u.colors.find((c) => c.images.includes(imageId))?.name ?? '';
+  return { kimlik: `karta-baski/ornek-3b/${model.id}-${sade(renk) || 'duz'}-${sablon}`, sablon, model: model.id, renk };
+}
+
+/** `ornekHazir`: köşedeki örnek görsel Cloudinary'de var; yoksa hikâye örneksiz kurulur. */
+export function hikayeUrl(cloud: string, imageId: string, u: PaylasimUrun, ornekHazir = false): string {
   if (!cloud) throw new Error('Cloudinary cloud adı tanımlı değil');
   const [zemin, yazi, etiket, etiketYazi, fiyatRengi] = RENKLER[(sira(imageId) >>> 8) % RENKLER.length];
-  const [cagri, ornek] = CAGRILAR[sira(imageId) % CAGRILAR.length];
+  const [cagri] = CAGRILAR[sira(imageId) % CAGRILAR.length];
+  const ornek = ornekHazir ? hikayeOrnegi(imageId, u) : null;
   const kaynak = imageId.replace(/\//g, ':');
   const metin = (value: string, boy: number, kalinlik: 'bold' | 'normal', renk: string, konum: string, en = 960) =>
     `l_text:Archivo_${boy}_${kalinlik}_center:${overlayText(value)},co_rgb:${renk},c_fit,w_${en}/fl_layer_apply,${konum}`;
@@ -55,9 +76,11 @@ export function hikayeUrl(cloud: string, imageId: string, u: PaylasimUrun): stri
     metin(cagri, 82, 'bold', yazi, `g_north,y_${HIKAYE.baslikUst}`),
     kutu('ffffff', 940, HIKAYE.kartBoy, 26, HIKAYE.kartUst),
     `l_${kaynak}/c_fill,g_auto,w_${HIKAYE.fotoEn},h_${HIKAYE.fotoBoy}/r_14/fl_layer_apply,g_north,y_${HIKAYE.kartUst + 24}`,
-    // Baskının nasıl durduğunu gösteren örnek, fotoğrafın köşesine iğnelenmiş kart gibi.
-    `l_karta-baski:ornek-baski:${ornek}/c_fill,w_330,h_300/bo_8px_solid_rgb:FFC51B/r_22/a_6/fl_layer_apply,g_north_east,x_46,y_${kartAlti - 330}`,
-    `l_text:Archivo_30_bold:${overlayText(' Örnek baskı ')},co_rgb:121214,b_rgb:FFC51B/a_6/fl_layer_apply,g_north_east,x_100,y_${kartAlti - 46}`,
+    // Aynı kupanın baskılı hâli, fotoğrafın köşesine iğnelenmiş kart gibi.
+    ...(ornek ? [
+      `l_${ornek.kimlik.replace(/\//g, ':')}/c_fill,w_330,h_300/bo_8px_solid_rgb:FFC51B/r_22/a_6/fl_layer_apply,g_north_east,x_46,y_${kartAlti - 330}`,
+      `l_text:Archivo_30_bold:${overlayText(' Örnek baskı ')},co_rgb:121214,b_rgb:FFC51B/a_6/fl_layer_apply,g_north_east,x_100,y_${kartAlti - 46}`,
+    ] : []),
     metin(clip(u.title, 28), 40, 'bold', '121214', `g_north_west,x_96,y_${kartAlti + 28}`, 660),
     metin(u.indirim ? 'Adet fiyatı · çoklu alımda indirim' : 'Adet fiyatı', 28, 'normal', '45454A', `g_north_west,x_96,y_${kartAlti + 90}`, 640),
     ...(u.price > 0 ? [metin(`${u.price.toLocaleString('tr-TR')} ₺`, 68, 'bold', fiyatRengi, `g_north_east,x_96,y_${kartAlti + 34}`, 300)] : []),

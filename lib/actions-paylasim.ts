@@ -6,7 +6,8 @@ import { readStandardTiers } from './indirim-ayar';
 import type { SocialPlatform } from './social-types';
 import { clearPending, clearTarget, deleteHavuz, deleteItem, getAyar, getHavuz, getKapaliMuzik, listHavuz, setMuzikKapali, putItem, saveHavuz, getGorsel, getItem, listItems, patchItem, saveAyar, saveSaglik } from './paylasim/depo';
 import { productImages, groupKey } from './paylasim/sira';
-import { hikayeUrl } from './paylasim/hikaye';
+import { hikayeOrnegi, hikayeUrl, type HikayeOrnegi } from './paylasim/hikaye';
+import { ornekVarMi, ornekYukle } from './paylasim/ornek';
 import { uzunMetin } from './paylasim/metin';
 import { SOSYAL_SABLONLAR, sablonMetni } from './paylasim/sablon';
 import { saatHatasi, slotTimes } from './paylasim/zaman';
@@ -62,6 +63,7 @@ export async function getPaylasimPanelAction() {
   const sablonAdlari: Record<string, string> = {};
   const hikayeler: Record<string, string> = {}; // anahtar → yayınlanacak hikâye görseli
   const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
+  const eksikOrnekler = new Map<string, HikayeOrnegi>(); // sıradaki hikâyelerde henüz üretilmemiş 3B örnekler
   for (const i of items) {
     if (i.kind === 'video') {
       const u = stokta.get(i.productId);
@@ -75,12 +77,26 @@ export async function getPaylasimPanelAction() {
     }
     const u = stokta.get(i.productId);
     if (u && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(u, i.color);
-    if (u && i.kind === 'hikaye' && i.imageIds[0]) hikayeler[i.key] = hikayeUrl(cloud, i.imageIds[0], u);
+    if (u && i.kind === 'hikaye' && i.imageIds[0]) {
+      const ornek = hikayeOrnegi(i.imageIds[0], u);
+      const hazir = ornek ? await ornekVarMi(cloud, ornek.kimlik) : false;
+      if (ornek && !hazir && i.status === 'bekliyor') eksikOrnekler.set(ornek.kimlik, ornek);
+      hikayeler[i.key] = hikayeUrl(cloud, i.imageIds[0], u, hazir);
+    }
   }
-  return { ayar, items, urunler, captions, sablonAdlari, hikayeler, havuz, gruplar: Array.from(new Set(videoSablonlari(SOSYAL_SABLONLAR, now).map((s) => s.grup))), now };
+  return { ayar, items, urunler, captions, sablonAdlari, hikayeler, eksikOrnekler: Array.from(eksikOrnekler.values()), havuz, gruplar: Array.from(new Set(videoSablonlari(SOSYAL_SABLONLAR, now).map((s) => s.grup))), now };
 }
 
 export type PanelData = Awaited<ReturnType<typeof getPaylasimPanelAction>>;
+
+/** Panelin tarayıcıda çizdiği 3B örnek baskıyı saklar. */
+export async function ornekYukleAction(kimlik: string, veri: string): Promise<Sonuc> {
+  return dene(async () => {
+    if (!/^karta-baski\/ornek-3b\/[a-z0-9-]+$/.test(kimlik)) throw new Error('Geçersiz örnek kimliği.');
+    if (!veri.startsWith('data:image/jpeg;base64,') || veri.length > 600_000) throw new Error('Geçersiz görsel.');
+    await ornekYukle(kimlik, veri);
+  });
+}
 
 export async function saveAyarAction(patch: Partial<Ayar>): Promise<Sonuc> {
   return dene(async () => {

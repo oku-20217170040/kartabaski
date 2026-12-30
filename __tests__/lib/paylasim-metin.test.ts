@@ -1,4 +1,4 @@
-import { CAGRILAR, HIKAYE, hikayeUrl } from '@/lib/paylasim/hikaye';
+import { CAGRILAR, HIKAYE, hikayeOrnegi, hikayeUrl } from '@/lib/paylasim/hikaye';
 import { kisaMetin, telegramMetni, uzunMetin } from '@/lib/paylasim/metin';
 import type { PaylasimUrun } from '@/lib/paylasim/types';
 import { tiktokStoryUrl } from '@/lib/tiktok-utils';
@@ -35,21 +35,29 @@ it('Telegram metni HTML kaçışlı ve 1024 altındadır', () => {
   expect(s.length).toBeLessThanOrEqual(1024);
 });
 it('hikâye görseli: 1080×1920, çağrı, fotoğraf, fiyat etiketi, ad ve site', () => {
-  const url = hikayeUrl('demo', 'karta-baski/urunler/x', u);
+  const url = hikayeUrl('demo', 'karta-baski/urunler/x', u, true);
   const text = decodeURIComponent(decodeURIComponent(url));
   expect(url).toContain('w_1080,h_1920');
   expect(url).toContain(`l_karta-baski:urunler:x/c_fill,g_auto,w_${HIKAYE.fotoEn},h_${HIKAYE.fotoBoy}`);
   const cagri = CAGRILAR.filter(([c]) => text.includes(c));
   expect(cagri).toHaveLength(1);
   // Çağrıya uyan baskılı örnek de görselde
-  expect(url).toContain(`l_karta-baski:ornek-baski:${cagri[0][1]}/`);
+  expect(url).toContain(`l_karta-baski:ornek-3b:sihirli-duz-${cagri[0][1]}/`);
   expect(text).toContain('Örnek baskı');
   expect(text).toContain('315 ₺');
   expect(text).toContain('Sihirli Kupa');
   expect(text).toContain('kartabaski.com');
   expect(url.endsWith('/karta-baski/urunler/x')).toBe(true);
   // Aynı fotoğraf her yerde aynı görseli verir (panel, yayın, TikTok aktarımı)
-  expect(hikayeUrl('demo', 'karta-baski/urunler/x', u)).toBe(url);
+  expect(hikayeUrl('demo', 'karta-baski/urunler/x', u, true)).toBe(url);
+});
+it('köşedeki örnek fotoğraftaki ürünün modeli ve rengidir; hazır değilse gösterilmez', () => {
+  const urun = { ...u, title: 'Porselen Kahve Fincanı', colors: [{ name: 'Kırmızı', images: ['karta-baski/urunler/k'] }] };
+  expect(hikayeOrnegi('karta-baski/urunler/k', urun)).toMatchObject({ model: 'porselen', renk: 'Kırmızı' });
+  expect(hikayeOrnegi('karta-baski/urunler/k', urun)!.kimlik).toContain('ornek-3b/porselen-kirmizi-');
+  expect(hikayeOrnegi('karta-baski/urunler/x', urun)!.renk).toBe('');
+  expect(hikayeOrnegi('karta-baski/urunler/x', { ...urun, title: 'Bilinmeyen Ürün' })).toBeNull();
+  expect(hikayeUrl('demo', 'karta-baski/urunler/k', urun)).not.toContain('ornek-3b');
 });
 it('çağrılar farklı fotoğraflarda döner; fiyatı olmayanda etiket yoktur', () => {
   const urls = Array.from({ length: 30 }, (_, i) => hikayeUrl('demo', `karta-baski/urunler/foto${i}`, u));
