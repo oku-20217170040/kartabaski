@@ -13,7 +13,7 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 - **Neden:** hikâyede köşedeki örnek, fotoğraftaki üründen başka bir kupanın eski fotoğrafıydı. Paylaşım görsellerinin hepsi tek modeldi (Lüks Kupa). Sahibi: bütün varyasyonlar önceden üretilip biriktirilmesin.
 - **Ne / nasıl:** `hikayeOrnegi` ürünün modelini, fotoğrafın rengini ve çağrıya uyan şablonu verir; görsel `karta-baski/ornek-3b/<model>-<renk>-<şablon>`. Panel açılınca yalnız sıradaki hikâyelerde eksik olanlar tarayıcıda çizilip yüklenir (`components/mug3d/sablon-gorsel.ts`, `lib/paylasim/ornek.ts`). Hazır değilse ya da modeli tanınmayan üründe hikâye örneksiz çıkar. 87 `public/sosyal` görseli sayısı artmadan 18 modele dağıtıldı.
 - **Doğrulama:** Jest 1750 geçti; test dışı tip denetimi ve lint temiz. Yerelde 87 görsel ve 6 örnek baskı gerçek motorla çizilip bakıldı. Cloudinary'ye yükleme ve birleşik hikâye görseli denenmedi (girişli panel ve canlı anahtar gerekir).
-- **Açık:** canlıya alınmadı. Yayından sonra panel en az üç günde bir açılmazsa yeni eklenen ürünün hikâyesi örneksiz gider. Eski `karta-baski/ornek-baski/` görselleri yayından sonra kullanılmaz; silinecek (sahibi istedi).
+- **Açık:** 30 Aralık'ta sahibinin onayıyla yayına alınıyor. Yayından sonra panel en az üç günde bir açılmazsa yeni eklenen ürünün hikâyesi örneksiz gider. Eski `karta-baski/ornek-baski/` görselleri yayından sonra kullanılmaz; silinecek (sahibi istedi).
 
 ## 30 Aralık 2026 · Şablon görselleri 3B modelden, havuz videosu iki yüze baskı, panelde üst üste binme
 
