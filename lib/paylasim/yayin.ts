@@ -13,7 +13,8 @@ import { boardNameFor, pinTitle } from '../pinterest-utils';
 import { getTikTokState, sendPhotoDraft, tiktokConfigured } from '../tiktok';
 import { tiktokPhotoUrls, tiktokStoryUrl } from '../tiktok-utils';
 import { clip, productUrl } from '../social-content-utils';
-import { hikayeUrl } from './hikaye';
+import { hikayeOrnegi, hikayeUrl } from './hikaye';
+import { ornekVarMi } from './ornek';
 import { kisaMetin, telegramMetni, uzunMetin } from './metin';
 import { sablonBaglantisi, sablonGorseli, sablonKisa, sablonMetni, sablonTelegram, type SosyalSablon } from './sablon';
 import type { Paylasim, PaylasimUrun } from './types';
@@ -69,19 +70,22 @@ export async function sablonYayinla(platform: SocialPlatform, item: Paylasim, t:
 export async function yayinla(platform: SocialPlatform, item: Paylasim, u: PaylasimUrun): Promise<YayinSonucu> {
   const story = item.kind === 'hikaye';
   const ids = item.imageIds;
-  const storyImage = () => hikayeUrl(cloud(), ids[0], u);
+  const storyImage = async () => {
+    const ornek = hikayeOrnegi(ids[0], u);
+    return hikayeUrl(cloud(), ids[0], u, ornek ? await ornekVarMi(cloud(), ornek.kimlik) : false);
+  };
 
   switch (platform) {
     case 'instagram': {
       if (!(await isConnected())) return { atlandi: 'bağlı değil' };
-      if (story) return { remoteId: await publishStory(storyImage()) };
+      if (story) return { remoteId: await publishStory(await storyImage()) };
       const urls = ids.map((id) => feedImageUrl(cloud(), id));
       const caption = item.caption || uzunMetin(u, item.color);
       return { remoteId: urls.length === 1 ? await publishSinglePost(urls[0], caption) : await publishCarousel(urls, caption) };
     }
     case 'facebook': {
       if (!getFacebookConfig()) return { atlandi: 'bağlı değil' };
-      if (story) return { remoteId: await publishFacebookStory(storyImage()) };
+      if (story) return { remoteId: await publishFacebookStory(await storyImage()) };
       return { remoteId: await publishToFacebookPage(ids.map(jpg), item.caption || uzunMetin(u, item.color)) };
     }
     case 'threads': {
@@ -109,7 +113,7 @@ export async function yayinla(platform: SocialPlatform, item: Paylasim, u: Payla
           title: pinTitle(u.title),
           description: item.caption ? clip(item.caption, 500) : kisaMetin(u, item.color, 500),
           link: productUrl(u.slug),
-          imageUrls: story ? [storyImage()] : ids.slice(0, 5).map(square),
+          imageUrls: story ? [await storyImage()] : ids.slice(0, 5).map(square),
         }),
       };
     }

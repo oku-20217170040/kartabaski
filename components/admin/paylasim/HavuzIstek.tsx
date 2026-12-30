@@ -117,6 +117,7 @@ export default function HavuzIstek({ data, istek, degis, dosya, dosyaSec, kendi 
       {tek && tek.colors.length > 1 && (
         <Secim ad="Renk" secenekler={[['', 'Fark etmez'], ...tek.colors.map((c): [string, string] => [c, c])]} deger={istek.renk} sec={(renk) => set({ renk })} />
       )}
+      <Secim ad="Baskı" secenekler={[['iki', 'İki yüze'], ['tek', 'Yalnız ön yüze']]} deger={istek.tek ? 'tek' : 'iki'} sec={(v) => set({ tek: v === 'tek' })} />
       <Secim<Hava> ad="Hava" secenekler={[['', 'Fark etmez'], ['sakin', 'Sakin'], ['hareketli', 'Hareketli']]} deger={istek.hava} sec={(hava) => set({ hava })} />
       <Secim ad="Süre" secenekler={[[0, 'Otomatik'], ...SURELER.map((s): [number, string] => [s, `${s} sn`])]} deger={istek.saniye} sec={(saniye) => set({ saniye })} />
       <div className="pl-ikili">

@@ -2,6 +2,26 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 30 Aralık 2026 · Ana sayfa ve kış sayfasındaki kesme fotoğraflar 3B model görseli oldu
+
+- **Neden:** sahibi hazır kırpılmış fotoğrafların silinmesini istedi ("ihtiyacımız yok").
+- **Ne / nasıl:** `public/vitrin/b-*.webp` (10 görsel, aynı adlarla) ürünün kendi 3B modeline, aynı renkte basılarak yeniden üretildi. Baskı resimleri eski fotoğraflardan ayrıldı; üretim sayfası geçiciydi, depoda yok (eski dosyalar git geçmişinde). Kulp artık solda (tasarım ekranındaki ön yüz).
+- **Doğrulama:** `/kis` ve mozaik (masaüstü ve telefon) yerelde bakıldı. Ana sayfanın tamamı yerelde açılmadı (veritabanı bilgisi yok).
+
+## 30 Aralık 2026 · Hikâyede köşedeki örnek aynı kupanın 3B modeli; paylaşım görselleri farklı modellerde
+
+- **Neden:** hikâyede köşedeki örnek, fotoğraftaki üründen başka bir kupanın eski fotoğrafıydı. Paylaşım görsellerinin hepsi tek modeldi (Lüks Kupa). Sahibi: bütün varyasyonlar önceden üretilip biriktirilmesin.
+- **Ne / nasıl:** `hikayeOrnegi` ürünün modelini, fotoğrafın rengini ve çağrıya uyan şablonu verir; görsel `karta-baski/ornek-3b/<model>-<renk>-<şablon>`. Panel açılınca yalnız sıradaki hikâyelerde eksik olanlar tarayıcıda çizilip yüklenir (`components/mug3d/sablon-gorsel.ts`, `lib/paylasim/ornek.ts`). Hazır değilse ya da modeli tanınmayan üründe hikâye örneksiz çıkar. 87 `public/sosyal` görseli sayısı artmadan 18 modele dağıtıldı.
+- **Doğrulama:** Jest 1750 geçti; test dışı tip denetimi ve lint temiz. Yerelde 87 görsel ve 6 örnek baskı gerçek motorla çizilip bakıldı. Cloudinary'ye yükleme ve birleşik hikâye görseli denenmedi (girişli panel ve canlı anahtar gerekir).
+- **Açık:** 30 Aralık'ta sahibinin onayıyla yayına alınıyor. Yayından sonra panel en az üç günde bir açılmazsa yeni eklenen ürünün hikâyesi örneksiz gider. Eski `karta-baski/ornek-baski/` görselleri yayından sonra kullanılmaz; silinecek (sahibi istedi).
+
+## 30 Aralık 2026 · Şablon görselleri 3B modelden, havuz videosu iki yüze baskı, panelde üst üste binme
+
+- **Neden:** günlük şablon paylaşımındaki kupalar PNG fotoğraftı; havuz videosu tasarımı yalnız ön yüze basıyordu; Paylaşım Paneli'nde video kartları ve ürün seçimi üst üste biniyordu.
+- **Ne / nasıl:** `tools/vitrin-uret/sayfa.tsx` sosyal görselleri `createStudio` ile üç boyutlu Lüks Kupa'da çiziyor; `public/sosyal` 87 görsel aynı listeyle yeniden üretildi. İstekte "Baskı: İki yüze (varsayılan) / Yalnız ön yüze"; seçim tarifte `tek` olarak saklanıyor. `paylasim.css`: kart sütunu daralabiliyor, telefonda iki sütun, ürün ızgarasında satırlar ezilmiyor.
+- **Doğrulama:** Jest 1749 geçti, test dışı tip denetimi temiz. Yerelde sahte veriyle geçici sayfada 360px ve masaüstü yerleşimi, gerçek motorla iki ve tek yüz kareleri, 87 görselin toplu görünümü bakıldı. Girişli panelde denenmedi; canlı veritabanı okunmadı.
+- **Açık:** canlıya alınmadı. Hikâye görselindeki "Örnek baskı" köşesi Cloudinary `karta-baski/ornek-baski/` kopyalarını kullanır: eski PNG görünüm, yeniden yüklenmedi. Havuzdaki eski videolar tek yüz; "Düzenle" ile açılıp güncellenirse iki yüz olur.
+
 ## 28 Aralık 2026 · Okuma sayacı canlıya alındı
 
 - **Ne:** PR #211 birleşti, `Yayınla` başarılı (20.16-20.23 TSİ).

@@ -6,13 +6,13 @@
  *   2. Geliştirme sunucusunda /vitrin-uret açılır ve konsolda `await window.__uret()` çalıştırılır.
  *   3. Çıkan `public/sablonlar/` ve `lib/vitrin-sablon.json` depoya geri alınır.
  *   Vitrin görselleri kupasızdır (yalnız tasarım).
- *   4. Sosyal medya görselleri (kupa üzerinde) için `await window.__sosyal()`: `public/sosyal/` ve `lib/sosyal-sablon.json`.
+ *   4. Sosyal medya görselleri (tasarım üç boyutlu kupa modelinde) için `await window.__sosyal()`: `public/sosyal/` ve
+ *      `lib/sosyal-sablon.json`. Listeyi değiştirmeden yalnız görselleri yenilemek için kimlikleri verin:
+ *      `await window.__sosyal(liste.map((x) => x.id))`.
  */
-import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import MugPreview from '@/components/MugPreview';
-import type { Assets } from '@/lib/tasarim/ciz';
-import type { Layer } from '@/lib/tasarim/model';
+import { useEffect } from 'react';
+import { sablonluKupaGorseli } from '@/components/mug3d/sablon-gorsel';
+import { MUG_MODELS, type MugModelId } from '@/lib/mug3d';
 import { sampleSources } from '@/lib/tasarim/sablon/ornek-foto';
 import { TEMPLATES, TEMPLATE_GROUPS, Template, photoSlots, previewLayers, templatesIn } from '@/lib/tasarim/sablonlar';
 import { AssetStore } from '@/lib/tasarim/varliklar';
@@ -27,6 +27,11 @@ const ALL_OF = ['Kış', 'Teşekkür'];
 const FLAT = { w: 560, h: 440 };
 /** Sosyal medya görseli kare ve büyüktür. */
 const SOCIAL = 1080;
+/** Sosyal medya görsellerinde sırayla kullanılan kupalar (satıştaki tekli modeller). */
+const SOCIAL_MUGS: MugModelId[] = [
+  'luks', 'porselen', 'seramik', 'pro', 'elegance', 'kahve', 'bella', 'buyuk', 'latte',
+  'karizma', 'motto', 'halka', 'elite', 'afilli', 'emaye', 'tabakli', 'kalpbuyuk', 'termos',
+];
 /** Paylaşım sırasına girecek karışık başlıklar (kış ve teşekkür ayrıca bütünüyle girer). */
 const SOCIAL_GROUPS = ['Trend ve meme', 'Telefon ekranı', 'Oyun dünyası', 'Fiş ve etiket', 'Retro ve poster', 'Grafik ve gösterge', 'Doğum günü', 'Sevgili ve çift', 'Öğretmen', 'Anneler', 'Babalar', 'Kahve ve çay'];
 const SOCIAL_PER_GROUP = 4;
@@ -45,9 +50,6 @@ function pick(group: string): Template[] {
 }
 
 export default function Page() {
-  const [job, setJob] = useState<{ mug: number; layers: Layer[]; assets: Assets } | null>(null);
-  const stage = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     let store: AssetStore | null = null;
     /** Yazı tipleri ve süsler inene kadar bekler. */
@@ -87,48 +89,22 @@ export default function Page() {
       return canvas.toDataURL('image/webp', 0.86);
     };
 
-    /** Sosyal medya görseli: tasarım kupa fotoğrafının üstünde, kare. */
-    const shoot = async (t: Template, mug: number) => {
-      const { layers, assets } = await prepare(t);
-      flushSync(() => setJob({ mug, layers, assets }));
-      // Kupa fotoğrafı yüklenip baskı çizilene kadar beklenir. (`img.decode` arka planda asılı kalabiliyor.)
-      let photo: HTMLImageElement | null = null;
-      for (let n = 0; n < 400; n += 1) {
-        await sleep(15);
-        photo = stage.current!.querySelector('img');
-        if (photo?.complete && photo.naturalWidth && photo.src.includes(VITRIN_MUGS[mug].file)) break;
-      }
-      const print = stage.current!.querySelector('canvas')!;
-      const canvas = document.createElement('canvas');
-      canvas.width = SOCIAL;
-      canvas.height = SOCIAL;
-      const ctx = canvas.getContext('2d')!;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const w = canvas.width * 0.9;
-      const h = (w * VITRIN_MUGS[mug].height) / VITRIN_MUGS[mug].width;
-      const x = (canvas.width - w) / 2;
-      const y = (canvas.height - h) / 2;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(photo!, x, y, w, h);
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.drawImage(print, x, y, w, h);
-      return canvas.toDataURL('image/jpeg', 0.86);
-    };
-
     Object.assign(window, {
-      __sosyal: async () => {
+      __sosyal: async (only?: string[]) => {
         const yeni = ALL_OF.flatMap((g) => templatesIn(g).filter((t) => !photoSlots(t)));
         const diger = SOCIAL_GROUPS.flatMap((g) => pick(g).filter((t) => !photoSlots(t)).slice(0, SOCIAL_PER_GROUP));
         const list = [];
-        const all = [...yeni, ...diger];
+        const all = only ? only.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t): t is Template => Boolean(t)) : [...yeni, ...diger];
         for (let n = 0; n < all.length; n += 1) {
           const t = all[n];
-          const data = await shoot(t, n % VITRIN_MUGS.length);
+          // Her görselde sıradaki başka bir kupa modeli ve o modelin bir rengi; görsel sayısı artmaz.
+          const model = SOCIAL_MUGS[n % SOCIAL_MUGS.length];
+          const renkler = Object.keys(MUG_MODELS[model].colors);
+          const data = await sablonluKupaGorseli({ sablon: t.id, model, renk: renkler[n % renkler.length] ?? '' }, { w: SOCIAL, h: SOCIAL });
           await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ social: `${t.id}.jpg`, data }) });
           list.push({ id: t.id, ad: t.ad, grup: t.grup, slug: slug(t.grup) });
         }
-        await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
+        if (!only) await fetch('/api/vitrin-uret', { method: 'POST', body: JSON.stringify({ socialList: list }) });
         return list.length;
       },
       __uret: async (from = 0, to = TEMPLATE_GROUPS.length) => {
@@ -153,11 +129,5 @@ export default function Page() {
     });
   }, []);
 
-  return (
-    <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'grid', placeItems: 'center' }}>
-      <div ref={stage} style={{ width: 504 }}>
-        {job && <MugPreview mug={VITRIN_MUGS[job.mug]} text="" font="duz" photo={null} layers={job.layers} assets={job.assets} />}
-      </div>
-    </main>
-  );
+  return <main style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff' }} />;
 }

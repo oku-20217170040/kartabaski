@@ -1,5 +1,6 @@
 import { cloudinaryUrl } from '@/lib/format';
-import { hikayeUrl } from '@/lib/paylasim/hikaye';
+import { hikayeOrnegi, hikayeUrl } from '@/lib/paylasim/hikaye';
+import { ornekVarMi } from '@/lib/paylasim/ornek';
 import { urunSatiri } from '@/lib/paylasim/tur';
 import { getCachedProducts } from '@/lib/products-cache';
 import { getStandardTiers } from '@/lib/indirim-ayar';
@@ -11,7 +12,9 @@ async function storySource(productId: string, imageId: string): Promise<string |
   if (!p) return null;
   const u = urunSatiri(p, await getStandardTiers());
   if (![...u.images, ...u.colors.flatMap((c) => c.images)].includes(imageId)) return null;
-  return hikayeUrl(process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu', imageId, u);
+  const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
+  const ornek = hikayeOrnegi(imageId, u);
+  return hikayeUrl(cloud, imageId, u, ornek ? await ornekVarMi(cloud, ornek.kimlik) : false);
 }
 
 // TikTok fotoğrafı doğrulanmış alan adı önekinden çeker (https://www.kartabaski.com/api/tiktok/media/):

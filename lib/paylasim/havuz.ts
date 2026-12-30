@@ -10,7 +10,7 @@ import { slotTimes } from './zaman';
 
 /** Videonun yeniden açılıp düzenlenmesi için gerekenler. `kurgu` taslağı yalnız üretildiği cihazda durur. */
 export type Tarif =
-  | { tur: 'sablon'; sablonId: string; isim: string; plan: Plan }
+  | { tur: 'sablon'; sablonId: string; isim: string; plan: Plan; tek?: boolean } // tek yoksa iki yüze baskı
   | { tur: 'kurgu'; projeId: string };
 
 export interface HavuzVideo {
@@ -47,12 +47,14 @@ export interface Istek {
   gorunum: string;
   /** 'oto' | 'sessiz' | 'cihaz' | parça kimliği */
   muzik: string;
+  /** Yalnız ön yüze baskı; boşsa tasarım iki yüze de basılır. */
+  tek: boolean;
 }
 
 export const HAVUZ_ADET = 4;
 export const EN_COK_ADET = 8;
 export const SURELER = [10, 15, 20, 30, 45, 60];
-export const BOS_ISTEK: Istek = { adet: HAVUZ_ADET, urunler: [], renk: '', grup: '', hava: '', saniye: 0, yazi: '', isim: '', gorunum: '', muzik: 'oto' };
+export const BOS_ISTEK: Istek = { adet: HAVUZ_ADET, urunler: [], renk: '', grup: '', hava: '', saniye: 0, yazi: '', isim: '', gorunum: '', muzik: 'oto', tek: false };
 
 /** Videoya girebilecek şablon başlıkları (Dini yok; Kış yalnız mevsiminde). */
 export const videoSablonlari = <T extends { grup: string }>(sablonlar: T[], now: number): T[] =>
