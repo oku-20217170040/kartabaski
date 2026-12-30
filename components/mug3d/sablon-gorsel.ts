@@ -23,11 +23,14 @@ export async function sablonluKupaGorseli(
   await Promise.all(layers.map((l) => (
     l.kind === 'text' || (l.kind === 'pattern' && l.text) ? loadFont(l.font, l.bold, l.kind === 'text' ? l.italic : false).catch(() => {}) : null
   )));
-  for (let n = 0; n < 200; n += 1) {
-    store.assets(sources);
-    if (layers.map((l) => store!.status(l, sources)).every((x) => x.settled)) break;
+  store.retry(); // önceki denemede alınamayan yazı tipi ya da süs yeniden istenir
+  let durum = layers.map((l) => store!.status(l, sources));
+  for (let n = 0; n < 800 && !durum.every((x) => x.settled); n += 1) {
     await bekle(25);
+    durum = layers.map((l) => store!.status(l, sources));
   }
+  // Eksik baskı kaydedilirse bir daha çizilmez ve hikâyelerde öyle yayınlanır.
+  if (durum.some((x) => !x.settled || x.failed)) throw new Error('Yazı tipi ya da süs yüklenemedi; paneli yenileyip yeniden deneyin.');
   studio ??= createStudio();
   const mug = await studio.mug(istek.model);
   await mug.set(istek.renk || undefined, { text: '', font: 'duz', photo: null, layers, assets: store.assets(sources) });

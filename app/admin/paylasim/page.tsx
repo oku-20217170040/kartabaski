@@ -23,16 +23,21 @@ export default function PaylasimPage() {
     if (!sirada.length) return;
     sirada.forEach((o) => denenen.current.add(o.kimlik));
     void (async () => {
-      try {
-        const { sablonluKupaGorseli } = await import('@/components/mug3d/sablon-gorsel');
-        for (const o of sirada) {
+      // Biri hazırlanamazsa öbürleri yine denenir.
+      let hata: unknown = null;
+      let yuklenen = 0;
+      for (const o of sirada) {
+        try {
+          const { sablonluKupaGorseli } = await import('@/components/mug3d/sablon-gorsel');
           const { error } = await ornekYukleAction(o.kimlik, await sablonluKupaGorseli(o, { w: 660, h: 600 }));
           if (error) throw new Error(error);
+          yuklenen += 1;
+        } catch (e) {
+          hata = e;
         }
-        await load();
-      } catch (e) {
-        toast.error(errorMessage(e, 'Hikâyenin örnek baskısı hazırlanamadı'));
       }
+      if (hata) toast.error(errorMessage(hata, 'Hikâyenin örnek baskısı hazırlanamadı'));
+      if (yuklenen) await load();
     })();
   }, [eksik, load, toast]);
 

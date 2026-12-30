@@ -64,6 +64,13 @@ export async function getPaylasimPanelAction() {
   const hikayeler: Record<string, string> = {}; // anahtar → yayınlanacak hikâye görseli
   const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dwulzfmlu';
   const eksikOrnekler = new Map<string, HikayeOrnegi>(); // sıradaki hikâyelerde henüz üretilmemiş 3B örnekler
+  // Aynı örnek bir kez, hepsi birlikte sorulur: sırayla sorulunca geçmiş hikâyeler paneli bekletiyordu.
+  const ornekSorulari = new Map<string, Promise<boolean>>();
+  for (const i of items) {
+    const u = stokta.get(i.productId);
+    const ornek = u && i.kind === 'hikaye' && i.imageIds[0] ? hikayeOrnegi(i.imageIds[0], u) : null;
+    if (ornek && !ornekSorulari.has(ornek.kimlik)) ornekSorulari.set(ornek.kimlik, ornekVarMi(cloud, ornek.kimlik));
+  }
   for (const i of items) {
     if (i.kind === 'video') {
       const u = stokta.get(i.productId);
@@ -79,7 +86,7 @@ export async function getPaylasimPanelAction() {
     if (u && i.kind === 'karusel') captions[i.key] = i.caption || uzunMetin(u, i.color);
     if (u && i.kind === 'hikaye' && i.imageIds[0]) {
       const ornek = hikayeOrnegi(i.imageIds[0], u);
-      const hazir = ornek ? await ornekVarMi(cloud, ornek.kimlik) : false;
+      const hazir = ornek ? await ornekSorulari.get(ornek.kimlik)! : false;
       if (ornek && !hazir && i.status === 'bekliyor') eksikOrnekler.set(ornek.kimlik, ornek);
       hikayeler[i.key] = hikayeUrl(cloud, i.imageIds[0], u, hazir);
     }
