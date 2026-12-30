@@ -2,6 +2,12 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 30 Aralık 2026 · Ana sayfa ve kış sayfasındaki kesme fotoğraflar 3B model görseli oldu
+
+- **Neden:** sahibi hazır kırpılmış fotoğrafların silinmesini istedi ("ihtiyacımız yok").
+- **Ne / nasıl:** `public/vitrin/b-*.webp` (10 görsel, aynı adlarla) ürünün kendi 3B modeline, aynı renkte basılarak yeniden üretildi. Baskı resimleri eski fotoğraflardan ayrıldı; üretim sayfası geçiciydi, depoda yok (eski dosyalar git geçmişinde). Kulp artık solda (tasarım ekranındaki ön yüz).
+- **Doğrulama:** `/kis` ve mozaik (masaüstü ve telefon) yerelde bakıldı. Ana sayfanın tamamı yerelde açılmadı (veritabanı bilgisi yok).
+
 ## 30 Aralık 2026 · Hikâyede köşedeki örnek aynı kupanın 3B modeli; paylaşım görselleri farklı modellerde
 
 - **Neden:** hikâyede köşedeki örnek, fotoğraftaki üründen başka bir kupanın eski fotoğrafıydı. Paylaşım görsellerinin hepsi tek modeldi (Lüks Kupa). Sahibi: bütün varyasyonlar önceden üretilip biriktirilmesin.

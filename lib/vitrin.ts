@@ -79,7 +79,7 @@ export interface PrintSample {
   label: string;
   tone: 'sun' | 'ink' | 'brand' | 'pink' | 'navy' | 'green' | 'orange' | 'red';
   size?: 'big' | 'wide';
-  /** Örneğin kesildiği fotoğrafın ürünü, rengi ve Cloudinary adı. */
+  /** Baskının alındığı ürün fotoğrafının ürünü, rengi ve Cloudinary adı (görsel 3B modelden üretilir). */
   product: string;
   color: string;
   photo: string;
