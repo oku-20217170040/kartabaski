@@ -36,7 +36,7 @@ describe('trend müzik taslakları', () => {
       expect(isDini(plan)).toBe(false);
     });
     expect(TREND_TEMPLATES).toHaveLength(TREND_SARKILAR.length);
-    expect(TREND_TRACKS).toHaveLength(20);
+    expect(TREND_TRACKS).toHaveLength(28);
     const audioDir = join(process.cwd(), 'data/ilahi-ses');
     if (existsSync(audioDir)) {
       TREND_TRACKS.forEach((t) => {

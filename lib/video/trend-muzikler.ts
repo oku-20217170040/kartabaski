@@ -325,7 +325,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'ez-derketim-sere-ciya', ad: 'Ez Derketim Sere Çiya', kim: 'Serbang Emrah', bolge: 'yerli', kategori: 'akim',
-    bpm: 108, nakarat: 28, stil: 'viral',
+    bpm: 108, sure: 217, nakarat: 28, stil: 'viral',
     bg: ['dalga', '#1E3A5F', '#D97706'], ink: W, accent: '#FFC51B', font: 'righteous', light: 'sicak', particles: 'sim',
     ac: 'siluet', son: 'donus',
     hook: 'Bunu görenler iki kez bakıyor',
@@ -335,7 +335,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'madimadi', ad: 'MADİMADİ', kim: 'Viral Remix', bolge: 'yerli', kategori: 'hype',
-    bpm: 134, nakarat: 22, stil: 'viral',
+    bpm: 134, sure: 304, nakarat: 22, stil: 'viral',
     bg: ['pist', '#121214', '#E83E8C', true], ink: W, accent: '#FFC51B', font: 'bungee', light: 'gece', particles: 'konfeti', textStyle: 'kutu',
     ac: 'patlama', son: 'davul',
     hook: '3 saniyede fikriniz değişecek',
@@ -345,7 +345,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'kiskanc', ad: 'Kıskanç', kim: 'Sefo', bolge: 'yerli', kategori: 'akim',
-    bpm: 124, nakarat: 34, stil: 'viral',
+    bpm: 124, sure: 162, nakarat: 34, stil: 'viral',
     bg: ['sok', '#26307A', '#CF3128', true], ink: W, accent: '#FFC51B', font: 'anton', light: 'gece', particles: 'kivilcim',
     ac: 'carpma', son: 'ayna',
     hook: 'Ofiste herkes bunu kıskanacak',
@@ -355,7 +355,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'firtinadayim', ad: 'Fırtınadayım', kim: 'Mabel Matiz', bolge: 'yerli', kategori: 'duygusal',
-    bpm: 88, nakarat: 46, stil: 'estetik',
+    bpm: 88, sure: 277, nakarat: 46, stil: 'estetik',
     bg: ['film', '#0E1230', '#4A1022'], ink: W, accent: '#F5A9B8', font: 'playfair-display', light: 'gece', particles: 'sim',
     ac: 'dolly', son: 'kapak',
     hook: 'Bazı hediyeler hiç unutulmaz',
@@ -365,7 +365,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'yorgun-yillarim', ad: 'Yorgun Yıllarım (Slowed)', kim: 'Cengiz Kurtoğlu', bolge: 'yerli', kategori: 'duygusal',
-    bpm: 82, nakarat: 50, stil: 'estetik',
+    bpm: 82, sure: 90, nakarat: 50, stil: 'estetik',
     bg: ['isik', '#121214', '#5A341B'], ink: W, accent: '#FFD56B', font: 'cinzel', light: 'sicak',
     ac: 'siluet', son: 'havada',
     hook: 'Yorgunluğu alan o sıcak kupa',
@@ -375,7 +375,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'apt', ad: 'APT.', kim: 'ROSÉ, Bruno Mars', bolge: 'global', kategori: 'hype',
-    bpm: 149, nakarat: 24, stil: 'viral',
+    bpm: 149, sure: 173, nakarat: 24, stil: 'viral',
     bg: ['gunes', '#E83E8C', '#121214'], ink: W, accent: '#FFC51B', font: 'luckiest-guy', particles: 'konfeti', textStyle: 'golge',
     ac: 'patlama', son: 'zipla',
     hook: 'Bu ritme dayanabilen kupa yok',
@@ -385,7 +385,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'luther', ad: 'luther', kim: 'Kendrick Lamar, SZA', bolge: 'global', kategori: 'estetik',
-    bpm: 138, nakarat: 32, stil: 'estetik',
+    bpm: 138, sure: 311, nakarat: 32, stil: 'estetik',
     bg: ['spot', '#1B2257', '#2E5E8C'], ink: W, accent: '#FFD56B', font: 'montserrat', light: 'sicak', particles: 'sim',
     ac: 'belir', son: 'yorunge',
     hook: 'Zarif, net ve tamamen sizin',
@@ -395,7 +395,7 @@ export const TREND_SARKILAR: TrendSarki[] = [
   },
   {
     id: 'messy', ad: 'Messy', kim: 'Lola Young', bolge: 'global', kategori: 'akim',
-    bpm: 111, nakarat: 38, stil: 'viral',
+    bpm: 111, sure: 284, nakarat: 38, stil: 'viral',
     bg: ['tablo', '#EFEFEC', '#CF3128'], ink: D, accent: '#1D47C4', font: 'paytone-one', textStyle: 'kutu',
     ac: 'savrul', son: 'nabiz',
     hook: 'Mükemmel değil, tam size göre',

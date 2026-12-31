@@ -2,6 +2,20 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 31 Aralık 2026: Yönetici video stüdyosuna 8 yeni trend şarkı MP3'ü eklendi (toplam 102 MP3)
+
+**Neden:** Sahibi, `TREND_SARKILAR` listesine yeni eklenen 8 şarkının MP3 dosyalarının da ilgili yerlere yerleştirilmesini istedi.
+
+**Ne:**
+- 8 MP3 dosyası (`ez-derketim-sere-ciya`, `madimadi`, `kiskanc`, `firtinadayim`, `yorgun-yillarim`, `apt`, `luther`, `messy`; 51,1 MB) `data/ilahi-ses/<id>.mp3` altına ve Oracle sunucusuna (`~/kartabaski/data/ilahi-ses/`, toplam 102 MP3) yerleştirildi.
+- `lib/video/trend-muzikler.ts` içinde her birine ölçülen `sure` değeri eklendi; böylece `TREND_TRACKS` 28 şarkıya çıktı ve bu 8 taslak da giriş (`nakarat`) saniyesinden kendi MP3'üyle açılır oldu.
+
+**Nasıl:** `lib/video/trend-muzikler.ts`, `__tests__/lib/video-trend.test.ts`.
+
+**Doğrulama:** `video-trend` Jest paketi ve ESLint geçti; sunucuda 102 MP3 dosyası doğrulandı.
+
+**Açık:** Push / canlıya alma için sahibinin onayı bekleniyor.
+
 ## 31 Aralık 2026: Kayan arayüzden tek tuşla havuza ekleme, Paylaşım Paneli kaydırmalı onay/ret akışı, Otomatik Kur kupa baskısı ve viral motor yükseltmesi
 
 **Neden:** Sahibi; kayan video akışından tek tuşla Paylaşım Paneli havuzuna video eklemek, Paylaşım Paneli Videolar sekmesinde kaydırmalı tek dokunuşla onay/ret akışı, Otomatik Kur içinde önce kupa üzerine baskı yazabilme ve daha yüksek izlenme/etkileşim getiren viral hook, ses efekti ve trend şablonlar istedi.
@@ -25,6 +39,8 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 **Nasıl:** `components/video/Akis.tsx`, `components/video/VideoStudyosu.tsx`, `components/video/video.css`, `components/admin/paylasim/Havuz.tsx`, `app/admin/paylasim/paylasim.css`, `components/video/kurgu/Merkez.tsx`, `app/tasarla/[slug]/page.tsx`, `app/tasarla/[slug]/DesignEditor.tsx`, `components/video/kurgu/Oto.tsx`, `components/video/kurgu/Masa.tsx`, `components/video/kurgu/oto-yap.ts`, `components/video/kurgu/kurgu.css`, `lib/actions-paylasim.ts`, `lib/actions-video.ts`, `app/admin/video/YeniVideo.tsx`, `lib/video/hook.ts`, `lib/video/kurgu/oto-kurgu.ts`, `lib/video/trend-muzikler.ts`.
 
 **Doğrulama:** ESLint (0 hata), uygulama kodunda TypeScript `tsc --noEmit` (0 hata) ve Jest (112 suite / 1.528 test) geçti.
+
+**Yayın:** Sahibinin onayıyla `main` dalına alınıp GitHub'a gönderildi (`c47123a`) ve Oracle sunucusunda Docker ile canlıya alındı (`kartabaski` sağlıklı; `/` 200, `/admin/video` ve `/admin/paylasim` oturumsuz 307, `PINTEREST_API_BASE` boş). Geri dönüş imajı: `kartabaski-kartabaski:onceki-20261231-0700`.
 
 ## 31 Aralık 2026: Pinterest Standard erişim onaylandı, üretim API'sine geçirildi ve otomasyon açıldı
 
