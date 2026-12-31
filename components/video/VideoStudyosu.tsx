@@ -22,6 +22,10 @@ import { isSign } from '@/lib/video/imza';
 import { fitSeconds, isRhythmPlan, rhythmPlan, seeded } from '@/lib/video/ritim-kurgu';
 import { LOCAL_TRACK, VideoLibrary, isLocalTrack, trackUrl } from '@/lib/video/kayitli';
 import { addVideoTemplateAction, getVideoLibraryAction, removeTrackAction, removeVideoTemplateAction } from '@/lib/actions-video';
+import { createVideoUploadAction } from '@/lib/actions-social-broadcast';
+import { havuzKaydetAction } from '@/lib/actions-paylasim';
+import { uploadVideoFile } from '@/app/admin/sosyal-medya/paylas/video-yukle';
+import { recordVideo } from './kayit';
 import { MAX_TRACK_BYTES, MAX_VIDEO_BYTES, isVideoFile } from './ses';
 import type { Cut, MugSource } from './motor';
 import { mixFor, readyFont, useCut, useEngine, useMusic, usePlan, usePlayer } from './use-studyo';
@@ -72,6 +76,9 @@ export interface StudioProps {
   source: MugSource;
   /** Kupanın adı; dosya adında ve paylaşımda geçer. */
   title: string;
+  /** Paylaşım havuzuna doğrudan eklemek için ürün kimliği ve slug'ı (isteğe bağlı). */
+  productId?: string;
+  slug?: string;
   /** Siparişten açıldıysa müşterinin telefonu (WhatsApp'a hazır mesaj). */
   phone?: string;
   /** Siparişten açıldıysa siparişin anahtarı: fotoğraflarla birlikte video da silinir. */
@@ -95,7 +102,7 @@ export interface ToMasa { plan: Plan; color: string; rhythm: Cut['rhythm'] | nul
 /** Müziğe göre kurguyu belirleyen seçimler. */
 const rhythmKey = (p: { music: Pick<Plan['music'], 'id' | 'start'>; seconds: number }) => `${p.music.id}|${p.music.start}|${p.seconds}`;
 
-export default function VideoStudyosu({ mod, source: opened, title, phone, order, auto, onSaved, onClose, onEdit, initial, havuz, onTaslak }: StudioProps) {
+export default function VideoStudyosu({ mod, source: opened, title, productId, slug, phone, order, auto, onSaved, onClose, onEdit, initial, havuz, onTaslak }: StudioProps) {
   const admin = mod === 'yonetici';
   // Alttaki ekran yeniden çizilse de video açıldığı andaki tasarımla sürer.
   const [first] = useState(opened);
@@ -131,10 +138,15 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const { engine, ready, version, error: engineError } = useEngine(source, plan);
   useEffect(() => { if (engine?.slow) setNotice('Tarayıcınızın grafik hızlandırması kapalı: önizleme takılır, indirme uzun sürer. Chrome’da Ayarlar, Sistem bölümünden açabilirsiniz.'); }, [engine]);
   const desktop = useMediaQuery('(min-width: 900px)');
-  // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer, sonra düzenler.
+  // Telefonda yönetici önce hazır videolar arasında kaydırarak seçer; masaüstünde de "Akış" düğmesiyle açabilir.
   const [choosing, setChoosing] = useState(admin && !initial);
-  const feed = choosing && desktop === false;
+  const [manualFeed, setManualFeed] = useState(false);
+  const feed = choosing && (desktop === false || manualFeed);
   const [ahead, setAhead] = useState<Plan[]>([]);
+  const [poolBusy, setPoolBusy] = useState('');
+  const [poolDone, setPoolDone] = useState<Set<string>>(() => new Set());
+  const poolAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => poolAbort.current?.abort(), []);
   const music = useMusic(plan, tracks, feed, feed ? ahead : undefined);
   const { cut, start, fontTick } = useCut(plan, music.sound);
 
@@ -231,11 +243,55 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
   const showDraft = (next: Plan, coming: Plan[]) => { setWaiting(null); planned.current = true; begun.current = true; peek(next); setAhead(coming); setScene(0); restart(); };
   const openFeed = () => {
     if (adding) { setNotice('Sesiniz hazırlanıyor, birazdan yeniden deneyin.'); return; }
-    hold(); setTab(null); setChoosing(true);
+    hold(); setTab(null); setManualFeed(true); setChoosing(true);
   };
-  const leaveFeed = useCallback((same = false) => { if (same) back(); else settle(); setChoosing(false); setUsed(true); }, [back, settle]);
-  // Geniş ekranda akış yoktur: telefon yan çevrilirse ekrandaki taslak düzenlemeye geçer, geri dönünce kaybolmaz.
-  useEffect(() => { if (choosing && desktop) leaveFeed(); }, [choosing, desktop, leaveFeed]);
+  const leaveFeed = useCallback((same = false) => { if (same) back(); else settle(); setManualFeed(false); setChoosing(false); setUsed(true); }, [back, settle]);
+  // İlk açılışta masaüstünde doğrudan düzenleyici açılır; kullanıcı "Akış"a bastıysa açık kalır.
+  useEffect(() => { if (choosing && desktop && !manualFeed) leaveFeed(); }, [choosing, desktop, manualFeed, leaveFeed]);
+
+  const sendToPool = async (key: string) => {
+    if (!engine || poolBusy) return;
+    if (order && !window.confirm('Bu bir müşterinin tasarımı. Sosyal medya paylaşım havuzuna eklemek için izin aldınız mı?')) return;
+    pause();
+    const ac = new AbortController();
+    poolAbort.current = ac;
+    setPoolBusy('Hazırlanıyor…');
+    try {
+      await Promise.all([engine.prepare(plan), readyFont(plan)]);
+      if (ac.signal.aborted) return;
+      const audio = await mixFor(cut, music.sound, start);
+      const rec = await recordVideo({
+        engine, cut, audio, quality: 'yuksek', signal: ac.signal,
+        onProgress: (part) => setPoolBusy(`Çiziliyor %${Math.round(part * 100)}`),
+      });
+      if (ac.signal.aborted) return;
+      const webm = rec.type === 'video/webm';
+      const file = new File([rec.blob], `akis.${webm ? 'webm' : 'mp4'}`, { type: rec.type });
+      const uploaded = await uploadVideoFile(await createVideoUploadAction(), file, (pct) => setPoolBusy(`Yükleniyor %${pct}`));
+      if (ac.signal.aborted) return;
+      const firstSlot = cut.slots[0];
+      const coverAt = firstSlot ? firstSlot.from + (firstSlot.to - firstSlot.from) * 0.7 : 0;
+      const hookText = plan.scenes[0]?.hook ? sceneText(plan.scenes[0], plan.name).trim() : title;
+      const res = await havuzKaydetAction({
+        productId: productId ?? '',
+        slug: slug ?? '',
+        title,
+        sablonId: plan.template || 'studyo',
+        color,
+        hook: hookText || title,
+        video: { ...uploaded, coverAt },
+      });
+      if (res.error) throw new Error(res.error);
+      setPoolDone((prev) => new Set(prev).add(key));
+      setNotice('Video Paylaşım Paneli havuzuna eklendi.');
+    } catch (e) {
+      if (ac.signal.aborted) setNotice('Havuza ekleme iptal edildi.');
+      else setNotice(e instanceof Error && e.message ? e.message : 'Havuza eklenemedi.');
+    } finally {
+      poolAbort.current = null;
+      setPoolBusy('');
+    }
+  };
   const dirty = feed ? used : canUndo;
   const close = () => { if (!dirty || window.confirm('Video stüdyosundan çıkılsın mı? Yaptığınız kurgu silinir.')) onClose(); };
   useGeriKapat(close);
@@ -393,6 +449,10 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           <Akis
             engine={engine} version={version} ready={ready} plan={plan} edited={used} own={own} auto={autoOf} live={screen} onShow={showDraft}
             onUse={(same) => { setTab(null); leaveFeed(same); }} onClose={close}
+            onPool={admin ? (key) => void sendToPool(key) : undefined}
+            poolBusy={poolBusy}
+            poolDone={poolDone}
+            onCancelPool={() => poolAbort.current?.abort()}
           />
           {engineError ? <p className="vid-sec-hata" role="alert">{engineError}</p> : toast}
         </>
@@ -403,6 +463,7 @@ export default function VideoStudyosu({ mod, source: opened, title, phone, order
           <button type="button" className="std-icon-btn" onClick={close} aria-label="Kapat" title="Kapat"><IClose /></button>
           <div className="std-title is-shown"><h1>Video</h1><p>{title}</p></div>
           <div className="std-top-actions">
+            {admin && desktop && <button type="button" className="std-icon-btn" onClick={openFeed} aria-label="Taslak akışı" title="Kaydırılabilir taslak akışı"><ITemplates /><span>Akış</span></button>}
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); undo(); }} disabled={!canUndo} aria-label="Geri al" title="Geri al"><IUndo /><span>Geri al</span></button>
             <button type="button" className="std-icon-btn" onClick={() => { setWaiting(null); redo(); }} disabled={!canRedo} aria-label="Yinele" title="Yinele"><IRedo /><span>Yinele</span></button>
             {admin && onEdit && <button type="button" className="std-icon-btn" disabled={!ready || music.loading} onClick={() => { pause(); onEdit(made()); }} aria-label="Ayrıntılı kurgula" title="Ayrıntılı kurgula"><IFilm /><span>Kurgula</span></button>}

@@ -17,7 +17,7 @@ import {
   addTemplate, addTrack, deleteVideo, getVideo, listVideos, musicTicket, readLibrary, removeTemplate, removeTrack, saveVideo,
 } from './video-admin';
 
-export interface VideoMug { slug: string; title: string; model: MugModelId; colors: string[]; image: string; /** Sitedeki bütün fotoğrafları. */ images?: string[] }
+export interface VideoMug { id?: string; slug: string; title: string; model: MugModelId; colors: string[]; image: string; /** Sitedeki bütün fotoğrafları. */ images?: string[] }
 export interface VideoPageData { mugs: VideoMug[]; designs: ReadyTemplate[]; popular: string[]; videos: SavedVideo[] }
 
 /** Video yapılabilecek bir sipariş satırı. */
@@ -39,7 +39,7 @@ export async function getVideoPageAction(): Promise<VideoPageData> {
   await requireAdmin();
   const [products, designs, popular, videos] = await Promise.all([getProducts(), readyTemplates(), popularTemplates(), listVideos()]);
   return {
-    mugs: heroKupalar(products, []).map((k) => ({ slug: k.slug, title: k.title, model: k.model, colors: k.colors, image: k.product.images?.[0] ?? '', images: k.product.images ?? [] })),
+    mugs: heroKupalar(products, []).map((k) => ({ id: k.product.id, slug: k.slug, title: k.title, model: k.model, colors: k.colors, image: k.product.images?.[0] ?? '', images: k.product.images ?? [] })),
     designs,
     popular,
     videos,

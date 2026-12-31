@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { IClose, IDown, IMusic } from '@/components/tasarim/ikonlar';
+import { ICheck, IClose, IDown, IMusic, IPlus } from '@/components/tasarim/ikonlar';
 import { AKIS_GRUPLARI, AkisGrubu, AkisKaresi, akisKareleri } from '@/lib/video/akis';
 import { HAVALAR, Hava } from '@/lib/video/ilahiler';
 import { TREND_STILLER, TrendStil } from '@/lib/video/trend-muzikler';
@@ -34,10 +34,12 @@ interface Props {
   live: React.ReactNode;
   /** `ahead`: sırayla gelecek kurgular; sesleri önceden hazırlanır. */
   onShow: (p: Plan, ahead: Plan[]) => void; onUse: (edited: boolean) => void; onClose: () => void;
+  /** Tek tuşla Paylaşım Paneli havuzuna ekler (yalnız yönetici). */
+  onPool?: (key: string) => void; poolBusy?: string; poolDone?: Set<string>; onCancelPool?: () => void;
 }
 
-/** Telefonda ilk ekran: hazır videolar parmakla kaydırılır, beğenilen tek düğmeyle alınır. */
-export default function Akis({ engine, version, ready, plan, edited, own, auto, live, onShow, onUse, onClose }: Props) {
+/** Telefonda ilk ekran: hazır videolar parmakla kaydırılır, beğenilen tek düğmeyle alınır ya da havuza gönderilir. */
+export default function Akis({ engine, version, ready, plan, edited, own, auto, live, onShow, onUse, onClose, onPool, poolBusy, poolDone, onCancelPool }: Props) {
   const [base] = useState(plan);
   const [grup, setGrup] = useState<AkisGrubu>('size');
   const [at, setAt] = useState(0);
@@ -80,9 +82,23 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
       if (el && first) setAt(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / first.getBoundingClientRect().height))));
     }, SETTLE);
   };
-  const go = (n: number) => { const el = list.current; el?.children[n]?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const go = (n: number) => {
+    const next = Math.max(0, Math.min(items.length - 1, n));
+    const el = list.current;
+    el?.children[next]?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(at + 1); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(at - 1); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const pickGroup = (id: AkisGrubu) => { window.clearTimeout(timer.current); if (list.current) list.current.scrollTop = 0; setAt(0); setGrup(id); };
   const groups = Object.entries({ ...AKIS_GRUPLARI, ...(own.length ? { kendi: 'Kaydettiklerim' } : {}) }) as [AkisGrubu, string][];
+  const itemKey = item ? `${grup}:${item.id}:${hava ?? stil ?? ''}` : '';
+  const inPool = Boolean(itemKey && poolDone?.has(itemKey));
 
   return (
     <div className="vid vid-sec">
@@ -108,18 +124,35 @@ export default function Akis({ engine, version, ready, plan, edited, own, auto, 
               <b>{(item.ilahi || item.trend) && <IMusic size={18} />}<span>{item.label}</span></b>
               <small>{item.alt}</small>
             </div>
-            <button type="button" className="std-icon-btn vid-sec-sonraki" disabled={at >= items.length - 1} onClick={() => go(at + 1)} aria-label="Sonraki taslak"><IDown /></button>
+            <div className="vid-sec-nav">
+              <button type="button" className="std-icon-btn vid-sec-onceki" disabled={at <= 0 || Boolean(poolBusy)} onClick={() => go(at - 1)} aria-label="Önceki taslak"><IDown /></button>
+              <button type="button" className="std-icon-btn vid-sec-sonraki" disabled={at >= items.length - 1 || Boolean(poolBusy)} onClick={() => go(at + 1)} aria-label="Sonraki taslak"><IDown /></button>
+            </div>
             {hava && (
               <div className="vid-sec-hava" role="group" aria-label="Videonun havası">
-                {(Object.entries(HAVALAR) as [Hava, string][]).map(([id, name]) => <button key={id} type="button" aria-pressed={hava === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
+                {(Object.entries(HAVALAR) as [Hava, string][]).map(([id, name]) => <button key={id} type="button" disabled={Boolean(poolBusy)} aria-pressed={hava === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
               </div>
             )}
             {stil && (
               <div className="vid-sec-hava" role="group" aria-label="Kurgu stili">
-                {(Object.entries(TREND_STILLER) as [TrendStil, string][]).map(([id, name]) => <button key={id} type="button" aria-pressed={stil === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
+                {(Object.entries(TREND_STILLER) as [TrendStil, string][]).map(([id, name]) => <button key={id} type="button" disabled={Boolean(poolBusy)} aria-pressed={stil === id} onClick={() => setHavalar((h) => ({ ...h, [item.id]: id }))}>{name}</button>)}
               </div>
             )}
-            <button type="button" className="btn vid-sec-kullan" onClick={() => onUse(item.id === 'sizin')}>{item.id === 'sizin' ? 'Düzenlemeye dön' : 'Bunu kullan'}</button>
+            <div className={`vid-sec-eylem${onPool ? ' has-pool' : ''}`}>
+              {onPool && (
+                poolBusy ? (
+                  <button type="button" className="btn vid-sec-havuz is-busy" onClick={onCancelPool}>
+                    <span>{poolBusy}</span>
+                  </button>
+                ) : (
+                  <button type="button" className={`btn vid-sec-havuz${inPool ? ' is-done' : ''}`} disabled={!ready} onClick={() => onPool(itemKey)}>
+                    {inPool ? <ICheck size={18} /> : <IPlus size={18} />}
+                    <span>{inPool ? 'Havuzda' : 'Havuza ekle'}</span>
+                  </button>
+                )
+              )}
+              <button type="button" className="btn vid-sec-kullan" disabled={Boolean(poolBusy)} onClick={() => onUse(item.id === 'sizin')}>{item.id === 'sizin' ? 'Düzenlemeye dön' : 'Bunu kullan'}</button>
+            </div>
           </>
         )}
       </footer>

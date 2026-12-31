@@ -108,9 +108,43 @@
 .pl-videolar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; align-items: start; }
 .pl-video { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; color: var(--ink-3); }
 .pl-video strong { font-size: 14px; color: var(--ink); }
-.pl-video video, .admin-layout .pl .pl-video-kapak { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 8px; padding: 0; overflow: hidden; background: var(--paper-2); }
+.pl-video video, .admin-layout .pl .pl-video-kapak { position: relative; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 8px; padding: 0; overflow: hidden; background: var(--paper-2); }
 .pl-video-kapak img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-video-oynat { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); background: rgba(18, 18, 20, .22); }
+.pl-video-oynat svg { box-sizing: content-box; padding: 10px; border-radius: 50%; background: rgba(18, 18, 20, .72); }
 .pl-video .btn { justify-content: center; }
+
+/* Tam ekran dikey kaydırmalı video inceleme akışı */
+.pl-akis { position: fixed; inset: 0; z-index: 99985; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--ink); color: var(--paper); }
+.pl-akis-ust { display: flex; flex: none; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; box-sizing: border-box; }
+.pl-akis-sayac { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-layout .pl .pl-akis-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .12); color: var(--paper); }
+.admin-layout .pl .pl-akis-btn:disabled { opacity: .35; cursor: default; }
+.pl-akis-btn.is-up svg { transform: rotate(180deg); }
+.pl-akis-filtre { display: grid; grid-template-columns: 1fr 1fr; margin-left: auto; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; overflow: hidden; }
+.admin-layout .pl .pl-akis-filtre button { min-height: 36px; padding: 0 10px; border: 0; background: transparent; color: var(--paper); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.admin-layout .pl .pl-akis-filtre button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.admin-layout .pl .pl-akis-ses { min-height: 36px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: transparent; color: var(--paper); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.pl-akis-liste { flex: 1 1 0; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; container-type: size; }
+.pl-akis-liste::-webkit-scrollbar { display: none; }
+.pl-akis-kare { display: grid; place-items: center; height: 100cqh; padding: 4px 12px; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+.pl-akis-cerceve { position: relative; width: min(100cqw - 24px, calc((100cqh - 12px) * 9 / 16)); aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: var(--ink); cursor: pointer; }
+.pl-akis-cerceve video, .pl-akis-cerceve img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-akis-durdu { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(18, 18, 20, .3); color: var(--paper); }
+.pl-akis-durdu svg { box-sizing: content-box; padding: 14px; border-radius: 50%; background: var(--ink); }
+.pl-akis-bos { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; padding: 24px; text-align: center; }
+.pl-akis-alt { display: grid; flex: none; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.pl-akis-bilgi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.pl-akis-metin { display: grid; gap: 2px; min-width: 0; }
+.pl-akis-metin strong { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-akis-metin small { font-size: 13px; opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-akis-oklar { display: flex; gap: 4px; }
+.pl-akis-eylem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pl-akis-eylem .btn { justify-content: center; min-height: 48px; padding: 0 8px; font-size: 14.5px; font-weight: 800; gap: 5px; }
+.pl-akis-red { background: var(--danger); color: var(--paper); border: 0; }
+.pl-akis-onay { background: var(--sun); color: var(--ink); border: 0; }
+.pl-akis-gec { background: rgba(255, 255, 255, .14); color: var(--paper); border: 1px solid rgba(255, 255, 255, .3); }
+
 @media (max-width: 520px) { .admin-layout .pl .pl-sekmeler button { flex-direction: column; font-size: 13px; padding: 6px 2px; } }
 
 /* Havuzu doldur isteği ve müzik listesi */

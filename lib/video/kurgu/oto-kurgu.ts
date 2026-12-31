@@ -6,8 +6,9 @@ import { PALETTES } from '../sablonlar';
 import { paletteFor } from '../oto';
 import { Clip, Design, Layer, MugScene, Project, centre, emptyProject, lengthOf, makeClip, makeSound, makeText, plainLook, startsOf } from './proje';
 import { EnterId, JoinId, TEXT_STYLES } from './katalog';
+import { SOUND_EFFECTS, SoundEffectId, effectTrack } from './sesler';
 
-export const AUTO_STYLES = { karisik: 'Karışık', hareketli: 'Hareketli', sinema: 'Sinema', eglenceli: 'Eğlenceli', vitrin: 'Ürün vitrini', duygusal: 'Duygusal', sakin: 'Sakin' } as const;
+export const AUTO_STYLES = { karisik: 'Karışık', viral: 'Viral akım', hareketli: 'Hareketli', sinema: 'Sinema', eglenceli: 'Eğlenceli', vitrin: 'Ürün vitrini', duygusal: 'Duygusal', sakin: 'Sakin' } as const;
 export type AutoStyle = keyof typeof AUTO_STYLES;
 type Real = Exclude<AutoStyle, 'karisik'>;
 const REAL = Object.keys(AUTO_STYLES).filter((s) => s !== 'karisik') as Real[];
@@ -40,6 +41,16 @@ interface Recipe {
 }
 const ROOMS: BackgroundId[] = ['r-pencere', 'r-masa', 'r-sofra', 'r-kitaplik', 'r-ofis', 'r-sahil', 'r-park', 'r-gul', 'r-sabah', 'r-yagmur', 'r-firin', 'r-dukkan', 'r-zeytin', 'r-koy'];
 const RECIPES: Record<Real, Recipe> = {
+  viral: {
+    shot: [0.65, 1.45], power: 1, open: ['carpma', 'patlama', 'savrul', 'firil'], close: ['detay', 'nabiz', 'kapak'],
+    moves: ['carpma', 'firil', 'kesit', 'davul', 'savrul', 'basamak', 'yanki', 'ayna', 'gecit', 'dalgalan', 'detay', 'rampa'],
+    grounds: ['sok', 'pist', 'serit', 'ekolayzer', 'spot', 'patlak', 'izgara', 'dalga'], lights: ['gece', 'studyo'], particles: ['kivilcim', 'sim', 'konfeti', 'yok'],
+    joins: ['kesme', 'zoom', 'glitch', 'savur', 'kaydir', 'renk', 'dikey'], motions: ['vurus', 'yaklas', 'egik'], filters: ['canli', 'neon', 'dramatik', 'temiz'], effects: ['nabiz', 'renkkayma', 'halka', 'yok'],
+    fonts: ['anton', 'bungee', 'bebas-neue', 'bangers', 'black-ops-one'], styles: ['kutu', 'cizgiroman', 'afis', 'serit', 'egik'], enters: ['carp', 'buyu', 'zipla', 'silme'],
+    hooks: ['3 saniyede fikriniz değişecek', 'Bunu gören herkes soruyor', 'Düz kupa almayın, bunu görün', 'Sonuna kadar izleyin', 'İsminiz burada nasıl durur?', 'Hediye aramayı bırakın', 'Tek detay her şeyi değiştirir'],
+    lines: ['Ön yüz, arka yüz, tam sizin tarzınız', 'Yıkansa da solmayan canlı baskı', 'Ofiste herkes bunu soracak', 'Fotoğrafınız telefonda kalmasın', 'Çiçek 3 gün, bu ömür boyu', 'Sıradan hediye devri bitti'],
+    ends: ['Sizinki hangisi? Yoruma yazın', 'Etiketle, o zaten anlar', 'Başa dönüp tekrar bakın'],
+  },
   hareketli: {
     shot: [0.8, 2], power: 1, open: ['carpma', 'patlama', 'dusus', 'savrul', 'ucus'], close: ['kapak', 'basamak', 'nabiz'],
     moves: ['firil', 'kesit', 'adim', 'dans', 'zipla', 'yuvarlan', 'davul', 'savrul', 'basamak', 'orkestra', 'yanki', 'plak', 'rampa', 'gecit', 'dalgalan', 'yagmur', 'ayna', 'detay'],
@@ -235,10 +246,25 @@ export function autoProject(input: AutoInput, memory: Memory, random: () => numb
   });
 
   const total = lengthOf(p);
+  const sounds = [];
   if (music) {
     const start = Math.min(music.start, Math.max(0, music.total - 1));
-    p.sounds = [makeSound({ track: music.id, name: music.name, at: 0, in: start, len: Math.min(total, music.total - start), total: music.total, volume: 0.9, fadeOut: 1 })];
+    sounds.push(makeSound({ track: music.id, name: music.name, at: 0, in: start, len: Math.min(total, music.total - start), total: music.total, volume: 0.9, fadeOut: 1 }));
   }
+  // Enerjik ve sinematik kurgularda açılış kancasına, orta kesime ve final ortaya çıkışına otomatik SFX vuruşları.
+  if (!calm && (style === 'viral' || style === 'hareketli' || style === 'eglenceli' || style === 'sinema') && starts.length >= 2) {
+    const addFx = (id: SoundEffectId, atSec: number, vol: number) => {
+      if (atSec < 0 || atSec >= total - 0.15) return;
+      const fx = SOUND_EFFECTS[id];
+      sounds.push(makeSound({ kind: 'efekt', track: effectTrack(id), name: fx.ad, at: Math.round(atSec * 100) / 100, len: fx.sure, total: fx.sure, volume: vol, fadeOut: 0.05 }));
+    };
+    addFx(style === 'sinema' ? 'yuksel' : style === 'eglenceli' ? 'pop' : 'vurus', 0.04, style === 'sinema' ? 0.45 : 0.65);
+    const mid = starts[Math.floor(starts.length / 2)];
+    if (mid > 1.2) addFx(style === 'viral' ? 'vinn' : style === 'eglenceli' ? 'hop' : 'deklansor', Math.max(0, mid - 0.08), 0.55);
+    const lastStart = starts[Math.max(1, clips.length - 1)];
+    if (lastStart > mid + 1) addFx('pirilti', Math.max(0, lastStart - 0.05), 0.5);
+  }
+  p.sounds = sounds;
   p.cover = null;
   return p;
 }

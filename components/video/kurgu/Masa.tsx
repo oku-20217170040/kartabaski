@@ -268,14 +268,24 @@ function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order: gel
     const put = async (b?: Blob) => (b ? putMedia(new File([b], 'tasarim.png', { type: b.type || 'image/png' })) : undefined);
     if (prints.front instanceof File && !(await isUsableImage(prints.front))) throw new Error('Bu görsel açılamadı. JPG ya da PNG deneyin.');
     const id = newId('t'); const next = { ...value, front: await put(prints.front), back: await put(prints.back) };
-    change((q) => ({ ...q, designs: { ...q.designs, [id]: next }, clips: q.clips.map((c) => (c.mug ? { ...c, mug: { ...c.mug, design: id } } : c)) }));
+    const updated = { ...live.current, designs: { ...live.current.designs, [id]: next }, clips: live.current.clips.map((c) => (c.mug ? { ...c, mug: { ...c.mug, design: id } } : c)) };
+    live.current = updated;
+    change(() => updated);
   });
+  const clearDesign = () => {
+    const updated = { ...live.current, clips: live.current.clips.map((c) => (c.mug ? { ...c, mug: { ...c.mug, design: null } } : c)) };
+    live.current = updated;
+    change(() => updated);
+  };
 
   /* ── Otomatik kurma ve şablon ── */
   const [auto, setAuto] = useState<AutoState>(() => (lastMug ? autoStart(lastMug.slug, start === 'oto' ? lastMug.color : '') : autoStart((mugs.find((m) => m.model === 'latte') ?? mugs[0])?.slug ?? '')));
   const wish = (): AutoWish => {
-    const m = mugs.find((x) => x.slug === auto.slug) ?? null; const id = lastMug?.design ?? design?.[0]; const value = id ? p.designs[id] : null;
-    return { mug: m, colors: auto.picked, media: auto.media, photos: auto.photos, design: id && value ? { id, value } : null, song: auto.music === 'simdiki' && music ? songs.find((s) => s.id === music.track) ?? null : null, style: auto.style, seconds: auto.seconds, ratio: p.ratio };
+    const q = live.current;
+    const last = [...q.clips].reverse().find((c) => c.mug)?.mug;
+    const firstDesign = Object.entries(q.designs)[0];
+    const m = mugs.find((x) => x.slug === auto.slug) ?? null; const id = last?.design ?? firstDesign?.[0]; const value = id ? q.designs[id] : null;
+    return { mug: m, colors: auto.picked, media: auto.media, photos: auto.photos, design: id && value ? { id, value } : null, song: auto.music === 'simdiki' && music ? songs.find((s) => s.id === music.track) ?? null : null, style: auto.style, seconds: auto.seconds, ratio: q.ratio };
   };
   const [built, setBuilt] = useState(false);
   const makeOne = () => run('Kuruluyor…', async () => {
@@ -361,7 +371,11 @@ function Ekran({ first, mugs, start, onClose, onSaved, onOpen, phone, order: gel
   const look = clip?.look ?? layer?.look ?? plainLook();
   const body = !kit ? <p className="std-note">Hazırlanıyor…</p> : panel && ({
     ekle: () => <EklePaneli mugs={mugs} busy={Boolean(busy)} start={lastMug?.slug ?? auto.slug} onFiles={(f) => void addFiles(f)} onMug={addMug} onPhoto={(img, m) => void run('Fotoğraf iniyor…', async () => { addClips([toClip(await sitePhoto(img, m.title))]); })} onSign={() => addClips([signClip()], true)} hasSign={p.clips.some((c) => c.kind === 'imza')} />,
-    oto: () => <Oto s={auto} onState={setAuto} mugs={mugs} busy={busy || (listing ? 'Müzikler yükleniyor…' : '')} made={built} now={music && songs.some((s) => s.id === music.track) ? music.name : null} onMake={() => void makeOne()} onBulk={() => void makeMany()} onFiles={(f) => void run('Ekleniyor…', async () => { const m = await takeAll(f); setAuto((a) => ({ ...a, media: [...a.media, ...m] })); })} />,
+    oto: () => {
+      const activeId = lastMug?.design ?? design?.[0] ?? null;
+      const activeDesign = activeId && p.designs[activeId] ? { id: activeId, ad: p.designs[activeId].ad, url: urls[activeId] ?? null } : null;
+      return <Oto s={auto} onState={setAuto} mugs={mugs} busy={busy || (listing ? 'Müzikler yükleniyor…' : '')} made={built} now={music && songs.some((s) => s.id === music.track) ? music.name : null} design={activeDesign} onDesign={giveDesign} onClearDesign={clearDesign} onMake={() => void makeOne()} onBulk={() => void makeMany()} onFiles={(f) => void run('Ekleniyor…', async () => { const m = await takeAll(f); setAuto((a) => ({ ...a, media: [...a.media, ...m] })); })} />;
+    },
     sablon: () => <Sablonlar kit={kit} source={source} pulse={player.pulse} ratio={p.ratio} version={version} busy={Boolean(busy)} onPick={(d) => void pickTemplate(d)} />,
     muzik: () => <Muzik songs={songs} loading={listing} now={music ? { id: music.track, name: music.name } : null} busy={Boolean(busy)} onPick={(s) => void pickSong(s)} onLayer={(s) => void pickSong(s, true)} onFit={fit} onRemove={() => { if (music) remove(music.id); }} onFile={(f, r) => void run('Ses hazırlanıyor…', () => addSoundFile(f, r))} onListen={stop} />,
     yaziekle: () => <><button type="button" className="std-more" onClick={() => newText('Yazınız')}><IText size={20} /> Düz yazı ekle</button><YaziEkle onPick={(t) => newText(t.text, { font: t.font, style: t.style, color: t.color, accent: t.accent, size: t.size ?? 1 }, { enter: t.enter, loop: t.loop ?? 'yok' })} /></>,

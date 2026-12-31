@@ -15,7 +15,7 @@ export function readMemory(): Memory { try { const m = JSON.parse(localStorage.g
 export function keepMemory(m: Memory) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* yer yoksa hafıza tutulmaz */ } }
 
 const REAL = (Object.keys(AUTO_STYLES) as AutoStyle[]).filter((s) => s !== 'karisik');
-const FIT: Record<AutoStyle, MusicTag[]> = { karisik: [], hareketli: ['enerjik', 'retro'], sinema: ['enerjik', 'duygusal'], eglenceli: ['neseli', 'retro'], vitrin: ['enerjik', 'neseli', 'sakin'], duygusal: ['duygusal', 'sakin'], sakin: ['sakin'] };
+const FIT: Record<AutoStyle, MusicTag[]> = { karisik: [], viral: ['enerjik', 'retro', 'neseli'], hareketli: ['enerjik', 'retro'], sinema: ['enerjik', 'duygusal'], eglenceli: ['neseli', 'retro'], vitrin: ['enerjik', 'neseli', 'sakin'], duygusal: ['duygusal', 'sakin'], sakin: ['sakin'] };
 
 const fetched = new Map<string, Promise<AutoMedia>>();
 /** Sitedeki ürün fotoğrafı cihaza alınır; ikinci kez istenince yeniden inmez. */

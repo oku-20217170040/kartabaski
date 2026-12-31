@@ -173,7 +173,7 @@ export default function YeniVideo({ data, onSaved, onDraft }: { data: VideoPageD
     <VideoStudyosu
       onEdit={(made) => void toMasa(made)}
       onTaslak={taslak}
-      mod="yonetici" auto={open === 'oto'} title={mug.title} onSaved={onSaved} onClose={() => setOpen(null)}
+      mod="yonetici" auto={open === 'oto'} title={mug.title} productId={mug.id} slug={mug.slug} onSaved={onSaved} onClose={() => setOpen(null)}
       phone={isOrder ? chosen?.phone : undefined} order={isOrder ? chosen?.token : undefined}
       source={{ model, color: shown, colors: mug.colors, front, back }}
     />

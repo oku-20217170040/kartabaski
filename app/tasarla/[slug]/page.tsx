@@ -13,7 +13,7 @@ import DesignEditor from './DesignEditor';
 import { getStandardTiers } from '@/lib/indirim-ayar';
 import { tiersFor } from '@/lib/indirim';
 import { getProducts } from '@/lib/hero-veri';
-import { mugChoices } from '@/lib/hero-kupalar';
+import { heroKupalar, mugChoices } from '@/lib/hero-kupalar';
 import { getSoldOut } from '@/lib/stok-sunucu';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 interface Props {
   params: { slug: string };
-  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string; paylasim?: string; video?: string };
+  searchParams: { renk?: string; satir?: string; sablon?: string; grup?: string; paylasim?: string; video?: string; oto?: string };
 }
 
 /** Katalog ürünü ya da eski sepetlerdeki ayrı bardak (konfig-<kimlik>). */
@@ -48,8 +48,8 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
     findProduct(params.slug), readyTemplates(), popularTemplates(), getStandardTiers(),
     // Kupa listesi gelmezse yalnız kupa değiştirme bölümü görünmez.
     getProducts().catch(() => []),
-    // Panelden video için açıldı: yalnız yöneticide geçerlidir.
-    searchParams.video === '1' ? getAdminSession().catch(() => null) : null,
+    // Panelden video / otomatik kur için açıldı: yalnız yöneticide geçerlidir.
+    (searchParams.video === '1' || searchParams.oto === '1') ? getAdminSession().catch(() => null) : null,
     getSoldOut(),
   ]);
   if (!product || !getActive(product)) notFound();
@@ -65,6 +65,8 @@ export default async function TasarlaPage({ params, searchParams }: Props) {
         initialColor={searchParams.renk}
         lineKey={searchParams.satir}
         forVideo={Boolean(admin)}
+        forAuto={Boolean(admin && searchParams.oto === '1')}
+        videoMugs={admin && searchParams.oto === '1' ? heroKupalar(all, []).map((k) => ({ id: k.product.id, slug: k.slug, title: k.title, model: k.model, colors: k.colors, image: k.product.images?.[0] ?? '', images: k.product.images ?? [] })) : undefined}
         designs={designs}
         popular={popular}
         startTemplate={shortId(searchParams.sablon)}

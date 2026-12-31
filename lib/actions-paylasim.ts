@@ -282,7 +282,7 @@ export async function havuzUrunleriAction(): Promise<{ id: string; slug: string;
 }
 
 export interface HavuzGirdi {
-  productId: string; sablonId: string; color: string; hook: string; video: unknown;
+  productId?: string; slug?: string; title?: string; sablonId: string; color: string; hook: string; video: unknown;
   muzik?: unknown; tarif?: unknown; caption?: string; order?: string; dini?: boolean;
   /** Var olan havuz videosunun yerine geçer. */
   degistir?: string;
@@ -300,6 +300,18 @@ export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
   return dene(async () => {
     const video = sanitizeBroadcastVideo(input.video);
     if (!video) throw new Error('Video bilgisi geçersiz.');
+    let productId = String(input.productId ?? '').trim();
+    if (!productId && (input.slug || input.title)) {
+      const products = await getProductsServer();
+      const slug = String(input.slug ?? '').trim();
+      const low = (s: string) => s.toLocaleLowerCase('tr-TR').trim();
+      const title = low(String(input.title ?? ''));
+      const hit = (slug ? products.find((p) => p.slug === slug || p.id === slug) : undefined)
+        ?? (title ? products.find((p) => low(p.title).startsWith(title) || title.startsWith(low(p.title))) : undefined)
+        ?? products.find((p) => p.active !== false);
+      if (hit) productId = hit.id;
+    }
+    if (!productId) throw new Error('Ürün bulunamadı.');
     const now = Date.now();
     const eski = input.degistir ? await getHavuz(input.degistir) : undefined;
     if (input.degistir && (!eski || eski.yayinAt)) throw new Error('Video havuzda yok; yayınlanmış olabilir.');
@@ -310,8 +322,8 @@ export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
     const order = String(input.order ?? eski?.order ?? '');
     // Fotoğrafları silinen siparişin videosunu sonradan kimse silmez.
     if (order) await siparisDurmali(order);
-    const productId = String(input.productId).slice(0, 80);
-    const urun = (await getProductsServer()).find((p) => p.id === productId);
+    const resolvedId = productId.slice(0, 80);
+    const urun = (await getProductsServer()).find((p) => p.id === resolvedId);
     if (!urun) throw new Error('Videodaki ürün bulunamadı.');
     // Üründe olmayan renk adı tutulmaz; tükenen renk tutulur ki sıraya eklenirken yakalansın.
     const color = (urun.colors ?? []).some((c) => c.name === input.color) ? String(input.color) : '';
@@ -321,7 +333,7 @@ export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
     const caption = String(input.caption || eski?.caption || (dini ? [hook, 'kartabaski.com'].filter(Boolean).join('\n\n') : '')).slice(0, 2200);
     const next: HavuzVideo = {
       id: eski?.id ?? `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`,
-      productId, sablonId: String(input.sablonId).slice(0, 80), color,
+      productId: resolvedId, sablonId: String(input.sablonId).slice(0, 80), color,
       hook, video, createdAt: eski?.createdAt ?? now, muzik, tarif,
       ...(caption ? { caption } : {}),
       ...(order ? { order } : {}),
@@ -329,7 +341,7 @@ export async function havuzKaydetAction(input: HavuzGirdi): Promise<Sonuc> {
     };
     await saveHavuz(next);
     // Sırada bekliyorsa yeni hâli paylaşılır.
-    if (item && item.status === 'bekliyor') await patchItem(item.key, { video, hook, color, productId, caption: next.caption ?? item.caption });
+    if (item && item.status === 'bekliyor') await patchItem(item.key, { video, hook, color, productId: resolvedId, caption: next.caption ?? item.caption });
     // Yerine geçilen dosya ortada kalmasın.
     if (eski && eski.video.publicId !== video.publicId) await destroyVideo(eski.video.publicId);
   });

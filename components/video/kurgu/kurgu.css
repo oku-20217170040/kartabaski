@@ -115,6 +115,22 @@
 .kur-mug { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .kur-mug img, .kur-mug > i { width: 52px; height: 52px; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); }
 .kur-mug b { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.kur-baski { display: grid; gap: 8px; padding: 10px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-2); }
+.kur-baski-ust { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kur-baski-temiz { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--danger); font-size: 12.5px; font-weight: 750; cursor: pointer; }
+.kur-baski-oniz { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); }
+.kur-baski-oniz img, .kur-baski-oniz i { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: var(--radius-sm); background: var(--paper-2); }
+.kur-baski-oniz span { display: grid; min-width: 0; }
+.kur-baski-oniz b { font-size: 13.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kur-baski-oniz small { font-size: 12px; color: var(--brand); font-weight: 700; }
+.kur-baski-ek { justify-self: start; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--brand); font-size: 13px; font-weight: 750; cursor: pointer; }
+.kur-baski-font { display: flex; flex-wrap: wrap; gap: 5px; }
+.kur-baski-font button { min-height: 38px; padding: 0 10px; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 12.5px; font-weight: 750; cursor: pointer; }
+.kur-baski-font button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.kur-baski-renk { display: flex; flex-wrap: wrap; gap: 6px; }
+.kur-baski-renk button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--paper); cursor: pointer; }
+.kur-baski-renk button[aria-pressed="true"] { border-color: var(--ink); outline: 2px solid var(--brand); outline-offset: 1px; }
+.kur-baski-renk i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); }
 .kur-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .kur-designs img, .kur-designs i { display: block; width: 100%; aspect-ratio: 1.4; object-fit: contain; border: 1px solid var(--line); background: var(--paper); }
 .kur-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
@@ -145,10 +161,10 @@
 /* ── Panel sayfasındaki giriş ── */
 .kur-hub { display: grid; gap: 12px; margin-bottom: 18px; }
 .kur-hub-go { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.kur-hub-go button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 104px; padding: 10px 6px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 14.5px; font-weight: 800; line-height: 1.2; cursor: pointer; }
-.kur-hub-go button:first-child { background: var(--sun); }
-.kur-hub-go button:hover { background: var(--paper-2); }
-.kur-hub-go button:first-child:hover { background: var(--sun); }
+.kur-hub-go button, .kur-hub-go a { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 104px; padding: 10px 6px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 14.5px; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.kur-hub-go button:first-child, .kur-hub-go a:first-child { background: var(--sun); }
+.kur-hub-go button:hover, .kur-hub-go a:hover { background: var(--paper-2); }
+.kur-hub-go button:first-child:hover, .kur-hub-go a:first-child:hover { background: var(--sun); }
 .kur-drafts { display: grid; grid-auto-flow: column; grid-auto-columns: 104px; gap: 10px; margin: 0; padding: 0 0 6px; overflow-x: auto; list-style: none; }
 .kur-drafts li { position: relative; min-width: 0; }
 .kur-drafts li > button:first-child { display: grid; gap: 4px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }

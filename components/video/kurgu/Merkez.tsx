@@ -3,6 +3,7 @@
 
 // Kurgu masasına giriş: sıfırdan, otomatik ya da şablonla başlanır; yarım kalan taslaklar burada durur.
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { IPlus, ITemplates, ITrash, IWand } from '@/components/tasarim/ikonlar';
 import type { VideoMug } from '@/lib/actions-video';
 import { emptyProject, lengthOf } from '@/lib/video/kurgu/proje';
@@ -19,10 +20,15 @@ export default function Merkez({ mugs, onSaved, lists, ask }: { mugs: VideoMug[]
   useEffect(() => { load(); void sweep().catch(() => undefined); }, [load]);
   const begin = (start?: PanelId) => setOpen({ first: emptyProject('9:16'), start });
   const remove = async (d: Draft) => { if (!(await ask(d.project.name || 'Adsız taslak'))) return; await deleteProject(d.project.id); load(); };
+  const defaultSlug = (mugs.find((m) => m.model === 'latte') ?? mugs[0])?.slug;
   return (
     <section className="card adm-card-pad kur-hub" aria-label="Kurgu masası">
       <div className="kur-hub-go">
-        <button type="button" onClick={() => begin('oto')}><IWand size={30} /> Otomatik kur</button>
+        {defaultSlug ? (
+          <Link href={`/tasarla/${defaultSlug}?video=1&oto=1`}><IWand size={30} /> Otomatik kur</Link>
+        ) : (
+          <button type="button" onClick={() => begin('oto')}><IWand size={30} /> Otomatik kur</button>
+        )}
         <button type="button" onClick={() => begin('sablon')}><ITemplates size={30} /> Şablondan başla</button>
         <button type="button" onClick={() => begin()}><IPlus size={30} /> Boş video</button>
       </div>

@@ -44,6 +44,12 @@ import { getPriceMin, getSlug, getTitle } from '@/lib/product-utils';
 import { lineHref } from '@/lib/configurator-lines';
 import type { DesignSide } from '@/lib/cart-types';
 import VideoStudyosu from '@/components/video/VideoLazy';
+import Masa from '@/components/video/kurgu/MasaLazy';
+import { takeDesign } from '@/components/video/kurgu/tasarim-al';
+import { emptyProject, type Project } from '@/lib/video/kurgu/proje';
+import { mugClip } from '@/lib/video/kurgu/oto-kurgu';
+import { PALETTES } from '@/lib/video/sablonlar';
+import type { VideoMug } from '@/lib/actions-video';
 import { trackEvent } from '@/lib/analytics-client';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { Side, applyReady, copySide, emptySide, insertPhotoLayer, isEmptySide, placePhoto, removePhoto, setReady } from '@/lib/tasarim/belge';
@@ -88,6 +94,9 @@ interface Props {
   shareToken?: string;
   /** Yönetim panelinden video için açıldı: sepet yerine video stüdyosuna gider, sepete dokunmaz. */
   forVideo?: boolean;
+  /** Otomatik kur akışından açıldı: "Devam" deyince bu bardak tasarımıyla doğrudan Otomatik kur açılır. */
+  forAuto?: boolean;
+  videoMugs?: VideoMug[];
 }
 
 interface Grab { side: SideId; layer: Layer; g: Geometry; x: number; y: number; tag: string }
@@ -134,7 +143,7 @@ function FinishShot({ make, ready }: { make: () => Promise<Blob | null>; ready: 
 const slowSeen = () => { try { return Boolean(sessionStorage.getItem('yavas-3b')); } catch { return false; } };
 const hideSlow = () => { try { sessionStorage.setItem('yavas-3b', '1'); } catch { /* saklanamazsa önemli değil */ } };
 
-export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken, forVideo = false }: Props) {
+export default function DesignEditor({ product, mugs = [], initialColor, lineKey, designs = [], popular = [], startTemplate, startGroup, shareToken, forVideo = false, forAuto = false, videoMugs = [] }: Props) {
   const router = useRouter();
   const cart = useCart();
   const slug = getSlug(product);
@@ -412,6 +421,8 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
   /** Yönetici: bu yüzü "Hazır tasarımlar → Şablonlar" altına kaydeder. */
   const { isAdmin } = useAuth();
   const [video, setVideo] = useState(false);
+  const [autoMasa, setAutoMasa] = useState<Project | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
   const saveAsTemplate = async () => {
     const layers = layersForTemplate(current.layers, Boolean(current.ready?.image));
     if (!layers.length) { setError('Kaydetmek için önce bir tasarım yapın.'); return; }
@@ -748,7 +759,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
         moved: { qty, note, needsDesign, inCart: Boolean(key && inCart) }, ...(lost ? { photoLost: true } : {}), at: Date.now(),
       });
       const keep = mugTo.colors.find((c) => same(c, color));
-      const query = new URLSearchParams({ ...(keep ? { renk: keep } : {}), ...(forVideo ? { video: '1' } : {}) }).toString();
+      const query = new URLSearchParams({ ...(keep ? { renk: keep } : {}), ...(forVideo ? { video: '1' } : {}), ...(forAuto ? { oto: '1' } : {}) }).toString();
       router.push(`/tasarla/${mugTo.slug}${query && `?${query}`}`);
     } catch {
       setGoing('');
@@ -865,7 +876,7 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
 
   return (
     <div className={`std${layer && !locked ? ' has-selection' : ''}${!locked && (shownTool || shownTab) ? ' has-panel' : ''}${locked ? ' is-locked' : ''}`}>
-      <UstCubuk back={forVideo ? '/admin/video' : lineHref(slug)} title={title} subtitle={forVideo ? 'Video için tasarım' : price}>
+      <UstCubuk back={forVideo ? '/admin/video' : lineHref(slug)} title={title} subtitle={forAuto ? 'Otomatik kur için tasarım' : forVideo ? 'Video için tasarım' : price}>
         {locked ? (
           <button type="button" className="std-buy" onClick={unlock} disabled={!hydrated}>
             <ILock size={20} /> <span>Kilidi aç ve düzenle</span>
@@ -880,13 +891,35 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
           <button type="button" className="std-icon-btn" onClick={saveAsTemplate} disabled={!hasContent} aria-label="Şablon olarak kaydet (yönetici)" title="Şablon olarak kaydet (yönetici)"><ITemplates /></button>
         )}
         {forVideo ? (
-          <button type="button" className="std-buy" disabled={!hydrated || adding || (hasContent && loading)} onClick={() => {
+          <button type="button" className="std-buy" disabled={!hydrated || adding || autoBusy || (hasContent && loading)} onClick={() => {
             select(null);
-            if (!hasContent) { setError('Önce şablon seçin, yazı yazın ya da fotoğraf ekleyin.'); return; }
+            if (!forAuto && !hasContent) { setError('Önce şablon seçin, yazı yazın ya da fotoğraf ekleyin.'); return; }
             if (!model) { setError('Bu cihazda üç boyutlu kupa açılamadı, video yapılamıyor. Başka bir tarayıcıda deneyin.'); return; }
-            setError(''); setVideo(true);
+            setError('');
+            if (forAuto) {
+              setAutoBusy(true);
+              void (async () => {
+                try {
+                  const frontContent = !isEmptySide(store.doc.front) ? front.content : null;
+                  const backContent = twoSided && !isEmptySide(store.doc.back) ? back.content : null;
+                  const design = frontContent || backContent ? await takeDesign(model, frontContent, backContent, title) : null;
+                  const p = emptyProject('9:16', title);
+                  setAutoMasa({
+                    ...p,
+                    designs: design ? { [design.id]: design.value } : {},
+                    clips: [mugClip({ slug, color: color ?? '', design: design?.id ?? null }, { move: 'yarim', ground: 'isik', ...PALETTES[0] }, 3, '9:16')],
+                  });
+                } catch {
+                  setError('Tasarım Otomatik kur ekranına aktarılamadı.');
+                } finally {
+                  setAutoBusy(false);
+                }
+              })();
+            } else {
+              setVideo(true);
+            }
           }}>
-            <IVideo size={20} /> <span>Videoyu yap</span>
+            <IVideo size={20} /> <span>{autoBusy ? 'Hazırlanıyor…' : forAuto ? 'Devam · Oto kur' : 'Videoyu yap'}</span>
           </button>
         ) : (
           <button type="button" className="std-buy" onClick={() => { setError(''); select(null); setFinish(true); }} disabled={!hydrated}>
@@ -1191,8 +1224,16 @@ export default function DesignEditor({ product, mugs = [], initialColor, lineKey
       )}
       {video && model && (
         <VideoStudyosu
-          mod={isAdmin || forVideo ? 'yonetici' : 'musteri'} auto={forVideo} title={title} onClose={() => setVideo(false)}
+          mod={isAdmin || forVideo ? 'yonetici' : 'musteri'} auto={forVideo} title={title} productId={product.id} slug={slug} onClose={() => setVideo(false)}
           source={{ model, color, colors: swatches.filter((s) => !s.soldOut).map((s) => s.name), front: front.content, back: twoSided && !isEmptySide(store.doc.back) ? back.content : null }}
+        />
+      )}
+      {autoMasa && (
+        <Masa
+          first={autoMasa}
+          start="oto"
+          mugs={videoMugs.length ? videoMugs : [{ id: product.id, slug, title, model: printModel.id, colors: swatches.map((s) => s.name), image: product.images?.[0] ?? '', images: product.images ?? [] }]}
+          onClose={() => setAutoMasa(null)}
         />
       )}
     </div>

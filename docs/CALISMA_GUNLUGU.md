@@ -2,6 +2,50 @@
 
 Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yapıldı, nasıl yapıldı, neden yapıldı.**
 
+## 31 Aralık 2026: Kayan arayüzden tek tuşla havuza ekleme, Paylaşım Paneli kaydırmalı onay/ret akışı, Otomatik Kur kupa baskısı ve viral motor yükseltmesi
+
+**Neden:** Sahibi; kayan video akışından tek tuşla Paylaşım Paneli havuzuna video eklemek, Paylaşım Paneli Videolar sekmesinde kaydırmalı tek dokunuşla onay/ret akışı, Otomatik Kur içinde önce kupa üzerine baskı yazabilme ve daha yüksek izlenme/etkileşim getiren viral hook, ses efekti ve trend şablonlar istedi.
+
+**Ne:**
+- **Kayan Arayüz (`components/video/Akis.tsx`, `VideoStudyosu.tsx`, `video.css`):**
+  - Alt çubuğa tek tuşla **Havuza ekle** düğmesi eklendi (videoyu tarayıcıda 1080p MP4 çizip Cloudinary'ye yükler ve doğrudan Paylaşım Paneli havuzuna `havuzKaydetAction` ile ekler; canlı yüzde ilerlemesi, iptal ve "Havuzda" işareti gösterir).
+  - Alt çubuk 360px mobilde taşmayacak ve `Bunu kullan` kesilmeyecek biçimde 3 satırlı düzene alındı; masaüstünde de üst çubuktan **Akış** düğmesiyle ve klavye ok tuşlarıyla (`↑`/`↓`) açılabiliyor.
+  - `lib/actions-paylasim.ts` (`havuzKaydetAction`) `slug`/`title` yedeğiyle ürün kimliğini otomatik çözer; `VideoMug` (`lib/actions-video.ts`) ürün `id` alanını taşır.
+- **Paylaşım Paneli Kaydırmalı İnceleme (`components/admin/paylasim/Havuz.tsx`, `app/admin/paylasim/paylasim.css`):**
+  - `Videolar` sekmesine **Akışla incele** düğmesi ve tam ekran dikey kaydırmalı Reels/TikTok tarzı inceleme akışı (`HavuzAkis`) eklendi (kart kapaklarına dokununca da o videodan açılır).
+  - Tek tuşla **Reddet** (havuzdan siler), **Onayla** (ilk boş video saatine sıraya alır ve sonrakine geçer), **Geç** (sonraki video), `Tümü / Bekleyen` süzgeci, ses aç/kapat ve masaüstü klavye kısayolları (`↑`/`↓`, `Space`, `Esc`) eklendi.
+- **Otomatik Kur Kupa Baskı Tasarımı (`components/video/kurgu/Merkez.tsx`, `app/tasarla/[slug]/page.tsx`, `DesignEditor.tsx`, `components/video/kurgu/Oto.tsx`, `Masa.tsx`, `kurgu.css`):**
+  - `/admin/video` içindeki **Otomatik kur** düğmesi artık doğrudan klasik bardak tasarım ekranını (`/tasarla/<slug>?video=1&oto=1`) açar; kullanıcı burada istediği kupayı, şablonu, yazıyı, fotoğrafı ve iki yüz baskıyı hazırlayıp üstteki **Devam · Oto kur** düğmesine bastığında o bardak tasarımıyla doğrudan `Otomatik kur` ekranı açılır.
+  - Ayrıca `Otomatik kur` paneli içinde de hızlı ön/arka yazı, 5 yazı tipi, 7 renk ve görsel basma seçeneği bulunur; mobilde `Her renge ayrı` taşması giderildi.
+- **Viral Motor & Trend Kütüphanesi (`lib/video/hook.ts`, `lib/video/kurgu/oto-kurgu.ts`, `oto-yap.ts`, `lib/video/trend-muzikler.ts`):**
+  - 11 yeni yüksek tutma oranlı 2026 viral kanca (merak boşluğu, itiraz/dürüstlük, etiketleme) eklendi (yılbaşı içeriği yok).
+  - `Otomatik kur` tarzlarına **Viral akım** (`0.65–1.45 sn` hızlı vuruş kesimleri, döngü sonları) eklendi; sakin olmayan kurgularda açılış kancasına, orta kesime ve final ortaya çıkışına otomatik ses efekti (`vurus`, `vinn`, `pop`, `deklansor`, `pirilti`) yerleştirilir.
+  - `TREND_SARKILAR` listesine 8 yeni yerli/global 2026 viral akım şarkısı eklendi (toplam 32 şarkı / 64 taslak; telifli ses dosyası barındırılmaz, söz alıntılanmaz; BPM, önerilen giriş saniyesi ve TikTok/Reels arama bağlantılarıyla).
+
+**Nasıl:** `components/video/Akis.tsx`, `components/video/VideoStudyosu.tsx`, `components/video/video.css`, `components/admin/paylasim/Havuz.tsx`, `app/admin/paylasim/paylasim.css`, `components/video/kurgu/Merkez.tsx`, `app/tasarla/[slug]/page.tsx`, `app/tasarla/[slug]/DesignEditor.tsx`, `components/video/kurgu/Oto.tsx`, `components/video/kurgu/Masa.tsx`, `components/video/kurgu/oto-yap.ts`, `components/video/kurgu/kurgu.css`, `lib/actions-paylasim.ts`, `lib/actions-video.ts`, `app/admin/video/YeniVideo.tsx`, `lib/video/hook.ts`, `lib/video/kurgu/oto-kurgu.ts`, `lib/video/trend-muzikler.ts`.
+
+**Doğrulama:** ESLint (0 hata), uygulama kodunda TypeScript `tsc --noEmit` (0 hata) ve Jest (112 suite / 1.528 test) geçti.
+
+## 31 Aralık 2026: Pinterest Standard erişim onaylandı, üretim API'sine geçirildi ve otomasyon açıldı
+
+**Neden:** 27 Aralık'ta Pinterest Geliştirici Desteğine gönderilen takip talebinin (`17285174`) ardından `KartaBaski Paylasim` (`1645713`) uygulaması için **Standard erişim** onaylandı; sahibi Pinterest'in sandbox'tan çıkarılıp üretimde etkinleştirilmesini istedi.
+
+**Ne:**
+- Oracle sunucusunda `~/kartabaski/.env` yedeklendi (`.env.bak-20261231`), `PINTEREST_API_BASE` (sandbox) satırı silindi ve `kartabaski` konteyneri `sudo docker compose up -d --force-recreate kartabaski` ile yeniden oluşturuldu.
+- `/admin/pinterest` üzerinden **Pinterest'e yeniden bağlan** ile üretim OAuth belirteci alındı (`Bağlı (OAuth)`).
+- Hızlı Paylaşım (`/admin/sosyal-medya/paylas`) üzerinden yalnız Pinterest seçilerek `Elite Kupa` için 1 üretim deneme Pini atıldı ve gerçek `pinterest.com` üzerinde herkese açık göründüğü doğrulandı.
+- `/admin/sosyal-medya` üzerinde Pinterest otomasyonu açıldı (artık 6 platformun tamamı **Açık**); `/admin/paylasim` ayarlarında da Pinterest **Açık** yapıldı (panel önceden `Canlı` kipe alınmıştı, yayın kipine dokunulmadı).
+
+**Nasıl:** SSH ile sunucu `.env` ve Docker konteyneri güncellendi; tarayıcıdan OAuth yenileme, deneme Pini ve panel ayarları yapıldı. Kod değiştirilmedi, commit/yayın yapılmadı.
+
+**Doğrulama:**
+- `sudo docker exec kartabaski printenv PINTEREST_API_BASE` boş döndü.
+- Üretim deneme Pini canlıda doğrulandı: `https://www.pinterest.com/pin/231513237092946178/` (`Elite Kupa`, `Kişiye Özel Kupalar` panosu, `kartabaski.com/urun/elite-kupa` bağlantısı).
+- `/admin/sosyal-medya` (6/6 Açık) ve `/admin/paylasim` ayarları (6/6 Açık) sayfa yenileme sonrası ekran görüntüsüyle doğrulandı.
+
+**Açık kalanlar:**
+- `/admin/pinterest` geçmişindeki 3–24 Aralık tarihli 23 model sandbox döneminde atıldığı için gerçek `pinterest.com` panolarında yok ama kuyruk `0` görünüyor (Paylaşım Paneli canlıda olduğu için yeni ürün karuselleri ve şablonlar artık gerçek Pinterest'e gidecek).
+
 ## 30 Aralık 2026 · Ana sayfa ve kış sayfasındaki kesme fotoğraflar 3B model görseli oldu
 
 - **Neden:** sahibi hazır kırpılmış fotoğrafların silinmesini istedi ("ihtiyacımız yok").
