@@ -14,7 +14,9 @@ Bu projede çalışan her asistan ve geliştirici için ortak hafıza: **ne yap�
 
 **Doğrulama:** `video-trend` Jest paketi ve ESLint geçti; sunucuda 102 MP3 dosyası doğrulandı.
 
-**Açık:** Push / canlıya alma için sahibinin onayı bekleniyor.
+**Açık:** Canlı panelde giriş yapılarak denenmedi.
+
+**Yayın:** Sahibinin onayıyla `main` dalına push edildi (`8f8558d`) ve Oracle sunucusunda canlıya alındı (`~/kartabaski/data/ilahi-ses` altında 102 MP3, 731 MB). Konteyner sağlıklı; ana sayfa 200, `/admin/video` 307, `/api/admin/ilahi-ses/messy` oturumsuz 401 dönüyor; konteyner içinden 102 MP3 okunabiliyor. Geri dönüş imajı: `onceki-20261231-073547`.
 
 ## 31 Aralık 2026: Kayan arayüzden tek tuşla havuza ekleme, Paylaşım Paneli kaydırmalı onay/ret akışı, Otomatik Kur kupa baskısı ve viral motor yükseltmesi
 
